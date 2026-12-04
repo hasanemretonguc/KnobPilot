@@ -21,7 +21,8 @@ DB = Path.home() / "Library/Group Containers/group.com.apple.usernoted/db2/db"
 class NotificationReader:
     def __init__(self, apps: dict[str, dict]):
         # apps: bundle id -> {"name": "Discord", "color": "5865F2"}
-        self.apps = apps
+        # usernoted stores bundle ids lowercased (com.hnc.discord), so match case-insensitively.
+        self.apps = {k.lower(): v for k, v in apps.items()}
         self.last_id: Optional[int] = None
         self.error: Optional[str] = None
 
@@ -57,7 +58,7 @@ class NotificationReader:
         out = []
         for rec_id, bundle, blob in rows:
             self.last_id = max(self.last_id, rec_id)
-            app = self.apps.get(bundle)
+            app = self.apps.get((bundle or "").lower())
             if not app:
                 continue
             parsed = parse_record(blob)
