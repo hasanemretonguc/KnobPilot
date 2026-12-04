@@ -1,16 +1,16 @@
 # Graph Report - KnobPilot  (2026-12-04)
 
 ## Corpus Check
-- 41 files · ~23,382 words
+- 41 files · ~23,552 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 473 nodes · 1027 edges · 27 communities (21 shown, 6 thin omitted)
+- 476 nodes · 1035 edges · 27 communities (20 shown, 7 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 75 edges (avg confidence: 0.7)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0e5360b2`
+- Built from commit: `c0ec0f42`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -47,11 +47,11 @@
 3. `cJSON` - 18 edges
 4. `label()` - 18 edges
 5. `Device` - 17 edges
-6. `lv_obj_t` - 15 edges
+6. `lv_obj_t` - 16 edges
 7. `anim_run()` - 14 edges
 8. `json_str()` - 14 edges
-9. `haptic_play()` - 14 edges
-10. `_run()` - 14 edges
+9. `ui_init()` - 14 edges
+10. `haptic_play()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `on_knob()` --calls--> `ui_on_knob()`  [INFERRED]
@@ -60,19 +60,19 @@
   firmware/main/ui.c → firmware/main/display.c
 - `send_btn()` --calls--> `proto_send()`  [INFERRED]
   firmware/main/ui.c → firmware/main/proto.c
+- `ov_answer()` --calls--> `haptic_play()`  [INFERRED]
+  firmware/main/ui.c → firmware/main/haptic.c
 - `ov_answer()` --calls--> `proto_send()`  [INFERRED]
-  firmware/main/ui.c → firmware/main/proto.c
-- `link_timer_cb()` --calls--> `proto_host_alive()`  [INFERRED]
   firmware/main/ui.c → firmware/main/proto.c
 
 ## Import Cycles
 - None detected.
 
-## Communities (27 total, 6 thin omitted)
+## Communities (27 total, 7 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.07
-Nodes (77): cJSON, haptic_t, lv_anim_completed_cb_t, lv_anim_exec_xcb_t, lv_anim_path_cb_t, lv_anim_t, lv_event_t, lv_timer_t (+69 more)
+Cohesion: 0.06
+Nodes (94): cJSON, lv_align_t, lv_anim_completed_cb_t, lv_anim_exec_xcb_t, lv_anim_path_cb_t, lv_anim_t, lv_color_t, lv_display_t (+86 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.07
@@ -92,7 +92,7 @@ Nodes (23): bool, float, int, str, _applescript_now_playing(), get_volume(), _in
 
 ### Community 6 - "Community 6"
 Cohesion: 0.27
-Nodes (4): str, SessionTracker, StreamReader, StreamWriter
+Nodes (5): bool, SessionTracker, Stats, StreamReader, StreamWriter
 
 ### Community 7 - "Community 7"
 Cohesion: 0.16
@@ -114,10 +114,6 @@ Nodes (4): Claude Code approval flow, Host → knob, Knob → host, KnobPilot wi
 Cohesion: 0.50
 Nodes (3): hooks, PreToolUse, SessionStart
 
-### Community 16 - "Community 16"
-Cohesion: 0.21
-Nodes (23): lv_align_t, lv_color_t, lv_display_t, lv_font_t, lv_obj_t, build_claude(), build_home(), build_idle() (+15 more)
-
 ### Community 17 - "Community 17"
 Cohesion: 0.12
 Nodes (10): str, DbusNotificationReader, match_app(), parse_notify(), Mirror macOS Notification Center entries (Discord, WhatsApp, …) to the knob.  Re, body = Notify(app_name, replaces_id, app_icon, summary, body, actions, hints, ex, Same interface as NotificationReader: poll() returns new items, .error says why, apps keys are lowercase names (\"discord\", \"vesktop\", \"telegram\"); substrin (+2 more)
@@ -131,33 +127,33 @@ Cohesion: 0.18
 Nodes (10): 1. Install, 2. Theme, 3. Home page (playerctl / wpctl), 4. System page, 5. Keys page (Omarchy commands), 6. Inbox (D-Bus notifications), 7. Claude page, 8. Recovery (+2 more)
 
 ### Community 22 - "Community 22"
-Cohesion: 0.14
-Nodes (30): bool, float, bool, float, int, str, int, ago() (+22 more)
+Cohesion: 0.12
+Nodes (32): bool, float, bool, float, int, str, int, KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C (+24 more)
 
 ### Community 23 - "Community 23"
 Cohesion: 0.33
 Nodes (5): Connection, bytes, NotificationReader, parse_record(), Returns new notifications from allowed apps since the previous poll.
 
 ### Community 24 - "Community 24"
-Cohesion: 0.19
-Nodes (7): float, str, KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C, _rate(), System stats for the System page., Stats, Platform backend: macos.py on a Mac, linux.py elsewhere (Omarchy / Hyprland).
+Cohesion: 0.33
+Nodes (4): float, str, _rate(), System stats for the System page.
 
 ### Community 25 - "Community 25"
-Cohesion: 0.42
-Nodes (8): esp_err_t, i2c_master_bus_handle_t, haptic_effect(), haptic_init(), haptic_task(), play_seq(), rd(), wr()
+Cohesion: 0.21
+Nodes (17): esp_err_t, i2c_master_bus_handle_t, haptic_t, lv_event_t, haptic_effect(), haptic_init(), haptic_play(), haptic_task() (+9 more)
 
 ## Knowledge Gaps
 - **61 isolated node(s):** `lv_anim_exec_xcb_t`, `lv_anim_path_cb_t`, `lv_anim_completed_cb_t`, `lv_align_t`, `lv_display_t` (+56 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Daemon` connect `Community 2` to `Community 3`, `Community 6`, `Community 7`, `Community 17`, `Community 22`, `Community 23`, `Community 24`?**
-  _High betweenness centrality (0.099) - this node is a cross-community bridge._
+- **Why does `Daemon` connect `Community 2` to `Community 3`, `Community 6`, `Community 7`, `Community 16`, `Community 17`, `Community 22`, `Community 23`?**
+  _High betweenness centrality (0.098) - this node is a cross-community bridge._
 - **Why does `Path` connect `Community 8` to `Community 3`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Why does `build_launcher_app()` connect `Community 3` to `Community 8`?**
   _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Daemon` (e.g. with `str` and `Device`) actually correct?**
