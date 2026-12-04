@@ -29,6 +29,10 @@ class Daemon:
         self.stats = Stats()
         self.pending: dict[str, asyncio.Future] = {}
         self.sessions: dict[str, dict] = {}   # session_id -> {"state": working|waiting|idle, "project": str, "ts": float}
+        # Claude hook notifications on the knob's Inbox, per session, so they can be taken back once
+        # the user has dealt with that session. Ids live far above macOS rec_ids.
+        self._notify_ids: dict[str, list[int]] = {}
+        self._notify_seq = 1 << 30
         self._vol_target: Optional[int] = None
         self._vol_task: Optional[asyncio.Task] = None
         self._last_local_vol = 0.0
@@ -351,9 +355,16 @@ class Daemon:
             status = f"{len(live)} session{'s' if len(live) != 1 else ''} · " + ", ".join(parts)
         self.device.send({"t": "claude", "status": status})
 
+    def _clear_session_notifs(self, sid: str) -> None:
+        ids = self._notify_ids.pop(sid, None) if sid else None
+        if ids:
+            self.device.send({"t": "msg_gone", "ids": ids})
+
     def _session(self, sid: str, state: str, cwd: str = "") -> None:
         if not sid:
             return
+        if state == "working":
+            self._clear_session_notifs(sid)   # the user answered: "waiting" / "Done" is stale now
         s = self.sessions.setdefault(sid, {"project": os.path.basename(cwd) if cwd else "", "state": state, "ts": time.time()})
         s["state"], s["ts"] = state, time.time()
         if cwd:
@@ -371,12 +382,19 @@ class Daemon:
                 await self._handle_ask(req, reader, writer)
                 return
             if op == "notify":
-                self.device.send({"t": "notify", "title": req.get("title", "Claude"), "body": req.get("body", ""),
-                                  "kind": req.get("kind", "info"), **({"silent": 1} if req.get("silent") else {})})
+                sid = req.get("session", "")
+                self._clear_session_notifs(sid)   # one row per session: the newest one says it all
+                self._notify_seq += 1
+                if sid:
+                    self._notify_ids[sid] = [self._notify_seq]
+                self.device.send({"t": "notify", "id": self._notify_seq, "title": req.get("title", "Claude"),
+                                  "body": req.get("body", ""), "kind": req.get("kind", "info"),
+                                  **({"silent": 1} if req.get("silent") else {})})
             elif op == "session":
                 self._session(req.get("session", ""), req.get("state", "idle"), req.get("cwd", ""))
             elif op == "session_end":
                 self.sessions.pop(req.get("session", ""), None)
+                self._clear_session_notifs(req.get("session", ""))
                 self._push_claude_status()
             elif op == "snap":
                 ok = await self.snapshot(req.get("path", "/tmp/knob.png"))

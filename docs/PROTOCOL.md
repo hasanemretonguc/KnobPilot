@@ -14,10 +14,10 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `keys` | `items`: `[{"id","icon","label"}]` (max 8) | Keys page ring. Icons: see `sym_from_name()` in `firmware/main/ui.c` |
 | `ask` | `id`, `tool`, `detail`, `project`, `timeout` s | Approval overlay, queued |
 | `dismiss` | `id`, `reason` | Remove a queued approval |
-| `notify` | `title`, `body`, `kind` info/attention/done, `silent`? | Claude page feed + toast |
+| `notify` | `id`?, `title`, `body`, `kind` info/attention/done, `silent`? | Inbox row + toast. The daemon keeps one row per Claude session and takes it back (`msg_gone`) once the user answers that session or it ends |
 | `claude` | `status` | Claude page status line |
 | `msg` | `id`, `app`, `title`, `body`, `color` hex, `silent`? | Inbox page feed + toast |
-| `msg_gone` | `ids`: [..] | Remove notifications that were cleared on the computer |
+| `msg_gone` | `ids`: [..] | Remove Inbox rows: notifications cleared on the computer, or Claude rows that are stale |
 | `inbox` | `status` | Inbox page status line |
 | `sessions` | `items`: `[{"id":"s:<pid>","name","app","state","age","ctx"?}]` | Claude page rows; `ctx` % feeds the inner ring for the selected row |
 | `usage` | `h5`?, `d7`? (% of the 5-hour / 7-day plan limits) | Claude page outer ring + idle face |

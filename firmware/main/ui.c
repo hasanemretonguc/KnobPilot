@@ -731,9 +731,9 @@ static void usage_render(void)
 }
 
 // Claude events (approvals, notifications) go to the Inbox feed; the Claude page lists sessions.
-static void claude_add_event(const char *title, const char *body, lv_color_t accent)
+static lv_obj_t *claude_add_event(const char *title, const char *body, lv_color_t accent)
 {
-    feed_add(s_inbox_list, &s_inbox_empty, title, body, accent);
+    return feed_add(s_inbox_list, &s_inbox_empty, title, body, accent);
 }
 
 #define MAX_SESSIONS 8
@@ -1586,7 +1586,8 @@ static void on_notify(const cJSON *m)
     const char *body = json_str(m, "body", "");
     const char *kind = json_str(m, "kind", "info");
     lv_color_t c = strcmp(kind, "done") == 0 ? C_GREEN : strcmp(kind, "attention") == 0 ? C_AMBER : C_CLAUDE;
-    claude_add_event(title, body, c);
+    lv_obj_t *row = claude_add_event(title, body, c);
+    if (row) lv_obj_set_user_data(row, (void *)(intptr_t)json_int(m, "id", 0));   // msg_gone takes it back
     if (!json_has(m, "silent")) {
         toast_show(title, body, c);
         haptic_play(HAPTIC_NOTIFY);

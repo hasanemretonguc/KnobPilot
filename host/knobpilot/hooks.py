@@ -99,14 +99,14 @@ def handle(event: dict) -> Optional[dict]:
         if ntype == "idle_prompt":
             _request({"op": "session", "session": sid, "state": "idle", "cwd": cwd}, False, 1)
         _request({"op": "notify", "title": f"Claude · {project}" if project else "Claude",
-                  "body": _short(event.get("message", ""), 160), "kind": kind}, False, 1)
+                  "body": _short(event.get("message", ""), 160), "kind": kind, "session": sid}, False, 1)
         return None
 
     if name == "Stop":
         _request({"op": "session", "session": sid, "state": "idle", "cwd": cwd}, False, 1)
         msg = event.get("last_assistant_message") or "Finished"
         _request({"op": "notify", "title": f"Done · {project}" if project else "Done",
-                  "body": _short(msg, 160), "kind": "done"}, False, 1)
+                  "body": _short(msg, 160), "kind": "done", "session": sid}, False, 1)
         return None
 
     if name == "UserPromptSubmit":
