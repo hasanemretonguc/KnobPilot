@@ -4,6 +4,213 @@
   "graph": {},
   "nodes": [
     {
+      "label": "cli.py",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L1",
+      "id": "knobpilot_cli",
+      "community": 3,
+      "norm_label": "cli.py"
+    },
+    {
+      "label": "hook_command()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L26",
+      "id": "knobpilot_cli_hook_command",
+      "community": 3,
+      "norm_label": "hook_command()"
+    },
+    {
+      "label": "str",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L26",
+      "id": "str",
+      "community": 3,
+      "norm_label": "str"
+    },
+    {
+      "label": "hooks_block()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L30",
+      "id": "knobpilot_cli_hooks_block",
+      "community": 3,
+      "norm_label": "hooks_block()"
+    },
+    {
+      "label": "_strip_ours()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L40",
+      "id": "knobpilot_cli_strip_ours",
+      "community": 3,
+      "norm_label": "_strip_ours()"
+    },
+    {
+      "label": "cmd_install_hooks()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L49",
+      "id": "knobpilot_cli_cmd_install_hooks",
+      "community": 3,
+      "norm_label": "cmd_install_hooks()"
+    },
+    {
+      "label": "cmd_uninstall_hooks()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L66",
+      "id": "knobpilot_cli_cmd_uninstall_hooks",
+      "community": 3,
+      "norm_label": "cmd_uninstall_hooks()"
+    },
+    {
+      "label": "build_launcher_app()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L86",
+      "id": "knobpilot_cli_build_launcher_app",
+      "community": 3,
+      "norm_label": "build_launcher_app()"
+    },
+    {
+      "label": "cmd_install_service()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L121",
+      "id": "knobpilot_cli_cmd_install_service",
+      "community": 3,
+      "norm_label": "cmd_install_service()"
+    },
+    {
+      "label": "cmd_uninstall_service()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L152",
+      "id": "knobpilot_cli_cmd_uninstall_service",
+      "community": 3,
+      "norm_label": "cmd_uninstall_service()"
+    },
+    {
+      "label": "cmd_run()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L161",
+      "id": "knobpilot_cli_cmd_run",
+      "community": 3,
+      "norm_label": "cmd_run()"
+    },
+    {
+      "label": "cmd_hook()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L175",
+      "id": "knobpilot_cli_cmd_hook",
+      "community": 3,
+      "norm_label": "cmd_hook()"
+    },
+    {
+      "label": "cmd_status()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L181",
+      "id": "knobpilot_cli_cmd_status",
+      "community": 3,
+      "norm_label": "cmd_status()"
+    },
+    {
+      "label": "cmd_snap()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L188",
+      "id": "knobpilot_cli_cmd_snap",
+      "community": 3,
+      "norm_label": "cmd_snap()"
+    },
+    {
+      "label": "cmd_send()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L196",
+      "id": "knobpilot_cli_cmd_send",
+      "community": 3,
+      "norm_label": "cmd_send()"
+    },
+    {
+      "label": "cmd_test()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L202",
+      "id": "knobpilot_cli_cmd_test",
+      "community": 3,
+      "norm_label": "cmd_test()"
+    },
+    {
+      "label": "main()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L217",
+      "id": "knobpilot_cli_main",
+      "community": 3,
+      "norm_label": "main()"
+    },
+    {
+      "label": "knobpilot CLI. Imports are lazy so `knobpilot hook` starts fast.",
+      "file_type": "rationale",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L1",
+      "id": "knobpilot_cli_rationale_1",
+      "community": 3,
+      "norm_label": "knobpilot cli. imports are lazy so `knobpilot hook` starts fast."
+    },
+    {
+      "label": "Builds /Applications/KnobPilot.app around host/macos/launcher.c so macOS permiss",
+      "file_type": "rationale",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L87",
+      "id": "knobpilot_cli_rationale_87",
+      "community": 3,
+      "norm_label": "builds /applications/knobpilot.app around host/macos/launcher.c so macos permiss"
+    },
+    {
+      "label": "Runs the daemon at login and keeps it alive (launchd user agent).",
+      "file_type": "rationale",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L122",
+      "id": "knobpilot_cli_rationale_122",
+      "community": 3,
+      "norm_label": "runs the daemon at login and keeps it alive (launchd user agent)."
+    },
+    {
+      "label": "launcher.c",
+      "file_type": "code",
+      "source_file": "host/macos/launcher.c",
+      "source_location": "L1",
+      "id": "macos_launcher",
+      "community": 9,
+      "norm_label": "launcher.c"
+    },
+    {
+      "label": "forward()",
+      "file_type": "code",
+      "source_file": "host/macos/launcher.c",
+      "source_location": "L18",
+      "id": "macos_launcher_forward",
+      "community": 9,
+      "norm_label": "forward()"
+    },
+    {
+      "label": "main()",
+      "file_type": "code",
+      "source_file": "host/macos/launcher.c",
+      "source_location": "L23",
+      "id": "macos_launcher_main",
+      "community": 9,
+      "norm_label": "main()"
+    },
+    {
       "label": "graphify-autopush.sh",
       "file_type": "code",
       "source_file": "scripts/graphify-autopush.sh",
@@ -12,9 +219,9 @@
         "language": "bash",
         "kind": "file"
       },
-      "id": "scripts_graphify_autopush",
       "community": 18,
-      "norm_label": "graphify-autopush.sh"
+      "norm_label": "graphify-autopush.sh",
+      "id": "scripts_graphify_autopush"
     },
     {
       "label": "graphify-autopush.sh script",
@@ -25,9 +232,9 @@
         "language": "bash",
         "kind": "bash_entrypoint"
       },
-      "id": "users_ptntonguc_personal_projects_knobpilot_scripts_graphify_autopush_sh__entry",
       "community": 18,
-      "norm_label": "graphify-autopush.sh script"
+      "norm_label": "graphify-autopush.sh script",
+      "id": "users_ptntonguc_personal_projects_knobpilot_scripts_graphify_autopush_sh__entry"
     },
     {
       "label": "graphify-bootstrap.sh",
@@ -38,9 +245,9 @@
         "language": "bash",
         "kind": "file"
       },
-      "id": "scripts_graphify_bootstrap",
       "community": 15,
-      "norm_label": "graphify-bootstrap.sh"
+      "norm_label": "graphify-bootstrap.sh",
+      "id": "scripts_graphify_bootstrap"
     },
     {
       "label": "graphify-bootstrap.sh script",
@@ -51,9 +258,9 @@
         "language": "bash",
         "kind": "bash_entrypoint"
       },
-      "id": "users_ptntonguc_personal_projects_knobpilot_scripts_graphify_bootstrap_sh__entry",
       "community": 15,
-      "norm_label": "graphify-bootstrap.sh script"
+      "norm_label": "graphify-bootstrap.sh script",
+      "id": "users_ptntonguc_personal_projects_knobpilot_scripts_graphify_bootstrap_sh__entry"
     },
     {
       "label": "PATH",
@@ -64,9 +271,9 @@
         "language": "bash",
         "kind": "code"
       },
-      "id": "scripts_graphify_bootstrap_path",
       "community": 15,
-      "norm_label": "path"
+      "norm_label": "path",
+      "id": "scripts_graphify_bootstrap_path"
     },
     {
       "label": "settings.json",
@@ -397,7 +604,7 @@
       "file_type": "code",
       "source_file": "firmware/main/main.c",
       "source_location": "L1",
-      "community": 1,
+      "community": 8,
       "norm_label": "main.c",
       "id": "main_main"
     },
@@ -406,7 +613,7 @@
       "file_type": "code",
       "source_file": "firmware/main/main.c",
       "source_location": "L13",
-      "community": 1,
+      "community": 8,
       "norm_label": "on_host_msg()",
       "id": "main_main_on_host_msg"
     },
@@ -415,7 +622,7 @@
       "file_type": "code",
       "source_file": "firmware/main/main.c",
       "source_location": "L13",
-      "community": 1,
+      "community": 8,
       "norm_label": "cjson",
       "id": "firmware_main_main_c_cjson"
     },
@@ -424,7 +631,7 @@
       "file_type": "code",
       "source_file": "firmware/main/main.c",
       "source_location": "L15",
-      "community": 1,
+      "community": 8,
       "norm_label": "on_knob()",
       "id": "main_main_on_knob"
     },
@@ -865,7 +1072,7 @@
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L357",
-      "community": 6,
+      "community": 0,
       "norm_label": "sym_from_name()",
       "id": "main_ui_sym_from_name"
     },
@@ -892,7 +1099,7 @@
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L394",
-      "community": 6,
+      "community": 0,
       "norm_label": "keys_set()",
       "id": "main_ui_keys_set"
     },
@@ -1342,7 +1549,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/__init__.py",
       "source_location": "L1",
-      "community": 9,
+      "community": 4,
       "norm_label": "__init__.py",
       "id": "knobpilot_init"
     },
@@ -1360,7 +1567,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/artwork.py",
       "source_location": "L1",
-      "community": 9,
+      "community": 4,
       "norm_label": "artwork.py",
       "id": "knobpilot_artwork"
     },
@@ -1369,7 +1576,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/artwork.py",
       "source_location": "L21",
-      "community": 9,
+      "community": 4,
       "norm_label": "_spotify_art()",
       "id": "knobpilot_artwork_spotify_art"
     },
@@ -1378,7 +1585,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/artwork.py",
       "source_location": "L21",
-      "community": 9,
+      "community": 4,
       "norm_label": "bytes",
       "id": "host_knobpilot_artwork_py_bytes"
     },
@@ -1387,7 +1594,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/artwork.py",
       "source_location": "L33",
-      "community": 9,
+      "community": 4,
       "norm_label": "_music_art()",
       "id": "knobpilot_artwork_music_art"
     },
@@ -1396,7 +1603,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/artwork.py",
       "source_location": "L54",
-      "community": 9,
+      "community": 4,
       "norm_label": "fetch()",
       "id": "knobpilot_artwork_fetch"
     },
@@ -1405,7 +1612,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/artwork.py",
       "source_location": "L54",
-      "community": 9,
+      "community": 4,
       "norm_label": "str",
       "id": "host_knobpilot_artwork_py_str"
     },
@@ -1414,7 +1621,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/artwork.py",
       "source_location": "L69",
-      "community": 9,
+      "community": 4,
       "norm_label": "to_rgb565()",
       "id": "knobpilot_artwork_to_rgb565"
     },
@@ -1423,178 +1630,16 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/artwork.py",
       "source_location": "L1",
-      "community": 9,
+      "community": 4,
       "norm_label": "album art for the home page background: fetch, crop, blur, darken, encode as rgb",
       "id": "knobpilot_artwork_rationale_1"
-    },
-    {
-      "label": "cli.py",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L1",
-      "community": 3,
-      "norm_label": "cli.py",
-      "id": "knobpilot_cli"
-    },
-    {
-      "label": "hook_command()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L26",
-      "community": 3,
-      "norm_label": "hook_command()",
-      "id": "knobpilot_cli_hook_command"
-    },
-    {
-      "label": "str",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L26",
-      "community": 3,
-      "norm_label": "str",
-      "id": "host_knobpilot_cli_py_str"
-    },
-    {
-      "label": "hooks_block()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L30",
-      "community": 3,
-      "norm_label": "hooks_block()",
-      "id": "knobpilot_cli_hooks_block"
-    },
-    {
-      "label": "_strip_ours()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L40",
-      "community": 3,
-      "norm_label": "_strip_ours()",
-      "id": "knobpilot_cli_strip_ours"
-    },
-    {
-      "label": "cmd_install_hooks()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L49",
-      "community": 3,
-      "norm_label": "cmd_install_hooks()",
-      "id": "knobpilot_cli_cmd_install_hooks"
-    },
-    {
-      "label": "cmd_uninstall_hooks()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L66",
-      "community": 3,
-      "norm_label": "cmd_uninstall_hooks()",
-      "id": "knobpilot_cli_cmd_uninstall_hooks"
-    },
-    {
-      "label": "cmd_install_service()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L83",
-      "community": 3,
-      "norm_label": "cmd_install_service()",
-      "id": "knobpilot_cli_cmd_install_service"
-    },
-    {
-      "label": "cmd_uninstall_service()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L113",
-      "community": 3,
-      "norm_label": "cmd_uninstall_service()",
-      "id": "knobpilot_cli_cmd_uninstall_service"
-    },
-    {
-      "label": "cmd_run()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L122",
-      "community": 3,
-      "norm_label": "cmd_run()",
-      "id": "knobpilot_cli_cmd_run"
-    },
-    {
-      "label": "cmd_hook()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L136",
-      "community": 3,
-      "norm_label": "cmd_hook()",
-      "id": "knobpilot_cli_cmd_hook"
-    },
-    {
-      "label": "cmd_status()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L142",
-      "community": 3,
-      "norm_label": "cmd_status()",
-      "id": "knobpilot_cli_cmd_status"
-    },
-    {
-      "label": "cmd_snap()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L149",
-      "community": 3,
-      "norm_label": "cmd_snap()",
-      "id": "knobpilot_cli_cmd_snap"
-    },
-    {
-      "label": "cmd_send()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L157",
-      "community": 3,
-      "norm_label": "cmd_send()",
-      "id": "knobpilot_cli_cmd_send"
-    },
-    {
-      "label": "cmd_test()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L163",
-      "community": 3,
-      "norm_label": "cmd_test()",
-      "id": "knobpilot_cli_cmd_test"
-    },
-    {
-      "label": "main()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L178",
-      "community": 3,
-      "norm_label": "main()",
-      "id": "knobpilot_cli_main"
-    },
-    {
-      "label": "knobpilot CLI. Imports are lazy so `knobpilot hook` starts fast.",
-      "file_type": "rationale",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L1",
-      "community": 3,
-      "norm_label": "knobpilot cli. imports are lazy so `knobpilot hook` starts fast.",
-      "id": "knobpilot_cli_rationale_1"
-    },
-    {
-      "label": "Runs the daemon at login and keeps it alive (launchd user agent).",
-      "file_type": "rationale",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L84",
-      "community": 3,
-      "norm_label": "runs the daemon at login and keeps it alive (launchd user agent).",
-      "id": "knobpilot_cli_rationale_84"
     },
     {
       "label": "config.py",
       "file_type": "code",
       "source_file": "host/knobpilot/config.py",
       "source_location": "L1",
-      "community": 3,
+      "community": 4,
       "norm_label": "config.py",
       "id": "knobpilot_config"
     },
@@ -1603,7 +1648,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/config.py",
       "source_location": "L41",
-      "community": 3,
+      "community": 4,
       "norm_label": "load()",
       "id": "knobpilot_config_load"
     },
@@ -1612,7 +1657,7 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/config.py",
       "source_location": "L1",
-      "community": 3,
+      "community": 4,
       "norm_label": "user config at ~/.knobpilot/config.json (created with defaults on first run).",
       "id": "knobpilot_config_rationale_1"
     },
@@ -2476,7 +2521,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/paths.py",
       "source_location": "L1",
-      "community": 3,
+      "community": 4,
       "norm_label": "paths.py",
       "id": "knobpilot_paths"
     },
@@ -2485,7 +2530,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/paths.py",
       "source_location": "L9",
-      "community": 3,
+      "community": 4,
       "norm_label": "ensure_home()",
       "id": "knobpilot_paths_ensure_home"
     },
@@ -2566,7 +2611,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L65",
-      "community": 4,
+      "community": 2,
       "norm_label": "sessiontracker",
       "id": "knobpilot_sessions_sessiontracker"
     },
@@ -2575,7 +2620,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L66",
-      "community": 4,
+      "community": 2,
       "norm_label": ".__init__()",
       "id": "knobpilot_sessions_sessiontracker_init"
     },
@@ -2665,7 +2710,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L1",
-      "community": 4,
+      "community": 2,
       "norm_label": "stats.py",
       "id": "knobpilot_stats"
     },
@@ -2674,7 +2719,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L9",
-      "community": 4,
+      "community": 2,
       "norm_label": "_rate()",
       "id": "knobpilot_stats_rate"
     },
@@ -2683,7 +2728,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L9",
-      "community": 4,
+      "community": 2,
       "norm_label": "float",
       "id": "host_knobpilot_stats_py_float"
     },
@@ -2692,7 +2737,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L9",
-      "community": 4,
+      "community": 2,
       "norm_label": "str",
       "id": "host_knobpilot_stats_py_str"
     },
@@ -2719,7 +2764,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L23",
-      "community": 4,
+      "community": 2,
       "norm_label": ".sample()",
       "id": "knobpilot_stats_stats_sample"
     },
@@ -2728,7 +2773,7 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L1",
-      "community": 4,
+      "community": 2,
       "norm_label": "system stats for the system page.",
       "id": "knobpilot_stats_rationale_1"
     },
@@ -2908,12 +2953,443 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L86",
+      "weight": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_build_launcher_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L136",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_cmd_hook"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L49",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_cmd_install_hooks"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L83",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_cmd_install_service"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L122",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_cmd_run"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L157",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_cmd_send"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L149",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_cmd_snap"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L142",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_cmd_status"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L163",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_cmd_test"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L66",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_cmd_uninstall_hooks"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L113",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_cmd_uninstall_service"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L26",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_hook_command"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L30",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_hooks_block"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L178",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_main"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_cli_strip_ours"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L126",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_daemon_daemon"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L164",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_hooks_handle"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L137",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_hooks_main"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L143",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_hooks_request"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L88",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli",
+      "target": "knobpilot_paths_ensure_home"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_rationale_1",
+      "target": "knobpilot_cli"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/__main__.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_main",
+      "target": "knobpilot_cli"
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "knobpilot_cli_hook_command",
+      "target": "str",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L33",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_hooks_block",
+      "target": "knobpilot_cli_hook_command"
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L86",
+      "weight": 1.0,
+      "source": "knobpilot_cli_build_launcher_app",
+      "target": "str",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L50",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_cmd_install_hooks",
+      "target": "knobpilot_cli_hooks_block"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L61",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_cmd_install_hooks",
+      "target": "knobpilot_cli_strip_ours"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L72",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_cmd_uninstall_hooks",
+      "target": "knobpilot_cli_strip_ours"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L129",
+      "weight": 1.0,
+      "source": "knobpilot_cli_cmd_install_service",
+      "target": "knobpilot_cli_build_launcher_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L87",
+      "weight": 1.0,
+      "source": "knobpilot_cli_rationale_87",
+      "target": "knobpilot_cli_build_launcher_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L90",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_cmd_install_service",
+      "target": "knobpilot_paths_ensure_home"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L122",
+      "weight": 1.0,
+      "source": "knobpilot_cli_rationale_122",
+      "target": "knobpilot_cli_cmd_install_service",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L131",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_cmd_run",
+      "target": "knobpilot_daemon_daemon"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L139",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_cmd_hook",
+      "target": "knobpilot_hooks_main"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L145",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_cmd_status",
+      "target": "knobpilot_hooks_request"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L153",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_cmd_snap",
+      "target": "knobpilot_hooks_request"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L160",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_cmd_send",
+      "target": "knobpilot_hooks_request"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L170",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_cli_cmd_test",
+      "target": "knobpilot_hooks_handle"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/__main__.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_main",
+      "target": "knobpilot_cli_main"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/macos/launcher.c",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "macos_launcher",
+      "target": "macos_launcher_forward",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/macos/launcher.c",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "macos_launcher",
+      "target": "macos_launcher_main",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "scripts/graphify-autopush.sh",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_graphify_autopush",
-      "target": "users_ptntonguc_personal_projects_knobpilot_scripts_graphify_autopush_sh__entry",
-      "confidence_score": 1.0
+      "target": "users_ptntonguc_personal_projects_knobpilot_scripts_graphify_autopush_sh__entry"
     },
     {
       "relation": "defines",
@@ -6850,28 +7326,6 @@
       "target": "knobpilot_init"
     },
     {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/__main__.py",
-      "source_location": "L1",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_main",
-      "target": "knobpilot_cli"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/__main__.py",
-      "source_location": "L1",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_main",
-      "target": "knobpilot_cli_main"
-    },
-    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "host/knobpilot/artwork.py",
@@ -7008,363 +7462,6 @@
       "confidence_score": 1.0,
       "source": "knobpilot_artwork_fetch",
       "target": "host_knobpilot_artwork_py_str"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L136",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_hook"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L49",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_install_hooks"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L83",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_install_service"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L122",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_run"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L157",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_send"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L149",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_snap"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L142",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_status"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L163",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_test"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L66",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_uninstall_hooks"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L113",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_uninstall_service"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L26",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_hook_command"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L30",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_hooks_block"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L178",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_main"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L40",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_cli_strip_ours"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L126",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_daemon_daemon"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L164",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_hooks_handle"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L137",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_hooks_main"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L143",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_hooks_request"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L88",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli",
-      "target": "knobpilot_paths_ensure_home"
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L1",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_rationale_1",
-      "target": "knobpilot_cli"
-    },
-    {
-      "relation": "references",
-      "context": "return_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L26",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_hook_command",
-      "target": "host_knobpilot_cli_py_str"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L33",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_hooks_block",
-      "target": "knobpilot_cli_hook_command"
-    },
-    {
-      "relation": "uses",
-      "confidence": "INFERRED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L126",
-      "weight": 0.8,
-      "confidence_score": 0.5,
-      "source": "host_knobpilot_cli_py_str",
-      "target": "knobpilot_daemon_daemon"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L50",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_cmd_install_hooks",
-      "target": "knobpilot_cli_hooks_block"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L61",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_cmd_install_hooks",
-      "target": "knobpilot_cli_strip_ours"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L72",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_cmd_uninstall_hooks",
-      "target": "knobpilot_cli_strip_ours"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L90",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_cmd_install_service",
-      "target": "knobpilot_paths_ensure_home"
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L84",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_rationale_84",
-      "target": "knobpilot_cli_cmd_install_service"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L131",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_cmd_run",
-      "target": "knobpilot_daemon_daemon"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L139",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_cmd_hook",
-      "target": "knobpilot_hooks_main"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L145",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_cmd_status",
-      "target": "knobpilot_hooks_request"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L153",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_cmd_snap",
-      "target": "knobpilot_hooks_request"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L160",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_cmd_send",
-      "target": "knobpilot_hooks_request"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L170",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_cli_cmd_test",
-      "target": "knobpilot_hooks_handle"
     },
     {
       "relation": "contains",
@@ -10089,5 +10186,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "e8e9a58524e6aecb378d69a156227679526c32ac"
+  "built_at_commit": "5dcf318606be5f7b261811277b5f480e3a4ae19e"
 }
