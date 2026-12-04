@@ -220,6 +220,7 @@ static int s_idle_page;
 static int s_idle_saved_bright;
 static lv_obj_t *s_idle_clock, *s_idle_big, *s_idle_sub, *s_idle_cat;
 static lv_obj_t *s_idle_usage_arc, *s_idle_ctx_arc;   // Claude idle face
+static lv_obj_t *s_idle_media_icon;                   // media idle face: gesture feedback
 static char s_time_str[8] = "--:--", s_date_str[24] = "", s_track[96] = "", s_artist_str[64] = "";
 static int s_cpu, s_unread;
 static char s_claude_status_str[64] = "";
@@ -1058,6 +1059,7 @@ static void idle_show(void)
     lv_obj_clean(s_idle);
     s_idle_cat = NULL;
     s_idle_usage_arc = s_idle_ctx_arc = NULL;
+    s_idle_media_icon = NULL;
     lv_obj_set_style_bg_color(s_idle, C_BG, 0);
 
     if (s_idle_page == PG_HOME && !lv_obj_has_flag(s_art_img, LV_OBJ_FLAG_HIDDEN)) {
@@ -1078,6 +1080,11 @@ static void idle_show(void)
     lv_label_set_long_mode(s_idle_sub, LV_LABEL_LONG_DOT);
     lv_obj_set_width(s_idle_sub, 220);
 
+    if (home) {
+        s_idle_media_icon = label(s_idle, &lv_font_montserrat_48, on_art ? C_ONART : C_TEXT, "");
+        lv_obj_align(s_idle_media_icon, LV_ALIGN_CENTER, 0, -70);
+        lv_obj_set_style_opa(s_idle_media_icon, LV_OPA_TRANSP, 0);
+    }
     if (on_art) {
         lv_obj_set_style_text_color(s_idle_clock, C_ONART, 0);
         lv_obj_set_style_text_color(s_idle_big, C_ONART, 0);
@@ -1127,6 +1134,7 @@ static void idle_gone_cb(lv_anim_t *a)
     lv_obj_clean(s_idle);
     s_idle_cat = NULL;
     s_idle_usage_arc = s_idle_ctx_arc = NULL;
+    s_idle_media_icon = NULL;
     lv_obj_set_style_opa(s_idle, LV_OPA_COVER, 0);
 }
 
@@ -1142,7 +1150,50 @@ static void idle_wake(void)
     bright_ramp(s_idle_saved_bright, 350);
 }
 
-static void idle_tap_cb(lv_event_t *e) { idle_wake(); }
+// Media idle face: tap = play/pause, double tap = wake, swipe left = next, swipe right = previous
+// (turning the knob also wakes). Every other idle face wakes on the first touch.
+#define DOUBLE_TAP_MS 300
+static lv_timer_t *s_tap_timer;
+static bool idle_is_media(void) { return s_idle_on && s_idle_page == PG_HOME; }
+
+static void idle_media_action(const char *id, const char *sym)
+{
+    send_btn("home", id);
+    haptic_play(HAPTIC_CLICK);
+    if (!s_idle_media_icon) return;
+    lv_label_set_text(s_idle_media_icon, sym);
+    lv_anim_delete(s_idle_media_icon, NULL);
+    anim_run(s_idle_media_icon, anim_opa_cb, LV_OPA_COVER, LV_OPA_TRANSP, 700, lv_anim_path_ease_in, NULL);
+}
+
+static void single_tap_cb(lv_timer_t *t)
+{
+    lv_timer_pause(t);
+    if (idle_is_media()) idle_media_action("playpause", LV_SYMBOL_PLAY);
+}
+
+static void idle_tap_cb(lv_event_t *e)
+{
+    lv_event_code_t code = lv_event_get_code(e);
+    if (!idle_is_media()) {
+        if (code == LV_EVENT_PRESSED) idle_wake();
+        return;
+    }
+    if (code == LV_EVENT_CLICKED) {
+        if (lv_timer_get_paused(s_tap_timer)) {   // first tap: wait to see if a second one follows
+            lv_timer_reset(s_tap_timer);
+            lv_timer_resume(s_tap_timer);
+        } else {                                  // second tap in time: wake, no play/pause
+            lv_timer_pause(s_tap_timer);
+            idle_wake();
+        }
+    } else if (code == LV_EVENT_GESTURE) {
+        lv_dir_t dir = lv_indev_get_gesture_dir(lv_indev_active());
+        if (dir == LV_DIR_LEFT) idle_media_action("next", LV_SYMBOL_NEXT);
+        else if (dir == LV_DIR_RIGHT) idle_media_action("prev", LV_SYMBOL_PREV);
+        lv_indev_wait_release(lv_indev_active());   // no click after a swipe
+    }
+}
 
 static void idle_timer_cb(lv_timer_t *t)
 {
@@ -1165,8 +1216,12 @@ static void build_idle(void)
     lv_obj_set_style_pad_all(s_idle, 0, 0);
     lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_flag(s_idle, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_event_cb(s_idle, idle_tap_cb, LV_EVENT_PRESSED, NULL);   // the waking tap does nothing else
+    lv_obj_add_event_cb(s_idle, idle_tap_cb, LV_EVENT_PRESSED, NULL);   // waking tap (non-media faces)
+    lv_obj_add_event_cb(s_idle, idle_tap_cb, LV_EVENT_CLICKED, NULL);   // media face: play/pause
+    lv_obj_add_event_cb(s_idle, idle_tap_cb, LV_EVENT_GESTURE, NULL);   // media face: next / previous
     lv_timer_create(idle_timer_cb, 1000, NULL);
+    s_tap_timer = lv_timer_create(single_tap_cb, DOUBLE_TAP_MS, NULL);
+    lv_timer_pause(s_tap_timer);
 }
 
 // ---------- chrome ----------
