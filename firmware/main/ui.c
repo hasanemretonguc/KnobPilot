@@ -1,0 +1,1339 @@
+// KnobPilot UI: four swipeable pages on a 360x360 round panel plus a Claude approval overlay.
+//
+//   [0] Home    volume arc, now playing, media buttons        knob -> volume (host)
+//   [1] System  CPU / RAM / disk rings + network               knob -> backlight
+//   [2] Keys    ring of shortcut buttons                       knob -> scroll (host)
+//   [3] Inbox   app notifications mirrored from macOS (Discord…)  knob -> scroll list
+//   [4] Claude  session status + recent notifications          knob -> scroll list
+//   Overlay     approval request: Deny / Allow / Terminal      knob -> choose, tap -> confirm
+#include "ui.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "esp_heap_caps.h"
+#include "esp_log.h"
+#include "mbedtls/base64.h"
+#include "esp_lvgl_port.h"
+#include "esp_timer.h"
+#include "hw.h"
+#include "proto.h"
+#include "board.h"
+
+static const char *TAG = "ui";
+
+// Montserrat + LVGL symbols, regenerated with Latin-1 + Latin Extended-A so Turkish text renders (ğ ş ı İ ö ü ç).
+LV_FONT_DECLARE(kp_font_14);
+LV_FONT_DECLARE(kp_font_16);
+LV_FONT_DECLARE(kp_font_20);
+LV_FONT_DECLARE(kp_font_28);
+extern const lv_image_dsc_t cat_frames[];
+extern const int cat_frame_count;
+
+// ---------- palette ----------
+#define C_BG      lv_color_hex(0x0B0B0E)
+#define C_SURF    lv_color_hex(0x1A1A20)
+#define C_TRACK   lv_color_hex(0x24242C)
+#define C_TEXT    lv_color_hex(0xF2F1EE)
+#define C_DIM     lv_color_hex(0x8C8A93)
+#define C_CLAUDE  lv_color_hex(0xD97757)
+#define C_AMBER   lv_color_hex(0xF2B35A)
+#define C_BLUE    lv_color_hex(0x6AA8FF)
+#define C_TEAL    lv_color_hex(0x5ED3B5)
+#define C_GREEN   lv_color_hex(0x3FCF7F)
+#define C_RED     lv_color_hex(0xF0545C)
+
+#define PAGE_COUNT 5
+enum { PG_HOME, PG_SYSTEM, PG_KEYS, PG_INBOX, PG_CLAUDE };
+static const char *PAGE_NAMES[PAGE_COUNT] = {"home", "system", "keys", "inbox", "claude"};
+
+// ---------- state ----------
+static lv_obj_t *s_tv;
+static lv_obj_t *s_dots[PAGE_COUNT];
+static lv_obj_t *s_link_dot;
+static int s_page;
+static volatile bool s_ui_ready;   // host messages are ignored until the UI objects exist
+
+// home
+static lv_obj_t *s_vol_arc, *s_vol_lbl, *s_vol_unit, *s_time_lbl, *s_title_lbl, *s_artist_lbl, *s_play_btn_lbl;
+static int s_vol = 50;
+static bool s_muted;
+static int64_t s_vol_local_until;   // ignore host volume echoes briefly after local knob moves
+
+// album art background (home page): host sends ART_DST x ART_DST RGB565, drawn 1:1
+#define ART_DST 360
+#define ART_BYTES (ART_DST * ART_DST * 2)
+static lv_obj_t *s_art_img;
+static uint16_t *s_art_fb[2];          // double buffered: RX task fills the back one
+static int s_art_front;
+static lv_image_dsc_t s_art_dsc[2];   // one descriptor per buffer so LVGL never reuses a stale source
+static char s_art_id[16];
+static size_t s_art_got;
+
+// system
+#define GAUGES 3
+static lv_obj_t *s_g_arc[GAUGES], *s_g_lbl[GAUGES], *s_net_lbl, *s_bright_lbl;
+static lv_obj_t *s_cat;
+static lv_timer_t *s_cat_timer;
+static int s_cat_frame;
+static lv_timer_t *s_bright_timer;
+
+// keys
+#define MAX_KEYS 8
+static lv_obj_t *s_keys_page, *s_keys_title;
+static lv_obj_t *s_key_btn[MAX_KEYS];
+static char s_key_id[MAX_KEYS][24];
+static char s_key_label[MAX_KEYS][24];
+static int s_key_count, s_key_focus;
+static int s_inbox_focus = -1, s_sess_focus = -1;
+
+// claude
+static lv_obj_t *s_claude_status, *s_claude_list, *s_claude_empty;
+
+// inbox
+static lv_obj_t *s_inbox_list, *s_inbox_empty, *s_inbox_status;
+
+// idle / sleep screen: contextual to the page the user was on
+static lv_obj_t *s_idle;
+static bool s_idle_on;
+static uint32_t s_idle_ms = 30000;
+static int s_idle_page;
+static int s_idle_saved_bright;
+static lv_obj_t *s_idle_clock, *s_idle_big, *s_idle_sub, *s_idle_cat;
+static char s_time_str[8] = "--:--", s_date_str[24] = "", s_track[96] = "", s_artist_str[64] = "";
+static int s_cpu, s_unread;
+static char s_claude_status_str[64] = "";
+
+// toast
+static lv_obj_t *s_toast, *s_toast_title, *s_toast_body;
+static lv_timer_t *s_toast_timer;
+
+// approval overlay
+#define ASK_QUEUE 8
+typedef struct {
+    char id[40];
+    char tool[40];
+    char detail[320];
+    char project[64];
+    int timeout_s;
+    int64_t deadline_us;
+} ask_t;
+static ask_t s_asks[ASK_QUEUE];
+static int s_ask_count;
+static lv_obj_t *s_ov, *s_ov_arc, *s_ov_tool, *s_ov_detail, *s_ov_project, *s_ov_btn, *s_ov_btn_lbl, *s_ov_queue;
+static lv_timer_t *s_ov_timer;
+static int s_choice;   // 0 deny, 1 allow, 2 terminal
+static const char *CHOICE_NAME[3] = {"deny", "allow", "terminal"};
+static const char *CHOICE_TEXT[3] = {"DENY", "ALLOW", "TERMINAL"};
+
+// ---------- helpers ----------
+static lv_obj_t *label(lv_obj_t *parent, const lv_font_t *font, lv_color_t color, const char *text)
+{
+    lv_obj_t *l = lv_label_create(parent);
+    lv_obj_set_style_text_font(l, font, 0);
+    lv_obj_set_style_text_color(l, color, 0);
+    lv_label_set_text(l, text);
+    return l;
+}
+
+static lv_obj_t *ring(lv_obj_t *parent, int size, int width, lv_color_t color, int start, int end)
+{
+    lv_obj_t *a = lv_arc_create(parent);
+    lv_obj_set_size(a, size, size);
+    lv_obj_center(a);
+    lv_arc_set_rotation(a, start);
+    lv_arc_set_bg_angles(a, 0, end - start);
+    lv_arc_set_range(a, 0, 100);
+    lv_arc_set_value(a, 0);
+    lv_obj_remove_style(a, NULL, LV_PART_KNOB);
+    lv_obj_remove_flag(a, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_arc_width(a, width, LV_PART_MAIN);
+    lv_obj_set_style_arc_width(a, width, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_color(a, C_TRACK, LV_PART_MAIN);
+    lv_obj_set_style_arc_color(a, color, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_rounded(a, true, LV_PART_MAIN);
+    lv_obj_set_style_arc_rounded(a, true, LV_PART_INDICATOR);
+    return a;
+}
+
+static lv_obj_t *round_btn(lv_obj_t *parent, int size, lv_color_t bg, const char *sym, const lv_font_t *font)
+{
+    lv_obj_t *b = lv_button_create(parent);
+    lv_obj_set_size(b, size, size);
+    lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(b, bg, 0);
+    lv_obj_set_style_bg_color(b, lv_color_lighten(bg, 40), LV_STATE_PRESSED);
+    lv_obj_set_style_shadow_width(b, 0, 0);
+    lv_obj_t *l = label(b, font, C_TEXT, sym);
+    lv_obj_center(l);
+    return b;
+}
+
+static const char *json_str(const cJSON *o, const char *key, const char *def)
+{
+    const cJSON *v = cJSON_GetObjectItemCaseSensitive(o, key);
+    return cJSON_IsString(v) && v->valuestring ? v->valuestring : def;
+}
+
+static int json_int(const cJSON *o, const char *key, int def)
+{
+    const cJSON *v = cJSON_GetObjectItemCaseSensitive(o, key);
+    return cJSON_IsNumber(v) ? (int)v->valuedouble : def;
+}
+
+static bool json_has(const cJSON *o, const char *key)
+{
+    return cJSON_GetObjectItemCaseSensitive(o, key) != NULL;
+}
+
+static void send_btn(const char *page, const char *id)
+{
+    cJSON *o = cJSON_CreateObject();
+    cJSON_AddStringToObject(o, "t", "btn");
+    cJSON_AddStringToObject(o, "page", page);
+    cJSON_AddStringToObject(o, "id", id);
+    proto_send(o);
+}
+
+static void btn_event_cb(lv_event_t *e)
+{
+    const char *id = (const char *)lv_event_get_user_data(e);
+    haptic_play(HAPTIC_CLICK);
+    send_btn(PAGE_NAMES[s_page], id);
+}
+
+// ---------- page: home ----------
+static void home_render_volume(void)
+{
+    lv_arc_set_value(s_vol_arc, s_vol);
+    lv_obj_set_style_arc_color(s_vol_arc, s_muted ? C_DIM : C_AMBER, LV_PART_INDICATOR);
+    if (s_muted) {
+        lv_label_set_text(s_vol_lbl, LV_SYMBOL_MUTE);
+        lv_label_set_text(s_vol_unit, "muted");
+    } else {
+        lv_label_set_text_fmt(s_vol_lbl, "%d", s_vol);
+        lv_label_set_text(s_vol_unit, "volume");
+    }
+}
+
+static void build_home(lv_obj_t *page)
+{
+    // Created first so it stays behind everything else on the page.
+    s_art_img = lv_image_create(page);
+    lv_obj_center(s_art_img);
+    lv_obj_add_flag(s_art_img, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(s_art_img, LV_OBJ_FLAG_CLICKABLE);
+
+    s_vol_arc = ring(page, 336, 14, C_AMBER, 135, 405);
+
+    s_time_lbl = label(page, &kp_font_20, C_DIM, "--:--");
+    lv_obj_align(s_time_lbl, LV_ALIGN_TOP_MID, 0, 48);
+
+    // Center: tap to mute.
+    lv_obj_t *center = lv_button_create(page);
+    lv_obj_set_size(center, 150, 96);
+    lv_obj_align(center, LV_ALIGN_CENTER, 0, -54);
+    lv_obj_set_style_bg_opa(center, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_shadow_width(center, 0, 0);
+    lv_obj_add_event_cb(center, btn_event_cb, LV_EVENT_CLICKED, (void *)"mute");
+    s_vol_lbl = label(center, &lv_font_montserrat_48, C_TEXT, "--");
+    lv_obj_align(s_vol_lbl, LV_ALIGN_CENTER, 0, -10);
+    s_vol_unit = label(center, &kp_font_14, C_DIM, "volume");
+    lv_obj_align(s_vol_unit, LV_ALIGN_CENTER, 0, 26);
+
+    s_title_lbl = label(page, &kp_font_16, C_TEXT, "Nothing playing");
+    lv_label_set_long_mode(s_title_lbl, LV_LABEL_LONG_SCROLL_CIRCULAR);
+    lv_obj_set_width(s_title_lbl, 210);
+    lv_obj_set_style_text_align(s_title_lbl, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_align(s_title_lbl, LV_ALIGN_CENTER, 0, 10);
+    s_artist_lbl = label(page, &kp_font_14, C_DIM, "");
+    lv_label_set_long_mode(s_artist_lbl, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(s_artist_lbl, 190);
+    lv_obj_set_style_text_align(s_artist_lbl, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_align(s_artist_lbl, LV_ALIGN_CENTER, 0, 32);
+
+    // Big media buttons in the bottom gap of the volume arc; touch area extends past the visible circle.
+    static const struct { const char *sym; const char *id; int x; int y; } media[] = {
+        {LV_SYMBOL_PREV, "prev", -80, 88}, {LV_SYMBOL_PLAY, "playpause", 0, 100}, {LV_SYMBOL_NEXT, "next", 80, 88},
+    };
+    for (int i = 0; i < 3; i++) {
+        lv_obj_t *b = round_btn(page, i == 1 ? 76 : 62, i == 1 ? lv_color_hex(0x2C2C34) : C_SURF, media[i].sym,
+                                i == 1 ? &kp_font_28 : &kp_font_20);
+        lv_obj_set_ext_click_area(b, 10);
+        lv_obj_set_style_bg_opa(b, LV_OPA_80, 0);
+        lv_obj_align(b, LV_ALIGN_CENTER, media[i].x, media[i].y);
+        lv_obj_add_event_cb(b, btn_event_cb, LV_EVENT_CLICKED, (void *)media[i].id);
+        if (i == 1) s_play_btn_lbl = lv_obj_get_child(b, 0);
+    }
+    home_render_volume();
+}
+
+// ---------- page: system ----------
+static void bright_hide_cb(lv_timer_t *t)
+{
+    lv_obj_add_flag(s_bright_lbl, LV_OBJ_FLAG_HIDDEN);
+    lv_timer_pause(t);
+}
+
+// Running cat: frame period follows CPU load (idle stroll -> full sprint).
+static void cat_tick_cb(lv_timer_t *t)
+{
+    if (s_page != PG_SYSTEM) return;   // no redraws while the page is off-screen
+    s_cat_frame = (s_cat_frame + 1) % cat_frame_count;
+    lv_image_set_src(s_cat, &cat_frames[s_cat_frame]);
+    if (s_idle_cat) lv_image_set_src(s_idle_cat, &cat_frames[s_cat_frame]);
+}
+
+static void cat_set_cpu(int cpu)
+{
+    if (cpu < 0) cpu = 0;
+    if (cpu > 100) cpu = 100;
+    uint32_t period = 200 - (uint32_t)cpu * 170 / 100;   // 200 ms .. 30 ms per frame
+    lv_timer_set_period(s_cat_timer, period);
+}
+
+static void build_system(lv_obj_t *page)
+{
+    lv_color_t cols[GAUGES] = {C_CLAUDE, C_BLUE, C_TEAL};
+    static const char *names[GAUGES] = {"CPU", "RAM", "DISK"};
+    for (int i = 0; i < GAUGES; i++) {
+        int size = 336 - i * 44;
+        s_g_arc[i] = ring(page, size, 14, cols[i], 135, 405);
+        s_g_lbl[i] = label(page, i == 0 ? &kp_font_28 : &kp_font_16, cols[i], "");
+        lv_label_set_text_fmt(s_g_lbl[i], "%s --", names[i]);
+    }
+    s_cat = lv_image_create(page);
+    lv_image_set_src(s_cat, &cat_frames[0]);
+    lv_obj_set_style_image_recolor(s_cat, C_TEXT, 0);
+    lv_obj_set_style_image_recolor_opa(s_cat, LV_OPA_COVER, 0);
+    lv_obj_align(s_cat, LV_ALIGN_CENTER, 0, -42);
+    s_cat_timer = lv_timer_create(cat_tick_cb, 200, NULL);
+
+    lv_obj_align(s_g_lbl[0], LV_ALIGN_CENTER, 0, 10);
+    lv_obj_align(s_g_lbl[1], LV_ALIGN_CENTER, -46, 42);
+    lv_obj_align(s_g_lbl[2], LV_ALIGN_CENTER, 50, 42);
+
+    s_net_lbl = label(page, &kp_font_14, C_DIM, LV_SYMBOL_DOWNLOAD " --   " LV_SYMBOL_UPLOAD " --");
+    lv_obj_align(s_net_lbl, LV_ALIGN_BOTTOM_MID, 0, -46);
+
+    s_bright_lbl = label(page, &kp_font_16, C_TEXT, "");
+    lv_obj_set_style_bg_color(s_bright_lbl, C_SURF, 0);
+    lv_obj_set_style_bg_opa(s_bright_lbl, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(s_bright_lbl, 14, 0);
+    lv_obj_set_style_pad_hor(s_bright_lbl, 14, 0);
+    lv_obj_set_style_pad_ver(s_bright_lbl, 6, 0);
+    lv_obj_align(s_bright_lbl, LV_ALIGN_TOP_MID, 0, 70);
+    lv_obj_add_flag(s_bright_lbl, LV_OBJ_FLAG_HIDDEN);
+    s_bright_timer = lv_timer_create(bright_hide_cb, 1200, NULL);
+    lv_timer_pause(s_bright_timer);
+}
+
+// ---------- knob focus (no push button: knob moves the highlight, a tap confirms) ----------
+static void focus_mark(lv_obj_t *o, bool on)
+{
+    if (!o) return;
+    lv_obj_set_style_outline_color(o, C_AMBER, 0);
+    lv_obj_set_style_outline_pad(o, 3, 0);
+    lv_obj_set_style_outline_width(o, on ? 3 : 0, 0);
+}
+
+// Moves the highlight inside a list container; returns the newly focused child (or NULL).
+static lv_obj_t *list_focus_move(lv_obj_t *list, int *idx, int steps)
+{
+    int n = (int)lv_obj_get_child_count(list);
+    if (n == 0) return NULL;
+    if (*idx >= 0 && *idx < n) focus_mark(lv_obj_get_child(list, *idx), false);
+    *idx = (*idx < 0) ? 0 : *idx + steps;
+    if (*idx < 0) *idx = 0;
+    if (*idx >= n) *idx = n - 1;
+    lv_obj_t *c = lv_obj_get_child(list, *idx);
+    focus_mark(c, true);
+    lv_obj_scroll_to_view(c, LV_ANIM_ON);
+    return c;
+}
+
+// ---------- page: keys ----------
+static const char *sym_from_name(const char *n)
+{
+    static const struct { const char *name; const char *sym; } map[] = {
+        {"play", LV_SYMBOL_PLAY},       {"pause", LV_SYMBOL_PAUSE},   {"prev", LV_SYMBOL_PREV},
+        {"next", LV_SYMBOL_NEXT},       {"mute", LV_SYMBOL_MUTE},     {"volume", LV_SYMBOL_VOLUME_MAX},
+        {"mic", LV_SYMBOL_AUDIO},       {"image", LV_SYMBOL_IMAGE},   {"lock", LV_SYMBOL_EYE_CLOSE},
+        {"home", LV_SYMBOL_HOME},       {"settings", LV_SYMBOL_SETTINGS}, {"power", LV_SYMBOL_POWER},
+        {"refresh", LV_SYMBOL_REFRESH}, {"wifi", LV_SYMBOL_WIFI},     {"edit", LV_SYMBOL_EDIT},
+        {"copy", LV_SYMBOL_COPY},       {"paste", LV_SYMBOL_PASTE},   {"cut", LV_SYMBOL_CUT},
+        {"file", LV_SYMBOL_FILE},       {"folder", LV_SYMBOL_DIRECTORY}, {"bell", LV_SYMBOL_BELL},
+        {"ok", LV_SYMBOL_OK},           {"close", LV_SYMBOL_CLOSE},   {"keyboard", LV_SYMBOL_KEYBOARD},
+        {"shuffle", LV_SYMBOL_SHUFFLE}, {"loop", LV_SYMBOL_LOOP},     {"eye", LV_SYMBOL_EYE_OPEN},
+        {"up", LV_SYMBOL_UP},           {"down", LV_SYMBOL_DOWN},     {"plus", LV_SYMBOL_PLUS},
+    };
+    for (size_t i = 0; i < sizeof(map) / sizeof(map[0]); i++)
+        if (strcmp(map[i].name, n) == 0) return map[i].sym;
+    return NULL;
+}
+
+static void keys_focus(int i)
+{
+    if (s_key_count == 0) return;
+    focus_mark(s_key_btn[s_key_focus], false);
+    s_key_focus = ((i % s_key_count) + s_key_count) % s_key_count;
+    focus_mark(s_key_btn[s_key_focus], true);
+    lv_label_set_text(s_keys_title, s_key_label[s_key_focus]);
+}
+
+static void key_event_cb(lv_event_t *e)
+{
+    int i = (int)(intptr_t)lv_event_get_user_data(e);
+    haptic_play(HAPTIC_CLICK);
+    keys_focus(i);
+    lv_label_set_text(s_keys_title, s_key_label[i]);
+    send_btn("keys", s_key_id[i]);
+}
+
+static void keys_set(int n, const char *ids[], const char *syms[], const char *labels[])
+{
+    for (int i = 0; i < MAX_KEYS; i++) {
+        if (s_key_btn[i]) {
+            lv_obj_delete(s_key_btn[i]);
+            s_key_btn[i] = NULL;
+        }
+    }
+    if (n > MAX_KEYS) n = MAX_KEYS;
+    const int radius = 112;
+    for (int i = 0; i < n; i++) {
+        snprintf(s_key_id[i], sizeof(s_key_id[i]), "%s", ids[i]);
+        snprintf(s_key_label[i], sizeof(s_key_label[i]), "%s", labels[i]);
+        const char *sym = sym_from_name(syms[i]);
+        lv_obj_t *b = round_btn(s_keys_page, 68, C_SURF, sym ? sym : labels[i],
+                                sym ? &kp_font_28 : &kp_font_14);
+        // Ring layout, first button at 12 o'clock, clockwise.
+        int32_t ang = (int32_t)(i * 3600 / n) - 900;   // tenths of a degree
+        int x = (int)(lv_trigo_cos((int16_t)(ang / 10)) * radius / LV_TRIGO_SIN_MAX);
+        int y = (int)(lv_trigo_sin((int16_t)(ang / 10)) * radius / LV_TRIGO_SIN_MAX);
+        lv_obj_align(b, LV_ALIGN_CENTER, x, y);
+        lv_obj_add_event_cb(b, key_event_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+        s_key_btn[i] = b;
+    }
+    s_key_count = n;
+    s_key_focus = 0;
+    keys_focus(0);
+}
+
+// Tapping the centre runs the shortcut the knob points at.
+static void keys_center_cb(lv_event_t *e)
+{
+    if (s_key_count == 0) return;
+    haptic_play(HAPTIC_CLICK);
+    send_btn("keys", s_key_id[s_key_focus]);
+}
+
+static void build_keys(lv_obj_t *page)
+{
+    s_keys_page = page;
+    s_keys_title = label(page, &kp_font_16, C_TEXT, "Shortcuts");
+    lv_label_set_long_mode(s_keys_title, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(s_keys_title, 120);
+    lv_obj_set_style_text_align(s_keys_title, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_pad_all(s_keys_title, 14, 0);
+    lv_obj_add_flag(s_keys_title, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(s_keys_title, keys_center_cb, LV_EVENT_CLICKED, NULL);
+    lv_obj_center(s_keys_title);
+    const char *ids[] = {"playpause", "mic", "screenshot", "lock", "mission", "dnd"};
+    const char *syms[] = {"play", "mic", "image", "lock", "home", "bell"};
+    const char *labels[] = {"Play / Pause", "Mic mute", "Screenshot", "Lock screen", "Mission Control", "Focus"};
+    keys_set(6, ids, syms, labels);
+}
+
+// ---------- feed list (Inbox + Claude pages) ----------
+static lv_obj_t *feed_create(lv_obj_t *page, lv_obj_t **empty, const char *empty_text)
+{
+    lv_obj_t *list = lv_obj_create(page);
+    lv_obj_set_size(list, 278, 214);
+    lv_obj_align(list, LV_ALIGN_CENTER, 0, 34);
+    lv_obj_set_style_bg_opa(list, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(list, 0, 0);
+    // Room for the knob focus outline (3 px pad + 3 px width) so it is not clipped by the list edges.
+    lv_obj_set_style_pad_all(list, 7, 0);
+    lv_obj_set_style_pad_row(list, 10, 0);
+    lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_scrollbar_mode(list, LV_SCROLLBAR_MODE_OFF);
+    lv_obj_set_scroll_dir(list, LV_DIR_VER);
+    *empty = label(list, &kp_font_14, C_DIM, empty_text);
+    return list;
+}
+
+static void feed_add(lv_obj_t *list, lv_obj_t **empty, const char *title, const char *body, lv_color_t accent)
+{
+    if (*empty) {
+        lv_obj_delete(*empty);
+        *empty = NULL;
+    }
+    if (list == s_inbox_list && s_inbox_focus >= 0) s_inbox_focus++;   // new item is inserted above the focus
+    lv_obj_t *item = lv_obj_create(list);
+    lv_obj_set_size(item, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_style_bg_color(item, C_SURF, 0);
+    lv_obj_set_style_radius(item, 12, 0);
+    lv_obj_set_style_border_width(item, 0, 0);
+    lv_obj_set_style_border_side(item, LV_BORDER_SIDE_LEFT, 0);
+    lv_obj_set_style_border_color(item, accent, 0);
+    lv_obj_set_style_border_width(item, 3, 0);
+    lv_obj_set_style_pad_all(item, 8, 0);
+    lv_obj_set_style_pad_row(item, 2, 0);
+    lv_obj_set_flex_flow(item, LV_FLEX_FLOW_COLUMN);
+    lv_obj_remove_flag(item, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_t *t = label(item, &kp_font_14, accent, title);
+    lv_label_set_long_mode(t, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(t, lv_pct(100));
+    lv_obj_t *b = label(item, &kp_font_14, C_TEXT, body);
+    lv_label_set_long_mode(b, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(b, lv_pct(100));
+    lv_obj_set_style_max_height(b, 54, 0);
+    // Newest on top; keep at most 12.
+    lv_obj_move_to_index(item, 0);
+    while (lv_obj_get_child_count(list) > 12)
+        lv_obj_delete(lv_obj_get_child(list, -1));
+    lv_obj_scroll_to_y(list, 0, LV_ANIM_ON);
+}
+
+static lv_obj_t *page_header(lv_obj_t *page, const char *text, lv_color_t dot_color, lv_obj_t **status_out)
+{
+    lv_obj_t *dot = lv_obj_create(page);
+    lv_obj_set_size(dot, 12, 12);
+    lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(dot, dot_color, 0);
+    lv_obj_set_style_border_width(dot, 0, 0);
+    lv_obj_t *title = label(page, &kp_font_20, C_TEXT, text);
+    lv_obj_align(title, LV_ALIGN_TOP_MID, 8, 46);
+    lv_obj_align_to(dot, title, LV_ALIGN_OUT_LEFT_MID, -8, 0);
+    *status_out = label(page, &kp_font_14, C_DIM, "");
+    lv_obj_align(*status_out, LV_ALIGN_TOP_MID, 0, 76);
+    return title;
+}
+
+// ---------- page: inbox ----------
+static void build_inbox(lv_obj_t *page)
+{
+    page_header(page, "Inbox", C_BLUE, &s_inbox_status);
+    lv_label_set_text(s_inbox_status, "Discord, Slack, Mail…");
+    s_inbox_list = feed_create(page, &s_inbox_empty, "No messages yet");
+}
+
+// ---------- page: claude ----------
+static void build_claude(lv_obj_t *page)
+{
+    page_header(page, "Claude", C_CLAUDE, &s_claude_status);
+    lv_label_set_text(s_claude_status, "waiting for host");
+
+    s_claude_list = feed_create(page, &s_claude_empty, "No open Claude sessions");
+}
+
+// Claude events (approvals, notifications) go to the Inbox feed; the Claude page lists sessions.
+static void claude_add_event(const char *title, const char *body, lv_color_t accent)
+{
+    feed_add(s_inbox_list, &s_inbox_empty, title, body, accent);
+}
+
+#define MAX_SESSIONS 8
+static char s_sess_id[MAX_SESSIONS][16];
+
+static void session_tap_cb(lv_event_t *e)
+{
+    int i = (int)(intptr_t)lv_event_get_user_data(e);
+    haptic_play(HAPTIC_CLICK);
+    send_btn("claude", s_sess_id[i]);
+}
+
+static void sessions_set(const cJSON *items)
+{
+    lv_obj_clean(s_claude_list);
+    s_claude_empty = NULL;
+    int n = 0;
+    const cJSON *it;
+    cJSON_ArrayForEach(it, items)
+    {
+        if (n >= MAX_SESSIONS) break;
+        snprintf(s_sess_id[n], sizeof(s_sess_id[n]), "%s", json_str(it, "id", ""));
+        const char *state = json_str(it, "state", "idle");
+        lv_color_t dotc = strcmp(state, "working") == 0 ? C_CLAUDE : strcmp(state, "waiting") == 0 ? C_AMBER : C_DIM;
+
+        lv_obj_t *row = lv_button_create(s_claude_list);
+        lv_obj_set_size(row, lv_pct(100), 52);
+        lv_obj_set_style_bg_color(row, C_SURF, 0);
+        lv_obj_set_style_bg_color(row, lv_color_lighten(C_SURF, 30), LV_STATE_PRESSED);
+        lv_obj_set_style_radius(row, 14, 0);
+        lv_obj_set_style_shadow_width(row, 0, 0);
+        lv_obj_set_style_pad_hor(row, 12, 0);
+        lv_obj_add_event_cb(row, session_tap_cb, LV_EVENT_CLICKED, (void *)(intptr_t)n);
+
+        lv_obj_t *dot = lv_obj_create(row);
+        lv_obj_remove_style_all(dot);
+        lv_obj_set_size(dot, 10, 10);
+        lv_obj_set_style_radius(dot, 5, 0);
+        lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(dot, dotc, 0);
+        lv_obj_align(dot, LV_ALIGN_LEFT_MID, 0, 0);
+
+        lv_obj_t *name = label(row, &kp_font_16, C_TEXT, json_str(it, "name", "?"));
+        lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
+        lv_obj_set_width(name, 190);
+        lv_obj_align(name, LV_ALIGN_TOP_LEFT, 20, -2);
+        char sub[64];
+        snprintf(sub, sizeof(sub), "%s  ·  %s  ·  %s", json_str(it, "app", ""), state, json_str(it, "age", ""));
+        lv_obj_t *meta = label(row, &kp_font_14, C_DIM, sub);
+        lv_obj_align(meta, LV_ALIGN_BOTTOM_LEFT, 20, 2);
+        lv_obj_t *go = label(row, &kp_font_16, C_DIM, LV_SYMBOL_RIGHT);
+        lv_obj_align(go, LV_ALIGN_RIGHT_MID, 0, 0);
+        n++;
+    }
+    if (n == 0) {
+        s_claude_empty = label(s_claude_list, &kp_font_14, C_DIM, "No open Claude sessions");
+        s_sess_focus = -1;
+    } else if (s_sess_focus >= 0) {
+        if (s_sess_focus >= n) s_sess_focus = n - 1;
+        focus_mark(lv_obj_get_child(s_claude_list, s_sess_focus), true);
+    }
+}
+
+
+// ---------- toast ----------
+static void toast_hide_cb(lv_timer_t *t)
+{
+    lv_obj_add_flag(s_toast, LV_OBJ_FLAG_HIDDEN);
+    lv_timer_pause(t);
+}
+
+static void build_toast(void)
+{
+    s_toast = lv_obj_create(lv_layer_top());
+    lv_obj_set_size(s_toast, 260, LV_SIZE_CONTENT);
+    lv_obj_align(s_toast, LV_ALIGN_TOP_MID, 0, 44);
+    lv_obj_set_style_bg_color(s_toast, C_SURF, 0);
+    lv_obj_set_style_radius(s_toast, 18, 0);
+    lv_obj_set_style_border_color(s_toast, C_CLAUDE, 0);
+    lv_obj_set_style_border_width(s_toast, 2, 0);
+    lv_obj_set_style_pad_all(s_toast, 10, 0);
+    lv_obj_set_style_pad_row(s_toast, 2, 0);
+    lv_obj_set_flex_flow(s_toast, LV_FLEX_FLOW_COLUMN);
+    lv_obj_remove_flag(s_toast, LV_OBJ_FLAG_SCROLLABLE);
+    s_toast_title = label(s_toast, &kp_font_14, C_CLAUDE, "");
+    s_toast_body = label(s_toast, &kp_font_14, C_TEXT, "");
+    lv_label_set_long_mode(s_toast_body, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(s_toast_body, lv_pct(100));
+    lv_obj_set_style_max_height(s_toast_body, 40, 0);
+    lv_obj_add_flag(s_toast, LV_OBJ_FLAG_HIDDEN);
+    s_toast_timer = lv_timer_create(toast_hide_cb, 4500, NULL);
+    lv_timer_pause(s_toast_timer);
+}
+
+static void toast_show(const char *title, const char *body, lv_color_t accent)
+{
+    lv_obj_set_style_border_color(s_toast, accent, 0);
+    lv_obj_set_style_text_color(s_toast_title, accent, 0);
+    lv_label_set_text(s_toast_title, title);
+    lv_label_set_text(s_toast_body, body);
+    lv_obj_remove_flag(s_toast, LV_OBJ_FLAG_HIDDEN);
+    if (s_ov) lv_obj_move_foreground(s_ov);
+    lv_timer_reset(s_toast_timer);
+    lv_timer_resume(s_toast_timer);
+}
+
+// ---------- approval overlay ----------
+static void ov_render_choice(void)
+{
+    static const uint32_t col[3] = {0xF0545C, 0x3FCF7F, 0x4A4A55};
+    lv_obj_set_style_bg_color(s_ov_btn, lv_color_hex(col[s_choice]), 0);
+    lv_label_set_text(s_ov_btn_lbl, CHOICE_TEXT[s_choice]);
+}
+
+static void ov_show_current(void)
+{
+    if (s_ask_count == 0) {
+        lv_obj_add_flag(s_ov, LV_OBJ_FLAG_HIDDEN);
+        lv_timer_pause(s_ov_timer);
+        return;
+    }
+    ask_t *a = &s_asks[0];
+    lv_label_set_text(s_ov_tool, a->tool);
+    lv_label_set_text(s_ov_detail, a->detail);
+    lv_label_set_text(s_ov_project, a->project);
+    if (s_ask_count > 1) {
+        lv_label_set_text_fmt(s_ov_queue, "+%d waiting", s_ask_count - 1);
+        lv_obj_remove_flag(s_ov_queue, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        lv_obj_add_flag(s_ov_queue, LV_OBJ_FLAG_HIDDEN);
+    }
+    s_choice = 0;   // safe default: an accidental tap denies
+    ov_render_choice();
+    lv_arc_set_value(s_ov_arc, 100);
+    lv_obj_remove_flag(s_ov, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_foreground(s_ov);
+    lv_timer_resume(s_ov_timer);
+}
+
+static void ask_remove(int idx)
+{
+    if (idx < 0 || idx >= s_ask_count) return;
+    memmove(&s_asks[idx], &s_asks[idx + 1], (s_ask_count - idx - 1) * sizeof(ask_t));
+    s_ask_count--;
+}
+
+static int ask_find(const char *id)
+{
+    for (int i = 0; i < s_ask_count; i++)
+        if (strcmp(s_asks[i].id, id) == 0) return i;
+    return -1;
+}
+
+static void ov_answer(void)
+{
+    if (s_ask_count == 0) return;
+    cJSON *o = cJSON_CreateObject();
+    cJSON_AddStringToObject(o, "t", "answer");
+    cJSON_AddStringToObject(o, "id", s_asks[0].id);
+    cJSON_AddStringToObject(o, "decision", CHOICE_NAME[s_choice]);
+    proto_send(o);
+    haptic_play(HAPTIC_CLICK);
+    claude_add_event(s_choice == 1 ? "Allowed" : s_choice == 0 ? "Denied" : "Sent to terminal",
+                     s_asks[0].tool, s_choice == 1 ? C_GREEN : s_choice == 0 ? C_RED : C_DIM);
+    ask_remove(0);
+    ov_show_current();
+}
+
+static void ov_btn_cb(lv_event_t *e) { ov_answer(); }
+
+static void ov_tick_cb(lv_timer_t *t)
+{
+    if (s_ask_count == 0) return;
+    ask_t *a = &s_asks[0];
+    int64_t left = a->deadline_us - esp_timer_get_time();
+    if (left <= 0) {
+        // Host falls back to the terminal prompt on its own timeout; just drop it here.
+        claude_add_event("Timed out", a->tool, C_DIM);
+        ask_remove(0);
+        ov_show_current();
+        return;
+    }
+    lv_arc_set_value(s_ov_arc, (int)(left * 100 / ((int64_t)a->timeout_s * 1000000)));
+}
+
+static void build_overlay(void)
+{
+    s_ov = lv_obj_create(lv_layer_top());
+    lv_obj_set_size(s_ov, 360, 360);
+    lv_obj_center(s_ov);
+    lv_obj_set_style_radius(s_ov, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(s_ov, C_BG, 0);
+    lv_obj_set_style_bg_opa(s_ov, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(s_ov, 0, 0);
+    lv_obj_set_style_pad_all(s_ov, 0, 0);
+    lv_obj_remove_flag(s_ov, LV_OBJ_FLAG_SCROLLABLE);
+
+    s_ov_arc = ring(s_ov, 344, 6, C_CLAUDE, 270, 630);
+
+    lv_obj_t *hdr = label(s_ov, &kp_font_14, C_CLAUDE, "Claude wants to use");
+    lv_obj_align(hdr, LV_ALIGN_TOP_MID, 0, 46);
+    s_ov_tool = label(s_ov, &kp_font_28, C_TEXT, "");
+    lv_obj_align(s_ov_tool, LV_ALIGN_TOP_MID, 0, 68);
+
+    s_ov_detail = label(s_ov, &kp_font_16, C_TEXT, "");
+    lv_label_set_long_mode(s_ov_detail, LV_LABEL_LONG_DOT);
+    lv_obj_set_size(s_ov_detail, 270, 84);
+    lv_obj_set_style_text_align(s_ov_detail, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_opa(s_ov_detail, LV_OPA_80, 0);
+    lv_obj_align(s_ov_detail, LV_ALIGN_TOP_MID, 0, 110);
+
+    s_ov_project = label(s_ov, &kp_font_14, C_DIM, "");
+    lv_obj_align(s_ov_project, LV_ALIGN_TOP_MID, 0, 198);
+
+    s_ov_btn = lv_button_create(s_ov);
+    lv_obj_set_size(s_ov_btn, 168, 58);
+    lv_obj_set_style_radius(s_ov_btn, 29, 0);
+    lv_obj_set_style_shadow_width(s_ov_btn, 0, 0);
+    lv_obj_align(s_ov_btn, LV_ALIGN_BOTTOM_MID, 0, -78);
+    lv_obj_add_event_cb(s_ov_btn, ov_btn_cb, LV_EVENT_CLICKED, NULL);
+    s_ov_btn_lbl = label(s_ov_btn, &kp_font_20, C_TEXT, "");
+    lv_obj_center(s_ov_btn_lbl);
+
+    lv_obj_t *hint = label(s_ov, &kp_font_14, C_DIM, LV_SYMBOL_LEFT "  turn to choose, tap  " LV_SYMBOL_RIGHT);
+    lv_obj_align(hint, LV_ALIGN_BOTTOM_MID, 0, -52);
+
+    s_ov_queue = label(s_ov, &kp_font_14, C_AMBER, "");
+    lv_obj_align(s_ov_queue, LV_ALIGN_BOTTOM_MID, 0, -30);
+
+    lv_obj_add_flag(s_ov, LV_OBJ_FLAG_HIDDEN);
+    s_ov_timer = lv_timer_create(ov_tick_cb, 200, NULL);
+    lv_timer_pause(s_ov_timer);
+}
+
+// ---------- idle screen ----------
+static lv_obj_t *idle_label(const lv_font_t *f, lv_color_t c, lv_align_t al, int y)
+{
+    lv_obj_t *l = label(s_idle, f, c, "");
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_align(l, al, 0, y);
+    return l;
+}
+
+static void idle_refresh(void)
+{
+    if (!s_idle_on) return;
+    lv_label_set_text(s_idle_clock, s_time_str);
+    switch (s_idle_page) {
+    case PG_HOME:
+        lv_label_set_text(s_idle_big, *s_track ? s_track : "");
+        lv_label_set_text(s_idle_sub, s_artist_str);
+        break;
+    case PG_SYSTEM:
+        lv_label_set_text_fmt(s_idle_big, "CPU %d%%", s_cpu);
+        break;
+    case PG_INBOX:
+        if (s_unread) lv_label_set_text_fmt(s_idle_big, "%d new", s_unread);
+        else lv_label_set_text(s_idle_big, "No new messages");
+        break;
+    case PG_CLAUDE:
+        lv_label_set_text(s_idle_big, *s_claude_status_str ? s_claude_status_str : "Claude");
+        break;
+    default:
+        lv_label_set_text(s_idle_big, s_date_str);
+        break;
+    }
+}
+
+static void idle_tap_cb(lv_event_t *e);
+
+static void idle_show(void)
+{
+    if (s_idle_on || s_ask_count) return;
+    s_idle_on = true;
+    s_idle_page = s_page;
+    lv_obj_clean(s_idle);
+    s_idle_cat = NULL;
+    lv_obj_set_style_bg_color(s_idle, C_BG, 0);
+
+    if (s_idle_page == PG_HOME && !lv_obj_has_flag(s_art_img, LV_OBJ_FLAG_HIDDEN)) {
+        // Album art fills the round screen; text sits in the lower half.
+        lv_obj_t *img = lv_image_create(s_idle);
+        lv_image_set_src(img, lv_image_get_src(s_art_img));
+        lv_obj_center(img);
+        lv_obj_remove_flag(img, LV_OBJ_FLAG_CLICKABLE);
+    }
+
+    bool home = s_idle_page == PG_HOME;
+    s_idle_clock = idle_label(&lv_font_montserrat_48, C_TEXT, LV_ALIGN_CENTER, home ? 40 : -40);
+    s_idle_big = idle_label(&kp_font_20, s_idle_page == PG_CLAUDE ? C_CLAUDE : C_TEXT, LV_ALIGN_CENTER, home ? 92 : 20);
+    lv_label_set_long_mode(s_idle_big, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(s_idle_big, 260);
+    s_idle_sub = idle_label(&kp_font_16, C_DIM, LV_ALIGN_CENTER, home ? 118 : 50);
+    lv_label_set_long_mode(s_idle_sub, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(s_idle_sub, 220);
+
+    if (s_idle_page == PG_SYSTEM) {
+        // Big running cat above the clock.
+        s_idle_cat = lv_image_create(s_idle);
+        lv_image_set_src(s_idle_cat, &cat_frames[s_cat_frame]);
+        lv_image_set_scale(s_idle_cat, 384);   // 1.5x
+        lv_image_set_antialias(s_idle_cat, false);
+        lv_obj_set_style_image_recolor(s_idle_cat, C_TEXT, 0);
+        lv_obj_set_style_image_recolor_opa(s_idle_cat, LV_OPA_COVER, 0);
+        lv_obj_align(s_idle_cat, LV_ALIGN_CENTER, 0, -110 + 30);
+        lv_obj_align(s_idle_clock, LV_ALIGN_CENTER, 0, 40);
+        lv_obj_align(s_idle_big, LV_ALIGN_CENTER, 0, 92);
+        lv_obj_set_style_text_color(s_idle_big, C_CLAUDE, 0);
+        lv_obj_set_style_text_font(s_idle_clock, &kp_font_28, 0);
+    } else if (s_idle_page == PG_INBOX) {
+        lv_obj_set_style_text_color(s_idle_big, s_unread ? C_BLUE : C_DIM, 0);
+        lv_label_set_text(s_idle_sub, s_date_str);
+    } else if (s_idle_page == PG_CLAUDE) {
+        lv_label_set_text(s_idle_sub, s_date_str);
+    }
+
+    lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_foreground(s_idle);
+    if (s_toast) lv_obj_move_foreground(s_toast);
+    idle_refresh();
+    s_idle_saved_bright = display_get_brightness();
+    display_set_brightness(s_idle_saved_bright > 30 ? s_idle_saved_bright / 3 : 10);
+}
+
+static void idle_wake(void)
+{
+    lv_display_trigger_activity(NULL);
+    if (!s_idle_on) return;
+    s_idle_on = false;
+    lv_obj_add_flag(s_idle, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_clean(s_idle);
+    s_idle_cat = NULL;
+    display_set_brightness(s_idle_saved_bright);
+}
+
+static void idle_tap_cb(lv_event_t *e) { idle_wake(); }
+
+static void idle_timer_cb(lv_timer_t *t)
+{
+    if (s_idle_on) {
+        idle_refresh();
+        return;
+    }
+    if (s_idle_ms && lv_display_get_inactive_time(NULL) > s_idle_ms) idle_show();
+}
+
+static void build_idle(void)
+{
+    // Created first on the top layer so the toast and the approval overlay stay above it.
+    s_idle = lv_obj_create(lv_layer_top());
+    lv_obj_set_size(s_idle, 360, 360);
+    lv_obj_center(s_idle);
+    lv_obj_set_style_radius(s_idle, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_opa(s_idle, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(s_idle, 0, 0);
+    lv_obj_set_style_pad_all(s_idle, 0, 0);
+    lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_flag(s_idle, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_event_cb(s_idle, idle_tap_cb, LV_EVENT_PRESSED, NULL);   // the waking tap does nothing else
+    lv_timer_create(idle_timer_cb, 1000, NULL);
+}
+
+// ---------- chrome ----------
+static void render_dots(void)
+{
+    for (int i = 0; i < PAGE_COUNT; i++) {
+        lv_obj_set_width(s_dots[i], i == s_page ? 18 : 6);
+        lv_obj_set_style_bg_color(s_dots[i], i == s_page ? C_TEXT : C_DIM, 0);
+    }
+}
+
+static void link_timer_cb(lv_timer_t *t)
+{
+    static bool was_alive;
+    bool alive = proto_host_alive();
+    lv_obj_set_style_bg_color(s_link_dot, alive ? C_GREEN : C_RED, 0);
+    if (!alive && was_alive) {
+        lv_label_set_text(s_claude_status, "host disconnected");
+    }
+    was_alive = alive;
+}
+
+static void build_chrome(void)
+{
+    lv_obj_t *bar = lv_obj_create(lv_layer_top());
+    lv_obj_remove_style_all(bar);
+    lv_obj_set_size(bar, 80, 10);
+    lv_obj_align(bar, LV_ALIGN_BOTTOM_MID, 0, -16);
+    lv_obj_set_flex_flow(bar, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(bar, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(bar, 5, 0);
+    lv_obj_remove_flag(bar, LV_OBJ_FLAG_CLICKABLE);
+    for (int i = 0; i < PAGE_COUNT; i++) {
+        s_dots[i] = lv_obj_create(bar);
+        lv_obj_remove_style_all(s_dots[i]);
+        lv_obj_set_size(s_dots[i], 6, 6);
+        lv_obj_set_style_radius(s_dots[i], 3, 0);
+        lv_obj_set_style_bg_opa(s_dots[i], LV_OPA_COVER, 0);
+    }
+    s_link_dot = lv_obj_create(lv_layer_top());
+    lv_obj_remove_style_all(s_link_dot);
+    lv_obj_set_size(s_link_dot, 6, 6);
+    lv_obj_set_style_radius(s_link_dot, 3, 0);
+    lv_obj_set_style_bg_opa(s_link_dot, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(s_link_dot, C_RED, 0);
+    lv_obj_align(s_link_dot, LV_ALIGN_TOP_MID, 0, 22);
+    lv_timer_create(link_timer_cb, 1000, NULL);
+    render_dots();
+}
+
+static void tile_changed_cb(lv_event_t *e)
+{
+    lv_obj_t *tile = lv_tileview_get_tile_active(s_tv);
+    for (int i = 0; i < PAGE_COUNT; i++) {
+        if (lv_obj_get_child(s_tv, i) == tile) {
+            if (i != s_page) {
+                s_page = i;
+                render_dots();
+                if (i == PG_INBOX) s_unread = 0;
+                haptic_play(HAPTIC_TICK);
+                proto_sendf("page", "\"name\":\"%s\"", PAGE_NAMES[i]);
+            }
+            break;
+        }
+    }
+}
+
+void ui_init(lv_display_t *disp)
+{
+    lvgl_port_lock(0);
+    lv_obj_t *scr = lv_screen_active();
+    lv_obj_set_style_bg_color(scr, C_BG, 0);
+    lv_obj_set_style_text_color(scr, C_TEXT, 0);
+
+    s_tv = lv_tileview_create(scr);
+    lv_obj_set_size(s_tv, LCD_H_RES, LCD_V_RES);
+    lv_obj_set_style_bg_color(s_tv, C_BG, 0);
+    lv_obj_set_scrollbar_mode(s_tv, LV_SCROLLBAR_MODE_OFF);
+    lv_obj_t *pages[PAGE_COUNT];
+    for (int i = 0; i < PAGE_COUNT; i++) {
+        lv_dir_t dir = (i == 0 ? LV_DIR_RIGHT : i == PAGE_COUNT - 1 ? LV_DIR_LEFT : LV_DIR_HOR);
+        pages[i] = lv_tileview_add_tile(s_tv, i, 0, dir);
+        lv_obj_remove_flag(pages[i], LV_OBJ_FLAG_SCROLLABLE);
+    }
+    lv_obj_add_event_cb(s_tv, tile_changed_cb, LV_EVENT_VALUE_CHANGED, NULL);
+
+    build_home(pages[0]);
+    build_system(pages[1]);
+    build_keys(pages[2]);
+    build_inbox(pages[PG_INBOX]);
+    build_claude(pages[PG_CLAUDE]);
+    build_idle();
+    build_chrome();
+    build_toast();
+    build_overlay();
+    s_ui_ready = true;
+    lvgl_port_unlock();
+    (void)disp;
+}
+
+// ---------- input: knob ----------
+void ui_on_knob(int steps)
+{
+    if (!s_ui_ready) return;
+    lvgl_port_lock(0);
+    if (s_idle_on) {   // first turn only wakes the screen
+        idle_wake();
+        lvgl_port_unlock();
+        return;
+    }
+    lv_display_trigger_activity(NULL);
+    if (s_ov && !lv_obj_has_flag(s_ov, LV_OBJ_FLAG_HIDDEN)) {
+        s_choice = ((s_choice + steps) % 3 + 3) % 3;
+        ov_render_choice();
+        haptic_play(HAPTIC_TICK);
+        lvgl_port_unlock();
+        return;
+    }
+    switch (s_page) {
+    case 0: {   // volume: optimistic local update, host applies and echoes the real value
+        s_muted = false;
+        s_vol += steps * 2;
+        if (s_vol < 0) s_vol = 0;
+        if (s_vol > 100) s_vol = 100;
+        s_vol_local_until = esp_timer_get_time() + 400000;
+        home_render_volume();
+        proto_sendf("enc", "\"page\":\"home\",\"d\":%d,\"vol\":%d", steps, s_vol);
+        break;
+    }
+    case 1: {
+        display_set_brightness(display_get_brightness() + steps * 5);
+        lv_label_set_text_fmt(s_bright_lbl, LV_SYMBOL_EYE_OPEN "  %d%%", display_get_brightness());
+        lv_obj_remove_flag(s_bright_lbl, LV_OBJ_FLAG_HIDDEN);
+        lv_timer_reset(s_bright_timer);
+        lv_timer_resume(s_bright_timer);
+        break;
+    }
+    case PG_KEYS:
+        keys_focus(s_key_focus + steps);
+        break;
+    case PG_INBOX:
+        if (!s_inbox_empty) list_focus_move(s_inbox_list, &s_inbox_focus, steps);
+        break;
+    case PG_CLAUDE:
+        if (!s_claude_empty) list_focus_move(s_claude_list, &s_sess_focus, steps);
+        break;
+    }
+    if (s_page != 1 || (display_get_brightness() > 0 && display_get_brightness() < 100)) haptic_play(HAPTIC_TICK);
+    lvgl_port_unlock();
+}
+
+// ---------- input: host messages ----------
+static void on_state(const cJSON *m)
+{
+    if (json_has(m, "vol") && esp_timer_get_time() > s_vol_local_until) s_vol = json_int(m, "vol", s_vol);
+    if (json_has(m, "muted")) s_muted = cJSON_IsTrue(cJSON_GetObjectItem(m, "muted"));
+    home_render_volume();
+    if (json_has(m, "time")) {
+        snprintf(s_time_str, sizeof(s_time_str), "%s", json_str(m, "time", "--:--"));
+        lv_label_set_text(s_time_lbl, s_time_str);
+    }
+    if (json_has(m, "date")) snprintf(s_date_str, sizeof(s_date_str), "%s", json_str(m, "date", ""));
+    if (json_has(m, "title")) snprintf(s_track, sizeof(s_track), "%s", json_str(m, "title", ""));
+    if (json_has(m, "artist")) snprintf(s_artist_str, sizeof(s_artist_str), "%s", json_str(m, "artist", ""));
+    if (json_has(m, "title")) {
+        const char *t = json_str(m, "title", "");
+        lv_label_set_text(s_title_lbl, *t ? t : "Nothing playing");
+    }
+    if (json_has(m, "artist")) lv_label_set_text(s_artist_lbl, json_str(m, "artist", ""));
+    if (json_has(m, "playing"))
+        lv_label_set_text(s_play_btn_lbl, cJSON_IsTrue(cJSON_GetObjectItem(m, "playing")) ? LV_SYMBOL_PAUSE : LV_SYMBOL_PLAY);
+}
+
+static void on_stats(const cJSON *m)
+{
+    const cJSON *g = cJSON_GetObjectItem(m, "gauges");
+    int i = 0;
+    const cJSON *it;
+    cJSON_ArrayForEach(it, g)
+    {
+        if (i >= GAUGES) break;
+        int v = json_int(it, "v", 0);
+        lv_arc_set_value(s_g_arc[i], v);
+        lv_label_set_text_fmt(s_g_lbl[i], "%s %d%%", json_str(it, "l", "?"), v);
+        if (i == 0) {
+            cat_set_cpu(v);
+            s_cpu = v;
+        }
+        i++;
+    }
+    if (json_has(m, "net")) lv_label_set_text(s_net_lbl, json_str(m, "net", ""));
+}
+
+static void on_keys(const cJSON *m)
+{
+    const cJSON *items = cJSON_GetObjectItem(m, "items");
+    const char *ids[MAX_KEYS], *syms[MAX_KEYS], *labels[MAX_KEYS];
+    int n = 0;
+    const cJSON *it;
+    cJSON_ArrayForEach(it, items)
+    {
+        if (n >= MAX_KEYS) break;
+        ids[n] = json_str(it, "id", "?");
+        syms[n] = json_str(it, "icon", "");
+        labels[n] = json_str(it, "label", ids[n]);
+        n++;
+    }
+    if (n) keys_set(n, ids, syms, labels);
+}
+
+static void on_ask(const cJSON *m)
+{
+    const char *id = json_str(m, "id", NULL);
+    if (!id || ask_find(id) >= 0) return;
+    if (s_ask_count >= ASK_QUEUE) return;   // host times out and falls back to terminal
+    ask_t *a = &s_asks[s_ask_count++];
+    memset(a, 0, sizeof(*a));
+    snprintf(a->id, sizeof(a->id), "%s", id);
+    snprintf(a->tool, sizeof(a->tool), "%s", json_str(m, "tool", "Tool"));
+    snprintf(a->detail, sizeof(a->detail), "%s", json_str(m, "detail", ""));
+    snprintf(a->project, sizeof(a->project), "%s", json_str(m, "project", ""));
+    a->timeout_s = json_int(m, "timeout", 60);
+    if (a->timeout_s < 5) a->timeout_s = 5;
+    a->deadline_us = esp_timer_get_time() + (int64_t)a->timeout_s * 1000000;
+    idle_wake();
+    haptic_play(HAPTIC_ALERT);
+    display_set_brightness(display_get_brightness() < 40 ? 60 : display_get_brightness());
+    if (s_ask_count == 1) ov_show_current();
+    else {
+        lv_label_set_text_fmt(s_ov_queue, "+%d waiting", s_ask_count - 1);
+        lv_obj_remove_flag(s_ov_queue, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+static void on_dismiss(const cJSON *m)
+{
+    int idx = ask_find(json_str(m, "id", ""));
+    if (idx < 0) return;
+    const char *why = json_str(m, "reason", "Answered elsewhere");
+    claude_add_event(why, s_asks[idx].tool, C_DIM);
+    ask_remove(idx);
+    if (idx == 0) ov_show_current();
+    else if (s_ask_count > 1) lv_label_set_text_fmt(s_ov_queue, "+%d waiting", s_ask_count - 1);
+    else lv_obj_add_flag(s_ov_queue, LV_OBJ_FLAG_HIDDEN);
+}
+
+static void on_notify(const cJSON *m)
+{
+    const char *title = json_str(m, "title", "Claude");
+    const char *body = json_str(m, "body", "");
+    const char *kind = json_str(m, "kind", "info");
+    lv_color_t c = strcmp(kind, "done") == 0 ? C_GREEN : strcmp(kind, "attention") == 0 ? C_AMBER : C_CLAUDE;
+    claude_add_event(title, body, c);
+    if (!json_has(m, "silent")) {
+        toast_show(title, body, c);
+        haptic_play(HAPTIC_NOTIFY);
+    }
+}
+
+// ---------- album art (RX task fills the buffer without the LVGL lock; swap happens under the lock) ----------
+static void art_begin(const cJSON *m)
+{
+    if (!s_art_fb[0]) {
+        for (int i = 0; i < 2; i++) s_art_fb[i] = heap_caps_malloc(ART_BYTES, MALLOC_CAP_SPIRAM);
+        if (!s_art_fb[0] || !s_art_fb[1]) {
+            ESP_LOGE(TAG, "album art: out of PSRAM");
+            return;
+        }
+    }
+    if (json_int(m, "w", 0) != ART_DST || json_int(m, "h", 0) != ART_DST) {
+        s_art_id[0] = 0;
+        return;
+    }
+    snprintf(s_art_id, sizeof(s_art_id), "%s", json_str(m, "id", ""));
+    s_art_got = 0;
+}
+
+static void art_chunk(const cJSON *m)
+{
+    if (!s_art_fb[0] || !s_art_id[0] || strcmp(s_art_id, json_str(m, "id", "")) != 0) return;
+    int off = json_int(m, "o", -1);
+    const char *d = json_str(m, "d", NULL);
+    if (off < 0 || (size_t)off >= ART_BYTES || !d) return;
+    uint8_t *back = (uint8_t *)s_art_fb[s_art_front ^ 1];
+    size_t n = 0;
+    if (mbedtls_base64_decode(back + off, ART_BYTES - (size_t)off, &n, (const unsigned char *)d, strlen(d)) == 0)
+        s_art_got += n;
+}
+
+static void art_end(const cJSON *m)
+{
+    if (!s_art_fb[0] || !s_art_id[0] || strcmp(s_art_id, json_str(m, "id", "")) != 0) return;
+    if (s_art_got != ART_BYTES) {
+        ESP_LOGW(TAG, "album art incomplete (%u bytes)", (unsigned)s_art_got);
+        return;
+    }
+    lvgl_port_lock(0);
+    s_art_front ^= 1;
+    s_art_dsc[s_art_front] = (lv_image_dsc_t){
+        .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565, .w = ART_DST, .h = ART_DST,
+                    .stride = ART_DST * 2 },
+        .data_size = ART_BYTES,
+        .data = (const uint8_t *)s_art_fb[s_art_front],
+    };
+    lv_image_set_src(s_art_img, &s_art_dsc[s_art_front]);
+    lv_obj_remove_flag(s_art_img, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_invalidate(s_art_img);
+    lvgl_port_unlock();
+}
+
+// Debug: render the active screen + top layer into RGB565 and stream it to the host ("knobpilot snap").
+static void snap_send(void)
+{
+    lvgl_port_lock(0);
+    lv_draw_buf_t *buf = lv_snapshot_take(lv_screen_active(), LV_COLOR_FORMAT_RGB565);
+    lv_draw_buf_t *top = lv_snapshot_take(lv_layer_top(), LV_COLOR_FORMAT_ARGB8888);
+    if (buf && top) {
+        // Composite the top layer (toasts, overlay, dots) over the screen.
+        uint16_t *dst = (uint16_t *)buf->data;
+        for (uint32_t y = 0; y < buf->header.h; y++) {
+            const uint8_t *src = top->data + y * top->header.stride;
+            uint16_t *row = (uint16_t *)((uint8_t *)dst + y * buf->header.stride);
+            for (uint32_t x = 0; x < buf->header.w; x++) {
+                uint8_t b = src[x * 4], g = src[x * 4 + 1], r = src[x * 4 + 2], a = src[x * 4 + 3];
+                if (!a) continue;
+                uint16_t p = row[x];
+                uint8_t pr = (p >> 8) & 0xF8, pg = (p >> 3) & 0xFC, pb = (p << 3) & 0xF8;
+                r = (r * a + pr * (255 - a)) / 255;
+                g = (g * a + pg * (255 - a)) / 255;
+                b = (b * a + pb * (255 - a)) / 255;
+                row[x] = ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3);
+            }
+        }
+    }
+    if (top) lv_draw_buf_destroy(top);
+    lvgl_port_unlock();
+    if (!buf) {
+        proto_sendf("snap_end", "\"ok\":false");
+        return;
+    }
+    uint32_t w = buf->header.w, h = buf->header.h, stride = buf->header.stride;
+    proto_sendf("snap_begin", "\"w\":%u,\"h\":%u", (unsigned)w, (unsigned)h);
+    static unsigned char b64[3300];
+    const size_t chunk = 2400;
+    size_t total = (size_t)w * 2 * h;
+    uint8_t *packed = (stride == w * 2) ? buf->data : NULL;
+    for (size_t off = 0; off < total; off += chunk) {
+        size_t n = total - off < chunk ? total - off : chunk;
+        static uint8_t tmp[2400];
+        const uint8_t *src;
+        if (packed) {
+            src = packed + off;
+        } else {
+            for (size_t i = 0; i < n; i++) {
+                size_t lin = off + i;
+                tmp[i] = buf->data[(lin / (w * 2)) * stride + lin % (w * 2)];
+            }
+            src = tmp;
+        }
+        size_t olen = 0;
+        mbedtls_base64_encode(b64, sizeof(b64), &olen, src, n);
+        b64[olen] = 0;
+        cJSON *o = cJSON_CreateObject();
+        cJSON_AddStringToObject(o, "t", "snap");
+        cJSON_AddNumberToObject(o, "o", (double)off);
+        cJSON_AddStringToObject(o, "d", (const char *)b64);
+        proto_send(o);
+    }
+    lv_draw_buf_destroy(buf);
+    proto_sendf("snap_end", "\"ok\":true");
+}
+
+// App notification mirrored from macOS Notification Center.
+static void on_app_msg(const cJSON *m)
+{
+    const char *app = json_str(m, "app", "App");
+    const char *title = json_str(m, "title", "");
+    const char *body = json_str(m, "body", "");
+    const char *col = json_str(m, "color", "6AA8FF");
+    lv_color_t c = lv_color_hex((uint32_t)strtoul(col, NULL, 16));
+    char head[96];
+    snprintf(head, sizeof(head), "%s%s%s", app, *title ? " · " : "", title);
+    feed_add(s_inbox_list, &s_inbox_empty, head, body, c);
+    if (s_page != PG_INBOX || s_idle_on) s_unread++;
+    if (!json_has(m, "silent")) {
+        toast_show(head, body, c);
+        haptic_play(HAPTIC_NOTIFY);
+    }
+}
+
+void ui_on_host_msg(const cJSON *m)
+{
+    const char *t = json_str(m, "t", "");
+    if (strcmp(t, "hello") == 0) {
+        proto_sendf("hello", "\"fw\":\"%s\",\"bat_mv\":%d,\"page\":\"%s\"", KNOBPILOT_FW_VERSION, battery_mv(),
+                    PAGE_NAMES[s_page]);
+        return;
+    }
+    if (strcmp(t, "ping") == 0) {
+        proto_sendf("pong", "\"bat_mv\":%d", battery_mv());
+        return;
+    }
+    if (!s_ui_ready) return;
+    if (strcmp(t, "art") == 0) { art_chunk(m); return; }
+    if (strcmp(t, "art_begin") == 0) { art_begin(m); return; }
+    if (strcmp(t, "art_end") == 0) { art_end(m); return; }
+    if (strcmp(t, "snap") == 0) { snap_send(); return; }
+    if (strcmp(t, "knob") == 0) { ui_on_knob(json_int(m, "d", 1)); return; }   // debug: simulate rotation
+    if (strcmp(t, "goto") == 0) {                                                // debug: switch page
+        const char *name = json_str(m, "page", "");
+        for (int i = 0; i < PAGE_COUNT; i++) {
+            if (strcmp(name, PAGE_NAMES[i]) == 0) {
+                lvgl_port_lock(0);
+                lv_tileview_set_tile_by_index(s_tv, i, 0, LV_ANIM_OFF);
+                s_page = i;
+                render_dots();
+                lvgl_port_unlock();
+            }
+        }
+        return;
+    }
+    if (strcmp(t, "haptic") == 0) {
+        haptic_effect((uint8_t)json_int(m, "e", 1));
+        return;
+    }
+    lvgl_port_lock(0);
+    if (strcmp(t, "state") == 0) on_state(m);
+    else if (strcmp(t, "stats") == 0) on_stats(m);
+    else if (strcmp(t, "keys") == 0) on_keys(m);
+    else if (strcmp(t, "ask") == 0) on_ask(m);
+    else if (strcmp(t, "dismiss") == 0) on_dismiss(m);
+    else if (strcmp(t, "notify") == 0) on_notify(m);
+    else if (strcmp(t, "msg") == 0) on_app_msg(m);
+    else if (strcmp(t, "sessions") == 0) sessions_set(cJSON_GetObjectItem(m, "items"));
+    else if (strcmp(t, "art_clear") == 0) lv_obj_add_flag(s_art_img, LV_OBJ_FLAG_HIDDEN);
+    else if (strcmp(t, "inbox") == 0) lv_label_set_text(s_inbox_status, json_str(m, "status", ""));
+    else if (strcmp(t, "claude") == 0) {
+        snprintf(s_claude_status_str, sizeof(s_claude_status_str), "%s", json_str(m, "status", ""));
+        lv_label_set_text(s_claude_status, s_claude_status_str);
+    }
+    else if (strcmp(t, "idle") == 0) s_idle_ms = (uint32_t)json_int(m, "s", 30) * 1000;
+    else if (strcmp(t, "brightness") == 0) display_set_brightness(json_int(m, "v", 80));
+    else ESP_LOGD(TAG, "unknown msg %s", t);
+    lvgl_port_unlock();
+}

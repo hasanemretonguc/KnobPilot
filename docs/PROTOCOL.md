@@ -1,0 +1,44 @@
+# KnobPilot wire protocol
+
+Transport: ESP32-S3 USB-Serial-JTAG (`303A:1001`, macOS `/dev/cu.usbmodem*`). One JSON object per line (`\n`).
+Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmware `ESP_LOG` output is wrapped as `{"t":"log","m":"..."}`.
+
+## Host → knob
+
+| t | fields | effect |
+|---|---|---|
+| `hello` | | knob replies `hello` |
+| `ping` | | knob replies `pong` with `bat_mv` |
+| `state` | `vol` 0-100, `muted`, `time` "HH:MM", `title`, `artist`, `playing` | Home page |
+| `stats` | `gauges`: `[{"l":"CPU","v":23}, …]` (3), `net` string | System page |
+| `keys` | `items`: `[{"id","icon","label"}]` (max 8) | Keys page ring. Icons: see `sym_from_name()` in `firmware/main/ui.c` |
+| `ask` | `id`, `tool`, `detail`, `project`, `timeout` s | Approval overlay, queued |
+| `dismiss` | `id`, `reason` | Remove a queued approval |
+| `notify` | `title`, `body`, `kind` info/attention/done, `silent`? | Claude page feed + toast |
+| `claude` | `status` | Claude page status line |
+| `msg` | `app`, `title`, `body`, `color` hex, `silent`? | Inbox page feed + toast |
+| `inbox` | `status` | Inbox page status line |
+| `brightness` | `v` 0-100 | Backlight |
+| `haptic` | `e` 1-123 | DRV2605 library effect |
+
+## Knob → host
+
+| t | fields | meaning |
+|---|---|---|
+| `hello` | `fw`, `bat_mv`, `page` | boot / reply |
+| `enc` | `page`, `d` (+cw / −ccw steps), `vol` (home) | knob turned |
+| `btn` | `page`, `id` | button tapped |
+| `answer` | `id`, `decision` allow/deny/terminal | approval answered |
+| `page` | `name` home/system/keys/inbox/claude | page swiped |
+| `bat` / `pong` | `mv` / `bat_mv` | battery |
+| `log` | `m` | firmware log line |
+
+## Claude Code approval flow
+
+```
+Claude Code ──PermissionRequest hook──▶ knobpilot hook ──unix socket──▶ daemon ──ask──▶ knob
+                                                                              ◀─answer─
+            ◀── {"decision":{"behavior":"allow"|"deny"}} or nothing (fall back to terminal prompt)
+```
+
+Fail-open: daemon not running, knob unplugged, timeout or "Terminal" → the hook prints nothing and Claude Code shows its own prompt. The knob never approves by itself. Default choice on the overlay is **Deny**, so an accidental tap is safe.

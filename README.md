@@ -1,0 +1,60 @@
+# KnobPilot
+
+Desk control knob for the Mac on a **Waveshare ESP32-S3-Knob-Touch-LCD-1.8** (round 360×360 touch LCD, knob, haptics).
+
+- **Home**: knob = system volume, tap = mute, now playing (Spotify / Music), media buttons
+- **System**: CPU / RAM / disk rings, network rate; knob = backlight
+- **Keys**: ring of shortcut buttons (configurable); knob = scroll
+- **Inbox**: Discord / WhatsApp / Slack… notifications with message text, mirrored from macOS Notification Center
+- **Claude**: Claude Code session status and notifications; **approve / deny tool permission prompts on the knob**
+
+```
+firmware/   ESP-IDF 5.5 + LVGL 9 firmware
+host/       Python daemon for macOS (serial link, actions, stats, Claude Code hooks)
+docs/       PROTOCOL.md
+```
+
+## Hardware notes
+
+- Pins: `firmware/main/board.h`. Display ST77916 (QSPI), touch CST816 (I2C 0x15), haptics DRV2605 + LRA (0x5A).
+- The knob is a **bidirectional switch**, not a quadrature encoder: a pulse on GPIO8 = clockwise, on GPIO7 = counter-clockwise.
+- USB-C has an analog switch: one plug orientation reaches the ESP32-S3 (`303A:1001`, `/dev/cu.usbmodem*`), the other the companion ESP32 (`1A86:7523`). If only `usbserial` shows up, **flip the plug**.
+- There is no BOOT button on the S3 side, so the firmware keeps native USB as USB-Serial-JTAG (flashing + data). Do not switch it to TinyUSB.
+
+## Firmware
+
+```bash
+# one-time: ESP-IDF v5.5.6 in ~/esp/esp-idf (Homebrew python3.12; ~/esp/idfenv.sh wraps export.sh)
+cd firmware
+~/esp/idfenv.sh idf.py build
+~/esp/idfenv.sh idf.py -p /dev/cu.usbmodem* flash
+```
+
+Fonts in `firmware/main/fonts/` are Montserrat + LVGL symbols regenerated with Latin Extended-A (Turkish characters).
+Factory firmware backup: `backup/factory_16MB.bin` (git-ignored). Restore: `esptool.py write_flash 0 backup/factory_16MB.bin`.
+
+## Host daemon (macOS)
+
+```bash
+cd host
+/opt/homebrew/bin/python3.12 -m venv .venv && .venv/bin/pip install -e .
+.venv/bin/knobpilot run          # leave running
+.venv/bin/knobpilot status
+.venv/bin/knobpilot test ask     # fake approval on the knob
+```
+
+Config: `~/.knobpilot/config.json` (shortcut ring, notification apps, timeouts).
+
+Permissions the daemon needs (granted to the terminal app that runs it):
+- **Accessibility**: media keys, shortcuts, scrolling.
+- **Full Disk Access**: Inbox (reads the Notification Center database). Discord: turn on User Settings → Notifications → show message content.
+
+### Claude Code hooks
+
+```bash
+.venv/bin/knobpilot install-hooks          # prints the hooks block
+.venv/bin/knobpilot install-hooks --apply  # merges into ~/.claude/settings.json (backup made)
+.venv/bin/knobpilot uninstall-hooks
+```
+
+Approvals fail open: if the daemon/knob is unavailable, times out, or you pick **Terminal**, Claude Code shows its normal prompt.

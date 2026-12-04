@@ -1,0 +1,126 @@
+#include "hw.h"
+#include "board.h"
+#include "lcd_init_cmds.h"
+
+#include "driver/ledc.h"
+#include "driver/spi_master.h"
+#include "esp_lcd_panel_io.h"
+#include "esp_lcd_panel_ops.h"
+#include "esp_lcd_st77916.h"
+#include "esp_log.h"
+#include "esp_lvgl_port.h"
+
+static const char *TAG = "display";
+
+#define BL_LEDC_TIMER    LEDC_TIMER_0
+#define BL_LEDC_CHANNEL  LEDC_CHANNEL_0
+#define BL_LEDC_RES      LEDC_TIMER_10_BIT
+#define BL_LEDC_MAX      ((1 << 10) - 1)
+
+#define DRAW_BUF_LINES   (LCD_V_RES / 10)
+
+static int s_brightness = 80;
+
+static void backlight_init(void)
+{
+    const ledc_timer_config_t timer = {
+        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .duty_resolution = BL_LEDC_RES,
+        .timer_num = BL_LEDC_TIMER,
+        .freq_hz = 20000,
+        .clk_cfg = LEDC_AUTO_CLK,
+    };
+    ESP_ERROR_CHECK(ledc_timer_config(&timer));
+    const ledc_channel_config_t ch = {
+        .gpio_num = PIN_LCD_BL,
+        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .channel = BL_LEDC_CHANNEL,
+        .timer_sel = BL_LEDC_TIMER,
+        .duty = 0,
+        .hpoint = 0,
+    };
+    ESP_ERROR_CHECK(ledc_channel_config(&ch));
+}
+
+void display_set_brightness(int percent)
+{
+    if (percent < 0) percent = 0;
+    if (percent > 100) percent = 100;
+    s_brightness = percent;
+    // Perceptual curve: small values stay visible, top end is not wasted.
+    uint32_t duty = (uint32_t)(BL_LEDC_MAX * (percent * percent) / 10000);
+    if (percent > 0 && duty < 8) duty = 8;
+    ledc_set_duty(LEDC_LOW_SPEED_MODE, BL_LEDC_CHANNEL, duty);
+    ledc_update_duty(LEDC_LOW_SPEED_MODE, BL_LEDC_CHANNEL);
+}
+
+int display_get_brightness(void) { return s_brightness; }
+
+// ST77916 needs flush areas aligned to even pixel boundaries.
+static void rounder_cb(lv_event_t *e)
+{
+    lv_area_t *a = (lv_area_t *)lv_event_get_param(e);
+    a->x1 &= ~1;
+    a->y1 &= ~1;
+    a->x2 |= 1;
+    a->y2 |= 1;
+}
+
+esp_err_t display_init(lv_display_t **out_disp)
+{
+    backlight_init();
+
+    ESP_LOGI(TAG, "QSPI bus");
+    const spi_bus_config_t buscfg = ST77916_PANEL_BUS_QSPI_CONFIG(
+        PIN_LCD_CLK, PIN_LCD_D0, PIN_LCD_D1, PIN_LCD_D2, PIN_LCD_D3,
+        LCD_H_RES * DRAW_BUF_LINES * sizeof(uint16_t));
+    ESP_ERROR_CHECK(spi_bus_initialize(LCD_HOST, &buscfg, SPI_DMA_CH_AUTO));
+
+    esp_lcd_panel_io_handle_t io = NULL;
+    const esp_lcd_panel_io_spi_config_t io_cfg = ST77916_PANEL_IO_QSPI_CONFIG(PIN_LCD_CS, NULL, NULL);
+    ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)LCD_HOST, &io_cfg, &io));
+
+    st77916_vendor_config_t vendor = {
+        .init_cmds = knob_lcd_init_cmds,
+        .init_cmds_size = sizeof(knob_lcd_init_cmds) / sizeof(knob_lcd_init_cmds[0]),
+        .flags = { .use_qspi_interface = 1 },
+    };
+    const esp_lcd_panel_dev_config_t panel_cfg = {
+        .reset_gpio_num = PIN_LCD_RST,
+        .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
+        .bits_per_pixel = 16,
+        .vendor_config = &vendor,
+    };
+    esp_lcd_panel_handle_t panel = NULL;
+    ESP_ERROR_CHECK(esp_lcd_new_panel_st77916(io, &panel_cfg, &panel));
+    ESP_ERROR_CHECK(esp_lcd_panel_reset(panel));
+    ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
+    ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel, true));
+
+    ESP_LOGI(TAG, "LVGL port");
+    lvgl_port_cfg_t port_cfg = ESP_LVGL_PORT_INIT_CONFIG();
+    port_cfg.task_priority = 4;
+    port_cfg.task_stack = 8192;
+    port_cfg.task_affinity = 1;
+    ESP_ERROR_CHECK(lvgl_port_init(&port_cfg));
+
+    const lvgl_port_display_cfg_t disp_cfg = {
+        .io_handle = io,
+        .panel_handle = panel,
+        .buffer_size = LCD_H_RES * DRAW_BUF_LINES,
+        .double_buffer = true,
+        .hres = LCD_H_RES,
+        .vres = LCD_V_RES,
+        .monochrome = false,
+        .color_format = LV_COLOR_FORMAT_RGB565,
+        .rotation = { .swap_xy = false, .mirror_x = DISPLAY_ROTATE_180, .mirror_y = DISPLAY_ROTATE_180 },
+        .flags = { .buff_dma = true, .swap_bytes = true },
+    };
+    lv_display_t *disp = lvgl_port_add_disp(&disp_cfg);
+    if (!disp) return ESP_FAIL;
+    lv_display_add_event_cb(disp, rounder_cb, LV_EVENT_INVALIDATE_AREA, NULL);
+
+    display_set_brightness(s_brightness);
+    *out_disp = disp;
+    return ESP_OK;
+}

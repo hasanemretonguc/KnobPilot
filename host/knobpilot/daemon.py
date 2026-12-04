@@ -1,0 +1,388 @@
+"""KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude Code hooks (unix socket)."""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import time
+import uuid
+from typing import Optional
+
+from . import config as config_mod
+from . import artwork, macos
+from .device import Device
+from .notifications import NotificationReader
+from .sessions import SessionTracker, ago, focus
+from .paths import SOCKET, ensure_home
+from .stats import Stats
+
+log = logging.getLogger("daemon")
+
+
+class Daemon:
+    def __init__(self) -> None:
+        self.cfg = config_mod.load()
+        self.loop: Optional[asyncio.AbstractEventLoop] = None
+        self.device = Device(on_message=self._from_device_thread, on_connect=self._on_connect_thread)
+        self.stats = Stats()
+        self.pending: dict[str, asyncio.Future] = {}
+        self.sessions: dict[str, dict] = {}   # session_id -> {"state": working|waiting|idle, "project": str, "ts": float}
+        self._vol_target: Optional[int] = None
+        self._vol_task: Optional[asyncio.Task] = None
+        self._last_local_vol = 0.0
+        self._art_key: Optional[str] = None
+        self.tracker = SessionTracker()
+        self._sessions_sig = ""
+        ncfg = self.cfg.get("notifications", {})
+        self.notif = NotificationReader(ncfg.get("apps", {})) if ncfg.get("enabled") else None
+
+    # ---------- device side ----------
+    def _from_device_thread(self, msg: dict) -> None:
+        self.loop.call_soon_threadsafe(self._on_device_msg, msg)
+
+    def _on_connect_thread(self) -> None:
+        self.loop.call_soon_threadsafe(self._on_connect)
+
+    def _on_connect(self) -> None:
+        # Opening the port resets the chip; the knob sends "hello" once its UI is up, then we sync.
+        self.device.send({"t": "hello"})
+
+    def _sync_knob(self) -> None:
+        self.device.send({"t": "keys", "items": [{k: v for k, v in it.items() if k != "action"} for it in self.cfg["keys"]]})
+        self._push_claude_status()
+        if self.notif:
+            self.device.send({"t": "inbox", "status": "needs Full Disk Access" if self.notif.error else "Discord, WhatsApp, Slack…"})
+        # Re-send approvals still waiting (device may have rebooted).
+        for rid, fut in self.pending.items():
+            req = getattr(fut, "knob_request", None)
+            if req and not fut.done():
+                self.device.send(req)
+
+    def _on_device_msg(self, m: dict) -> None:
+        t = m.get("t")
+        if t == "log":
+            log.debug("fw: %s", m.get("m"))
+            if str(m.get("m", "")).startswith(("E ", "W ")):
+                log.warning("fw: %s", m.get("m"))
+        elif t == "hello":
+            log.info("knob fw %s, battery %s mV", m.get("fw"), m.get("bat_mv"))
+            # Knob (re)booted or answered our hello: its UI is ready, push everything again.
+            self._sync_knob()
+            self._art_key = None  # knob lost its artwork buffer on reboot
+            self._sessions_sig = ""
+            asyncio.ensure_future(self._push_state())
+        elif t == "enc":
+            self._on_encoder(m)
+        elif t == "btn":
+            self._on_button(m)
+        elif t == "answer":
+            fut = self.pending.get(m.get("id", ""))
+            if fut and not fut.done():
+                fut.set_result(m.get("decision", "terminal"))
+        elif t in ("snap_begin", "snap", "snap_end"):
+            self._on_snap(m)
+        elif t == "page":
+            log.debug("page -> %s", m.get("name"))
+
+    def _on_snap(self, m: dict) -> None:
+        import base64
+
+        t = m["t"]
+        if t == "snap_begin":
+            self._snap = {"w": m["w"], "h": m["h"], "buf": bytearray(m["w"] * m["h"] * 2)}
+        elif t == "snap" and getattr(self, "_snap", None):
+            data = base64.b64decode(m["d"])
+            o = int(m["o"])
+            self._snap["buf"][o:o + len(data)] = data
+        elif t == "snap_end":
+            fut = getattr(self, "_snap_fut", None)
+            snap = getattr(self, "_snap", None)
+            if fut and not fut.done():
+                fut.set_result(snap if m.get("ok") else None)
+
+    async def snapshot(self, path: str) -> bool:
+        from PIL import Image
+
+        self._snap = None
+        self._snap_fut = self.loop.create_future()
+        self.device.send({"t": "snap"})
+        try:
+            snap = await asyncio.wait_for(self._snap_fut, timeout=15)
+        except asyncio.TimeoutError:
+            return False
+        if not snap:
+            return False
+        w, h, buf = snap["w"], snap["h"], snap["buf"]
+        px = []
+        for i in range(0, len(buf), 2):
+            v = buf[i] | (buf[i + 1] << 8)
+            px.append((((v >> 11) & 31) << 3, ((v >> 5) & 63) << 2, (v & 31) << 3))
+        img = Image.new("RGB", (w, h))
+        img.putdata(px)
+        img.save(path)
+        return True
+
+    def _on_encoder(self, m: dict) -> None:
+        page, d = m.get("page"), int(m.get("d", 0))
+        if page == "home":
+            self._last_local_vol = time.monotonic()
+            self._vol_target = int(m["vol"]) if "vol" in m else None
+            if self._vol_target is not None and (self._vol_task is None or self._vol_task.done()):
+                self._vol_task = asyncio.ensure_future(self._apply_volume())
+        elif page == "keys":
+            asyncio.ensure_future(self._run(macos.scroll, -d * self.cfg["scroll_lines_per_step"]))
+
+    async def _apply_volume(self) -> None:
+        # Latest-wins: fast knob spins collapse into a few osascript calls.
+        while self._vol_target is not None:
+            v, self._vol_target = self._vol_target, None
+            await self._run(macos.set_volume, v)
+
+    def _on_button(self, m: dict) -> None:
+        bid = m.get("id")
+        if m.get("page") == "claude" and str(bid).startswith("s:"):
+            sess = self.tracker.get(int(str(bid)[2:]))
+            if sess:
+                log.info("focus session %s (%s in %s)", sess.pid, sess.project, sess.app_name)
+                asyncio.ensure_future(self._run(focus, sess))
+            return
+        if m.get("page") == "home":
+            action = {"mute": {"builtin": "mute"}, "playpause": {"media": "playpause"},
+                      "next": {"media": "next"}, "prev": {"media": "prev"}}.get(bid)
+        else:
+            action = next((k.get("action") for k in self.cfg["keys"] if k["id"] == bid), None)
+        if not action:
+            log.warning("no action for button %s", bid)
+            return
+        asyncio.ensure_future(self._run(self._do_action, action))
+        asyncio.get_running_loop().call_later(0.4, lambda: asyncio.ensure_future(self._push_state()))
+
+    @staticmethod
+    def _do_action(a: dict) -> None:
+        if "media" in a:
+            macos.media_key(a["media"])
+        elif "keys" in a:
+            macos.key_combo(a["keys"])
+        elif "shell" in a:
+            macos.run_shell(a["shell"])
+        elif "app" in a:
+            macos.open_app(a["app"])
+        elif a.get("builtin") == "mute":
+            macos.toggle_mute()
+        elif a.get("builtin") == "mic":
+            macos.toggle_mic()
+
+    async def _run(self, fn, *args):
+        return await self.loop.run_in_executor(None, fn, *args)
+
+    # ---------- periodic pushes ----------
+    async def _push_state(self) -> None:
+        if not self.device.connected:
+            return
+        vol, muted = await self._run(macos.get_volume)
+        np = await self._run(macos.now_playing)
+        art_b64 = np.pop("art_b64", "")
+        self._art_b64 = art_b64
+        lt = time.localtime()
+        days = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+        months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+        date = f"{days[lt.tm_wday]} {lt.tm_mday} {months[lt.tm_mon - 1]}"
+        msg = {"t": "state", "time": time.strftime("%H:%M"), "date": date, "muted": muted, **np}
+        key = f'{np.get("source")}|{np.get("album")}|{np.get("artist")}|{len(art_b64)}' if np.get("title") else ""
+        if key != self._art_key:
+            self._art_key = key
+            asyncio.ensure_future(self._push_art(np.get("source", "") if key else ""))
+        if time.monotonic() - self._last_local_vol > 1.5:
+            msg["vol"] = vol
+        self.device.send(msg)
+
+    async def _push_art(self, source: str) -> None:
+        # One transfer at a time; a newer track simply follows the current one.
+        if not hasattr(self, "_art_lock"):
+            self._art_lock = asyncio.Lock()
+        async with self._art_lock:
+            await self._push_art_locked(source)
+
+    async def _push_art_locked(self, source: str) -> None:
+        raw = await self._run(artwork.fetch, source, getattr(self, "_art_b64", "")) if source else None
+        px = await self._run(artwork.to_rgb565, raw) if raw else None
+        if not px:
+            self.device.send({"t": "art_clear"})
+            return
+        import base64
+
+        aid = uuid.uuid4().hex[:8]
+        self.device.send({"t": "art_begin", "id": aid, "w": artwork.SIZE, "h": artwork.SIZE})
+        chunk = 2400
+        for off in range(0, len(px), chunk):
+            self.device.send({"t": "art", "id": aid, "o": off, "d": base64.b64encode(px[off:off + chunk]).decode()})
+            # Pace the transfer: the knob's USB RX buffer is 4 KB and drops bytes when flooded.
+            await asyncio.sleep(0.010)
+        self.device.send({"t": "art_end", "id": aid})
+        log.info("album art sent (%s, %d bytes)", source, len(px))
+
+    async def _state_loop(self) -> None:
+        while True:
+            try:
+                await self._push_state()
+            except Exception:
+                log.exception("state push failed")
+            await asyncio.sleep(2.0)
+
+    async def _stats_loop(self) -> None:
+        while True:
+            if self.device.connected:
+                self.device.send(self.stats.sample())
+            else:
+                self.stats.sample()
+            await asyncio.sleep(1.0)
+
+    async def _notif_loop(self) -> None:
+        if not self.notif:
+            return
+        poll = float(self.cfg["notifications"].get("poll_s", 1.5))
+        was_error = None
+        while True:
+            items = await self._run(self.notif.poll)
+            if self.notif.error != was_error:
+                was_error = self.notif.error
+                self.device.send({"t": "inbox", "status": "needs Full Disk Access" if was_error else "Discord, WhatsApp, Slack…"})
+            for it in items:
+                log.info("notification from %s", it["app"])
+                self.device.send({"t": "msg", **it})
+            await asyncio.sleep(poll)
+
+    def _session_state(self, sess) -> str:
+        # Hook-reported state wins (it knows "waiting for approval"); otherwise infer from CPU use.
+        for hs in self.sessions.values():
+            if hs.get("pid") == sess.pid or (hs.get("cwd") and hs.get("cwd") == sess.cwd):
+                if time.time() - hs["ts"] < 300:
+                    return hs["state"]
+        return "working" if sess.cpu > 4.0 else "idle"
+
+    async def _sessions_loop(self) -> None:
+        while True:
+            try:
+                found = await self._run(self.tracker.scan)
+                items = [{"id": f"s:{x.pid}", "name": x.project[:28], "app": x.app_name[:14],
+                          "state": self._session_state(x), "age": ago(x.started)} for x in found]
+                sig = json.dumps(items)
+                if sig != self._sessions_sig and self.device.connected:
+                    self._sessions_sig = sig
+                    self.device.send({"t": "sessions", "items": items[:8]})
+                    n = len(items)
+                    working = sum(1 for i in items if i["state"] == "working")
+                    self.device.send({"t": "claude", "status": f"{n} session{'s' if n != 1 else ''}" + (f" · {working} working" if working else "") if n else "no open sessions"})
+            except Exception:
+                log.exception("session scan failed")
+            await asyncio.sleep(2.0)
+
+    # ---------- Claude session tracking ----------
+    def _push_claude_status(self) -> None:
+        self._sessions_sig = ""   # force the session loop to resend with hook-reported states
+        return
+        now = time.time()
+        for sid in [s for s, v in self.sessions.items() if now - v["ts"] > 6 * 3600]:
+            del self.sessions[sid]
+        live = list(self.sessions.values())
+        if not live:
+            status = "no active sessions"
+        else:
+            counts = {k: sum(1 for s in live if s["state"] == k) for k in ("working", "waiting", "idle")}
+            parts = [f"{n} {k}" for k, n in counts.items() if n]
+            status = f"{len(live)} session{'s' if len(live) != 1 else ''} · " + ", ".join(parts)
+        self.device.send({"t": "claude", "status": status})
+
+    def _session(self, sid: str, state: str, cwd: str = "") -> None:
+        if not sid:
+            return
+        s = self.sessions.setdefault(sid, {"project": os.path.basename(cwd) if cwd else "", "state": state, "ts": time.time()})
+        s["state"], s["ts"] = state, time.time()
+        if cwd:
+            s["cwd"] = cwd
+            s["project"] = os.path.basename(cwd)
+        self._push_claude_status()
+
+    # ---------- hook IPC ----------
+    async def _handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        try:
+            line = await asyncio.wait_for(reader.readline(), timeout=5)
+            req = json.loads(line or b"{}")
+            op = req.get("op")
+            if op == "ask":
+                await self._handle_ask(req, reader, writer)
+                return
+            if op == "notify":
+                self.device.send({"t": "notify", "title": req.get("title", "Claude"), "body": req.get("body", ""),
+                                  "kind": req.get("kind", "info"), **({"silent": 1} if req.get("silent") else {})})
+            elif op == "session":
+                self._session(req.get("session", ""), req.get("state", "idle"), req.get("cwd", ""))
+            elif op == "session_end":
+                self.sessions.pop(req.get("session", ""), None)
+                self._push_claude_status()
+            elif op == "snap":
+                ok = await self.snapshot(req.get("path", "/tmp/knob.png"))
+                writer.write((json.dumps({"ok": ok}) + "\n").encode())
+                await writer.drain()
+                return
+            elif op == "raw":
+                self.device.send(req.get("msg", {}))
+            elif op == "status":
+                writer.write((json.dumps({"connected": self.device.connected, "port": self.device.port,
+                                          "pending": len(self.pending), "sessions": self.sessions}) + "\n").encode())
+            writer.write(b'{"ok":true}\n')
+            await writer.drain()
+        except Exception as e:
+            log.debug("client error: %s", e)
+        finally:
+            writer.close()
+
+    async def _handle_ask(self, req: dict, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        async def reply(decision: str) -> None:
+            writer.write((json.dumps({"decision": decision}) + "\n").encode())
+            await writer.drain()
+
+        if not self.device.connected:
+            await reply("offline")
+            return
+        rid = uuid.uuid4().hex[:12]
+        timeout = int(req.get("timeout") or self.cfg["approval_timeout_s"])
+        knob_req = {"t": "ask", "id": rid, "tool": req.get("tool", "Tool")[:38], "detail": req.get("detail", "")[:300],
+                    "project": req.get("project", "")[:60], "timeout": timeout}
+        fut: asyncio.Future = self.loop.create_future()
+        fut.knob_request = knob_req  # type: ignore[attr-defined]
+        self.pending[rid] = fut
+        self._session(req.get("session", ""), "waiting", req.get("cwd", ""))
+        self.device.send(knob_req)
+        log.info("ask %s: %s %s", rid, knob_req["tool"], knob_req["detail"][:60])
+
+        # If the hook process goes away (answered in the terminal, Claude interrupted), dismiss on the knob.
+        eof = asyncio.ensure_future(reader.read())
+        try:
+            done, _ = await asyncio.wait({fut, eof}, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
+            if fut in done:
+                decision = fut.result()
+                log.info("ask %s -> %s", rid, decision)
+                await reply(decision)
+                self._session(req.get("session", ""), "working" if decision == "allow" else "waiting")
+            elif eof in done:
+                self.device.send({"t": "dismiss", "id": rid, "reason": "Answered in terminal"})
+            else:
+                self.device.send({"t": "dismiss", "id": rid, "reason": "Timed out"})
+                await reply("timeout")
+        finally:
+            eof.cancel()
+            self.pending.pop(rid, None)
+
+    # ---------- main ----------
+    async def run(self) -> None:
+        self.loop = asyncio.get_running_loop()
+        ensure_home()
+        if SOCKET.exists():
+            SOCKET.unlink()
+        server = await asyncio.start_unix_server(self._handle_client, path=str(SOCKET))
+        os.chmod(SOCKET, 0o600)
+        log.info("listening on %s", SOCKET)
+        self.device.start()
+        await asyncio.gather(server.serve_forever(), self._state_loop(), self._stats_loop(), self._notif_loop(), self._sessions_loop())

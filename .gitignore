@@ -1,0 +1,17 @@
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/dependencies.lock.bak
+backup/
+host/.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# graphify local-only files
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/.DS_Store
+graphify-out/20??-??-??/
+*.egg-info/
