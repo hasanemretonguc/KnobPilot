@@ -196,6 +196,8 @@ static int s_inbox_focus = -1, s_sess_focus = -1;
 
 // claude
 static lv_obj_t *s_claude_status, *s_claude_list, *s_claude_empty;
+static lv_obj_t *s_usage_arc, *s_ctx_arc, *s_usage_lbl;
+static int s_usage_h5 = -1, s_usage_d7 = -1;
 
 // inbox
 static lv_obj_t *s_inbox_list, *s_inbox_empty, *s_inbox_status;
@@ -207,6 +209,7 @@ static uint32_t s_idle_ms = 30000;
 static int s_idle_page;
 static int s_idle_saved_bright;
 static lv_obj_t *s_idle_clock, *s_idle_big, *s_idle_sub, *s_idle_cat;
+static lv_obj_t *s_idle_usage_arc, *s_idle_ctx_arc;   // Claude idle face
 static char s_time_str[8] = "--:--", s_date_str[24] = "", s_track[96] = "", s_artist_str[64] = "";
 static int s_cpu, s_unread;
 static char s_claude_status_str[64] = "";
@@ -655,10 +658,28 @@ static void build_inbox(lv_obj_t *page)
 // ---------- page: claude ----------
 static void build_claude(lv_obj_t *page)
 {
-    page_header(page, "Claude", C_CLAUDE, &s_claude_status);
-    lv_label_set_text(s_claude_status, "waiting for host");
+    // Outer ring: plan usage (5-hour window). Inner ring: context used by the selected session.
+    s_usage_arc = ring(page, 352, 8, C_CLAUDE, 135, 405);
+    s_ctx_arc = ring(page, 330, 5, C_BLUE, 135, 405);
+    s_usage_lbl = label(page, &kp_font_14, C_TEXT, "");
+    lv_obj_align(s_usage_lbl, LV_ALIGN_TOP_MID, 0, 40);
+    s_claude_status = label(page, &kp_font_14, C_DIM, "waiting for host");
+    lv_obj_align(s_claude_status, LV_ALIGN_TOP_MID, 0, 60);
 
     s_claude_list = feed_create(page, &s_claude_empty, "No open Claude sessions");
+    lv_obj_set_size(s_claude_list, 268, 226);
+    lv_obj_align(s_claude_list, LV_ALIGN_CENTER, 0, 30);
+}
+
+static void usage_render(void)
+{
+    lv_arc_set_value(s_usage_arc, s_usage_h5 < 0 ? 0 : s_usage_h5);
+    // Near the limit the ring turns amber, then red.
+    lv_obj_set_style_arc_color(s_usage_arc, s_usage_h5 >= 90 ? C_RED : s_usage_h5 >= 75 ? C_AMBER : C_CLAUDE,
+                               LV_PART_INDICATOR);
+    if (s_usage_h5 < 0) lv_label_set_text(s_usage_lbl, "");
+    else if (s_usage_d7 < 0) lv_label_set_text_fmt(s_usage_lbl, "5h %d%%", s_usage_h5);
+    else lv_label_set_text_fmt(s_usage_lbl, "5h %d%%   ·   7d %d%%", s_usage_h5, s_usage_d7);
 }
 
 // Claude events (approvals, notifications) go to the Inbox feed; the Claude page lists sessions.
@@ -669,6 +690,16 @@ static void claude_add_event(const char *title, const char *body, lv_color_t acc
 
 #define MAX_SESSIONS 8
 static char s_sess_id[MAX_SESSIONS][16];
+static int s_sess_ctx[MAX_SESSIONS];
+static int s_sess_count, s_sess_default;   // default = first working session (no knob focus yet)
+
+static void ctx_render(void)
+{
+    int i = s_sess_focus >= 0 ? s_sess_focus : s_sess_default;
+    int v = (s_sess_count && i < s_sess_count) ? s_sess_ctx[i] : -1;
+    lv_arc_set_value(s_ctx_arc, v < 0 ? 0 : v);
+    lv_obj_set_style_arc_color(s_ctx_arc, v >= 85 ? C_RED : v >= 65 ? C_AMBER : C_BLUE, LV_PART_INDICATOR);
+}
 
 static void session_tap_cb(lv_event_t *e)
 {
@@ -681,13 +712,15 @@ static void sessions_set(const cJSON *items)
 {
     lv_obj_clean(s_claude_list);
     s_claude_empty = NULL;
-    int n = 0;
+    int n = 0, default_i = -1;
     const cJSON *it;
     cJSON_ArrayForEach(it, items)
     {
         if (n >= MAX_SESSIONS) break;
         snprintf(s_sess_id[n], sizeof(s_sess_id[n]), "%s", json_str(it, "id", ""));
+        s_sess_ctx[n] = json_has(it, "ctx") ? json_int(it, "ctx", -1) : -1;
         const char *state = json_str(it, "state", "idle");
+        if (strcmp(state, "working") == 0 && default_i < 0) default_i = n;
         lv_color_t dotc = strcmp(state, "working") == 0 ? C_CLAUDE : strcmp(state, "waiting") == 0 ? C_AMBER : C_DIM;
 
         lv_obj_t *row = lv_button_create(s_claude_list);
@@ -721,6 +754,8 @@ static void sessions_set(const cJSON *items)
         lv_obj_align(go, LV_ALIGN_RIGHT_MID, 0, 0);
         n++;
     }
+    s_sess_count = n;
+    s_sess_default = default_i < 0 ? 0 : default_i;
     if (n == 0) {
         s_claude_empty = label(s_claude_list, &kp_font_14, C_DIM, "No open Claude sessions");
         s_sess_focus = -1;
@@ -728,6 +763,7 @@ static void sessions_set(const cJSON *items)
         if (s_sess_focus >= n) s_sess_focus = n - 1;
         focus_mark(lv_obj_get_child(s_claude_list, s_sess_focus), true);
     }
+    ctx_render();
 }
 
 
@@ -954,7 +990,18 @@ static void idle_refresh(void)
         else lv_label_set_text(s_idle_big, "No new messages");
         break;
     case PG_CLAUDE:
-        lv_label_set_text(s_idle_big, *s_claude_status_str ? s_claude_status_str : "Claude");
+        if (s_usage_h5 >= 0 && s_usage_d7 >= 0) lv_label_set_text_fmt(s_idle_big, "5h %d%%  ·  7d %d%%", s_usage_h5, s_usage_d7);
+        else if (s_usage_h5 >= 0) lv_label_set_text_fmt(s_idle_big, "5h %d%%", s_usage_h5);
+        else lv_label_set_text(s_idle_big, "Claude");
+        lv_label_set_text(s_idle_sub, s_claude_status_str);
+        if (s_idle_usage_arc) {
+            lv_arc_set_value(s_idle_usage_arc, lv_arc_get_value(s_usage_arc));
+            lv_obj_set_style_arc_color(s_idle_usage_arc, lv_obj_get_style_arc_color(s_usage_arc, LV_PART_INDICATOR),
+                                       LV_PART_INDICATOR);
+            lv_arc_set_value(s_idle_ctx_arc, lv_arc_get_value(s_ctx_arc));
+            lv_obj_set_style_arc_color(s_idle_ctx_arc, lv_obj_get_style_arc_color(s_ctx_arc, LV_PART_INDICATOR),
+                                       LV_PART_INDICATOR);
+        }
         break;
     default:
         lv_label_set_text(s_idle_big, s_date_str);
@@ -974,6 +1021,7 @@ static void idle_show(void)
     lv_obj_add_flag(s_idle, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_clean(s_idle);
     s_idle_cat = NULL;
+    s_idle_usage_arc = s_idle_ctx_arc = NULL;
     lv_obj_set_style_bg_color(s_idle, C_BG, 0);
 
     if (s_idle_page == PG_HOME && !lv_obj_has_flag(s_art_img, LV_OBJ_FLAG_HIDDEN)) {
@@ -1017,7 +1065,10 @@ static void idle_show(void)
         lv_obj_set_style_text_color(s_idle_big, s_unread ? C_BLUE : C_DIM, 0);
         lv_label_set_text(s_idle_sub, s_date_str);
     } else if (s_idle_page == PG_CLAUDE) {
-        lv_label_set_text(s_idle_sub, s_date_str);
+        // Same two rings as the page: plan usage outside, selected session's context inside.
+        s_idle_usage_arc = ring(s_idle, 352, 8, C_CLAUDE, 135, 405);
+        s_idle_ctx_arc = ring(s_idle, 330, 5, C_BLUE, 135, 405);
+        lv_obj_set_style_text_color(s_idle_big, C_TEXT, 0);
     }
 
     lv_obj_set_style_opa(s_idle, LV_OPA_TRANSP, 0);
@@ -1037,6 +1088,7 @@ static void idle_gone_cb(lv_anim_t *a)
     lv_obj_add_flag(s_idle, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clean(s_idle);
     s_idle_cat = NULL;
+    s_idle_usage_arc = s_idle_ctx_arc = NULL;
     lv_obj_set_style_opa(s_idle, LV_OPA_COVER, 0);
 }
 
@@ -1222,7 +1274,10 @@ void ui_on_knob(int steps)
         if (!s_inbox_empty) list_focus_move(s_inbox_list, &s_inbox_focus, steps);
         break;
     case PG_CLAUDE:
-        if (!s_claude_empty) list_focus_move(s_claude_list, &s_sess_focus, steps);
+        if (!s_claude_empty) {
+            list_focus_move(s_claude_list, &s_sess_focus, steps);
+            ctx_render();
+        }
         break;
     }
     if (s_page != 1 || (display_get_brightness() > 0 && display_get_brightness() < 100)) haptic_play(HAPTIC_TICK);
@@ -1529,7 +1584,16 @@ void ui_on_host_msg(const cJSON *m)
     else if (strcmp(t, "dismiss") == 0) on_dismiss(m);
     else if (strcmp(t, "notify") == 0) on_notify(m);
     else if (strcmp(t, "msg") == 0) on_app_msg(m);
-    else if (strcmp(t, "sessions") == 0) sessions_set(cJSON_GetObjectItem(m, "items"));
+    else if (strcmp(t, "sessions") == 0) {
+        sessions_set(cJSON_GetObjectItem(m, "items"));
+        idle_refresh();
+    }
+    else if (strcmp(t, "usage") == 0) {
+        s_usage_h5 = json_has(m, "h5") ? json_int(m, "h5", -1) : -1;
+        s_usage_d7 = json_has(m, "d7") ? json_int(m, "d7", -1) : -1;
+        usage_render();
+        idle_refresh();
+    }
     else if (strcmp(t, "art_clear") == 0) {
         lv_anim_delete(s_art_top, NULL);
         lv_obj_add_flag(s_art_top, LV_OBJ_FLAG_HIDDEN);

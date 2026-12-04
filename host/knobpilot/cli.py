@@ -186,6 +186,41 @@ def cmd_install_service(args) -> None:
     print(f"Grant Full Disk Access + Accessibility to {APP_PATH} (System Settings > Privacy & Security, + > Applications > KnobPilot)")
 
 
+CLAUDE_SETTINGS = Path.home() / ".claude" / "settings.json"
+TEE = Path(__file__).resolve().parent.parent.parent / "scripts" / "statusline-tee.sh"
+
+
+def cmd_install_statusline(args) -> None:
+    """Routes Claude Code's statusLine through scripts/statusline-tee.sh (keeps the existing one)."""
+    data = json.loads(CLAUDE_SETTINGS.read_text()) if CLAUDE_SETTINGS.exists() else {}
+    cur = (data.get("statusLine") or {}).get("command", "")
+    if str(TEE) in cur:
+        print("statusLine already routed through KnobPilot.")
+        return
+    backup = CLAUDE_SETTINGS.with_name(f"settings.json.knobpilot-{int(time.time())}.bak")
+    if CLAUDE_SETTINGS.exists():
+        shutil.copy2(CLAUDE_SETTINGS, backup)
+    cmd = shlex.quote(str(TEE)) + (" " + shlex.quote(cur) if cur else "")
+    data["statusLine"] = {**(data.get("statusLine") or {}), "type": "command", "command": cmd}
+    CLAUDE_SETTINGS.write_text(json.dumps(data, indent=2) + "\n")
+    print(f"statusLine -> {cmd}\nBackup: {backup}")
+
+
+def cmd_uninstall_statusline(args) -> None:
+    data = json.loads(CLAUDE_SETTINGS.read_text())
+    cur = (data.get("statusLine") or {}).get("command", "")
+    if str(TEE) not in cur:
+        print("statusLine is not routed through KnobPilot.")
+        return
+    rest = shlex.split(cur)[1:]
+    if rest:
+        data["statusLine"]["command"] = rest[0]
+    else:
+        data.pop("statusLine", None)
+    CLAUDE_SETTINGS.write_text(json.dumps(data, indent=2) + "\n")
+    print("statusLine restored.")
+
+
 def cmd_uninstall_service(args) -> None:
     import subprocess
 
@@ -272,6 +307,8 @@ def main() -> None:
     sub.add_parser("uninstall-hooks").set_defaults(fn=cmd_uninstall_hooks)
     sub.add_parser("install-service", help="start the daemon at login (launchd / systemd --user)").set_defaults(fn=cmd_install_service)
     sub.add_parser("uninstall-service").set_defaults(fn=cmd_uninstall_service)
+    sub.add_parser("install-statusline", help="tee Claude Code's status line JSON (usage, context) to the knob").set_defaults(fn=cmd_install_statusline)
+    sub.add_parser("uninstall-statusline").set_defaults(fn=cmd_uninstall_statusline)
     sn = sub.add_parser("snap", help="save a screenshot of the knob display")
     sn.add_argument("out", nargs="?", default="knob.png")
     sn.set_defaults(fn=cmd_snap)

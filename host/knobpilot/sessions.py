@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import subprocess
 import sys
 import time
@@ -196,37 +197,62 @@ def ago(ts: float) -> str:
 
 # ---------- Claude Code's own session metadata ----------
 CLAUDE_DIR = os.path.expanduser("~/.claude")
-_title_cache: dict[str, tuple[int, str]] = {}   # transcript path -> (size, title)
+_title_cache: dict[str, tuple[int, dict]] = {}  # transcript path -> (size, {"title", "ctx"})
 _path_cache: dict[str, str] = {}                # session id -> transcript path
 
 
-def _find_title(path: str, size: int) -> str:
-    """Latest custom-title (/rename) or ai-title in a transcript. Reads the tail first; the file
-    can be tens of MB, so the full scan only runs when the tail has neither."""
+def context_window(model: str, used: int) -> int:
+    """Claude 5 models (and anything marked [1m]) have a 1M window; older ones 200K."""
+    m = model.lower()
+    if "[1m]" in m or re.search(r"claude-[a-z]+-5", m) or used > 200_000:
+        return 1_000_000
+    return 200_000
+
+
+def _scan_transcript(path: str, size: int) -> dict:
+    """Latest title (custom-title from /rename, else ai-title) and the main thread's last context use.
+    Reads the tail first; transcripts reach tens of MB, so a full scan only runs when the tail has
+    no title."""
     import json
 
-    def scan(data: bytes) -> tuple[str, str]:
-        custom = ai = ""
+    def scan(data: bytes) -> dict:
+        out = {}
         for line in data.splitlines():
-            if b'"custom-title"' not in line and b'"ai-title"' not in line:
-                continue
-            try:
-                d = json.loads(line)
-            except ValueError:
-                continue
-            if d.get("type") == "custom-title":
-                custom = d.get("customTitle") or d.get("title") or custom
-            elif d.get("type") == "ai-title":
-                ai = d.get("aiTitle") or ai
-        return custom, ai
+            if b'"custom-title"' in line or b'"ai-title"' in line:
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                if d.get("type") == "custom-title":
+                    out["custom"] = d.get("customTitle") or d.get("title") or out.get("custom")
+                elif d.get("type") == "ai-title":
+                    out["ai"] = d.get("aiTitle") or out.get("ai")
+            elif b'"type":"assistant"' in line and b'"usage"' in line:
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                if d.get("isSidechain"):
+                    continue
+                msg = d.get("message") or {}
+                u = msg.get("usage") or {}
+                used = sum(int(u.get(k) or 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+                if used:
+                    out["ctx_tokens"], out["model"] = used, msg.get("model", "")
+        return out
 
     with open(path, "rb") as f:
-        f.seek(max(0, size - 512 * 1024))
-        custom, ai = scan(f.read())
-        if not (custom or ai) and size > 512 * 1024:
+        f.seek(max(0, size - 1024 * 1024))
+        out = scan(f.read())
+        if not (out.get("custom") or out.get("ai")) and size > 1024 * 1024:
             f.seek(0)
-            custom, ai = scan(f.read())
-    return custom or ai
+            full = scan(f.read())
+            out = {**full, **out}
+    title = out.get("custom") or out.get("ai") or ""
+    ctx = None
+    if out.get("ctx_tokens"):
+        ctx = min(100, round(100 * out["ctx_tokens"] / context_window(out.get("model", ""), out["ctx_tokens"])))
+    return {"title": title, "ctx": ctx}
 
 
 def claude_meta(pid: int) -> dict:
@@ -239,8 +265,8 @@ def claude_meta(pid: int) -> dict:
             info = json.load(f)
     except (OSError, ValueError):
         return {}
-    out = {"status": info.get("status", "")}
     sid = info.get("sessionId", "")
+    out = {"status": info.get("status", ""), "sid": sid}
     path = _path_cache.get(sid)
     if sid and not path:
         hits = glob.glob(os.path.join(CLAUDE_DIR, "projects", "*", f"{sid}.jsonl"))
@@ -251,8 +277,65 @@ def claude_meta(pid: int) -> dict:
             size = os.path.getsize(path)
             cached = _title_cache.get(path)
             if not cached or cached[0] != size:
-                _title_cache[path] = cached = (size, _find_title(path, size))
-            out["title"] = cached[1]
+                _title_cache[path] = cached = (size, _scan_transcript(path, size))
+            out.update(cached[1])
         except OSError:
             pass
     return out
+
+
+# ---------- status line snapshots (scripts/statusline-tee.sh) ----------
+STATUS_DIR = os.path.expanduser("~/.knobpilot/status")
+
+
+def _pct(v) -> Optional[int]:
+    try:
+        return max(0, min(100, round(float(v))))
+    except (TypeError, ValueError):
+        return None
+
+
+def context_percent(status: dict) -> Optional[int]:
+    cw = status.get("context_window") or {}
+    p = _pct(cw.get("used_percentage"))
+    if p:   # 0/None arrive before the first response
+        return p
+    cur, size = cw.get("current_usage") or {}, cw.get("context_window_size") or 0
+    if isinstance(cur, dict) and size:
+        used = sum(int(cur.get(k) or 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+        return _pct(100 * used / size)
+    return p
+
+
+def read_status(session_id: str) -> dict:
+    import json
+
+    try:
+        with open(os.path.join(STATUS_DIR, f"{session_id}.json")) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def plan_usage(max_age_s: float = 6 * 3600) -> dict:
+    """Newest rate_limits any session reported: {"h5": %, "d7": %} (keys only when known)."""
+    import glob
+    import json
+
+    files = sorted(glob.glob(os.path.join(STATUS_DIR, "*.json")), key=os.path.getmtime, reverse=True)
+    for f in files[:10]:
+        if time.time() - os.path.getmtime(f) > max_age_s:
+            break
+        try:
+            with open(f) as fh:
+                rl = json.load(fh).get("rate_limits") or {}
+        except (OSError, ValueError):
+            continue
+        out = {}
+        for key, name in (("h5", "five_hour"), ("d7", "seven_day")):
+            p = _pct((rl.get(name) or {}).get("used_percentage"))
+            if p is not None:
+                out[key] = p
+        if out:
+            return out
+    return {}

@@ -18,6 +18,8 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `claude` | `status` | Claude page status line |
 | `msg` | `app`, `title`, `body`, `color` hex, `silent`? | Inbox page feed + toast |
 | `inbox` | `status` | Inbox page status line |
+| `sessions` | `items`: `[{"id":"s:<pid>","name","app","state","age","ctx"?}]` | Claude page rows; `ctx` % feeds the inner ring for the selected row |
+| `usage` | `h5`?, `d7`? (% of the 5-hour / 7-day plan limits) | Claude page outer ring + idle face |
 | `brightness` | `v` 0-100 | Backlight |
 | `haptic` | `e` 1-123 | DRV2605 library effect |
 | `theme` | `name`, `c`: `{"bg":"1a1b26","surf",…}` hex rgb; keys: bg surf surf2 track text dim accent claude amber blue teal green red (missing = default) | Saved in NVS; knob restarts once if it changed |

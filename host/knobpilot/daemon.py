@@ -14,7 +14,7 @@ from . import artwork, theme
 from .system import IS_MAC, plat
 from .device import Device
 from .notifications import DbusNotificationReader, NotificationReader
-from .sessions import SessionTracker, ago, claude_meta, focus
+from .sessions import SessionTracker, ago, claude_meta, context_percent, focus, plan_usage, read_status
 from .paths import SOCKET, ensure_home
 from .stats import Stats
 
@@ -95,6 +95,7 @@ class Daemon:
             self._sync_knob()
             self._art_key = None  # knob lost its artwork buffer on reboot
             self._sessions_sig = ""
+            self._usage_sig = ""
             asyncio.ensure_future(self._push_state())
         elif t == "art_retry":
             # Bytes were lost on the USB link; resend the cover (a few times per track at most).
@@ -294,7 +295,7 @@ class Daemon:
                     return hs["state"]
         status = (meta or {}).get("status")
         if status:   # Claude Code's own busy/idle flag
-            return {"busy": "working"}.get(status, status)
+            return {"busy": "working", "shell": "working"}.get(status, status)
         return "working" if sess.cpu > 4.0 else "idle"
 
     async def _sessions_loop(self) -> None:
@@ -303,8 +304,22 @@ class Daemon:
                 found = await self._run(self.tracker.scan)
                 metas = await self._run(lambda: [claude_meta(x.pid) for x in found])
                 # Title = the session's /rename or auto title (what the terminal tab shows); project below it.
-                items = [{"id": f"s:{x.pid}", "name": (m.get("title") or x.project)[:48], "app": x.project[:18],
-                          "state": self._session_state(x, m), "age": ago(x.started)} for x, m in zip(found, metas)]
+                items = []
+                for x, m in zip(found, metas):
+                    it = {"id": f"s:{x.pid}", "name": (m.get("title") or x.project)[:48], "app": x.project[:18],
+                          "state": self._session_state(x, m), "age": ago(x.started)}
+                    # Status line snapshot is exact; the transcript estimate covers sessions without it.
+                    ctx = context_percent(read_status(m["sid"])) if m.get("sid") else None
+                    if ctx is None:
+                        ctx = m.get("ctx")
+                    if ctx is not None:
+                        it["ctx"] = ctx
+                    items.append(it)
+                usage = await self._run(plan_usage)
+                usig = json.dumps(usage, sort_keys=True)
+                if usig != getattr(self, "_usage_sig", "") and self.device.connected:
+                    self._usage_sig = usig
+                    self.device.send({"t": "usage", **usage})
                 sig = json.dumps(items)
                 if sig != self._sessions_sig and self.device.connected:
                     self._sessions_sig = sig

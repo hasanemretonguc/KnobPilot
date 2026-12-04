@@ -65,6 +65,13 @@ commands for the shortcut ring (`omarchy-capture-screenshot`, `omarchy-system-lo
 older `~/.config/omarchy/current/theme`) and follows `omarchy-theme-set` within a few seconds (the knob
 restarts once to rebuild its UI). `config.json` `"theme"`: `auto` | `default` | path to a theme dir/colors.toml.
 
+### Claude usage on the knob
+
+`knobpilot install-statusline` routes Claude Code's `statusLine` through `scripts/statusline-tee.sh`
+(your current status line keeps running, output unchanged; settings.json is backed up). The JSON it
+sees carries the plan limits (`rate_limits`) and exact context use; without it the knob still shows
+context, estimated from the session transcript. Undo: `knobpilot uninstall-statusline`.
+
 ### Claude Code hooks
 
 ```bash
