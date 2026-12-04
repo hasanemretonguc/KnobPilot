@@ -41,3 +41,6 @@ CONFIG_ESP32S3_DATA_CACHE_64KB=y
 CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
 # PSRAM DMA needs cache-line aligned frame buffers.
 CONFIG_LV_DRAW_BUF_ALIGN=64
+# Render on both cores: LVGL draw threads (FreeRTOS) with two software draw units.
+CONFIG_LV_OS_FREERTOS=y
+CONFIG_LV_DRAW_SW_DRAW_UNIT_CNT=2

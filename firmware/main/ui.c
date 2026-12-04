@@ -114,7 +114,7 @@ static void arc_glide(lv_obj_t *arc, int to)
     int from = lv_arc_get_value(arc);
     lv_anim_delete(arc, anim_arc_cb);
     if (from == to) return;
-    anim_run(arc, anim_arc_cb, from, to, 420, lv_anim_path_ease_out, NULL);
+    anim_run(arc, anim_arc_cb, from, to, 650, lv_anim_path_ease_in_out, NULL);
 }
 
 static void bright_ramp(int to, uint32_t ms)
@@ -666,24 +666,41 @@ static void build_inbox(lv_obj_t *page)
 }
 
 // ---------- page: claude ----------
+static void claude_empty_style(void);
+
 static void build_claude(lv_obj_t *page)
 {
     // Outer ring: plan usage (5-hour window). Inner ring: context used by the selected session.
     s_usage_arc = ring(page, 352, 8, C_CLAUDE, 135, 405);
     s_ctx_arc = ring(page, 330, 5, C_BLUE, 135, 405);
+    lv_arc_set_range(s_usage_arc, 0, 1000);   // per-mille: fine steps while gliding
+    lv_arc_set_range(s_ctx_arc, 0, 1000);
+    // Rings carry the numbers; text only appears when there is nothing to list.
     s_usage_lbl = label(page, &kp_font_14, C_TEXT, "");
-    lv_obj_align(s_usage_lbl, LV_ALIGN_TOP_MID, 0, 40);
+    lv_obj_add_flag(s_usage_lbl, LV_OBJ_FLAG_HIDDEN);
     s_claude_status = label(page, &kp_font_14, C_DIM, "waiting for host");
-    lv_obj_align(s_claude_status, LV_ALIGN_TOP_MID, 0, 60);
+    lv_obj_add_flag(s_claude_status, LV_OBJ_FLAG_HIDDEN);
 
     s_claude_list = feed_create(page, &s_claude_empty, "No open Claude sessions");
-    lv_obj_set_size(s_claude_list, 268, 226);
-    lv_obj_align(s_claude_list, LV_ALIGN_CENTER, 0, 30);
+    lv_obj_set_size(s_claude_list, 268, 262);
+    lv_obj_align(s_claude_list, LV_ALIGN_CENTER, 0, 0);
+    claude_empty_style();
+}
+
+// Empty list: big "Claude" title with the reason underneath, centred.
+static void claude_empty_style(void)
+{
+    if (!s_claude_empty) return;
+    lv_label_set_text(s_claude_empty, "Claude");
+    lv_obj_set_style_text_font(s_claude_empty, &kp_font_28, 0);
+    lv_obj_set_style_text_color(s_claude_empty, C_TEXT, 0);
+    label(s_claude_list, &kp_font_14, C_DIM, "no open sessions");
+    lv_obj_set_flex_align(s_claude_list, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 }
 
 static void usage_render(void)
 {
-    arc_glide(s_usage_arc, s_usage_h5 < 0 ? 0 : s_usage_h5);
+    arc_glide(s_usage_arc, s_usage_h5 < 0 ? 0 : s_usage_h5 * 10);
     // Near the limit the ring turns amber, then red.
     lv_obj_set_style_arc_color(s_usage_arc, s_usage_h5 >= 90 ? C_RED : s_usage_h5 >= 75 ? C_AMBER : C_CLAUDE,
                                LV_PART_INDICATOR);
@@ -712,7 +729,7 @@ static int ctx_value(void)
 static void ctx_render(void)
 {
     int v = ctx_value();
-    arc_glide(s_ctx_arc, v < 0 ? 0 : v);
+    arc_glide(s_ctx_arc, v < 0 ? 0 : v * 10);
     lv_obj_set_style_arc_color(s_ctx_arc, v >= 85 ? C_RED : v >= 65 ? C_AMBER : C_BLUE, LV_PART_INDICATOR);
 }
 
@@ -771,8 +788,12 @@ static void sessions_set(const cJSON *items)
     }
     s_sess_count = n;
     s_sess_default = default_i < 0 ? 0 : default_i;
+    // Up to 4 rows fit: keep them centred; more scroll from the top.
+    lv_obj_set_flex_align(s_claude_list, n <= 4 ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER);
     if (n == 0) {
-        s_claude_empty = label(s_claude_list, &kp_font_14, C_DIM, "No open Claude sessions");
+        s_claude_empty = label(s_claude_list, &kp_font_14, C_DIM, "");
+        claude_empty_style();
         s_sess_focus = -1;
     } else if (s_sess_focus >= 0) {
         if (s_sess_focus >= n) s_sess_focus = n - 1;
@@ -1010,10 +1031,10 @@ static void idle_refresh(void)
         else lv_label_set_text(s_idle_big, "Claude");
         lv_label_set_text(s_idle_sub, s_claude_status_str);
         if (s_idle_usage_arc) {
-            arc_glide(s_idle_usage_arc, s_usage_h5 < 0 ? 0 : s_usage_h5);
+            arc_glide(s_idle_usage_arc, s_usage_h5 < 0 ? 0 : s_usage_h5 * 10);
             lv_obj_set_style_arc_color(s_idle_usage_arc, lv_obj_get_style_arc_color(s_usage_arc, LV_PART_INDICATOR),
                                        LV_PART_INDICATOR);
-            arc_glide(s_idle_ctx_arc, ctx_value() < 0 ? 0 : ctx_value());
+            arc_glide(s_idle_ctx_arc, ctx_value() < 0 ? 0 : ctx_value() * 10);
             lv_obj_set_style_arc_color(s_idle_ctx_arc, lv_obj_get_style_arc_color(s_ctx_arc, LV_PART_INDICATOR),
                                        LV_PART_INDICATOR);
         }
@@ -1083,6 +1104,8 @@ static void idle_show(void)
         // Same two rings as the page: plan usage outside, selected session's context inside.
         s_idle_usage_arc = ring(s_idle, 352, 8, C_CLAUDE, 135, 405);
         s_idle_ctx_arc = ring(s_idle, 330, 5, C_BLUE, 135, 405);
+        lv_arc_set_range(s_idle_usage_arc, 0, 1000);
+        lv_arc_set_range(s_idle_ctx_arc, 0, 1000);
         lv_obj_set_style_text_color(s_idle_big, C_TEXT, 0);
     }
 
