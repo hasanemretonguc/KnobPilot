@@ -51,6 +51,8 @@ Permissions the daemon needs (granted to the terminal app that runs it):
 
 ## Host daemon (Linux / Omarchy)
 
+Not yet verified on hardware: follow [docs/OMARCHY-TEST.md](docs/OMARCHY-TEST.md).
+
 ```bash
 scripts/install-linux.sh     # packages, udev rule, venv, systemd --user service (re-runnable)
 journalctl --user -u knobpilot -f
