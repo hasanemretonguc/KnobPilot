@@ -47,6 +47,8 @@ journalctl --user -u knobpilot -f # keep open while testing
 - [ ] `notify-send -a discord "alice" "hi from discord"` appears on the knob (Inbox row + toast).
 - [ ] Real Discord / Vesktop / Slack / Telegram message shows sender + text.
 - [ ] Other apps (not in `notifications.apps`) are ignored.
+- [ ] Dismissing the notification (mako: click it / `makoctl dismiss`) removes the row from the knob
+      (`NotificationClosed`; log: `notifications cleared on the computer`).
 
 ## 7. Claude page
 

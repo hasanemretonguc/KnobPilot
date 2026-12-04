@@ -216,8 +216,18 @@ static lv_obj_t *s_inbox_list, *s_inbox_empty, *s_inbox_status;
 static lv_obj_t *s_idle;
 static bool s_idle_on;
 static uint32_t s_idle_ms = 30000;
+// Screen care (IPS LCD: no burn-in, but static content can leave faint image retention and the
+// backlight wears): the idle face drifts a few pixels every minute and the backlight switches off
+// after a long quiet spell. All knobs here; the host can change the timeouts with {"t":"idle"}.
+#define ORBIT_STEP_MS   60000
+#define ORBIT_PX        2
+static uint32_t s_off_ms = 10 * 60 * 1000;   // idle -> backlight off (0 = never)
+static uint32_t s_idle_since;                 // lv_tick when the idle face (or last wake-up of it) began
+static bool s_backlight_off;
+static int s_orbit_step;
 static int s_idle_page;
 static int s_idle_saved_bright;
+static int idle_dim_level(void) { return s_idle_saved_bright > 30 ? s_idle_saved_bright / 3 : 10; }
 static lv_obj_t *s_idle_clock, *s_idle_big, *s_idle_sub, *s_idle_cat;
 static lv_obj_t *s_idle_usage_arc, *s_idle_ctx_arc;   // Claude idle face
 static lv_obj_t *s_idle_media_icon;                   // media idle face: gesture feedback
@@ -619,7 +629,7 @@ static lv_obj_t *feed_create(lv_obj_t *page, lv_obj_t **empty, const char *empty
     return list;
 }
 
-static void feed_add(lv_obj_t *list, lv_obj_t **empty, const char *title, const char *body, lv_color_t accent)
+static lv_obj_t *feed_add(lv_obj_t *list, lv_obj_t **empty, const char *title, const char *body, lv_color_t accent)
 {
     if (*empty) {
         lv_obj_delete(*empty);
@@ -650,6 +660,7 @@ static void feed_add(lv_obj_t *list, lv_obj_t **empty, const char *title, const 
     while (lv_obj_get_child_count(list) > 12)
         lv_obj_delete(lv_obj_get_child(list, -1));
     lv_obj_scroll_to_y(list, 0, LV_ANIM_ON);
+    return item;
 }
 
 static lv_obj_t *page_header(lv_obj_t *page, const char *text, lv_color_t dot_color, lv_obj_t **status_out)
@@ -1056,6 +1067,7 @@ static void idle_refresh(void)
 }
 
 static void idle_tap_cb(lv_event_t *e);
+static bool idle_relight(void);
 
 static void idle_show(void)
 {
@@ -1139,7 +1151,9 @@ static void idle_show(void)
     // Slow cross-fade into the idle face while the backlight eases down.
     anim_run(s_idle, anim_opa_cb, LV_OPA_TRANSP, LV_OPA_COVER, 700, lv_anim_path_ease_in_out, NULL);
     if (!fading_out) s_idle_saved_bright = display_get_brightness();
-    bright_ramp(s_idle_saved_bright > 30 ? s_idle_saved_bright / 3 : 10, 1200);
+    s_idle_since = lv_tick_get();
+    s_backlight_off = false;
+    bright_ramp(idle_dim_level(), 1200);
 }
 
 static void idle_gone_cb(lv_anim_t *a)
@@ -1159,6 +1173,7 @@ static void idle_wake(void)
     lv_display_trigger_activity(NULL);
     if (!s_idle_on) return;
     s_idle_on = false;
+    s_backlight_off = false;
     lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_CLICKABLE);   // touches go to the page while it fades
     lv_anim_delete(s_idle, NULL);
     anim_run(s_idle, anim_opa_cb, lv_obj_get_style_opa(s_idle, 0), LV_OPA_TRANSP, 280, lv_anim_path_ease_out,
@@ -1191,6 +1206,10 @@ static void single_tap_cb(lv_timer_t *t)
 static void idle_tap_cb(lv_event_t *e)
 {
     lv_event_code_t code = lv_event_get_code(e);
+    if (code == LV_EVENT_PRESSED && idle_relight()) {   // dark screen: the first touch only lights it
+        lv_indev_wait_release(lv_indev_active());
+        return;
+    }
     if (!idle_is_media()) {
         if (code == LV_EVENT_PRESSED) idle_wake();
         return;
@@ -1211,10 +1230,43 @@ static void idle_tap_cb(lv_event_t *e)
     }
 }
 
+// Square path around the centre: one step per minute, never a jump.
+static void idle_orbit(void)
+{
+    static const int8_t path[8][2] = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
+    s_orbit_step = (s_orbit_step + 1) % 8;
+    int dx = path[s_orbit_step][0] * ORBIT_PX, dy = path[s_orbit_step][1] * ORBIT_PX;
+    for (uint32_t i = 0; i < lv_obj_get_child_count(s_idle); i++) {
+        lv_obj_t *c = lv_obj_get_child(s_idle, i);
+        lv_obj_set_style_translate_x(c, dx, 0);
+        lv_obj_set_style_translate_y(c, dy, 0);
+    }
+}
+
+// Backlight off -> back to the dim idle level (touch, new message); the off timer starts again.
+static bool idle_relight(void)
+{
+    s_idle_since = lv_tick_get();
+    if (!s_backlight_off) return false;
+    s_backlight_off = false;
+    bright_ramp(idle_dim_level(), 600);
+    return true;
+}
+
 static void idle_timer_cb(lv_timer_t *t)
 {
+    static uint32_t last_orbit;
     if (s_idle_on) {
         idle_refresh();
+        uint32_t now = lv_tick_get();
+        if (now - last_orbit >= ORBIT_STEP_MS) {
+            last_orbit = now;
+            idle_orbit();
+        }
+        if (s_off_ms && !s_backlight_off && now - s_idle_since > s_off_ms) {
+            s_backlight_off = true;
+            bright_ramp(0, 2000);
+        }
         return;
     }
     if (s_idle_ms && lv_display_get_inactive_time(NULL) > s_idle_ms) idle_show();
@@ -1680,6 +1732,34 @@ static void snap_send(void)
 }
 
 // App notification mirrored from macOS Notification Center.
+// {"t":"msg_gone","ids":[..]}: notifications dismissed on the computer leave the Inbox too.
+static void on_msg_gone(const cJSON *m)
+{
+    const cJSON *ids = cJSON_GetObjectItem(m, "ids"), *id;
+    int removed = 0;
+    cJSON_ArrayForEach(id, ids)
+    {
+        if (!cJSON_IsNumber(id) || id->valueint == 0) continue;
+        for (int i = (int)lv_obj_get_child_count(s_inbox_list) - 1; i >= 0; i--) {
+            lv_obj_t *row = lv_obj_get_child(s_inbox_list, i);
+            if ((intptr_t)lv_obj_get_user_data(row) != id->valueint) continue;
+            if (s_inbox_focus >= 0 && i <= s_inbox_focus) s_inbox_focus--;
+            lv_obj_delete(row);
+            removed++;
+        }
+    }
+    if (!removed) return;
+    s_unread = s_unread > removed ? s_unread - removed : 0;
+    if (s_inbox_focus >= 0) {
+        lv_obj_t *f = lv_obj_get_child(s_inbox_list, s_inbox_focus);
+        if (f) focus_mark(f, true);
+        else s_inbox_focus = -1;
+    }
+    if (lv_obj_get_child_count(s_inbox_list) == 0)
+        s_inbox_empty = label(s_inbox_list, &kp_font_14, C_DIM, "No messages yet");
+    idle_refresh();
+}
+
 static void on_app_msg(const cJSON *m)
 {
     const char *app = json_str(m, "app", "App");
@@ -1689,7 +1769,10 @@ static void on_app_msg(const cJSON *m)
     lv_color_t c = lv_color_hex((uint32_t)strtoul(col, NULL, 16));
     char head[96];
     snprintf(head, sizeof(head), "%s%s%s", app, *title ? " · " : "", title);
-    feed_add(s_inbox_list, &s_inbox_empty, head, body, c);
+    if (s_idle_on) idle_relight();
+    lv_obj_t *row = feed_add(s_inbox_list, &s_inbox_empty, head, body, c);
+    // Host id (Notification Center record / D-Bus id) lets "msg_gone" remove it when cleared on the computer.
+    lv_obj_set_user_data(row, (void *)(intptr_t)json_int(m, "id", 0));
     if (s_page != PG_INBOX || s_idle_on) s_unread++;
     if (json_has(m, "silent")) return;
     haptic_play(HAPTIC_NOTIFY);
@@ -1741,6 +1824,7 @@ void ui_on_host_msg(const cJSON *m)
     else if (strcmp(t, "dismiss") == 0) on_dismiss(m);
     else if (strcmp(t, "notify") == 0) on_notify(m);
     else if (strcmp(t, "msg") == 0) on_app_msg(m);
+    else if (strcmp(t, "msg_gone") == 0) on_msg_gone(m);
     else if (strcmp(t, "sessions") == 0) {
         sessions_set(cJSON_GetObjectItem(m, "items"));
         idle_refresh();
@@ -1762,7 +1846,10 @@ void ui_on_host_msg(const cJSON *m)
         snprintf(s_claude_status_str, sizeof(s_claude_status_str), "%s", json_str(m, "status", ""));
         lv_label_set_text(s_claude_status, s_claude_status_str);
     }
-    else if (strcmp(t, "idle") == 0) s_idle_ms = (uint32_t)json_int(m, "s", 30) * 1000;
+    else if (strcmp(t, "idle") == 0) {
+        s_idle_ms = (uint32_t)json_int(m, "s", 30) * 1000;
+        if (json_has(m, "off")) s_off_ms = (uint32_t)json_int(m, "off", 600) * 1000;
+    }
     else if (strcmp(t, "brightness") == 0) display_set_brightness(json_int(m, "v", 80));
     else ESP_LOGD(TAG, "unknown msg %s", t);
     lvgl_port_unlock();

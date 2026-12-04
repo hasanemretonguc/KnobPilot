@@ -285,6 +285,10 @@ class Daemon:
             for it in items:
                 log.info("notification from %s", it["app"])
                 self.device.send({"t": "msg", **it})
+            gone = await self._run(self.notif.gone)
+            if gone:
+                log.info("notifications cleared on the computer: %s", gone)
+                self.device.send({"t": "msg_gone", "ids": gone})
             await asyncio.sleep(poll)
 
     def _session_state(self, sess, meta: Optional[dict] = None) -> str:

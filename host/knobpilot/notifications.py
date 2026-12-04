@@ -26,6 +26,7 @@ class NotificationReader:
         self.apps = {k.lower(): v for k, v in apps.items()}
         self.last_id: Optional[int] = None
         self.error: Optional[str] = None
+        self.shown: list[int] = []   # rec_ids on the knob, oldest first (it keeps 12)
 
     def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(f"file:{DB}?mode=ro", uri=True, timeout=1.0)
@@ -65,8 +66,26 @@ class NotificationReader:
             parsed = parse_record(blob)
             if not parsed:
                 continue
-            out.append({"app": app.get("name", bundle), "color": app.get("color", "6AA8FF"), **parsed})
+            out.append({"id": int(rec_id), "app": app.get("name", bundle), "color": app.get("color", "6AA8FF"), **parsed})
+            self.shown = (self.shown + [int(rec_id)])[-20:]
         return out
+
+    def gone(self) -> list[int]:
+        """Notifications on the knob that were cleared on the Mac (their record left the DB)."""
+        if not self.shown:
+            return []
+        try:
+            con = self._connect()
+            try:
+                marks = ",".join("?" * len(self.shown))
+                alive = {r[0] for r in con.execute(f"SELECT rec_id FROM record WHERE rec_id IN ({marks})", self.shown)}
+            finally:
+                con.close()
+        except sqlite3.Error:
+            return []
+        dead = [i for i in self.shown if i not in alive]
+        self.shown = [i for i in self.shown if i in alive]
+        return dead
 
 
 def parse_record(blob: bytes) -> Optional[dict]:
@@ -125,18 +144,29 @@ def parse_notify(apps: dict[str, dict], body: tuple) -> Optional[dict]:
 class DbusNotificationReader:
     """Same interface as NotificationReader: poll() returns new items, .error says why it can't read."""
 
-    RULE = "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"
+    RULES = [
+        "type='method_call',interface='org.freedesktop.Notifications',member='Notify'",
+        "type='signal',interface='org.freedesktop.Notifications',member='NotificationClosed'",
+        "type='method_return'",   # Notify's reply carries the id NotificationClosed refers to
+    ]
 
     def __init__(self, apps: dict[str, dict]):
         self.apps = apps
         self.error: Optional[str] = None
         self._q: "queue.Queue[dict]" = queue.Queue()
+        self._closed: "queue.Queue[int]" = queue.Queue()
         threading.Thread(target=self._run, name="dbus-notify", daemon=True).start()
 
     def poll(self) -> list[dict]:
         out = []
         while not self._q.empty():
             out.append(self._q.get_nowait())
+        return out
+
+    def gone(self) -> list[int]:
+        out = []
+        while not self._closed.empty():
+            out.append(self._closed.get_nowait())
         return out
 
     def _run(self) -> None:
@@ -167,16 +197,27 @@ class DbusNotificationReader:
         try:
             mon = DBusAddress("/org/freedesktop/DBus", bus_name="org.freedesktop.DBus",
                               interface="org.freedesktop.DBus.Monitoring")
-            conn.send_and_get_reply(new_method_call(mon, "BecomeMonitor", "asu", ([self.RULE], 0)), timeout=5)
+            conn.send_and_get_reply(new_method_call(mon, "BecomeMonitor", "asu", (self.RULES, 0)), timeout=5)
             self.error = None
             log.info("watching desktop notifications on D-Bus")
+            pending: dict[tuple, dict] = {}   # (sender, serial) of a Notify call -> parsed item
             while True:
                 msg = conn.receive()
                 h = msg.header
-                if h.message_type != MessageType.method_call or h.fields.get(HeaderFields.member) != "Notify":
-                    continue
-                item = parse_notify(self.apps, msg.body)
-                if item:
-                    self._q.put(item)
+                member = h.fields.get(HeaderFields.member)
+                if h.message_type == MessageType.method_call and member == "Notify":
+                    item = parse_notify(self.apps, msg.body)
+                    if item:
+                        pending[(h.fields.get(HeaderFields.sender), h.serial)] = item
+                        if len(pending) > 50:
+                            pending.pop(next(iter(pending)))
+                elif h.message_type == MessageType.method_return:
+                    key = (h.fields.get(HeaderFields.destination), h.fields.get(HeaderFields.reply_serial))
+                    item = pending.pop(key, None)
+                    if item:
+                        nid = msg.body[0] if msg.body else 0
+                        self._q.put({"id": int(nid), **item})
+                elif h.message_type == MessageType.signal and member == "NotificationClosed":
+                    self._closed.put(int(msg.body[0]))
         finally:
             conn.close()

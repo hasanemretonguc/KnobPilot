@@ -16,7 +16,8 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `dismiss` | `id`, `reason` | Remove a queued approval |
 | `notify` | `title`, `body`, `kind` info/attention/done, `silent`? | Claude page feed + toast |
 | `claude` | `status` | Claude page status line |
-| `msg` | `app`, `title`, `body`, `color` hex, `silent`? | Inbox page feed + toast |
+| `msg` | `id`, `app`, `title`, `body`, `color` hex, `silent`? | Inbox page feed + toast |
+| `msg_gone` | `ids`: [..] | Remove notifications that were cleared on the computer |
 | `inbox` | `status` | Inbox page status line |
 | `sessions` | `items`: `[{"id":"s:<pid>","name","app","state","age","ctx"?}]` | Claude page rows; `ctx` % feeds the inner ring for the selected row |
 | `usage` | `h5`?, `d7`? (% of the 5-hour / 7-day plan limits) | Claude page outer ring + idle face |
@@ -25,7 +26,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `theme` | `name`, `c`: `{"bg":"1a1b26","surf",…}` hex rgb; keys: bg surf surf2 track text dim accent claude amber blue teal green red (missing = default) | Saved in NVS; knob restarts once if it changed |
 | `art_begin` / `art` / `art_end` | `id`, `w`/`h` 360 · `o` offset, `d` base64 RGB565 LE · `id` | Album cover (cross-fades on track change) |
 | `art_clear` | | Remove the cover |
-| `idle` | `s` seconds (0 = never) | Idle-screen timeout |
+| `idle` | `s` seconds (0 = never), `off`? seconds idle before the backlight turns off (default 600, 0 = never) | Idle face timeout; the face drifts 2 px per minute |
 
 ## Knob → host
 
