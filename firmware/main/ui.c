@@ -221,6 +221,7 @@ static int s_idle_saved_bright;
 static lv_obj_t *s_idle_clock, *s_idle_big, *s_idle_sub, *s_idle_cat;
 static lv_obj_t *s_idle_usage_arc, *s_idle_ctx_arc;   // Claude idle face
 static lv_obj_t *s_idle_media_icon;                   // media idle face: gesture feedback
+static lv_obj_t *s_idle_art, *s_idle_art_top;        // media idle face: cover + cross-fade layer
 static char s_time_str[8] = "--:--", s_date_str[24] = "", s_track[96] = "", s_artist_str[64] = "";
 static int s_cpu, s_unread;
 static char s_claude_status_str[64] = "";
@@ -350,6 +351,14 @@ static void home_art_colors(bool art)
 static void art_fade_in(void)
 {
     anim_run(s_art_img, anim_img_opa_cb, LV_OPA_TRANSP, LV_OPA_COVER, 450, NULL, NULL);
+}
+
+// Idle face cover: same cross-fade on its own pair of images.
+static void idle_art_xfade_done(lv_anim_t *a)
+{
+    if (!s_idle_art) return;
+    lv_image_set_src(s_idle_art, lv_image_get_src(s_idle_art_top));
+    lv_obj_add_flag(s_idle_art_top, LV_OBJ_FLAG_HIDDEN);
 }
 
 // Cross-fade finished (or cut short by the next cover): the bottom image takes the new cover.
@@ -1060,14 +1069,20 @@ static void idle_show(void)
     s_idle_cat = NULL;
     s_idle_usage_arc = s_idle_ctx_arc = NULL;
     s_idle_media_icon = NULL;
+    s_idle_art = s_idle_art_top = NULL;
     lv_obj_set_style_bg_color(s_idle, C_BG, 0);
 
     if (s_idle_page == PG_HOME && !lv_obj_has_flag(s_art_img, LV_OBJ_FLAG_HIDDEN)) {
         // Album art fills the round screen; text sits in the lower half.
-        lv_obj_t *img = lv_image_create(s_idle);
-        lv_image_set_src(img, lv_image_get_src(s_art_img));
-        lv_obj_center(img);
-        lv_obj_remove_flag(img, LV_OBJ_FLAG_CLICKABLE);
+        // Always the newest cover (front buffer): the back buffer is where the next one is written.
+        for (int i = 0; i < 2; i++) {
+            lv_obj_t *img = lv_image_create(s_idle);
+            lv_image_set_src(img, &s_art_dsc[s_art_front]);
+            lv_obj_center(img);
+            lv_obj_remove_flag(img, LV_OBJ_FLAG_CLICKABLE);
+            if (i == 0) s_idle_art = img;
+            else { s_idle_art_top = img; lv_obj_add_flag(img, LV_OBJ_FLAG_HIDDEN); }
+        }
     }
 
     bool home = s_idle_page == PG_HOME;
@@ -1075,10 +1090,10 @@ static void idle_show(void)
     s_idle_clock = idle_label(&lv_font_montserrat_48, C_TEXT, LV_ALIGN_CENTER, home ? 40 : -40);
     s_idle_big = idle_label(&kp_font_20, s_idle_page == PG_CLAUDE ? C_CLAUDE : C_TEXT, LV_ALIGN_CENTER, home ? 92 : 20);
     lv_label_set_long_mode(s_idle_big, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(s_idle_big, 260);
+    lv_obj_set_size(s_idle_big, 260, lv_font_get_line_height(&kp_font_20));   // one line, "…" if longer
     s_idle_sub = idle_label(&kp_font_16, C_DIM, LV_ALIGN_CENTER, home ? 118 : 50);
     lv_label_set_long_mode(s_idle_sub, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(s_idle_sub, 220);
+    lv_obj_set_size(s_idle_sub, 220, lv_font_get_line_height(&kp_font_16));
 
     if (home) {
         s_idle_media_icon = label(s_idle, &lv_font_montserrat_48, on_art ? C_ONART : C_TEXT, "");
@@ -1135,6 +1150,7 @@ static void idle_gone_cb(lv_anim_t *a)
     s_idle_cat = NULL;
     s_idle_usage_arc = s_idle_ctx_arc = NULL;
     s_idle_media_icon = NULL;
+    s_idle_art = s_idle_art_top = NULL;
     lv_obj_set_style_opa(s_idle, LV_OPA_COVER, 0);
 }
 
@@ -1542,6 +1558,7 @@ static void art_begin(const cJSON *m)
     // The back buffer is about to be overwritten: it may still be showing in an unfinished cross-fade.
     lvgl_port_lock(0);
     if (lv_anim_delete(s_art_top, anim_img_opa_cb)) art_xfade_done(NULL);
+    if (s_idle_art_top && lv_anim_delete(s_idle_art_top, anim_img_opa_cb)) idle_art_xfade_done(NULL);
     lvgl_port_unlock();
     snprintf(s_art_id, sizeof(s_art_id), "%s", json_str(m, "id", ""));
     s_art_got = 0;
@@ -1577,6 +1594,13 @@ static void art_end(const cJSON *m)
     };
     bool was_hidden = lv_obj_has_flag(s_art_img, LV_OBJ_FLAG_HIDDEN);
     home_art_colors(true);
+    if (s_idle_art) {   // sleeping on the media face: fade the new cover in there too
+        lv_image_set_src(s_idle_art_top, &s_art_dsc[s_art_front]);
+        lv_obj_set_style_image_opa(s_idle_art_top, LV_OPA_TRANSP, 0);
+        lv_obj_remove_flag(s_idle_art_top, LV_OBJ_FLAG_HIDDEN);
+        anim_run(s_idle_art_top, anim_img_opa_cb, LV_OPA_TRANSP, LV_OPA_COVER, 900, lv_anim_path_ease_in_out,
+                 idle_art_xfade_done);
+    }
     if (was_hidden || s_page != PG_HOME) {
         lv_image_set_src(s_art_img, &s_art_dsc[s_art_front]);
         lv_obj_remove_flag(s_art_img, LV_OBJ_FLAG_HIDDEN);
