@@ -4,904 +4,1075 @@
   "graph": {},
   "nodes": [
     {
+      "label": "README.md",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "id": "readme",
+      "community": 10,
+      "norm_label": "readme.md"
+    },
+    {
+      "label": "KnobPilot",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "id": "readme_knobpilot",
+      "community": 10,
+      "norm_label": "knobpilot"
+    },
+    {
+      "label": "Hardware notes",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L17",
+      "id": "readme_hardware_notes",
+      "community": 10,
+      "norm_label": "hardware notes"
+    },
+    {
+      "label": "Firmware",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L24",
+      "id": "readme_firmware",
+      "community": 10,
+      "norm_label": "firmware"
+    },
+    {
+      "label": "Host daemon (macOS)",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L36",
+      "id": "readme_host_daemon_macos",
+      "community": 10,
+      "norm_label": "host daemon (macos)"
+    },
+    {
+      "label": "Host daemon (Linux / Omarchy)",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L52",
+      "id": "readme_host_daemon_linux_omarchy",
+      "community": 10,
+      "norm_label": "host daemon (linux / omarchy)"
+    },
+    {
+      "label": "Claude usage on the knob",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L70",
+      "id": "readme_claude_usage_on_the_knob",
+      "community": 10,
+      "norm_label": "claude usage on the knob"
+    },
+    {
+      "label": "Claude Code hooks",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L77",
+      "id": "readme_claude_code_hooks",
+      "community": 10,
+      "norm_label": "claude code hooks"
+    },
+    {
+      "label": "OMARCHY-TEST.md",
+      "file_type": "document",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L1",
+      "id": "docs_omarchy_test",
+      "community": 20,
+      "norm_label": "omarchy-test.md"
+    },
+    {
+      "label": "Omarchy test checklist",
+      "file_type": "document",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L1",
+      "id": "docs_omarchy_test_omarchy_test_checklist",
+      "community": 20,
+      "norm_label": "omarchy test checklist"
+    },
+    {
+      "label": "1. Install",
+      "file_type": "document",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L6",
+      "id": "docs_omarchy_test_1_install",
+      "community": 20,
+      "norm_label": "1. install"
+    },
+    {
+      "label": "2. Theme",
+      "file_type": "document",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L20",
+      "id": "docs_omarchy_test_2_theme",
+      "community": 20,
+      "norm_label": "2. theme"
+    },
+    {
+      "label": "3. Home page (playerctl / wpctl)",
+      "file_type": "document",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L26",
+      "id": "docs_omarchy_test_3_home_page_playerctl_wpctl",
+      "community": 20,
+      "norm_label": "3. home page (playerctl / wpctl)"
+    },
+    {
+      "label": "4. System page",
+      "file_type": "document",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L33",
+      "id": "docs_omarchy_test_4_system_page",
+      "community": 20,
+      "norm_label": "4. system page"
+    },
+    {
+      "label": "5. Keys page (Omarchy commands)",
+      "file_type": "document",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L37",
+      "id": "docs_omarchy_test_5_keys_page_omarchy_commands",
+      "community": 20,
+      "norm_label": "5. keys page (omarchy commands)"
+    },
+    {
+      "label": "6. Inbox (D-Bus notifications)",
+      "file_type": "document",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L44",
+      "id": "docs_omarchy_test_6_inbox_d_bus_notifications",
+      "community": 20,
+      "norm_label": "6. inbox (d-bus notifications)"
+    },
+    {
+      "label": "7. Claude page",
+      "file_type": "document",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L51",
+      "id": "docs_omarchy_test_7_claude_page",
+      "community": 20,
+      "norm_label": "7. claude page"
+    },
+    {
+      "label": "8. Recovery",
+      "file_type": "document",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L60",
+      "id": "docs_omarchy_test_8_recovery",
+      "community": 20,
+      "norm_label": "8. recovery"
+    },
+    {
+      "label": "Mac setup state (for reference, 2026-12-04)",
+      "file_type": "document",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L66",
+      "id": "docs_omarchy_test_mac_setup_state_for_reference_2026_12_04",
+      "community": 20,
+      "norm_label": "mac setup state (for reference, 2026-12-04)"
+    },
+    {
       "label": "ui.c",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1",
-      "id": "main_ui",
       "community": 0,
-      "norm_label": "ui.c"
+      "norm_label": "ui.c",
+      "id": "main_ui"
     },
     {
       "label": "palette_load()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L78",
-      "id": "main_ui_palette_load",
       "community": 16,
-      "norm_label": "palette_load()"
+      "norm_label": "palette_load()",
+      "id": "main_ui_palette_load"
     },
     {
       "label": "anim_opa_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L90",
-      "id": "main_ui_anim_opa_cb",
       "community": 0,
-      "norm_label": "anim_opa_cb()"
+      "norm_label": "anim_opa_cb()",
+      "id": "main_ui_anim_opa_cb"
     },
     {
       "label": "anim_img_opa_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L91",
-      "id": "main_ui_anim_img_opa_cb",
       "community": 0,
-      "norm_label": "anim_img_opa_cb()"
+      "norm_label": "anim_img_opa_cb()",
+      "id": "main_ui_anim_img_opa_cb"
     },
     {
       "label": "anim_y_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L92",
-      "id": "main_ui_anim_y_cb",
       "community": 0,
-      "norm_label": "anim_y_cb()"
+      "norm_label": "anim_y_cb()",
+      "id": "main_ui_anim_y_cb"
     },
     {
       "label": "anim_arc_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L93",
-      "id": "main_ui_anim_arc_cb",
       "community": 0,
-      "norm_label": "anim_arc_cb()"
+      "norm_label": "anim_arc_cb()",
+      "id": "main_ui_anim_arc_cb"
     },
     {
       "label": "anim_bright_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L94",
-      "id": "main_ui_anim_bright_cb",
       "community": 0,
-      "norm_label": "anim_bright_cb()"
+      "norm_label": "anim_bright_cb()",
+      "id": "main_ui_anim_bright_cb"
     },
     {
       "label": "anim_run()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L97",
-      "id": "main_ui_anim_run",
       "community": 0,
-      "norm_label": "anim_run()"
+      "norm_label": "anim_run()",
+      "id": "main_ui_anim_run"
     },
     {
       "label": "lv_anim_exec_xcb_t",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L97",
-      "id": "lv_anim_exec_xcb_t",
       "community": 0,
-      "norm_label": "lv_anim_exec_xcb_t"
+      "norm_label": "lv_anim_exec_xcb_t",
+      "id": "lv_anim_exec_xcb_t"
     },
     {
       "label": "lv_anim_path_cb_t",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L97",
-      "id": "lv_anim_path_cb_t",
       "community": 0,
-      "norm_label": "lv_anim_path_cb_t"
+      "norm_label": "lv_anim_path_cb_t",
+      "id": "lv_anim_path_cb_t"
     },
     {
       "label": "lv_anim_completed_cb_t",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L97",
-      "id": "lv_anim_completed_cb_t",
       "community": 0,
-      "norm_label": "lv_anim_completed_cb_t"
+      "norm_label": "lv_anim_completed_cb_t",
+      "id": "lv_anim_completed_cb_t"
     },
     {
       "label": "arc_glide()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L112",
-      "id": "main_ui_arc_glide",
       "community": 0,
-      "norm_label": "arc_glide()"
+      "norm_label": "arc_glide()",
+      "id": "main_ui_arc_glide"
     },
     {
       "label": "lv_obj_t",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L112",
-      "id": "lv_obj_t",
       "community": 16,
-      "norm_label": "lv_obj_t"
+      "norm_label": "lv_obj_t",
+      "id": "lv_obj_t"
     },
     {
       "label": "bright_ramp()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L120",
-      "id": "main_ui_bright_ramp",
       "community": 0,
-      "norm_label": "bright_ramp()"
+      "norm_label": "bright_ramp()",
+      "id": "main_ui_bright_ramp"
     },
     {
       "label": "restart_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L126",
-      "id": "main_ui_restart_cb",
       "community": 0,
-      "norm_label": "restart_cb()"
+      "norm_label": "restart_cb()",
+      "id": "main_ui_restart_cb"
     },
     {
       "label": "on_theme()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L129",
-      "id": "main_ui_on_theme",
       "community": 0,
-      "norm_label": "on_theme()"
+      "norm_label": "on_theme()",
+      "id": "main_ui_on_theme"
     },
     {
       "label": "cJSON",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L129",
-      "id": "cjson",
       "community": 0,
-      "norm_label": "cjson"
+      "norm_label": "cjson",
+      "id": "cjson"
     },
     {
       "label": "label()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L250",
-      "id": "main_ui_label",
       "community": 16,
-      "norm_label": "label()"
+      "norm_label": "label()",
+      "id": "main_ui_label"
     },
     {
       "label": "lv_font_t",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L250",
-      "id": "lv_font_t",
       "community": 16,
-      "norm_label": "lv_font_t"
+      "norm_label": "lv_font_t",
+      "id": "lv_font_t"
     },
     {
       "label": "lv_color_t",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L250",
-      "id": "lv_color_t",
       "community": 16,
-      "norm_label": "lv_color_t"
+      "norm_label": "lv_color_t",
+      "id": "lv_color_t"
     },
     {
       "label": "ring()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L259",
-      "id": "main_ui_ring",
       "community": 16,
-      "norm_label": "ring()"
+      "norm_label": "ring()",
+      "id": "main_ui_ring"
     },
     {
       "label": "round_btn()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L279",
-      "id": "main_ui_round_btn",
       "community": 16,
-      "norm_label": "round_btn()"
+      "norm_label": "round_btn()",
+      "id": "main_ui_round_btn"
     },
     {
       "label": "json_str()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L292",
-      "id": "main_ui_json_str",
       "community": 0,
-      "norm_label": "json_str()"
+      "norm_label": "json_str()",
+      "id": "main_ui_json_str"
     },
     {
       "label": "json_int()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L298",
-      "id": "main_ui_json_int",
       "community": 0,
-      "norm_label": "json_int()"
+      "norm_label": "json_int()",
+      "id": "main_ui_json_int"
     },
     {
       "label": "json_has()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L304",
-      "id": "main_ui_json_has",
       "community": 0,
-      "norm_label": "json_has()"
+      "norm_label": "json_has()",
+      "id": "main_ui_json_has"
     },
     {
       "label": "send_btn()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L309",
-      "id": "main_ui_send_btn",
       "community": 0,
-      "norm_label": "send_btn()"
+      "norm_label": "send_btn()",
+      "id": "main_ui_send_btn"
     },
     {
       "label": "btn_event_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L318",
-      "id": "main_ui_btn_event_cb",
       "community": 0,
-      "norm_label": "btn_event_cb()"
+      "norm_label": "btn_event_cb()",
+      "id": "main_ui_btn_event_cb"
     },
     {
       "label": "lv_event_t",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L318",
-      "id": "lv_event_t",
       "community": 0,
-      "norm_label": "lv_event_t"
+      "norm_label": "lv_event_t",
+      "id": "lv_event_t"
     },
     {
       "label": "home_render_volume()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L326",
-      "id": "main_ui_home_render_volume",
       "community": 0,
-      "norm_label": "home_render_volume()"
+      "norm_label": "home_render_volume()",
+      "id": "main_ui_home_render_volume"
     },
     {
       "label": "home_art_colors()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L340",
-      "id": "main_ui_home_art_colors",
       "community": 0,
-      "norm_label": "home_art_colors()"
+      "norm_label": "home_art_colors()",
+      "id": "main_ui_home_art_colors"
     },
     {
       "label": "art_fade_in()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L349",
-      "id": "main_ui_art_fade_in",
       "community": 0,
-      "norm_label": "art_fade_in()"
+      "norm_label": "art_fade_in()",
+      "id": "main_ui_art_fade_in"
     },
     {
       "label": "art_xfade_done()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L355",
-      "id": "main_ui_art_xfade_done",
       "community": 0,
-      "norm_label": "art_xfade_done()"
+      "norm_label": "art_xfade_done()",
+      "id": "main_ui_art_xfade_done"
     },
     {
       "label": "lv_anim_t",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L355",
-      "id": "lv_anim_t",
       "community": 0,
-      "norm_label": "lv_anim_t"
+      "norm_label": "lv_anim_t",
+      "id": "lv_anim_t"
     },
     {
       "label": "build_home()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L362",
-      "id": "main_ui_build_home",
       "community": 16,
-      "norm_label": "build_home()"
+      "norm_label": "build_home()",
+      "id": "main_ui_build_home"
     },
     {
       "label": "bright_hide_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L419",
-      "id": "main_ui_bright_hide_cb",
       "community": 0,
-      "norm_label": "bright_hide_cb()"
+      "norm_label": "bright_hide_cb()",
+      "id": "main_ui_bright_hide_cb"
     },
     {
       "label": "lv_timer_t",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L419",
-      "id": "lv_timer_t",
       "community": 0,
-      "norm_label": "lv_timer_t"
+      "norm_label": "lv_timer_t",
+      "id": "lv_timer_t"
     },
     {
       "label": "cat_tick_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L426",
-      "id": "main_ui_cat_tick_cb",
       "community": 0,
-      "norm_label": "cat_tick_cb()"
+      "norm_label": "cat_tick_cb()",
+      "id": "main_ui_cat_tick_cb"
     },
     {
       "label": "cat_set_cpu()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L434",
-      "id": "main_ui_cat_set_cpu",
       "community": 0,
-      "norm_label": "cat_set_cpu()"
+      "norm_label": "cat_set_cpu()",
+      "id": "main_ui_cat_set_cpu"
     },
     {
       "label": "build_system()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L442",
-      "id": "main_ui_build_system",
       "community": 16,
-      "norm_label": "build_system()"
+      "norm_label": "build_system()",
+      "id": "main_ui_build_system"
     },
     {
       "label": "focus_mark()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L479",
-      "id": "main_ui_focus_mark",
       "community": 0,
-      "norm_label": "focus_mark()"
+      "norm_label": "focus_mark()",
+      "id": "main_ui_focus_mark"
     },
     {
       "label": "list_focus_move()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L488",
-      "id": "main_ui_list_focus_move",
       "community": 0,
-      "norm_label": "list_focus_move()"
+      "norm_label": "list_focus_move()",
+      "id": "main_ui_list_focus_move"
     },
     {
       "label": "sym_from_name()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L503",
-      "id": "main_ui_sym_from_name",
-      "community": 16,
-      "norm_label": "sym_from_name()"
+      "community": 0,
+      "norm_label": "sym_from_name()",
+      "id": "main_ui_sym_from_name"
     },
     {
       "label": "keys_focus()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L522",
-      "id": "main_ui_keys_focus",
       "community": 0,
-      "norm_label": "keys_focus()"
+      "norm_label": "keys_focus()",
+      "id": "main_ui_keys_focus"
     },
     {
       "label": "key_event_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L531",
-      "id": "main_ui_key_event_cb",
       "community": 0,
-      "norm_label": "key_event_cb()"
+      "norm_label": "key_event_cb()",
+      "id": "main_ui_key_event_cb"
     },
     {
       "label": "keys_set()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L540",
-      "id": "main_ui_keys_set",
-      "community": 16,
-      "norm_label": "keys_set()"
+      "community": 0,
+      "norm_label": "keys_set()",
+      "id": "main_ui_keys_set"
     },
     {
       "label": "keys_center_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L570",
-      "id": "main_ui_keys_center_cb",
       "community": 0,
-      "norm_label": "keys_center_cb()"
+      "norm_label": "keys_center_cb()",
+      "id": "main_ui_keys_center_cb"
     },
     {
       "label": "build_keys()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L577",
-      "id": "main_ui_build_keys",
       "community": 16,
-      "norm_label": "build_keys()"
+      "norm_label": "build_keys()",
+      "id": "main_ui_build_keys"
     },
     {
       "label": "feed_create()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L595",
-      "id": "main_ui_feed_create",
       "community": 16,
-      "norm_label": "feed_create()"
+      "norm_label": "feed_create()",
+      "id": "main_ui_feed_create"
     },
     {
       "label": "feed_add()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L612",
-      "id": "main_ui_feed_add",
       "community": 16,
-      "norm_label": "feed_add()"
+      "norm_label": "feed_add()",
+      "id": "main_ui_feed_add"
     },
     {
       "label": "page_header()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L645",
-      "id": "main_ui_page_header",
       "community": 16,
-      "norm_label": "page_header()"
+      "norm_label": "page_header()",
+      "id": "main_ui_page_header"
     },
     {
       "label": "build_inbox()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L661",
-      "id": "main_ui_build_inbox",
       "community": 16,
-      "norm_label": "build_inbox()"
+      "norm_label": "build_inbox()",
+      "id": "main_ui_build_inbox"
     },
     {
       "label": "build_claude()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L671",
-      "id": "main_ui_build_claude",
       "community": 16,
-      "norm_label": "build_claude()"
+      "norm_label": "build_claude()",
+      "id": "main_ui_build_claude"
     },
     {
       "label": "claude_empty_style()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L691",
-      "id": "main_ui_claude_empty_style",
       "community": 16,
-      "norm_label": "claude_empty_style()"
+      "norm_label": "claude_empty_style()",
+      "id": "main_ui_claude_empty_style"
     },
     {
       "label": "usage_render()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L701",
-      "id": "main_ui_usage_render",
       "community": 0,
-      "norm_label": "usage_render()"
+      "norm_label": "usage_render()",
+      "id": "main_ui_usage_render"
     },
     {
       "label": "claude_add_event()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L713",
-      "id": "main_ui_claude_add_event",
       "community": 0,
-      "norm_label": "claude_add_event()"
+      "norm_label": "claude_add_event()",
+      "id": "main_ui_claude_add_event"
     },
     {
       "label": "ctx_value()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L723",
-      "id": "main_ui_ctx_value",
       "community": 0,
-      "norm_label": "ctx_value()"
+      "norm_label": "ctx_value()",
+      "id": "main_ui_ctx_value"
     },
     {
       "label": "ctx_render()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L729",
-      "id": "main_ui_ctx_render",
       "community": 0,
-      "norm_label": "ctx_render()"
+      "norm_label": "ctx_render()",
+      "id": "main_ui_ctx_render"
     },
     {
       "label": "session_tap_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L736",
-      "id": "main_ui_session_tap_cb",
       "community": 0,
-      "norm_label": "session_tap_cb()"
+      "norm_label": "session_tap_cb()",
+      "id": "main_ui_session_tap_cb"
     },
     {
       "label": "sessions_set()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L743",
-      "id": "main_ui_sessions_set",
       "community": 0,
-      "norm_label": "sessions_set()"
+      "norm_label": "sessions_set()",
+      "id": "main_ui_sessions_set"
     },
     {
       "label": "toast_gone_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L808",
-      "id": "main_ui_toast_gone_cb",
       "community": 0,
-      "norm_label": "toast_gone_cb()"
+      "norm_label": "toast_gone_cb()",
+      "id": "main_ui_toast_gone_cb"
     },
     {
       "label": "toast_hide_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L810",
-      "id": "main_ui_toast_hide_cb",
       "community": 0,
-      "norm_label": "toast_hide_cb()"
+      "norm_label": "toast_hide_cb()",
+      "id": "main_ui_toast_hide_cb"
     },
     {
       "label": "build_toast()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L818",
-      "id": "main_ui_build_toast",
       "community": 16,
-      "norm_label": "build_toast()"
+      "norm_label": "build_toast()",
+      "id": "main_ui_build_toast"
     },
     {
       "label": "toast_show()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L841",
-      "id": "main_ui_toast_show",
       "community": 0,
-      "norm_label": "toast_show()"
+      "norm_label": "toast_show()",
+      "id": "main_ui_toast_show"
     },
     {
       "label": "ov_render_choice()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L861",
-      "id": "main_ui_ov_render_choice",
       "community": 0,
-      "norm_label": "ov_render_choice()"
+      "norm_label": "ov_render_choice()",
+      "id": "main_ui_ov_render_choice"
     },
     {
       "label": "ov_gone_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L868",
-      "id": "main_ui_ov_gone_cb",
       "community": 0,
-      "norm_label": "ov_gone_cb()"
+      "norm_label": "ov_gone_cb()",
+      "id": "main_ui_ov_gone_cb"
     },
     {
       "label": "ov_show_current()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L874",
-      "id": "main_ui_ov_show_current",
       "community": 0,
-      "norm_label": "ov_show_current()"
+      "norm_label": "ov_show_current()",
+      "id": "main_ui_ov_show_current"
     },
     {
       "label": "ask_remove()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L908",
-      "id": "main_ui_ask_remove",
       "community": 0,
-      "norm_label": "ask_remove()"
+      "norm_label": "ask_remove()",
+      "id": "main_ui_ask_remove"
     },
     {
       "label": "ask_find()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L915",
-      "id": "main_ui_ask_find",
       "community": 0,
-      "norm_label": "ask_find()"
+      "norm_label": "ask_find()",
+      "id": "main_ui_ask_find"
     },
     {
       "label": "ov_answer()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L922",
-      "id": "main_ui_ov_answer",
       "community": 0,
-      "norm_label": "ov_answer()"
+      "norm_label": "ov_answer()",
+      "id": "main_ui_ov_answer"
     },
     {
       "label": "ov_btn_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L937",
-      "id": "main_ui_ov_btn_cb",
       "community": 0,
-      "norm_label": "ov_btn_cb()"
+      "norm_label": "ov_btn_cb()",
+      "id": "main_ui_ov_btn_cb"
     },
     {
       "label": "ov_tick_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L939",
-      "id": "main_ui_ov_tick_cb",
       "community": 0,
-      "norm_label": "ov_tick_cb()"
+      "norm_label": "ov_tick_cb()",
+      "id": "main_ui_ov_tick_cb"
     },
     {
       "label": "build_overlay()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L954",
-      "id": "main_ui_build_overlay",
       "community": 16,
-      "norm_label": "build_overlay()"
+      "norm_label": "build_overlay()",
+      "id": "main_ui_build_overlay"
     },
     {
       "label": "idle_label()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1004",
-      "id": "main_ui_idle_label",
       "community": 16,
-      "norm_label": "idle_label()"
+      "norm_label": "idle_label()",
+      "id": "main_ui_idle_label"
     },
     {
       "label": "lv_align_t",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1004",
-      "id": "lv_align_t",
       "community": 16,
-      "norm_label": "lv_align_t"
+      "norm_label": "lv_align_t",
+      "id": "lv_align_t"
     },
     {
       "label": "idle_refresh()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1012",
-      "id": "main_ui_idle_refresh",
       "community": 0,
-      "norm_label": "idle_refresh()"
+      "norm_label": "idle_refresh()",
+      "id": "main_ui_idle_refresh"
     },
     {
       "label": "idle_show()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1050",
-      "id": "main_ui_idle_show",
       "community": 0,
-      "norm_label": "idle_show()"
+      "norm_label": "idle_show()",
+      "id": "main_ui_idle_show"
     },
     {
       "label": "idle_gone_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1123",
-      "id": "main_ui_idle_gone_cb",
       "community": 0,
-      "norm_label": "idle_gone_cb()"
+      "norm_label": "idle_gone_cb()",
+      "id": "main_ui_idle_gone_cb"
     },
     {
       "label": "idle_wake()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1133",
-      "id": "main_ui_idle_wake",
       "community": 0,
-      "norm_label": "idle_wake()"
+      "norm_label": "idle_wake()",
+      "id": "main_ui_idle_wake"
     },
     {
       "label": "idle_tap_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1145",
-      "id": "main_ui_idle_tap_cb",
       "community": 0,
-      "norm_label": "idle_tap_cb()"
+      "norm_label": "idle_tap_cb()",
+      "id": "main_ui_idle_tap_cb"
     },
     {
       "label": "idle_timer_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1147",
-      "id": "main_ui_idle_timer_cb",
       "community": 0,
-      "norm_label": "idle_timer_cb()"
+      "norm_label": "idle_timer_cb()",
+      "id": "main_ui_idle_timer_cb"
     },
     {
       "label": "build_idle()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1156",
-      "id": "main_ui_build_idle",
       "community": 16,
-      "norm_label": "build_idle()"
+      "norm_label": "build_idle()",
+      "id": "main_ui_build_idle"
     },
     {
       "label": "render_dots()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1173",
-      "id": "main_ui_render_dots",
       "community": 0,
-      "norm_label": "render_dots()"
+      "norm_label": "render_dots()",
+      "id": "main_ui_render_dots"
     },
     {
       "label": "link_timer_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1181",
-      "id": "main_ui_link_timer_cb",
       "community": 0,
-      "norm_label": "link_timer_cb()"
+      "norm_label": "link_timer_cb()",
+      "id": "main_ui_link_timer_cb"
     },
     {
       "label": "build_chrome()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1192",
-      "id": "main_ui_build_chrome",
       "community": 0,
-      "norm_label": "build_chrome()"
+      "norm_label": "build_chrome()",
+      "id": "main_ui_build_chrome"
     },
     {
       "label": "tile_changed_cb()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1220",
-      "id": "main_ui_tile_changed_cb",
       "community": 0,
-      "norm_label": "tile_changed_cb()"
+      "norm_label": "tile_changed_cb()",
+      "id": "main_ui_tile_changed_cb"
     },
     {
       "label": "ui_init()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1237",
-      "id": "main_ui_ui_init",
       "community": 16,
-      "norm_label": "ui_init()"
+      "norm_label": "ui_init()",
+      "id": "main_ui_ui_init"
     },
     {
       "label": "lv_display_t",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1237",
-      "id": "lv_display_t",
       "community": 16,
-      "norm_label": "lv_display_t"
+      "norm_label": "lv_display_t",
+      "id": "lv_display_t"
     },
     {
       "label": "ui_on_knob()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1272",
-      "id": "main_ui_ui_on_knob",
       "community": 0,
-      "norm_label": "ui_on_knob()"
+      "norm_label": "ui_on_knob()",
+      "id": "main_ui_ui_on_knob"
     },
     {
       "label": "on_state()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1326",
-      "id": "main_ui_on_state",
       "community": 0,
-      "norm_label": "on_state()"
+      "norm_label": "on_state()",
+      "id": "main_ui_on_state"
     },
     {
       "label": "on_stats()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1347",
-      "id": "main_ui_on_stats",
       "community": 0,
-      "norm_label": "on_stats()"
+      "norm_label": "on_stats()",
+      "id": "main_ui_on_stats"
     },
     {
       "label": "on_keys()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1367",
-      "id": "main_ui_on_keys",
       "community": 0,
-      "norm_label": "on_keys()"
+      "norm_label": "on_keys()",
+      "id": "main_ui_on_keys"
     },
     {
       "label": "on_ask()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1384",
-      "id": "main_ui_on_ask",
       "community": 0,
-      "norm_label": "on_ask()"
+      "norm_label": "on_ask()",
+      "id": "main_ui_on_ask"
     },
     {
       "label": "on_dismiss()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1408",
-      "id": "main_ui_on_dismiss",
       "community": 0,
-      "norm_label": "on_dismiss()"
+      "norm_label": "on_dismiss()",
+      "id": "main_ui_on_dismiss"
     },
     {
       "label": "on_notify()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1420",
-      "id": "main_ui_on_notify",
       "community": 0,
-      "norm_label": "on_notify()"
+      "norm_label": "on_notify()",
+      "id": "main_ui_on_notify"
     },
     {
       "label": "art_begin()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1434",
-      "id": "main_ui_art_begin",
       "community": 0,
-      "norm_label": "art_begin()"
+      "norm_label": "art_begin()",
+      "id": "main_ui_art_begin"
     },
     {
       "label": "art_chunk()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1455",
-      "id": "main_ui_art_chunk",
       "community": 0,
-      "norm_label": "art_chunk()"
+      "norm_label": "art_chunk()",
+      "id": "main_ui_art_chunk"
     },
     {
       "label": "art_end()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1467",
-      "id": "main_ui_art_end",
       "community": 0,
-      "norm_label": "art_end()"
+      "norm_label": "art_end()",
+      "id": "main_ui_art_end"
     },
     {
       "label": "snap_send()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1502",
-      "id": "main_ui_snap_send",
       "community": 1,
-      "norm_label": "snap_send()"
+      "norm_label": "snap_send()",
+      "id": "main_ui_snap_send"
     },
     {
       "label": "on_app_msg()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1564",
-      "id": "main_ui_on_app_msg",
       "community": 0,
-      "norm_label": "on_app_msg()"
+      "norm_label": "on_app_msg()",
+      "id": "main_ui_on_app_msg"
     },
     {
       "label": "ui_on_host_msg()",
       "file_type": "code",
       "source_file": "firmware/main/ui.c",
       "source_location": "L1581",
-      "id": "main_ui_ui_on_host_msg",
       "community": 0,
-      "norm_label": "ui_on_host_msg()"
+      "norm_label": "ui_on_host_msg()",
+      "id": "main_ui_ui_on_host_msg"
     },
     {
       "label": "settings.json",
@@ -1070,7 +1241,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L1",
-      "community": 6,
+      "community": 1,
       "norm_label": "haptic.c",
       "id": "main_haptic"
     },
@@ -1079,7 +1250,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L25",
-      "community": 6,
+      "community": 1,
       "norm_label": "wr()",
       "id": "main_haptic_wr"
     },
@@ -1088,7 +1259,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L25",
-      "community": 6,
+      "community": 1,
       "norm_label": "esp_err_t",
       "id": "firmware_main_haptic_c_esp_err_t"
     },
@@ -1097,7 +1268,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L31",
-      "community": 6,
+      "community": 1,
       "norm_label": "rd()",
       "id": "main_haptic_rd"
     },
@@ -1106,7 +1277,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L36",
-      "community": 6,
+      "community": 1,
       "norm_label": "haptic_task()",
       "id": "main_haptic_haptic_task"
     },
@@ -1115,7 +1286,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L55",
-      "community": 6,
+      "community": 1,
       "norm_label": "haptic_init()",
       "id": "main_haptic_haptic_init"
     },
@@ -1124,7 +1295,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L55",
-      "community": 6,
+      "community": 1,
       "norm_label": "i2c_master_bus_handle_t",
       "id": "firmware_main_haptic_c_i2c_master_bus_handle_t"
     },
@@ -1133,7 +1304,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L84",
-      "community": 6,
+      "community": 1,
       "norm_label": "play_seq()",
       "id": "main_haptic_play_seq"
     },
@@ -1142,7 +1313,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L91",
-      "community": 6,
+      "community": 1,
       "norm_label": "haptic_effect()",
       "id": "main_haptic_haptic_effect"
     },
@@ -1727,7 +1898,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/cli.py",
       "source_location": "L240",
-      "community": 2,
+      "community": 3,
       "norm_label": "cmd_run()",
       "id": "knobpilot_cli_cmd_run"
     },
@@ -1871,7 +2042,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L25",
-      "community": 2,
+      "community": 6,
       "norm_label": ".__init__()",
       "id": "knobpilot_daemon_daemon_init"
     },
@@ -1916,7 +2087,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L54",
-      "community": 2,
+      "community": 6,
       "norm_label": "bool",
       "id": "host_knobpilot_daemon_py_bool"
     },
@@ -1961,7 +2132,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L134",
-      "community": 2,
+      "community": 6,
       "norm_label": ".snapshot()",
       "id": "knobpilot_daemon_daemon_snapshot"
     },
@@ -1970,7 +2141,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L134",
-      "community": 2,
+      "community": 25,
       "norm_label": "str",
       "id": "host_knobpilot_daemon_py_str"
     },
@@ -2033,7 +2204,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L233",
-      "community": 2,
+      "community": 25,
       "norm_label": "._push_art()",
       "id": "knobpilot_daemon_daemon_push_art"
     },
@@ -2042,7 +2213,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L240",
-      "community": 2,
+      "community": 25,
       "norm_label": "._push_art_locked()",
       "id": "knobpilot_daemon_daemon_push_art_locked"
     },
@@ -2078,7 +2249,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L290",
-      "community": 2,
+      "community": 25,
       "norm_label": "._session_state()",
       "id": "knobpilot_daemon_daemon_session_state"
     },
@@ -2096,7 +2267,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L335",
-      "community": 2,
+      "community": 6,
       "norm_label": "._push_claude_status()",
       "id": "knobpilot_daemon_daemon_push_claude_status"
     },
@@ -2105,7 +2276,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L350",
-      "community": 2,
+      "community": 6,
       "norm_label": "._session()",
       "id": "knobpilot_daemon_daemon_session"
     },
@@ -2114,7 +2285,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L361",
-      "community": 2,
+      "community": 6,
       "norm_label": "._handle_client()",
       "id": "knobpilot_daemon_daemon_handle_client"
     },
@@ -2123,7 +2294,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L361",
-      "community": 2,
+      "community": 6,
       "norm_label": "streamreader",
       "id": "streamreader"
     },
@@ -2132,7 +2303,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L361",
-      "community": 2,
+      "community": 6,
       "norm_label": "streamwriter",
       "id": "streamwriter"
     },
@@ -2141,7 +2312,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L394",
-      "community": 2,
+      "community": 6,
       "norm_label": "._handle_ask()",
       "id": "knobpilot_daemon_daemon_handle_ask"
     },
@@ -2636,7 +2807,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/linux.py",
       "source_location": "L189",
-      "community": 22,
+      "community": 4,
       "norm_label": "hypr_clients()",
       "id": "knobpilot_linux_hypr_clients"
     },
@@ -2645,7 +2816,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/linux.py",
       "source_location": "L198",
-      "community": 22,
+      "community": 4,
       "norm_label": "focus_pid()",
       "id": "knobpilot_linux_focus_pid"
     },
@@ -2906,7 +3077,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L22",
-      "community": 2,
+      "community": 23,
       "norm_label": "notificationreader",
       "id": "knobpilot_notifications_notificationreader"
     },
@@ -2933,7 +3104,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L30",
-      "community": 2,
+      "community": 23,
       "norm_label": "._connect()",
       "id": "knobpilot_notifications_notificationreader_connect"
     },
@@ -2942,7 +3113,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L30",
-      "community": 2,
+      "community": 23,
       "norm_label": "connection",
       "id": "connection"
     },
@@ -2951,7 +3122,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L33",
-      "community": 2,
+      "community": 23,
       "norm_label": ".poll()",
       "id": "knobpilot_notifications_notificationreader_poll"
     },
@@ -2960,7 +3131,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L72",
-      "community": 17,
+      "community": 23,
       "norm_label": "parse_record()",
       "id": "knobpilot_notifications_parse_record"
     },
@@ -2969,7 +3140,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L72",
-      "community": 17,
+      "community": 23,
       "norm_label": "bytes",
       "id": "host_knobpilot_notifications_py_bytes"
     },
@@ -2996,7 +3167,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L125",
-      "community": 2,
+      "community": 17,
       "norm_label": "dbusnotificationreader",
       "id": "knobpilot_notifications_dbusnotificationreader"
     },
@@ -3014,7 +3185,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L136",
-      "community": 2,
+      "community": 17,
       "norm_label": ".poll()",
       "id": "knobpilot_notifications_dbusnotificationreader_poll"
     },
@@ -3023,7 +3194,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L142",
-      "community": 4,
+      "community": 17,
       "norm_label": "._run()",
       "id": "knobpilot_notifications_dbusnotificationreader_run"
     },
@@ -3032,7 +3203,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L158",
-      "community": 4,
+      "community": 17,
       "norm_label": "._monitor()",
       "id": "knobpilot_notifications_dbusnotificationreader_monitor"
     },
@@ -3050,7 +3221,7 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L34",
-      "community": 2,
+      "community": 23,
       "norm_label": "returns new notifications from allowed apps since the previous poll.",
       "id": "knobpilot_notifications_rationale_34"
     },
@@ -3077,7 +3248,7 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L126",
-      "community": 2,
+      "community": 17,
       "norm_label": "same interface as notificationreader: poll() returns new items, .error says why",
       "id": "knobpilot_notifications_rationale_126"
     },
@@ -3194,7 +3365,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L88",
-      "community": 22,
+      "community": 6,
       "norm_label": "sessiontracker",
       "id": "knobpilot_sessions_sessiontracker"
     },
@@ -3203,7 +3374,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L89",
-      "community": 22,
+      "community": 6,
       "norm_label": ".__init__()",
       "id": "knobpilot_sessions_sessiontracker_init"
     },
@@ -3392,7 +3563,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L1",
-      "community": 2,
+      "community": 24,
       "norm_label": "stats.py",
       "id": "knobpilot_stats"
     },
@@ -3401,7 +3572,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L10",
-      "community": 2,
+      "community": 24,
       "norm_label": "_rate()",
       "id": "knobpilot_stats_rate"
     },
@@ -3410,7 +3581,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L10",
-      "community": 2,
+      "community": 24,
       "norm_label": "float",
       "id": "host_knobpilot_stats_py_float"
     },
@@ -3419,7 +3590,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L10",
-      "community": 2,
+      "community": 24,
       "norm_label": "str",
       "id": "host_knobpilot_stats_py_str"
     },
@@ -3428,7 +3599,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L22",
-      "community": 2,
+      "community": 6,
       "norm_label": "stats",
       "id": "knobpilot_stats_stats"
     },
@@ -3437,7 +3608,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L23",
-      "community": 2,
+      "community": 6,
       "norm_label": ".__init__()",
       "id": "knobpilot_stats_stats_init"
     },
@@ -3446,7 +3617,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L28",
-      "community": 2,
+      "community": 24,
       "norm_label": ".sample()",
       "id": "knobpilot_stats_stats_sample"
     },
@@ -3455,7 +3626,7 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L1",
-      "community": 2,
+      "community": 24,
       "norm_label": "system stats for the system page.",
       "id": "knobpilot_stats_rationale_1"
     },
@@ -3982,78 +4153,6 @@
       "id": "claude_graphify"
     },
     {
-      "label": "README.md",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L1",
-      "community": 10,
-      "norm_label": "readme.md",
-      "id": "readme"
-    },
-    {
-      "label": "KnobPilot",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L1",
-      "community": 10,
-      "norm_label": "knobpilot",
-      "id": "readme_knobpilot"
-    },
-    {
-      "label": "Hardware notes",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L17",
-      "community": 10,
-      "norm_label": "hardware notes",
-      "id": "readme_hardware_notes"
-    },
-    {
-      "label": "Firmware",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L24",
-      "community": 10,
-      "norm_label": "firmware",
-      "id": "readme_firmware"
-    },
-    {
-      "label": "Host daemon (macOS)",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L36",
-      "community": 10,
-      "norm_label": "host daemon (macos)",
-      "id": "readme_host_daemon_macos"
-    },
-    {
-      "label": "Host daemon (Linux / Omarchy)",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L52",
-      "community": 10,
-      "norm_label": "host daemon (linux / omarchy)",
-      "id": "readme_host_daemon_linux_omarchy"
-    },
-    {
-      "label": "Claude usage on the knob",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L68",
-      "community": 10,
-      "norm_label": "claude usage on the knob",
-      "id": "readme_claude_usage_on_the_knob"
-    },
-    {
-      "label": "Claude Code hooks",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L75",
-      "community": 10,
-      "norm_label": "claude code hooks",
-      "id": "readme_claude_code_hooks"
-    },
-    {
       "label": "PROTOCOL.md",
       "file_type": "document",
       "source_file": "docs/PROTOCOL.md",
@@ -4172,6 +4271,186 @@
     }
   ],
   "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "readme",
+      "target": "readme_knobpilot"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L24",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "readme_knobpilot",
+      "target": "readme_firmware"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L17",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "readme_knobpilot",
+      "target": "readme_hardware_notes"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L52",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "readme_knobpilot",
+      "target": "readme_host_daemon_linux_omarchy"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L36",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "readme_knobpilot",
+      "target": "readme_host_daemon_macos"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L52",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "readme_host_daemon_macos",
+      "target": "readme_claude_code_hooks"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L68",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "readme_host_daemon_linux_omarchy",
+      "target": "readme_claude_code_hooks"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L68",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "readme_host_daemon_linux_omarchy",
+      "target": "readme_claude_usage_on_the_knob"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "docs_omarchy_test",
+      "target": "docs_omarchy_test_omarchy_test_checklist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "docs_omarchy_test_omarchy_test_checklist",
+      "target": "docs_omarchy_test_1_install",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "docs_omarchy_test_omarchy_test_checklist",
+      "target": "docs_omarchy_test_2_theme",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "docs_omarchy_test_omarchy_test_checklist",
+      "target": "docs_omarchy_test_3_home_page_playerctl_wpctl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "docs_omarchy_test_omarchy_test_checklist",
+      "target": "docs_omarchy_test_4_system_page",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "docs_omarchy_test_omarchy_test_checklist",
+      "target": "docs_omarchy_test_5_keys_page_omarchy_commands",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L44",
+      "weight": 1.0,
+      "source": "docs_omarchy_test_omarchy_test_checklist",
+      "target": "docs_omarchy_test_6_inbox_d_bus_notifications",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L51",
+      "weight": 1.0,
+      "source": "docs_omarchy_test_omarchy_test_checklist",
+      "target": "docs_omarchy_test_7_claude_page",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L60",
+      "weight": 1.0,
+      "source": "docs_omarchy_test_omarchy_test_checklist",
+      "target": "docs_omarchy_test_8_recovery",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/OMARCHY-TEST.md",
+      "source_location": "L66",
+      "weight": 1.0,
+      "source": "docs_omarchy_test_omarchy_test_checklist",
+      "target": "docs_omarchy_test_mac_setup_state_for_reference_2026_12_04",
+      "confidence_score": 1.0
+    },
     {
       "relation": "imports",
       "context": "import",
@@ -4479,9 +4758,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L691",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui",
-      "target": "main_ui_claude_empty_style",
-      "confidence_score": 1.0
+      "target": "main_ui_claude_empty_style"
     },
     {
       "relation": "contains",
@@ -5720,9 +5999,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L697",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_claude_empty_style",
-      "target": "main_ui_label",
-      "confidence_score": 1.0
+      "target": "main_ui_label"
     },
     {
       "relation": "calls",
@@ -6853,9 +7132,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L687",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_build_claude",
-      "target": "main_ui_claude_empty_style",
-      "confidence_score": 1.0
+      "target": "main_ui_claude_empty_style"
     },
     {
       "relation": "calls",
@@ -6875,9 +7154,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L796",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_sessions_set",
-      "target": "main_ui_claude_empty_style",
-      "confidence_score": 1.0
+      "target": "main_ui_claude_empty_style"
     },
     {
       "relation": "calls",
@@ -14745,86 +15024,6 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "README.md",
-      "source_location": "L1",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "readme",
-      "target": "readme_knobpilot"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "README.md",
-      "source_location": "L24",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "readme_knobpilot",
-      "target": "readme_firmware"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "README.md",
-      "source_location": "L17",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "readme_knobpilot",
-      "target": "readme_hardware_notes"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "README.md",
-      "source_location": "L52",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "readme_knobpilot",
-      "target": "readme_host_daemon_linux_omarchy"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "README.md",
-      "source_location": "L36",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "readme_knobpilot",
-      "target": "readme_host_daemon_macos"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "README.md",
-      "source_location": "L52",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "readme_host_daemon_macos",
-      "target": "readme_claude_code_hooks"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "README.md",
-      "source_location": "L68",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "readme_host_daemon_linux_omarchy",
-      "target": "readme_claude_code_hooks"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "README.md",
-      "source_location": "L68",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "readme_host_daemon_linux_omarchy",
-      "target": "readme_claude_usage_on_the_knob"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
       "source_file": "docs/PROTOCOL.md",
       "source_location": "L1",
       "weight": 1.0,
@@ -14864,5 +15063,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "a5e2855ea510c488367232784d94d887703337c8"
+  "built_at_commit": "97c93fda0ff574c9f37b65bf82e9e346b8f354f4"
 }

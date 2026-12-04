@@ -1,16 +1,16 @@
 # Graph Report - KnobPilot  (2026-12-04)
 
 ## Corpus Check
-- 40 files · ~22,615 words
+- 41 files · ~23,155 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 459 nodes · 1006 edges · 23 communities (18 shown, 5 thin omitted)
+- 470 nodes · 1016 edges · 27 communities (20 shown, 7 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 75 edges (avg confidence: 0.7)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a5e2855e`
+- Built from commit: `97c93fda`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -33,8 +33,12 @@
 - [[_COMMUNITY_Community 17|Community 17]]
 - [[_COMMUNITY_Community 18|Community 18]]
 - [[_COMMUNITY_Community 19|Community 19]]
+- [[_COMMUNITY_Community 20|Community 20]]
 - [[_COMMUNITY_Community 21|Community 21]]
 - [[_COMMUNITY_Community 22|Community 22]]
+- [[_COMMUNITY_Community 23|Community 23]]
+- [[_COMMUNITY_Community 24|Community 24]]
+- [[_COMMUNITY_Community 25|Community 25]]
 - [[_COMMUNITY_Community 27|Community 27]]
 
 ## God Nodes (most connected - your core abstractions)
@@ -64,35 +68,31 @@
 ## Import Cycles
 - None detected.
 
-## Communities (23 total, 5 thin omitted)
+## Communities (27 total, 7 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.07
-Nodes (72): cJSON, haptic_t, lv_anim_completed_cb_t, lv_anim_exec_xcb_t, lv_anim_path_cb_t, lv_anim_t, lv_event_t, lv_timer_t (+64 more)
+Nodes (74): cJSON, haptic_t, lv_anim_completed_cb_t, lv_anim_exec_xcb_t, lv_anim_path_cb_t, lv_anim_t, lv_event_t, lv_timer_t (+66 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.07
-Nodes (39): esp_err_t, esp_err_t, esp_err_t, lv_display_t, lv_event_t, esp_err_t, cJSON, cJSON (+31 more)
-
-### Community 2 - "Community 2"
-Cohesion: 0.09
-Nodes (16): Connection, bool, str, float, str, cmd_run(), Daemon, DbusNotificationReader (+8 more)
+Cohesion: 0.06
+Nodes (47): esp_err_t, esp_err_t, esp_err_t, lv_display_t, lv_event_t, esp_err_t, i2c_master_bus_handle_t, esp_err_t (+39 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.08
-Nodes (34): str, bool, float, int, str, build_launcher_app(), cmd_hook(), cmd_install_hooks() (+26 more)
+Nodes (35): str, bool, float, int, str, build_launcher_app(), cmd_hook(), cmd_install_hooks() (+27 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.16
-Nodes (24): bool, float, int, str, get_volume(), key_combo(), media_key(), now_playing() (+16 more)
+Cohesion: 0.17
+Nodes (26): bool, float, int, str, focus_pid(), get_volume(), hypr_clients(), key_combo() (+18 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.15
 Nodes (23): bool, float, int, str, _applescript_now_playing(), get_volume(), _installed(), key_combo() (+15 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.42
-Nodes (8): esp_err_t, i2c_master_bus_handle_t, haptic_effect(), haptic_init(), haptic_task(), play_seq(), rd(), wr()
+Cohesion: 0.27
+Nodes (5): bool, SessionTracker, Stats, StreamReader, StreamWriter
 
 ### Community 7 - "Community 7"
 Cohesion: 0.16
@@ -115,40 +115,52 @@ Cohesion: 0.50
 Nodes (3): hooks, PreToolUse, SessionStart
 
 ### Community 16 - "Community 16"
-Cohesion: 0.19
-Nodes (25): lv_align_t, lv_color_t, lv_display_t, lv_font_t, lv_obj_t, build_claude(), build_home(), build_idle() (+17 more)
+Cohesion: 0.21
+Nodes (23): lv_align_t, lv_color_t, lv_display_t, lv_font_t, lv_obj_t, build_claude(), build_home(), build_idle() (+15 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.13
-Nodes (10): bytes, str, match_app(), parse_notify(), parse_record(), Mirror macOS Notification Center entries (Discord, WhatsApp, …) to the knob.  Re, body = Notify(app_name, replaces_id, app_icon, summary, body, actions, hints, ex, apps keys are lowercase names (\"discord\", \"vesktop\", \"telegram\"); substrin (+2 more)
+Cohesion: 0.12
+Nodes (10): str, DbusNotificationReader, match_app(), parse_notify(), Mirror macOS Notification Center entries (Discord, WhatsApp, …) to the knob.  Re, body = Notify(app_name, replaces_id, app_icon, summary, body, actions, hints, ex, Same interface as NotificationReader: poll() returns new items, .error says why, apps keys are lowercase names (\"discord\", \"vesktop\", \"telegram\"); substrin (+2 more)
 
 ### Community 19 - "Community 19"
 Cohesion: 0.38
 Nodes (9): bytes, str, fetch(), _music_art(), Album art for the Home page background: fetch, crop, blur, darken, encode as RGB, MPRIS mpris:artUrl: file:// (browsers, local players) or http(s) (Spotify)., _spotify_art(), to_rgb565() (+1 more)
 
+### Community 20 - "Community 20"
+Cohesion: 0.18
+Nodes (10): 1. Install, 2. Theme, 3. Home page (playerctl / wpctl), 4. System page, 5. Keys page (Omarchy commands), 6. Inbox (D-Bus notifications), 7. Claude page, 8. Recovery (+2 more)
+
 ### Community 22 - "Community 22"
-Cohesion: 0.11
-Nodes (35): bool, float, bool, float, int, str, int, KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C (+27 more)
+Cohesion: 0.12
+Nodes (32): bool, float, bool, float, int, str, int, KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C (+24 more)
+
+### Community 23 - "Community 23"
+Cohesion: 0.33
+Nodes (5): Connection, bytes, NotificationReader, parse_record(), Returns new notifications from allowed apps since the previous poll.
+
+### Community 24 - "Community 24"
+Cohesion: 0.33
+Nodes (4): float, str, _rate(), System stats for the System page.
 
 ## Knowledge Gaps
-- **52 isolated node(s):** `lv_anim_exec_xcb_t`, `lv_anim_path_cb_t`, `lv_anim_completed_cb_t`, `lv_align_t`, `lv_display_t` (+47 more)
+- **61 isolated node(s):** `Hardware notes`, `Firmware`, `Claude usage on the knob`, `1. Install`, `2. Theme` (+56 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Daemon` connect `Community 2` to `Community 3`, `Community 22`, `Community 7`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
+- **Why does `Daemon` connect `Community 2` to `Community 3`, `Community 6`, `Community 7`, `Community 17`, `Community 22`, `Community 23`, `Community 25`?**
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
 - **Why does `Path` connect `Community 8` to `Community 3`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **Why does `build_launcher_app()` connect `Community 3` to `Community 8`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Daemon` (e.g. with `str` and `Device`) actually correct?**
   _`Daemon` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 5 inferred relationships involving `ui_on_host_msg()` (e.g. with `on_host_msg()` and `battery_mv()`) actually correct?**
   _`ui_on_host_msg()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 5 inferred relationships involving `Device` (e.g. with `bool` and `str`) actually correct?**
   _`Device` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `lv_anim_exec_xcb_t`, `lv_anim_path_cb_t`, `lv_anim_completed_cb_t` to the rest of the system?**
-  _93 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `Hardware notes`, `Firmware`, `Claude usage on the knob` to the rest of the system?**
+  _102 weakly-connected nodes found - possible documentation gaps or missing edges._
