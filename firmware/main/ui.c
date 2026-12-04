@@ -88,6 +88,7 @@ static void palette_load(void)
 
 // ---------- animation helpers ----------
 static void anim_opa_cb(void *o, int32_t v) { lv_obj_set_style_opa((lv_obj_t *)o, (lv_opa_t)v, 0); }
+static void anim_img_opa_cb(void *o, int32_t v) { lv_obj_set_style_image_opa((lv_obj_t *)o, (lv_opa_t)v, 0); }
 static void anim_y_cb(void *o, int32_t v) { lv_obj_set_y((lv_obj_t *)o, v); }
 static void anim_bright_cb(void *var, int32_t v) { display_set_brightness((int)v); }
 static int s_bright_key;   // lv_anim "variable" for the backlight ramp
@@ -169,6 +170,7 @@ static int64_t s_vol_local_until;   // ignore host volume echoes briefly after l
 #define ART_DST 360
 #define ART_BYTES (ART_DST * ART_DST * 2)
 static lv_obj_t *s_art_img;
+static lv_obj_t *s_art_top;   // new cover cross-fading in over s_art_img
 static uint16_t *s_art_fb[2];          // double buffered: RX task fills the back one
 static int s_art_front;
 static lv_image_dsc_t s_art_dsc[2];   // one descriptor per buffer so LVGL never reuses a stale source
@@ -333,14 +335,15 @@ static void home_art_colors(bool art)
 
 static void art_fade_in(void)
 {
-    lv_anim_t a;
-    lv_anim_init(&a);
-    lv_anim_set_var(&a, s_art_img);
-    lv_anim_set_values(&a, LV_OPA_TRANSP, LV_OPA_COVER);
-    lv_anim_set_duration(&a, 450);
-    lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
-    lv_anim_set_exec_cb(&a, anim_opa_cb);
-    lv_anim_start(&a);
+    anim_run(s_art_img, anim_img_opa_cb, LV_OPA_TRANSP, LV_OPA_COVER, 450, NULL, NULL);
+}
+
+// Cross-fade finished (or cut short by the next cover): the bottom image takes the new cover.
+static void art_xfade_done(lv_anim_t *a)
+{
+    lv_image_set_src(s_art_img, lv_image_get_src(s_art_top));
+    lv_obj_set_style_image_opa(s_art_img, LV_OPA_COVER, 0);
+    lv_obj_add_flag(s_art_top, LV_OBJ_FLAG_HIDDEN);
 }
 
 static void build_home(lv_obj_t *page)
@@ -350,6 +353,10 @@ static void build_home(lv_obj_t *page)
     lv_obj_center(s_art_img);
     lv_obj_add_flag(s_art_img, LV_OBJ_FLAG_HIDDEN);
     lv_obj_remove_flag(s_art_img, LV_OBJ_FLAG_CLICKABLE);
+    s_art_top = lv_image_create(page);
+    lv_obj_center(s_art_top);
+    lv_obj_add_flag(s_art_top, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(s_art_top, LV_OBJ_FLAG_CLICKABLE);
 
     s_vol_arc = ring(page, 336, 14, C_ACCENT, 135, 405);
 
@@ -1342,6 +1349,10 @@ static void art_begin(const cJSON *m)
         s_art_id[0] = 0;
         return;
     }
+    // The back buffer is about to be overwritten: it may still be showing in an unfinished cross-fade.
+    lvgl_port_lock(0);
+    if (lv_anim_delete(s_art_top, anim_img_opa_cb)) art_xfade_done(NULL);
+    lvgl_port_unlock();
     snprintf(s_art_id, sizeof(s_art_id), "%s", json_str(m, "id", ""));
     s_art_got = 0;
 }
@@ -1374,11 +1385,20 @@ static void art_end(const cJSON *m)
         .data = (const uint8_t *)s_art_fb[s_art_front],
     };
     bool was_hidden = lv_obj_has_flag(s_art_img, LV_OBJ_FLAG_HIDDEN);
-    lv_image_set_src(s_art_img, &s_art_dsc[s_art_front]);
-    lv_obj_remove_flag(s_art_img, LV_OBJ_FLAG_HIDDEN);
     home_art_colors(true);
-    if (was_hidden && s_page == PG_HOME) art_fade_in();
-    lv_obj_invalidate(s_art_img);
+    if (was_hidden || s_page != PG_HOME) {
+        lv_image_set_src(s_art_img, &s_art_dsc[s_art_front]);
+        lv_obj_remove_flag(s_art_img, LV_OBJ_FLAG_HIDDEN);
+        if (was_hidden && s_page == PG_HOME) art_fade_in();
+        lv_obj_invalidate(s_art_img);
+    } else {
+        // Track change on screen: the new cover fades in over the old one.
+        lv_image_set_src(s_art_top, &s_art_dsc[s_art_front]);
+        lv_obj_set_style_image_opa(s_art_top, LV_OPA_TRANSP, 0);
+        lv_obj_remove_flag(s_art_top, LV_OBJ_FLAG_HIDDEN);
+        anim_run(s_art_top, anim_img_opa_cb, LV_OPA_TRANSP, LV_OPA_COVER, 700, lv_anim_path_ease_in_out,
+                 art_xfade_done);
+    }
     lvgl_port_unlock();
 }
 
@@ -1456,10 +1476,10 @@ static void on_app_msg(const cJSON *m)
     snprintf(head, sizeof(head), "%s%s%s", app, *title ? " · " : "", title);
     feed_add(s_inbox_list, &s_inbox_empty, head, body, c);
     if (s_page != PG_INBOX || s_idle_on) s_unread++;
-    if (!json_has(m, "silent")) {
-        toast_show(head, body, c);
-        haptic_play(HAPTIC_NOTIFY);
-    }
+    if (json_has(m, "silent")) return;
+    haptic_play(HAPTIC_NOTIFY);
+    // Looking at the Inbox already: the new row at the top is the notification, no toast on top of it.
+    if (s_page != PG_INBOX || s_idle_on) toast_show(head, body, c);
 }
 
 void ui_on_host_msg(const cJSON *m)
@@ -1508,6 +1528,8 @@ void ui_on_host_msg(const cJSON *m)
     else if (strcmp(t, "msg") == 0) on_app_msg(m);
     else if (strcmp(t, "sessions") == 0) sessions_set(cJSON_GetObjectItem(m, "items"));
     else if (strcmp(t, "art_clear") == 0) {
+        lv_anim_delete(s_art_top, NULL);
+        lv_obj_add_flag(s_art_top, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(s_art_img, LV_OBJ_FLAG_HIDDEN);
         home_art_colors(false);
     }

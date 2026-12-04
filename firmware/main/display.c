@@ -17,7 +17,10 @@ static const char *TAG = "display";
 #define BL_LEDC_RES      LEDC_TIMER_10_BIT
 #define BL_LEDC_MAX      ((1 << 10) - 1)
 
-#define DRAW_BUF_LINES   (LCD_V_RES / 10)
+#ifndef LCD_PCLK_HZ
+#define LCD_PCLK_HZ (80 * 1000 * 1000)   // vendor default 40 MHz; halves the time to push a frame
+#endif
+#define DRAW_BUF_LINES   (LCD_V_RES / 6)   // 60 lines x2, internal DMA RAM
 
 static int s_brightness = 80;
 
@@ -77,7 +80,8 @@ esp_err_t display_init(lv_display_t **out_disp)
     ESP_ERROR_CHECK(spi_bus_initialize(LCD_HOST, &buscfg, SPI_DMA_CH_AUTO));
 
     esp_lcd_panel_io_handle_t io = NULL;
-    const esp_lcd_panel_io_spi_config_t io_cfg = ST77916_PANEL_IO_QSPI_CONFIG(PIN_LCD_CS, NULL, NULL);
+    esp_lcd_panel_io_spi_config_t io_cfg = ST77916_PANEL_IO_QSPI_CONFIG(PIN_LCD_CS, NULL, NULL);
+    io_cfg.pclk_hz = LCD_PCLK_HZ;
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)LCD_HOST, &io_cfg, &io));
 
     st77916_vendor_config_t vendor = {
