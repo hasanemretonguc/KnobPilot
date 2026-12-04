@@ -202,10 +202,11 @@ _path_cache: dict[str, str] = {}                # session id -> transcript path
 
 
 def context_window(model: str, used: int) -> int:
-    """Claude 5 models (and anything marked [1m]) have a 1M window; older ones 200K."""
+    """Denominator matching Claude Code's own context %: on 1M-window models (Claude 5, [1m]) it
+    reports against ~400K usable tokens (285K showed as 71%); older models use 200K."""
     m = model.lower()
     if "[1m]" in m or re.search(r"claude-[a-z]+-5", m) or used > 200_000:
-        return 1_000_000
+        return 400_000
     return 200_000
 
 
