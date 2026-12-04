@@ -1,16 +1,16 @@
 # Graph Report - KnobPilot  (2026-12-04)
 
 ## Corpus Check
-- 41 files · ~23,552 words
+- 41 files · ~23,687 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 476 nodes · 1035 edges · 27 communities (20 shown, 7 thin omitted)
+- 477 nodes · 1038 edges · 28 communities (21 shown, 7 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 75 edges (avg confidence: 0.7)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c0ec0f42`
+- Built from commit: `0823ff98`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -39,6 +39,7 @@
 - [[_COMMUNITY_Community 23|Community 23]]
 - [[_COMMUNITY_Community 24|Community 24]]
 - [[_COMMUNITY_Community 25|Community 25]]
+- [[_COMMUNITY_Community 26|Community 26]]
 - [[_COMMUNITY_Community 27|Community 27]]
 
 ## God Nodes (most connected - your core abstractions)
@@ -60,19 +61,19 @@
   firmware/main/ui.c → firmware/main/display.c
 - `send_btn()` --calls--> `proto_send()`  [INFERRED]
   firmware/main/ui.c → firmware/main/proto.c
-- `ov_answer()` --calls--> `haptic_play()`  [INFERRED]
-  firmware/main/ui.c → firmware/main/haptic.c
 - `ov_answer()` --calls--> `proto_send()`  [INFERRED]
+  firmware/main/ui.c → firmware/main/proto.c
+- `link_timer_cb()` --calls--> `proto_host_alive()`  [INFERRED]
   firmware/main/ui.c → firmware/main/proto.c
 
 ## Import Cycles
 - None detected.
 
-## Communities (27 total, 7 thin omitted)
+## Communities (28 total, 7 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.06
-Nodes (94): cJSON, lv_align_t, lv_anim_completed_cb_t, lv_anim_exec_xcb_t, lv_anim_path_cb_t, lv_anim_t, lv_color_t, lv_display_t (+86 more)
+Cohesion: 0.07
+Nodes (79): cJSON, haptic_t, lv_anim_completed_cb_t, lv_anim_exec_xcb_t, lv_anim_path_cb_t, lv_anim_t, lv_event_t, lv_timer_t (+71 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.07
@@ -139,8 +140,12 @@ Cohesion: 0.33
 Nodes (4): float, str, _rate(), System stats for the System page.
 
 ### Community 25 - "Community 25"
-Cohesion: 0.21
-Nodes (17): esp_err_t, i2c_master_bus_handle_t, haptic_t, lv_event_t, haptic_effect(), haptic_init(), haptic_play(), haptic_task() (+9 more)
+Cohesion: 0.42
+Nodes (8): esp_err_t, i2c_master_bus_handle_t, haptic_effect(), haptic_init(), haptic_task(), play_seq(), rd(), wr()
+
+### Community 26 - "Community 26"
+Cohesion: 0.19
+Nodes (25): lv_align_t, lv_color_t, lv_display_t, lv_font_t, lv_obj_t, build_claude(), build_home(), build_idle() (+17 more)
 
 ## Knowledge Gaps
 - **61 isolated node(s):** `lv_anim_exec_xcb_t`, `lv_anim_path_cb_t`, `lv_anim_completed_cb_t`, `lv_align_t`, `lv_display_t` (+56 more)
@@ -151,7 +156,7 @@ Nodes (17): esp_err_t, i2c_master_bus_handle_t, haptic_t, lv_event_t, haptic_eff
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Daemon` connect `Community 2` to `Community 3`, `Community 6`, `Community 7`, `Community 16`, `Community 17`, `Community 22`, `Community 23`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Why does `Path` connect `Community 8` to `Community 3`?**
   _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Why does `build_launcher_app()` connect `Community 3` to `Community 8`?**
