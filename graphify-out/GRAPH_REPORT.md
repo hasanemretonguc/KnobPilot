@@ -1,16 +1,16 @@
 # Graph Report - KnobPilot  (2026-12-04)
 
 ## Corpus Check
-- 41 files · ~23,155 words
+- 41 files · ~23,382 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 470 nodes · 1016 edges · 27 communities (20 shown, 7 thin omitted)
+- 473 nodes · 1027 edges · 27 communities (21 shown, 6 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 75 edges (avg confidence: 0.7)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `97c93fda`
+- Built from commit: `0e5360b2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -45,13 +45,13 @@
 1. `Daemon` - 36 edges
 2. `ui_on_host_msg()` - 28 edges
 3. `cJSON` - 18 edges
-4. `label()` - 17 edges
+4. `label()` - 18 edges
 5. `Device` - 17 edges
 6. `lv_obj_t` - 15 edges
-7. `json_str()` - 14 edges
-8. `haptic_play()` - 14 edges
-9. `_run()` - 14 edges
-10. `anim_run()` - 13 edges
+7. `anim_run()` - 14 edges
+8. `json_str()` - 14 edges
+9. `haptic_play()` - 14 edges
+10. `_run()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `on_knob()` --calls--> `ui_on_knob()`  [INFERRED]
@@ -68,15 +68,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (27 total, 7 thin omitted)
+## Communities (27 total, 6 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.07
-Nodes (74): cJSON, haptic_t, lv_anim_completed_cb_t, lv_anim_exec_xcb_t, lv_anim_path_cb_t, lv_anim_t, lv_event_t, lv_timer_t (+66 more)
+Nodes (77): cJSON, haptic_t, lv_anim_completed_cb_t, lv_anim_exec_xcb_t, lv_anim_path_cb_t, lv_anim_t, lv_event_t, lv_timer_t (+69 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.06
-Nodes (47): esp_err_t, esp_err_t, esp_err_t, lv_display_t, lv_event_t, esp_err_t, i2c_master_bus_handle_t, esp_err_t (+39 more)
+Cohesion: 0.07
+Nodes (39): esp_err_t, esp_err_t, esp_err_t, lv_display_t, lv_event_t, esp_err_t, cJSON, cJSON (+31 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.08
@@ -92,7 +92,7 @@ Nodes (23): bool, float, int, str, _applescript_now_playing(), get_volume(), _in
 
 ### Community 6 - "Community 6"
 Cohesion: 0.27
-Nodes (5): bool, SessionTracker, Stats, StreamReader, StreamWriter
+Nodes (4): str, SessionTracker, StreamReader, StreamWriter
 
 ### Community 7 - "Community 7"
 Cohesion: 0.16
@@ -131,36 +131,40 @@ Cohesion: 0.18
 Nodes (10): 1. Install, 2. Theme, 3. Home page (playerctl / wpctl), 4. System page, 5. Keys page (Omarchy commands), 6. Inbox (D-Bus notifications), 7. Claude page, 8. Recovery (+2 more)
 
 ### Community 22 - "Community 22"
-Cohesion: 0.12
-Nodes (32): bool, float, bool, float, int, str, int, KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C (+24 more)
+Cohesion: 0.14
+Nodes (30): bool, float, bool, float, int, str, int, ago() (+22 more)
 
 ### Community 23 - "Community 23"
 Cohesion: 0.33
 Nodes (5): Connection, bytes, NotificationReader, parse_record(), Returns new notifications from allowed apps since the previous poll.
 
 ### Community 24 - "Community 24"
-Cohesion: 0.33
-Nodes (4): float, str, _rate(), System stats for the System page.
+Cohesion: 0.19
+Nodes (7): float, str, KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C, _rate(), System stats for the System page., Stats, Platform backend: macos.py on a Mac, linux.py elsewhere (Omarchy / Hyprland).
+
+### Community 25 - "Community 25"
+Cohesion: 0.42
+Nodes (8): esp_err_t, i2c_master_bus_handle_t, haptic_effect(), haptic_init(), haptic_task(), play_seq(), rd(), wr()
 
 ## Knowledge Gaps
-- **61 isolated node(s):** `Hardware notes`, `Firmware`, `Claude usage on the knob`, `1. Install`, `2. Theme` (+56 more)
+- **61 isolated node(s):** `lv_anim_exec_xcb_t`, `lv_anim_path_cb_t`, `lv_anim_completed_cb_t`, `lv_align_t`, `lv_display_t` (+56 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Daemon` connect `Community 2` to `Community 3`, `Community 6`, `Community 7`, `Community 17`, `Community 22`, `Community 23`, `Community 25`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+- **Why does `Daemon` connect `Community 2` to `Community 3`, `Community 6`, `Community 7`, `Community 17`, `Community 22`, `Community 23`, `Community 24`?**
+  _High betweenness centrality (0.099) - this node is a cross-community bridge._
 - **Why does `Path` connect `Community 8` to `Community 3`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **Why does `build_launcher_app()` connect `Community 3` to `Community 8`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Daemon` (e.g. with `str` and `Device`) actually correct?**
   _`Daemon` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 5 inferred relationships involving `ui_on_host_msg()` (e.g. with `on_host_msg()` and `battery_mv()`) actually correct?**
   _`ui_on_host_msg()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 5 inferred relationships involving `Device` (e.g. with `bool` and `str`) actually correct?**
   _`Device` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Hardware notes`, `Firmware`, `Claude usage on the knob` to the rest of the system?**
+- **What connects `lv_anim_exec_xcb_t`, `lv_anim_path_cb_t`, `lv_anim_completed_cb_t` to the rest of the system?**
   _102 weakly-connected nodes found - possible documentation gaps or missing edges._
