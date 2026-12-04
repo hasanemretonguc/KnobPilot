@@ -36,5 +36,16 @@ if ! grep -qs graphify "$hooks_dir/post-commit" || ! grep -qs graphify "$hooks_d
   fi
 fi
 
+# 3. auto-commit + push of the refreshed graph (appended after graphify's own hook section)
+if [ -x scripts/graphify-autopush.sh ] && ! grep -qs knobpilot-autopush "$hooks_dir/post-commit"; then
+  cat >> "$hooks_dir/post-commit" <<'HOOK'
+# knobpilot-autopush-start
+# Commit the refreshed graph and push the branch (detached). See scripts/graphify-autopush.sh.
+[ -x "$(git rev-parse --show-toplevel)/scripts/graphify-autopush.sh" ] && "$(git rev-parse --show-toplevel)/scripts/graphify-autopush.sh"
+# knobpilot-autopush-end
+HOOK
+  msgs="$msgs installed graph auto-push hook;"
+fi
+
 [ -n "$msgs" ] && echo "graphify bootstrap:$msgs"
 exit 0

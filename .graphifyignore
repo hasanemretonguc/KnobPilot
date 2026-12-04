@@ -1,0 +1,9 @@
+# Generated data tables: huge C arrays, no structure worth graphing
+firmware/main/fonts/
+firmware/main/cat_frames.c
+firmware/main/lcd_init_cmds.h
+# Build / vendored / local
+firmware/build/
+firmware/managed_components/
+host/.venv/
+backup/
