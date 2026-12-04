@@ -1,16 +1,16 @@
 # Graph Report - KnobPilot  (2026-12-04)
 
 ## Corpus Check
-- 40 files · ~22,433 words
+- 40 files · ~22,446 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 446 nodes · 953 edges · 28 communities (19 shown, 9 thin omitted)
+- 446 nodes · 953 edges · 24 communities (19 shown, 5 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 75 edges (avg confidence: 0.7)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7447c6e9`
+- Built from commit: `4236dfe6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -34,10 +34,6 @@
 - [[_COMMUNITY_Community 20|Community 20]]
 - [[_COMMUNITY_Community 21|Community 21]]
 - [[_COMMUNITY_Community 22|Community 22]]
-- [[_COMMUNITY_Community 23|Community 23]]
-- [[_COMMUNITY_Community 24|Community 24]]
-- [[_COMMUNITY_Community 25|Community 25]]
-- [[_COMMUNITY_Community 26|Community 26]]
 - [[_COMMUNITY_Community 27|Community 27]]
 
 ## God Nodes (most connected - your core abstractions)
@@ -55,43 +51,47 @@
 ## Surprising Connections (you probably didn't know these)
 - `on_knob()` --calls--> `ui_on_knob()`  [INFERRED]
   firmware/main/main.c → firmware/main/ui.c
-- `anim_bright_cb()` --calls--> `display_set_brightness()`  [INFERRED]
-  firmware/main/ui.c → firmware/main/display.c
-- `send_btn()` --calls--> `proto_send()`  [INFERRED]
-  firmware/main/ui.c → firmware/main/proto.c
-- `ov_answer()` --calls--> `proto_send()`  [INFERRED]
-  firmware/main/ui.c → firmware/main/proto.c
-- `link_timer_cb()` --calls--> `proto_host_alive()`  [INFERRED]
-  firmware/main/ui.c → firmware/main/proto.c
+- `bool` --uses--> `SessionTracker`  [INFERRED]
+  host/knobpilot/daemon.py → host/knobpilot/sessions.py
+- `str` --uses--> `SessionTracker`  [INFERRED]
+  host/knobpilot/daemon.py → host/knobpilot/sessions.py
+- `Daemon` --uses--> `SessionTracker`  [INFERRED]
+  host/knobpilot/daemon.py → host/knobpilot/sessions.py
+- `StreamReader` --uses--> `SessionTracker`  [INFERRED]
+  host/knobpilot/daemon.py → host/knobpilot/sessions.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (28 total, 9 thin omitted)
+## Communities (24 total, 5 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.08
-Nodes (71): cJSON, haptic_t, lv_anim_completed_cb_t, lv_anim_exec_xcb_t, lv_anim_path_cb_t, lv_anim_t, lv_event_t, lv_timer_t (+63 more)
+Nodes (72): cJSON, haptic_t, lv_anim_completed_cb_t, lv_anim_exec_xcb_t, lv_anim_path_cb_t, lv_anim_t, lv_event_t, lv_timer_t (+64 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.06
-Nodes (44): esp_err_t, esp_err_t, lv_display_t, lv_event_t, esp_err_t, i2c_master_bus_handle_t, esp_err_t, cJSON (+36 more)
+Nodes (36): esp_err_t, esp_err_t, lv_display_t, lv_event_t, esp_err_t, cJSON, cJSON, esp_err_t (+28 more)
+
+### Community 2 - "Community 2"
+Cohesion: 0.06
+Nodes (25): Connection, bool, str, bytes, str, float, str, Daemon (+17 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.08
 Nodes (35): str, bool, float, int, str, build_launcher_app(), cmd_hook(), cmd_install_hooks() (+27 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.08
-Nodes (51): float, bool, float, int, str, bool, str, int (+43 more)
+Cohesion: 0.17
+Nodes (26): bool, float, int, str, focus_pid(), get_volume(), hypr_clients(), key_combo() (+18 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.15
 Nodes (23): bool, float, int, str, _applescript_now_playing(), get_volume(), _installed(), key_combo() (+15 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.21
-Nodes (23): lv_align_t, lv_color_t, lv_display_t, lv_font_t, lv_obj_t, build_claude(), build_home(), build_idle() (+15 more)
+Cohesion: 0.23
+Nodes (22): lv_align_t, lv_color_t, lv_display_t, lv_font_t, lv_obj_t, build_claude(), build_home(), build_idle() (+14 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.16
@@ -118,26 +118,22 @@ Cohesion: 0.33
 Nodes (9): bytes, str, fetch(), _music_art(), Album art for the Home page background: fetch, crop, blur, darken, encode as RGB, MPRIS mpris:artUrl: file:// (browsers, local players) or http(s) (Spotify)., _spotify_art(), to_rgb565() (+1 more)
 
 ### Community 20 - "Community 20"
-Cohesion: 0.17
-Nodes (10): str, session_env(), DbusNotificationReader, match_app(), parse_notify(), Mirror macOS Notification Center entries (Discord, WhatsApp, …) to the knob.  Re, body = Notify(app_name, replaces_id, app_icon, summary, body, actions, hints, ex, Same interface as NotificationReader: poll() returns new items, .error says why (+2 more)
+Cohesion: 0.42
+Nodes (8): esp_err_t, i2c_master_bus_handle_t, haptic_effect(), haptic_init(), haptic_task(), play_seq(), rd(), wr()
 
 ### Community 22 - "Community 22"
-Cohesion: 0.16
-Nodes (8): float, str, KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C, SessionTracker, _rate(), System stats for the System page., Stats, Platform backend: macos.py on a Mac, linux.py elsewhere (Omarchy / Hyprland).
-
-### Community 23 - "Community 23"
-Cohesion: 0.33
-Nodes (5): Connection, bytes, NotificationReader, parse_record(), Returns new notifications from allowed apps since the previous poll.
+Cohesion: 0.12
+Nodes (29): bool, float, int, KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C, ago(), claude_meta(), context_percent(), context_window() (+21 more)
 
 ## Knowledge Gaps
-- **48 isolated node(s):** `Hardware notes`, `Firmware`, `Claude usage on the knob`, `Host → knob`, `Knob → host` (+43 more)
+- **48 isolated node(s):** `bool`, `Hardware notes`, `Firmware`, `Claude usage on the knob`, `Host → knob` (+43 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Daemon` connect `Community 2` to `Community 3`, `Community 4`, `Community 7`, `Community 20`, `Community 22`, `Community 23`, `Community 24`, `Community 25`?**
+- **Why does `Daemon` connect `Community 2` to `Community 3`, `Community 22`, `Community 7`?**
   _High betweenness centrality (0.107) - this node is a cross-community bridge._
 - **Why does `Path` connect `Community 8` to `Community 3`?**
   _High betweenness centrality (0.059) - this node is a cross-community bridge._
@@ -149,5 +145,5 @@ _Questions this graph is uniquely positioned to answer:_
   _`ui_on_host_msg()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 5 inferred relationships involving `Device` (e.g. with `bool` and `str`) actually correct?**
   _`Device` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Hardware notes`, `Firmware`, `Claude usage on the knob` to the rest of the system?**
+- **What connects `bool`, `Discover running Claude Code sessions from the process table and focus their ter`, `Nearest ancestor that owns a Hyprland window -> (pid, window class).` to the rest of the system?**
   _89 weakly-connected nodes found - possible documentation gaps or missing edges._

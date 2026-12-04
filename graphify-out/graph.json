@@ -4,1515 +4,12 @@
   "graph": {},
   "nodes": [
     {
-      "label": "README.md",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L1",
-      "id": "readme",
-      "community": 10,
-      "norm_label": "readme.md"
-    },
-    {
-      "label": "KnobPilot",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L1",
-      "id": "readme_knobpilot",
-      "community": 10,
-      "norm_label": "knobpilot"
-    },
-    {
-      "label": "Hardware notes",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L17",
-      "id": "readme_hardware_notes",
-      "community": 10,
-      "norm_label": "hardware notes"
-    },
-    {
-      "label": "Firmware",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L24",
-      "id": "readme_firmware",
-      "community": 10,
-      "norm_label": "firmware"
-    },
-    {
-      "label": "Host daemon (macOS)",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L36",
-      "id": "readme_host_daemon_macos",
-      "community": 10,
-      "norm_label": "host daemon (macos)"
-    },
-    {
-      "label": "Host daemon (Linux / Omarchy)",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L52",
-      "id": "readme_host_daemon_linux_omarchy",
-      "community": 10,
-      "norm_label": "host daemon (linux / omarchy)"
-    },
-    {
-      "label": "Claude usage on the knob",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L68",
-      "id": "readme_claude_usage_on_the_knob",
-      "community": 10,
-      "norm_label": "claude usage on the knob"
-    },
-    {
-      "label": "Claude Code hooks",
-      "file_type": "document",
-      "source_file": "README.md",
-      "source_location": "L75",
-      "id": "readme_claude_code_hooks",
-      "community": 10,
-      "norm_label": "claude code hooks"
-    },
-    {
-      "label": "PROTOCOL.md",
-      "file_type": "document",
-      "source_file": "docs/PROTOCOL.md",
-      "source_location": "L1",
-      "id": "docs_protocol",
-      "community": 11,
-      "norm_label": "protocol.md"
-    },
-    {
-      "label": "KnobPilot wire protocol",
-      "file_type": "document",
-      "source_file": "docs/PROTOCOL.md",
-      "source_location": "L1",
-      "id": "docs_protocol_knobpilot_wire_protocol",
-      "community": 11,
-      "norm_label": "knobpilot wire protocol"
-    },
-    {
-      "label": "Host \u2192 knob",
-      "file_type": "document",
-      "source_file": "docs/PROTOCOL.md",
-      "source_location": "L6",
-      "id": "docs_protocol_host_knob",
-      "community": 11,
-      "norm_label": "host \u2192 knob"
-    },
-    {
-      "label": "Knob \u2192 host",
-      "file_type": "document",
-      "source_file": "docs/PROTOCOL.md",
-      "source_location": "L30",
-      "id": "docs_protocol_knob_host",
-      "community": 11,
-      "norm_label": "knob \u2192 host"
-    },
-    {
-      "label": "Claude Code approval flow",
-      "file_type": "document",
-      "source_file": "docs/PROTOCOL.md",
-      "source_location": "L43",
-      "id": "docs_protocol_claude_code_approval_flow",
-      "community": 11,
-      "norm_label": "claude code approval flow"
-    },
-    {
-      "label": "ui.c",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1",
-      "id": "main_ui",
-      "community": 0,
-      "norm_label": "ui.c"
-    },
-    {
-      "label": "palette_load()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L78",
-      "id": "main_ui_palette_load",
-      "community": 6,
-      "norm_label": "palette_load()"
-    },
-    {
-      "label": "anim_opa_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L90",
-      "id": "main_ui_anim_opa_cb",
-      "community": 0,
-      "norm_label": "anim_opa_cb()"
-    },
-    {
-      "label": "anim_img_opa_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L91",
-      "id": "main_ui_anim_img_opa_cb",
-      "community": 0,
-      "norm_label": "anim_img_opa_cb()"
-    },
-    {
-      "label": "anim_y_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L92",
-      "id": "main_ui_anim_y_cb",
-      "community": 0,
-      "norm_label": "anim_y_cb()"
-    },
-    {
-      "label": "anim_bright_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L93",
-      "id": "main_ui_anim_bright_cb",
-      "community": 0,
-      "norm_label": "anim_bright_cb()"
-    },
-    {
-      "label": "anim_run()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L96",
-      "id": "main_ui_anim_run",
-      "community": 0,
-      "norm_label": "anim_run()"
-    },
-    {
-      "label": "lv_anim_exec_xcb_t",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L96",
-      "id": "lv_anim_exec_xcb_t",
-      "community": 0,
-      "norm_label": "lv_anim_exec_xcb_t"
-    },
-    {
-      "label": "lv_anim_path_cb_t",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L96",
-      "id": "lv_anim_path_cb_t",
-      "community": 0,
-      "norm_label": "lv_anim_path_cb_t"
-    },
-    {
-      "label": "lv_anim_completed_cb_t",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L96",
-      "id": "lv_anim_completed_cb_t",
-      "community": 0,
-      "norm_label": "lv_anim_completed_cb_t"
-    },
-    {
-      "label": "bright_ramp()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L110",
-      "id": "main_ui_bright_ramp",
-      "community": 0,
-      "norm_label": "bright_ramp()"
-    },
-    {
-      "label": "restart_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L116",
-      "id": "main_ui_restart_cb",
-      "community": 0,
-      "norm_label": "restart_cb()"
-    },
-    {
-      "label": "on_theme()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L119",
-      "id": "main_ui_on_theme",
-      "community": 0,
-      "norm_label": "on_theme()"
-    },
-    {
-      "label": "cJSON",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L119",
-      "id": "cjson",
-      "community": 0,
-      "norm_label": "cjson"
-    },
-    {
-      "label": "label()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L240",
-      "id": "main_ui_label",
-      "community": 6,
-      "norm_label": "label()"
-    },
-    {
-      "label": "lv_obj_t",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L240",
-      "id": "lv_obj_t",
-      "community": 6,
-      "norm_label": "lv_obj_t"
-    },
-    {
-      "label": "lv_font_t",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L240",
-      "id": "lv_font_t",
-      "community": 6,
-      "norm_label": "lv_font_t"
-    },
-    {
-      "label": "lv_color_t",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L240",
-      "id": "lv_color_t",
-      "community": 6,
-      "norm_label": "lv_color_t"
-    },
-    {
-      "label": "ring()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L249",
-      "id": "main_ui_ring",
-      "community": 6,
-      "norm_label": "ring()"
-    },
-    {
-      "label": "round_btn()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L269",
-      "id": "main_ui_round_btn",
-      "community": 6,
-      "norm_label": "round_btn()"
-    },
-    {
-      "label": "json_str()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L282",
-      "id": "main_ui_json_str",
-      "community": 0,
-      "norm_label": "json_str()"
-    },
-    {
-      "label": "json_int()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L288",
-      "id": "main_ui_json_int",
-      "community": 0,
-      "norm_label": "json_int()"
-    },
-    {
-      "label": "json_has()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L294",
-      "id": "main_ui_json_has",
-      "community": 0,
-      "norm_label": "json_has()"
-    },
-    {
-      "label": "send_btn()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L299",
-      "id": "main_ui_send_btn",
-      "community": 0,
-      "norm_label": "send_btn()"
-    },
-    {
-      "label": "btn_event_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L308",
-      "id": "main_ui_btn_event_cb",
-      "community": 0,
-      "norm_label": "btn_event_cb()"
-    },
-    {
-      "label": "lv_event_t",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L308",
-      "id": "lv_event_t",
-      "community": 0,
-      "norm_label": "lv_event_t"
-    },
-    {
-      "label": "home_render_volume()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L316",
-      "id": "main_ui_home_render_volume",
-      "community": 0,
-      "norm_label": "home_render_volume()"
-    },
-    {
-      "label": "home_art_colors()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L330",
-      "id": "main_ui_home_art_colors",
-      "community": 0,
-      "norm_label": "home_art_colors()"
-    },
-    {
-      "label": "art_fade_in()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L339",
-      "id": "main_ui_art_fade_in",
-      "community": 0,
-      "norm_label": "art_fade_in()"
-    },
-    {
-      "label": "art_xfade_done()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L345",
-      "id": "main_ui_art_xfade_done",
-      "community": 0,
-      "norm_label": "art_xfade_done()"
-    },
-    {
-      "label": "lv_anim_t",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L345",
-      "id": "lv_anim_t",
-      "community": 0,
-      "norm_label": "lv_anim_t"
-    },
-    {
-      "label": "build_home()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L352",
-      "id": "main_ui_build_home",
-      "community": 6,
-      "norm_label": "build_home()"
-    },
-    {
-      "label": "bright_hide_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L409",
-      "id": "main_ui_bright_hide_cb",
-      "community": 0,
-      "norm_label": "bright_hide_cb()"
-    },
-    {
-      "label": "lv_timer_t",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L409",
-      "id": "lv_timer_t",
-      "community": 0,
-      "norm_label": "lv_timer_t"
-    },
-    {
-      "label": "cat_tick_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L416",
-      "id": "main_ui_cat_tick_cb",
-      "community": 0,
-      "norm_label": "cat_tick_cb()"
-    },
-    {
-      "label": "cat_set_cpu()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L424",
-      "id": "main_ui_cat_set_cpu",
-      "community": 0,
-      "norm_label": "cat_set_cpu()"
-    },
-    {
-      "label": "build_system()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L432",
-      "id": "main_ui_build_system",
-      "community": 6,
-      "norm_label": "build_system()"
-    },
-    {
-      "label": "focus_mark()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L469",
-      "id": "main_ui_focus_mark",
-      "community": 0,
-      "norm_label": "focus_mark()"
-    },
-    {
-      "label": "list_focus_move()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L478",
-      "id": "main_ui_list_focus_move",
-      "community": 0,
-      "norm_label": "list_focus_move()"
-    },
-    {
-      "label": "sym_from_name()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L493",
-      "id": "main_ui_sym_from_name",
-      "community": 0,
-      "norm_label": "sym_from_name()"
-    },
-    {
-      "label": "keys_focus()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L512",
-      "id": "main_ui_keys_focus",
-      "community": 0,
-      "norm_label": "keys_focus()"
-    },
-    {
-      "label": "key_event_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L521",
-      "id": "main_ui_key_event_cb",
-      "community": 0,
-      "norm_label": "key_event_cb()"
-    },
-    {
-      "label": "keys_set()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L530",
-      "id": "main_ui_keys_set",
-      "community": 0,
-      "norm_label": "keys_set()"
-    },
-    {
-      "label": "keys_center_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L560",
-      "id": "main_ui_keys_center_cb",
-      "community": 0,
-      "norm_label": "keys_center_cb()"
-    },
-    {
-      "label": "build_keys()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L567",
-      "id": "main_ui_build_keys",
-      "community": 6,
-      "norm_label": "build_keys()"
-    },
-    {
-      "label": "feed_create()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L585",
-      "id": "main_ui_feed_create",
-      "community": 6,
-      "norm_label": "feed_create()"
-    },
-    {
-      "label": "feed_add()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L602",
-      "id": "main_ui_feed_add",
-      "community": 6,
-      "norm_label": "feed_add()"
-    },
-    {
-      "label": "page_header()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L635",
-      "id": "main_ui_page_header",
-      "community": 6,
-      "norm_label": "page_header()"
-    },
-    {
-      "label": "build_inbox()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L651",
-      "id": "main_ui_build_inbox",
-      "community": 6,
-      "norm_label": "build_inbox()"
-    },
-    {
-      "label": "build_claude()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L659",
-      "id": "main_ui_build_claude",
-      "community": 6,
-      "norm_label": "build_claude()"
-    },
-    {
-      "label": "usage_render()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L674",
-      "id": "main_ui_usage_render",
-      "community": 0,
-      "norm_label": "usage_render()"
-    },
-    {
-      "label": "claude_add_event()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L686",
-      "id": "main_ui_claude_add_event",
-      "community": 6,
-      "norm_label": "claude_add_event()"
-    },
-    {
-      "label": "ctx_render()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L696",
-      "id": "main_ui_ctx_render",
-      "community": 0,
-      "norm_label": "ctx_render()"
-    },
-    {
-      "label": "session_tap_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L704",
-      "id": "main_ui_session_tap_cb",
-      "community": 0,
-      "norm_label": "session_tap_cb()"
-    },
-    {
-      "label": "sessions_set()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L711",
-      "id": "main_ui_sessions_set",
-      "community": 0,
-      "norm_label": "sessions_set()"
-    },
-    {
-      "label": "toast_gone_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L772",
-      "id": "main_ui_toast_gone_cb",
-      "community": 0,
-      "norm_label": "toast_gone_cb()"
-    },
-    {
-      "label": "toast_hide_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L774",
-      "id": "main_ui_toast_hide_cb",
-      "community": 0,
-      "norm_label": "toast_hide_cb()"
-    },
-    {
-      "label": "build_toast()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L782",
-      "id": "main_ui_build_toast",
-      "community": 6,
-      "norm_label": "build_toast()"
-    },
-    {
-      "label": "toast_show()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L805",
-      "id": "main_ui_toast_show",
-      "community": 0,
-      "norm_label": "toast_show()"
-    },
-    {
-      "label": "ov_render_choice()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L825",
-      "id": "main_ui_ov_render_choice",
-      "community": 0,
-      "norm_label": "ov_render_choice()"
-    },
-    {
-      "label": "ov_gone_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L832",
-      "id": "main_ui_ov_gone_cb",
-      "community": 0,
-      "norm_label": "ov_gone_cb()"
-    },
-    {
-      "label": "ov_show_current()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L838",
-      "id": "main_ui_ov_show_current",
-      "community": 0,
-      "norm_label": "ov_show_current()"
-    },
-    {
-      "label": "ask_remove()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L872",
-      "id": "main_ui_ask_remove",
-      "community": 0,
-      "norm_label": "ask_remove()"
-    },
-    {
-      "label": "ask_find()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L879",
-      "id": "main_ui_ask_find",
-      "community": 0,
-      "norm_label": "ask_find()"
-    },
-    {
-      "label": "ov_answer()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L886",
-      "id": "main_ui_ov_answer",
-      "community": 0,
-      "norm_label": "ov_answer()"
-    },
-    {
-      "label": "ov_btn_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L901",
-      "id": "main_ui_ov_btn_cb",
-      "community": 0,
-      "norm_label": "ov_btn_cb()"
-    },
-    {
-      "label": "ov_tick_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L903",
-      "id": "main_ui_ov_tick_cb",
-      "community": 0,
-      "norm_label": "ov_tick_cb()"
-    },
-    {
-      "label": "build_overlay()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L918",
-      "id": "main_ui_build_overlay",
-      "community": 6,
-      "norm_label": "build_overlay()"
-    },
-    {
-      "label": "idle_label()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L968",
-      "id": "main_ui_idle_label",
-      "community": 6,
-      "norm_label": "idle_label()"
-    },
-    {
-      "label": "lv_align_t",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L968",
-      "id": "lv_align_t",
-      "community": 6,
-      "norm_label": "lv_align_t"
-    },
-    {
-      "label": "idle_refresh()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L976",
-      "id": "main_ui_idle_refresh",
-      "community": 0,
-      "norm_label": "idle_refresh()"
-    },
-    {
-      "label": "idle_show()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1014",
-      "id": "main_ui_idle_show",
-      "community": 0,
-      "norm_label": "idle_show()"
-    },
-    {
-      "label": "idle_gone_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1085",
-      "id": "main_ui_idle_gone_cb",
-      "community": 0,
-      "norm_label": "idle_gone_cb()"
-    },
-    {
-      "label": "idle_wake()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1095",
-      "id": "main_ui_idle_wake",
-      "community": 0,
-      "norm_label": "idle_wake()"
-    },
-    {
-      "label": "idle_tap_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1107",
-      "id": "main_ui_idle_tap_cb",
-      "community": 0,
-      "norm_label": "idle_tap_cb()"
-    },
-    {
-      "label": "idle_timer_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1109",
-      "id": "main_ui_idle_timer_cb",
-      "community": 0,
-      "norm_label": "idle_timer_cb()"
-    },
-    {
-      "label": "build_idle()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1118",
-      "id": "main_ui_build_idle",
-      "community": 6,
-      "norm_label": "build_idle()"
-    },
-    {
-      "label": "render_dots()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1135",
-      "id": "main_ui_render_dots",
-      "community": 0,
-      "norm_label": "render_dots()"
-    },
-    {
-      "label": "link_timer_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1143",
-      "id": "main_ui_link_timer_cb",
-      "community": 0,
-      "norm_label": "link_timer_cb()"
-    },
-    {
-      "label": "build_chrome()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1154",
-      "id": "main_ui_build_chrome",
-      "community": 0,
-      "norm_label": "build_chrome()"
-    },
-    {
-      "label": "tile_changed_cb()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1182",
-      "id": "main_ui_tile_changed_cb",
-      "community": 0,
-      "norm_label": "tile_changed_cb()"
-    },
-    {
-      "label": "ui_init()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1199",
-      "id": "main_ui_ui_init",
-      "community": 6,
-      "norm_label": "ui_init()"
-    },
-    {
-      "label": "lv_display_t",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1199",
-      "id": "lv_display_t",
-      "community": 6,
-      "norm_label": "lv_display_t"
-    },
-    {
-      "label": "ui_on_knob()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1234",
-      "id": "main_ui_ui_on_knob",
-      "community": 0,
-      "norm_label": "ui_on_knob()"
-    },
-    {
-      "label": "on_state()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1288",
-      "id": "main_ui_on_state",
-      "community": 0,
-      "norm_label": "on_state()"
-    },
-    {
-      "label": "on_stats()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1309",
-      "id": "main_ui_on_stats",
-      "community": 0,
-      "norm_label": "on_stats()"
-    },
-    {
-      "label": "on_keys()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1329",
-      "id": "main_ui_on_keys",
-      "community": 0,
-      "norm_label": "on_keys()"
-    },
-    {
-      "label": "on_ask()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1346",
-      "id": "main_ui_on_ask",
-      "community": 0,
-      "norm_label": "on_ask()"
-    },
-    {
-      "label": "on_dismiss()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1370",
-      "id": "main_ui_on_dismiss",
-      "community": 0,
-      "norm_label": "on_dismiss()"
-    },
-    {
-      "label": "on_notify()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1382",
-      "id": "main_ui_on_notify",
-      "community": 0,
-      "norm_label": "on_notify()"
-    },
-    {
-      "label": "art_begin()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1396",
-      "id": "main_ui_art_begin",
-      "community": 0,
-      "norm_label": "art_begin()"
-    },
-    {
-      "label": "art_chunk()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1417",
-      "id": "main_ui_art_chunk",
-      "community": 0,
-      "norm_label": "art_chunk()"
-    },
-    {
-      "label": "art_end()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1429",
-      "id": "main_ui_art_end",
-      "community": 0,
-      "norm_label": "art_end()"
-    },
-    {
-      "label": "snap_send()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1464",
-      "id": "main_ui_snap_send",
-      "community": 1,
-      "norm_label": "snap_send()"
-    },
-    {
-      "label": "on_app_msg()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1526",
-      "id": "main_ui_on_app_msg",
-      "community": 0,
-      "norm_label": "on_app_msg()"
-    },
-    {
-      "label": "ui_on_host_msg()",
-      "file_type": "code",
-      "source_file": "firmware/main/ui.c",
-      "source_location": "L1543",
-      "id": "main_ui_ui_on_host_msg",
-      "community": 0,
-      "norm_label": "ui_on_host_msg()"
-    },
-    {
-      "label": "cli.py",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L1",
-      "id": "knobpilot_cli",
-      "community": 3,
-      "norm_label": "cli.py"
-    },
-    {
-      "label": "hook_command()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L26",
-      "id": "knobpilot_cli_hook_command",
-      "community": 3,
-      "norm_label": "hook_command()"
-    },
-    {
-      "label": "str",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L26",
-      "id": "host_knobpilot_cli_py_str",
-      "community": 3,
-      "norm_label": "str"
-    },
-    {
-      "label": "hooks_block()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L30",
-      "id": "knobpilot_cli_hooks_block",
-      "community": 3,
-      "norm_label": "hooks_block()"
-    },
-    {
-      "label": "_strip_ours()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L40",
-      "id": "knobpilot_cli_strip_ours",
-      "community": 3,
-      "norm_label": "_strip_ours()"
-    },
-    {
-      "label": "cmd_install_hooks()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L49",
-      "id": "knobpilot_cli_cmd_install_hooks",
-      "community": 3,
-      "norm_label": "cmd_install_hooks()"
-    },
-    {
-      "label": "cmd_uninstall_hooks()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L66",
-      "id": "knobpilot_cli_cmd_uninstall_hooks",
-      "community": 3,
-      "norm_label": "cmd_uninstall_hooks()"
-    },
-    {
-      "label": "build_launcher_app()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L86",
-      "id": "knobpilot_cli_build_launcher_app",
-      "community": 3,
-      "norm_label": "build_launcher_app()"
-    },
-    {
-      "label": "_install_systemd()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L139",
-      "id": "knobpilot_cli_install_systemd",
-      "community": 3,
-      "norm_label": "_install_systemd()"
-    },
-    {
-      "label": "cmd_install_service()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L155",
-      "id": "knobpilot_cli_cmd_install_service",
-      "community": 3,
-      "norm_label": "cmd_install_service()"
-    },
-    {
-      "label": "cmd_install_statusline()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L193",
-      "id": "knobpilot_cli_cmd_install_statusline",
-      "community": 3,
-      "norm_label": "cmd_install_statusline()"
-    },
-    {
-      "label": "cmd_uninstall_statusline()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L209",
-      "id": "knobpilot_cli_cmd_uninstall_statusline",
-      "community": 3,
-      "norm_label": "cmd_uninstall_statusline()"
-    },
-    {
-      "label": "cmd_uninstall_service()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L224",
-      "id": "knobpilot_cli_cmd_uninstall_service",
-      "community": 3,
-      "norm_label": "cmd_uninstall_service()"
-    },
-    {
-      "label": "cmd_run()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L240",
-      "id": "knobpilot_cli_cmd_run",
-      "community": 3,
-      "norm_label": "cmd_run()"
-    },
-    {
-      "label": "cmd_hook()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L254",
-      "id": "knobpilot_cli_cmd_hook",
-      "community": 3,
-      "norm_label": "cmd_hook()"
-    },
-    {
-      "label": "cmd_status()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L260",
-      "id": "knobpilot_cli_cmd_status",
-      "community": 3,
-      "norm_label": "cmd_status()"
-    },
-    {
-      "label": "cmd_snap()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L267",
-      "id": "knobpilot_cli_cmd_snap",
-      "community": 3,
-      "norm_label": "cmd_snap()"
-    },
-    {
-      "label": "cmd_send()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L275",
-      "id": "knobpilot_cli_cmd_send",
-      "community": 3,
-      "norm_label": "cmd_send()"
-    },
-    {
-      "label": "cmd_test()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L281",
-      "id": "knobpilot_cli_cmd_test",
-      "community": 3,
-      "norm_label": "cmd_test()"
-    },
-    {
-      "label": "main()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L296",
-      "id": "knobpilot_cli_main",
-      "community": 3,
-      "norm_label": "main()"
-    },
-    {
-      "label": "knobpilot CLI. Imports are lazy so `knobpilot hook` starts fast.",
-      "file_type": "rationale",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L1",
-      "id": "knobpilot_cli_rationale_1",
-      "community": 3,
-      "norm_label": "knobpilot cli. imports are lazy so `knobpilot hook` starts fast."
-    },
-    {
-      "label": "Builds /Applications/KnobPilot.app around host/macos/launcher.c so macOS permiss",
-      "file_type": "rationale",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L87",
-      "id": "knobpilot_cli_rationale_87",
-      "community": 3,
-      "norm_label": "builds /applications/knobpilot.app around host/macos/launcher.c so macos permiss"
-    },
-    {
-      "label": "Runs the daemon at login and keeps it alive (launchd agent on macOS, systemd use",
-      "file_type": "rationale",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L156",
-      "id": "knobpilot_cli_rationale_156",
-      "community": 3,
-      "norm_label": "runs the daemon at login and keeps it alive (launchd agent on macos, systemd use"
-    },
-    {
-      "label": "Routes Claude Code's statusLine through scripts/statusline-tee.sh (keeps the exi",
-      "file_type": "rationale",
-      "source_file": "host/knobpilot/cli.py",
-      "source_location": "L194",
-      "id": "knobpilot_cli_rationale_194",
-      "community": 3,
-      "norm_label": "routes claude code's statusline through scripts/statusline-tee.sh (keeps the exi"
-    },
-    {
-      "label": "daemon.py",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L1",
-      "id": "knobpilot_daemon",
-      "community": 22,
-      "norm_label": "daemon.py"
-    },
-    {
-      "label": "Daemon",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L24",
-      "id": "knobpilot_daemon_daemon",
-      "community": 2,
-      "norm_label": "daemon"
-    },
-    {
-      "label": ".__init__()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L25",
-      "id": "knobpilot_daemon_daemon_init",
-      "community": 22,
-      "norm_label": ".__init__()"
-    },
-    {
-      "label": "._from_device_thread()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L44",
-      "id": "knobpilot_daemon_daemon_from_device_thread",
-      "community": 2,
-      "norm_label": "._from_device_thread()"
-    },
-    {
-      "label": "._on_connect_thread()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L47",
-      "id": "knobpilot_daemon_daemon_on_connect_thread",
-      "community": 2,
-      "norm_label": "._on_connect_thread()"
-    },
-    {
-      "label": "._on_connect()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L50",
-      "id": "knobpilot_daemon_daemon_on_connect",
-      "community": 2,
-      "norm_label": "._on_connect()"
-    },
-    {
-      "label": "._push_theme()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L54",
-      "id": "knobpilot_daemon_daemon_push_theme",
-      "community": 2,
-      "norm_label": "._push_theme()"
-    },
-    {
-      "label": "bool",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L54",
-      "id": "host_knobpilot_daemon_py_bool",
-      "community": 24,
-      "norm_label": "bool"
-    },
-    {
-      "label": "._theme_loop()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L64",
-      "id": "knobpilot_daemon_daemon_theme_loop",
-      "community": 2,
-      "norm_label": "._theme_loop()"
-    },
-    {
-      "label": "._sync_knob()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L73",
-      "id": "knobpilot_daemon_daemon_sync_knob",
-      "community": 2,
-      "norm_label": "._sync_knob()"
-    },
-    {
-      "label": "._on_device_msg()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L86",
-      "id": "knobpilot_daemon_daemon_on_device_msg",
-      "community": 2,
-      "norm_label": "._on_device_msg()"
-    },
-    {
-      "label": "._on_snap()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L118",
-      "id": "knobpilot_daemon_daemon_on_snap",
-      "community": 2,
-      "norm_label": "._on_snap()"
-    },
-    {
-      "label": ".snapshot()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L134",
-      "id": "knobpilot_daemon_daemon_snapshot",
-      "community": 24,
-      "norm_label": ".snapshot()"
-    },
-    {
-      "label": "str",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L134",
-      "id": "host_knobpilot_daemon_py_str",
-      "community": 24,
-      "norm_label": "str"
-    },
-    {
-      "label": "._on_encoder()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L156",
-      "id": "knobpilot_daemon_daemon_on_encoder",
-      "community": 2,
-      "norm_label": "._on_encoder()"
-    },
-    {
-      "label": "._apply_volume()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L166",
-      "id": "knobpilot_daemon_daemon_apply_volume",
-      "community": 2,
-      "norm_label": "._apply_volume()"
-    },
-    {
-      "label": "._on_button()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L172",
-      "id": "knobpilot_daemon_daemon_on_button",
-      "community": 2,
-      "norm_label": "._on_button()"
-    },
-    {
-      "label": "._do_action()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L192",
-      "id": "knobpilot_daemon_daemon_do_action",
-      "community": 2,
-      "norm_label": "._do_action()"
-    },
-    {
-      "label": "._run()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L206",
-      "id": "knobpilot_daemon_daemon_run",
-      "community": 2,
-      "norm_label": "._run()"
-    },
-    {
-      "label": "._push_state()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L210",
-      "id": "knobpilot_daemon_daemon_push_state",
-      "community": 2,
-      "norm_label": "._push_state()"
-    },
-    {
-      "label": "._push_art()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L233",
-      "id": "knobpilot_daemon_daemon_push_art",
-      "community": 24,
-      "norm_label": "._push_art()"
-    },
-    {
-      "label": "._push_art_locked()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L240",
-      "id": "knobpilot_daemon_daemon_push_art_locked",
-      "community": 24,
-      "norm_label": "._push_art_locked()"
-    },
-    {
-      "label": "._state_loop()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L259",
-      "id": "knobpilot_daemon_daemon_state_loop",
-      "community": 2,
-      "norm_label": "._state_loop()"
-    },
-    {
-      "label": "._stats_loop()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L267",
-      "id": "knobpilot_daemon_daemon_stats_loop",
-      "community": 2,
-      "norm_label": "._stats_loop()"
-    },
-    {
-      "label": "._notif_loop()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L275",
-      "id": "knobpilot_daemon_daemon_notif_loop",
-      "community": 2,
-      "norm_label": "._notif_loop()"
-    },
-    {
-      "label": "._session_state()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L290",
-      "id": "knobpilot_daemon_daemon_session_state",
-      "community": 24,
-      "norm_label": "._session_state()"
-    },
-    {
-      "label": "._sessions_loop()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L301",
-      "id": "knobpilot_daemon_daemon_sessions_loop",
-      "community": 4,
-      "norm_label": "._sessions_loop()"
-    },
-    {
-      "label": "._push_claude_status()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L335",
-      "id": "knobpilot_daemon_daemon_push_claude_status",
-      "community": 25,
-      "norm_label": "._push_claude_status()"
-    },
-    {
-      "label": "._session()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L350",
-      "id": "knobpilot_daemon_daemon_session",
-      "community": 25,
-      "norm_label": "._session()"
-    },
-    {
-      "label": "._handle_client()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L361",
-      "id": "knobpilot_daemon_daemon_handle_client",
-      "community": 25,
-      "norm_label": "._handle_client()"
-    },
-    {
-      "label": "StreamReader",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L361",
-      "id": "streamreader",
-      "community": 25,
-      "norm_label": "streamreader"
-    },
-    {
-      "label": "StreamWriter",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L361",
-      "id": "streamwriter",
-      "community": 25,
-      "norm_label": "streamwriter"
-    },
-    {
-      "label": "._handle_ask()",
-      "file_type": "code",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L394",
-      "id": "knobpilot_daemon_daemon_handle_ask",
-      "community": 25,
-      "norm_label": "._handle_ask()"
-    },
-    {
-      "label": "KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C",
-      "file_type": "rationale",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L1",
-      "id": "knobpilot_daemon_rationale_1",
-      "community": 22,
-      "norm_label": "knobpilot daemon: bridges the knob (serial), macos (actions, stats) and claude c"
-    },
-    {
       "label": "sessions.py",
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L1",
       "id": "knobpilot_sessions",
-      "community": 4,
+      "community": 22,
       "norm_label": "sessions.py"
     },
     {
@@ -1521,7 +18,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L28",
       "id": "knobpilot_sessions_session",
-      "community": 4,
+      "community": 22,
       "norm_label": "session"
     },
     {
@@ -1530,7 +27,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L40",
       "id": "knobpilot_sessions_session_project",
-      "community": 4,
+      "community": 22,
       "norm_label": ".project()"
     },
     {
@@ -1538,8 +35,8 @@
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L40",
-      "id": "host_knobpilot_sessions_py_str",
-      "community": 4,
+      "id": "str",
+      "community": 22,
       "norm_label": "str"
     },
     {
@@ -1548,7 +45,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L44",
       "id": "knobpilot_sessions_is_claude",
-      "community": 4,
+      "community": 22,
       "norm_label": "_is_claude()"
     },
     {
@@ -1557,7 +54,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L44",
       "id": "process",
-      "community": 4,
+      "community": 22,
       "norm_label": "process"
     },
     {
@@ -1565,8 +62,8 @@
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L44",
-      "id": "host_knobpilot_sessions_py_bool",
-      "community": 4,
+      "id": "bool",
+      "community": 22,
       "norm_label": "bool"
     },
     {
@@ -1575,7 +72,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L60",
       "id": "knobpilot_sessions_host_app",
-      "community": 4,
+      "community": 22,
       "norm_label": "_host_app()"
     },
     {
@@ -1584,7 +81,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L74",
       "id": "knobpilot_sessions_hypr_window",
-      "community": 4,
+      "community": 22,
       "norm_label": "_hypr_window()"
     },
     {
@@ -1593,7 +90,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L74",
       "id": "int",
-      "community": 4,
+      "community": 22,
       "norm_label": "int"
     },
     {
@@ -1620,7 +117,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L93",
       "id": "knobpilot_sessions_sessiontracker_scan",
-      "community": 4,
+      "community": 22,
       "norm_label": ".scan()"
     },
     {
@@ -1629,7 +126,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L132",
       "id": "knobpilot_sessions_sessiontracker_get",
-      "community": 4,
+      "community": 22,
       "norm_label": ".get()"
     },
     {
@@ -1638,7 +135,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L136",
       "id": "knobpilot_sessions_focus",
-      "community": 4,
+      "community": 22,
       "norm_label": "focus()"
     },
     {
@@ -1647,7 +144,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L189",
       "id": "knobpilot_sessions_osascript",
-      "community": 4,
+      "community": 22,
       "norm_label": "_osascript()"
     },
     {
@@ -1656,7 +153,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L193",
       "id": "knobpilot_sessions_ago",
-      "community": 4,
+      "community": 22,
       "norm_label": "ago()"
     },
     {
@@ -1665,7 +162,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L193",
       "id": "float",
-      "community": 4,
+      "community": 22,
       "norm_label": "float"
     },
     {
@@ -1674,61 +171,61 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L204",
       "id": "knobpilot_sessions_context_window",
-      "community": 4,
+      "community": 22,
       "norm_label": "context_window()"
     },
     {
       "label": "_scan_transcript()",
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L212",
+      "source_location": "L213",
       "id": "knobpilot_sessions_scan_transcript",
-      "community": 4,
+      "community": 22,
       "norm_label": "_scan_transcript()"
     },
     {
       "label": "claude_meta()",
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L258",
+      "source_location": "L259",
       "id": "knobpilot_sessions_claude_meta",
-      "community": 4,
+      "community": 22,
       "norm_label": "claude_meta()"
     },
     {
       "label": "_pct()",
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L291",
+      "source_location": "L292",
       "id": "knobpilot_sessions_pct",
-      "community": 4,
+      "community": 22,
       "norm_label": "_pct()"
     },
     {
       "label": "context_percent()",
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L298",
+      "source_location": "L299",
       "id": "knobpilot_sessions_context_percent",
-      "community": 4,
+      "community": 22,
       "norm_label": "context_percent()"
     },
     {
       "label": "read_status()",
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L310",
+      "source_location": "L311",
       "id": "knobpilot_sessions_read_status",
-      "community": 4,
+      "community": 22,
       "norm_label": "read_status()"
     },
     {
       "label": "plan_usage()",
       "file_type": "code",
       "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L320",
+      "source_location": "L321",
       "id": "knobpilot_sessions_plan_usage",
-      "community": 4,
+      "community": 22,
       "norm_label": "plan_usage()"
     },
     {
@@ -1737,7 +234,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L1",
       "id": "knobpilot_sessions_rationale_1",
-      "community": 4,
+      "community": 22,
       "norm_label": "discover running claude code sessions from the process table and focus their ter"
     },
     {
@@ -1746,7 +243,7 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L75",
       "id": "knobpilot_sessions_rationale_75",
-      "community": 4,
+      "community": 22,
       "norm_label": "nearest ancestor that owns a hyprland window -> (pid, window class)."
     },
     {
@@ -1755,44 +252,1547 @@
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L137",
       "id": "knobpilot_sessions_rationale_137",
-      "community": 4,
+      "community": 22,
       "norm_label": "bring the terminal tab that runs this session to the front."
     },
     {
-      "label": "Claude 5 models (and anything marked [1m]) have a 1M window; older ones 200K.",
+      "label": "Denominator matching Claude Code's own context %: on 1M-window models (Claude 5,",
       "file_type": "rationale",
       "source_file": "host/knobpilot/sessions.py",
       "source_location": "L205",
       "id": "knobpilot_sessions_rationale_205",
-      "community": 4,
-      "norm_label": "claude 5 models (and anything marked [1m]) have a 1m window; older ones 200k."
+      "community": 22,
+      "norm_label": "denominator matching claude code's own context %: on 1m-window models (claude 5,"
     },
     {
       "label": "Latest title (custom-title from /rename, else ai-title) and the main thread's la",
       "file_type": "rationale",
       "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L213",
-      "id": "knobpilot_sessions_rationale_213",
-      "community": 4,
+      "source_location": "L214",
+      "id": "knobpilot_sessions_rationale_214",
+      "community": 22,
       "norm_label": "latest title (custom-title from /rename, else ai-title) and the main thread's la"
     },
     {
       "label": "{\"title\", \"status\"} from ~/.claude/sessions/<pid>.json and the session transcrip",
       "file_type": "rationale",
       "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L259",
-      "id": "knobpilot_sessions_rationale_259",
-      "community": 4,
+      "source_location": "L260",
+      "id": "knobpilot_sessions_rationale_260",
+      "community": 22,
       "norm_label": "{\"title\", \"status\"} from ~/.claude/sessions/<pid>.json and the session transcrip"
     },
     {
       "label": "Newest rate_limits any session reported: {\"h5\": %, \"d7\": %} (keys only when know",
       "file_type": "rationale",
       "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L321",
-      "id": "knobpilot_sessions_rationale_321",
-      "community": 4,
+      "source_location": "L322",
+      "id": "knobpilot_sessions_rationale_322",
+      "community": 22,
       "norm_label": "newest rate_limits any session reported: {\"h5\": %, \"d7\": %} (keys only when know"
+    },
+    {
+      "label": "README.md",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "community": 10,
+      "norm_label": "readme.md",
+      "id": "readme"
+    },
+    {
+      "label": "KnobPilot",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "community": 10,
+      "norm_label": "knobpilot",
+      "id": "readme_knobpilot"
+    },
+    {
+      "label": "Hardware notes",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L17",
+      "community": 10,
+      "norm_label": "hardware notes",
+      "id": "readme_hardware_notes"
+    },
+    {
+      "label": "Firmware",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L24",
+      "community": 10,
+      "norm_label": "firmware",
+      "id": "readme_firmware"
+    },
+    {
+      "label": "Host daemon (macOS)",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L36",
+      "community": 10,
+      "norm_label": "host daemon (macos)",
+      "id": "readme_host_daemon_macos"
+    },
+    {
+      "label": "Host daemon (Linux / Omarchy)",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L52",
+      "community": 10,
+      "norm_label": "host daemon (linux / omarchy)",
+      "id": "readme_host_daemon_linux_omarchy"
+    },
+    {
+      "label": "Claude usage on the knob",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L68",
+      "community": 10,
+      "norm_label": "claude usage on the knob",
+      "id": "readme_claude_usage_on_the_knob"
+    },
+    {
+      "label": "Claude Code hooks",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L75",
+      "community": 10,
+      "norm_label": "claude code hooks",
+      "id": "readme_claude_code_hooks"
+    },
+    {
+      "label": "PROTOCOL.md",
+      "file_type": "document",
+      "source_file": "docs/PROTOCOL.md",
+      "source_location": "L1",
+      "community": 11,
+      "norm_label": "protocol.md",
+      "id": "docs_protocol"
+    },
+    {
+      "label": "KnobPilot wire protocol",
+      "file_type": "document",
+      "source_file": "docs/PROTOCOL.md",
+      "source_location": "L1",
+      "community": 11,
+      "norm_label": "knobpilot wire protocol",
+      "id": "docs_protocol_knobpilot_wire_protocol"
+    },
+    {
+      "label": "Host \u2192 knob",
+      "file_type": "document",
+      "source_file": "docs/PROTOCOL.md",
+      "source_location": "L6",
+      "community": 11,
+      "norm_label": "host \u2192 knob",
+      "id": "docs_protocol_host_knob"
+    },
+    {
+      "label": "Knob \u2192 host",
+      "file_type": "document",
+      "source_file": "docs/PROTOCOL.md",
+      "source_location": "L30",
+      "community": 11,
+      "norm_label": "knob \u2192 host",
+      "id": "docs_protocol_knob_host"
+    },
+    {
+      "label": "Claude Code approval flow",
+      "file_type": "document",
+      "source_file": "docs/PROTOCOL.md",
+      "source_location": "L43",
+      "community": 11,
+      "norm_label": "claude code approval flow",
+      "id": "docs_protocol_claude_code_approval_flow"
+    },
+    {
+      "label": "ui.c",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1",
+      "community": 0,
+      "norm_label": "ui.c",
+      "id": "main_ui"
+    },
+    {
+      "label": "palette_load()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L78",
+      "community": 6,
+      "norm_label": "palette_load()",
+      "id": "main_ui_palette_load"
+    },
+    {
+      "label": "anim_opa_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L90",
+      "community": 0,
+      "norm_label": "anim_opa_cb()",
+      "id": "main_ui_anim_opa_cb"
+    },
+    {
+      "label": "anim_img_opa_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L91",
+      "community": 0,
+      "norm_label": "anim_img_opa_cb()",
+      "id": "main_ui_anim_img_opa_cb"
+    },
+    {
+      "label": "anim_y_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L92",
+      "community": 0,
+      "norm_label": "anim_y_cb()",
+      "id": "main_ui_anim_y_cb"
+    },
+    {
+      "label": "anim_bright_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L93",
+      "community": 0,
+      "norm_label": "anim_bright_cb()",
+      "id": "main_ui_anim_bright_cb"
+    },
+    {
+      "label": "anim_run()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L96",
+      "community": 0,
+      "norm_label": "anim_run()",
+      "id": "main_ui_anim_run"
+    },
+    {
+      "label": "lv_anim_exec_xcb_t",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L96",
+      "community": 0,
+      "norm_label": "lv_anim_exec_xcb_t",
+      "id": "lv_anim_exec_xcb_t"
+    },
+    {
+      "label": "lv_anim_path_cb_t",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L96",
+      "community": 0,
+      "norm_label": "lv_anim_path_cb_t",
+      "id": "lv_anim_path_cb_t"
+    },
+    {
+      "label": "lv_anim_completed_cb_t",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L96",
+      "community": 0,
+      "norm_label": "lv_anim_completed_cb_t",
+      "id": "lv_anim_completed_cb_t"
+    },
+    {
+      "label": "bright_ramp()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L110",
+      "community": 0,
+      "norm_label": "bright_ramp()",
+      "id": "main_ui_bright_ramp"
+    },
+    {
+      "label": "restart_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L116",
+      "community": 0,
+      "norm_label": "restart_cb()",
+      "id": "main_ui_restart_cb"
+    },
+    {
+      "label": "on_theme()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L119",
+      "community": 0,
+      "norm_label": "on_theme()",
+      "id": "main_ui_on_theme"
+    },
+    {
+      "label": "cJSON",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L119",
+      "community": 0,
+      "norm_label": "cjson",
+      "id": "cjson"
+    },
+    {
+      "label": "label()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L240",
+      "community": 6,
+      "norm_label": "label()",
+      "id": "main_ui_label"
+    },
+    {
+      "label": "lv_obj_t",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L240",
+      "community": 6,
+      "norm_label": "lv_obj_t",
+      "id": "lv_obj_t"
+    },
+    {
+      "label": "lv_font_t",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L240",
+      "community": 6,
+      "norm_label": "lv_font_t",
+      "id": "lv_font_t"
+    },
+    {
+      "label": "lv_color_t",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L240",
+      "community": 6,
+      "norm_label": "lv_color_t",
+      "id": "lv_color_t"
+    },
+    {
+      "label": "ring()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L249",
+      "community": 6,
+      "norm_label": "ring()",
+      "id": "main_ui_ring"
+    },
+    {
+      "label": "round_btn()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L269",
+      "community": 6,
+      "norm_label": "round_btn()",
+      "id": "main_ui_round_btn"
+    },
+    {
+      "label": "json_str()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L282",
+      "community": 0,
+      "norm_label": "json_str()",
+      "id": "main_ui_json_str"
+    },
+    {
+      "label": "json_int()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L288",
+      "community": 0,
+      "norm_label": "json_int()",
+      "id": "main_ui_json_int"
+    },
+    {
+      "label": "json_has()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L294",
+      "community": 0,
+      "norm_label": "json_has()",
+      "id": "main_ui_json_has"
+    },
+    {
+      "label": "send_btn()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L299",
+      "community": 0,
+      "norm_label": "send_btn()",
+      "id": "main_ui_send_btn"
+    },
+    {
+      "label": "btn_event_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L308",
+      "community": 0,
+      "norm_label": "btn_event_cb()",
+      "id": "main_ui_btn_event_cb"
+    },
+    {
+      "label": "lv_event_t",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L308",
+      "community": 0,
+      "norm_label": "lv_event_t",
+      "id": "lv_event_t"
+    },
+    {
+      "label": "home_render_volume()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L316",
+      "community": 0,
+      "norm_label": "home_render_volume()",
+      "id": "main_ui_home_render_volume"
+    },
+    {
+      "label": "home_art_colors()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L330",
+      "community": 0,
+      "norm_label": "home_art_colors()",
+      "id": "main_ui_home_art_colors"
+    },
+    {
+      "label": "art_fade_in()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L339",
+      "community": 0,
+      "norm_label": "art_fade_in()",
+      "id": "main_ui_art_fade_in"
+    },
+    {
+      "label": "art_xfade_done()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L345",
+      "community": 0,
+      "norm_label": "art_xfade_done()",
+      "id": "main_ui_art_xfade_done"
+    },
+    {
+      "label": "lv_anim_t",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L345",
+      "community": 0,
+      "norm_label": "lv_anim_t",
+      "id": "lv_anim_t"
+    },
+    {
+      "label": "build_home()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L352",
+      "community": 6,
+      "norm_label": "build_home()",
+      "id": "main_ui_build_home"
+    },
+    {
+      "label": "bright_hide_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L409",
+      "community": 0,
+      "norm_label": "bright_hide_cb()",
+      "id": "main_ui_bright_hide_cb"
+    },
+    {
+      "label": "lv_timer_t",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L409",
+      "community": 0,
+      "norm_label": "lv_timer_t",
+      "id": "lv_timer_t"
+    },
+    {
+      "label": "cat_tick_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L416",
+      "community": 0,
+      "norm_label": "cat_tick_cb()",
+      "id": "main_ui_cat_tick_cb"
+    },
+    {
+      "label": "cat_set_cpu()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L424",
+      "community": 0,
+      "norm_label": "cat_set_cpu()",
+      "id": "main_ui_cat_set_cpu"
+    },
+    {
+      "label": "build_system()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L432",
+      "community": 6,
+      "norm_label": "build_system()",
+      "id": "main_ui_build_system"
+    },
+    {
+      "label": "focus_mark()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L469",
+      "community": 0,
+      "norm_label": "focus_mark()",
+      "id": "main_ui_focus_mark"
+    },
+    {
+      "label": "list_focus_move()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L478",
+      "community": 0,
+      "norm_label": "list_focus_move()",
+      "id": "main_ui_list_focus_move"
+    },
+    {
+      "label": "sym_from_name()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L493",
+      "community": 0,
+      "norm_label": "sym_from_name()",
+      "id": "main_ui_sym_from_name"
+    },
+    {
+      "label": "keys_focus()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L512",
+      "community": 0,
+      "norm_label": "keys_focus()",
+      "id": "main_ui_keys_focus"
+    },
+    {
+      "label": "key_event_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L521",
+      "community": 0,
+      "norm_label": "key_event_cb()",
+      "id": "main_ui_key_event_cb"
+    },
+    {
+      "label": "keys_set()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L530",
+      "community": 0,
+      "norm_label": "keys_set()",
+      "id": "main_ui_keys_set"
+    },
+    {
+      "label": "keys_center_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L560",
+      "community": 0,
+      "norm_label": "keys_center_cb()",
+      "id": "main_ui_keys_center_cb"
+    },
+    {
+      "label": "build_keys()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L567",
+      "community": 6,
+      "norm_label": "build_keys()",
+      "id": "main_ui_build_keys"
+    },
+    {
+      "label": "feed_create()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L585",
+      "community": 6,
+      "norm_label": "feed_create()",
+      "id": "main_ui_feed_create"
+    },
+    {
+      "label": "feed_add()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L602",
+      "community": 6,
+      "norm_label": "feed_add()",
+      "id": "main_ui_feed_add"
+    },
+    {
+      "label": "page_header()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L635",
+      "community": 6,
+      "norm_label": "page_header()",
+      "id": "main_ui_page_header"
+    },
+    {
+      "label": "build_inbox()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L651",
+      "community": 6,
+      "norm_label": "build_inbox()",
+      "id": "main_ui_build_inbox"
+    },
+    {
+      "label": "build_claude()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L659",
+      "community": 6,
+      "norm_label": "build_claude()",
+      "id": "main_ui_build_claude"
+    },
+    {
+      "label": "usage_render()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L674",
+      "community": 0,
+      "norm_label": "usage_render()",
+      "id": "main_ui_usage_render"
+    },
+    {
+      "label": "claude_add_event()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L686",
+      "community": 0,
+      "norm_label": "claude_add_event()",
+      "id": "main_ui_claude_add_event"
+    },
+    {
+      "label": "ctx_render()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L696",
+      "community": 0,
+      "norm_label": "ctx_render()",
+      "id": "main_ui_ctx_render"
+    },
+    {
+      "label": "session_tap_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L704",
+      "community": 0,
+      "norm_label": "session_tap_cb()",
+      "id": "main_ui_session_tap_cb"
+    },
+    {
+      "label": "sessions_set()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L711",
+      "community": 0,
+      "norm_label": "sessions_set()",
+      "id": "main_ui_sessions_set"
+    },
+    {
+      "label": "toast_gone_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L772",
+      "community": 0,
+      "norm_label": "toast_gone_cb()",
+      "id": "main_ui_toast_gone_cb"
+    },
+    {
+      "label": "toast_hide_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L774",
+      "community": 0,
+      "norm_label": "toast_hide_cb()",
+      "id": "main_ui_toast_hide_cb"
+    },
+    {
+      "label": "build_toast()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L782",
+      "community": 6,
+      "norm_label": "build_toast()",
+      "id": "main_ui_build_toast"
+    },
+    {
+      "label": "toast_show()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L805",
+      "community": 0,
+      "norm_label": "toast_show()",
+      "id": "main_ui_toast_show"
+    },
+    {
+      "label": "ov_render_choice()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L825",
+      "community": 0,
+      "norm_label": "ov_render_choice()",
+      "id": "main_ui_ov_render_choice"
+    },
+    {
+      "label": "ov_gone_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L832",
+      "community": 0,
+      "norm_label": "ov_gone_cb()",
+      "id": "main_ui_ov_gone_cb"
+    },
+    {
+      "label": "ov_show_current()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L838",
+      "community": 0,
+      "norm_label": "ov_show_current()",
+      "id": "main_ui_ov_show_current"
+    },
+    {
+      "label": "ask_remove()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L872",
+      "community": 0,
+      "norm_label": "ask_remove()",
+      "id": "main_ui_ask_remove"
+    },
+    {
+      "label": "ask_find()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L879",
+      "community": 0,
+      "norm_label": "ask_find()",
+      "id": "main_ui_ask_find"
+    },
+    {
+      "label": "ov_answer()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L886",
+      "community": 0,
+      "norm_label": "ov_answer()",
+      "id": "main_ui_ov_answer"
+    },
+    {
+      "label": "ov_btn_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L901",
+      "community": 0,
+      "norm_label": "ov_btn_cb()",
+      "id": "main_ui_ov_btn_cb"
+    },
+    {
+      "label": "ov_tick_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L903",
+      "community": 0,
+      "norm_label": "ov_tick_cb()",
+      "id": "main_ui_ov_tick_cb"
+    },
+    {
+      "label": "build_overlay()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L918",
+      "community": 6,
+      "norm_label": "build_overlay()",
+      "id": "main_ui_build_overlay"
+    },
+    {
+      "label": "idle_label()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L968",
+      "community": 6,
+      "norm_label": "idle_label()",
+      "id": "main_ui_idle_label"
+    },
+    {
+      "label": "lv_align_t",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L968",
+      "community": 6,
+      "norm_label": "lv_align_t",
+      "id": "lv_align_t"
+    },
+    {
+      "label": "idle_refresh()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L976",
+      "community": 0,
+      "norm_label": "idle_refresh()",
+      "id": "main_ui_idle_refresh"
+    },
+    {
+      "label": "idle_show()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1014",
+      "community": 0,
+      "norm_label": "idle_show()",
+      "id": "main_ui_idle_show"
+    },
+    {
+      "label": "idle_gone_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1085",
+      "community": 0,
+      "norm_label": "idle_gone_cb()",
+      "id": "main_ui_idle_gone_cb"
+    },
+    {
+      "label": "idle_wake()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1095",
+      "community": 0,
+      "norm_label": "idle_wake()",
+      "id": "main_ui_idle_wake"
+    },
+    {
+      "label": "idle_tap_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1107",
+      "community": 0,
+      "norm_label": "idle_tap_cb()",
+      "id": "main_ui_idle_tap_cb"
+    },
+    {
+      "label": "idle_timer_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1109",
+      "community": 0,
+      "norm_label": "idle_timer_cb()",
+      "id": "main_ui_idle_timer_cb"
+    },
+    {
+      "label": "build_idle()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1118",
+      "community": 6,
+      "norm_label": "build_idle()",
+      "id": "main_ui_build_idle"
+    },
+    {
+      "label": "render_dots()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1135",
+      "community": 0,
+      "norm_label": "render_dots()",
+      "id": "main_ui_render_dots"
+    },
+    {
+      "label": "link_timer_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1143",
+      "community": 0,
+      "norm_label": "link_timer_cb()",
+      "id": "main_ui_link_timer_cb"
+    },
+    {
+      "label": "build_chrome()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1154",
+      "community": 0,
+      "norm_label": "build_chrome()",
+      "id": "main_ui_build_chrome"
+    },
+    {
+      "label": "tile_changed_cb()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1182",
+      "community": 0,
+      "norm_label": "tile_changed_cb()",
+      "id": "main_ui_tile_changed_cb"
+    },
+    {
+      "label": "ui_init()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1199",
+      "community": 6,
+      "norm_label": "ui_init()",
+      "id": "main_ui_ui_init"
+    },
+    {
+      "label": "lv_display_t",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1199",
+      "community": 6,
+      "norm_label": "lv_display_t",
+      "id": "lv_display_t"
+    },
+    {
+      "label": "ui_on_knob()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1234",
+      "community": 0,
+      "norm_label": "ui_on_knob()",
+      "id": "main_ui_ui_on_knob"
+    },
+    {
+      "label": "on_state()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1288",
+      "community": 0,
+      "norm_label": "on_state()",
+      "id": "main_ui_on_state"
+    },
+    {
+      "label": "on_stats()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1309",
+      "community": 0,
+      "norm_label": "on_stats()",
+      "id": "main_ui_on_stats"
+    },
+    {
+      "label": "on_keys()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1329",
+      "community": 0,
+      "norm_label": "on_keys()",
+      "id": "main_ui_on_keys"
+    },
+    {
+      "label": "on_ask()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1346",
+      "community": 0,
+      "norm_label": "on_ask()",
+      "id": "main_ui_on_ask"
+    },
+    {
+      "label": "on_dismiss()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1370",
+      "community": 0,
+      "norm_label": "on_dismiss()",
+      "id": "main_ui_on_dismiss"
+    },
+    {
+      "label": "on_notify()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1382",
+      "community": 0,
+      "norm_label": "on_notify()",
+      "id": "main_ui_on_notify"
+    },
+    {
+      "label": "art_begin()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1396",
+      "community": 0,
+      "norm_label": "art_begin()",
+      "id": "main_ui_art_begin"
+    },
+    {
+      "label": "art_chunk()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1417",
+      "community": 0,
+      "norm_label": "art_chunk()",
+      "id": "main_ui_art_chunk"
+    },
+    {
+      "label": "art_end()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1429",
+      "community": 0,
+      "norm_label": "art_end()",
+      "id": "main_ui_art_end"
+    },
+    {
+      "label": "snap_send()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1464",
+      "community": 1,
+      "norm_label": "snap_send()",
+      "id": "main_ui_snap_send"
+    },
+    {
+      "label": "on_app_msg()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1526",
+      "community": 0,
+      "norm_label": "on_app_msg()",
+      "id": "main_ui_on_app_msg"
+    },
+    {
+      "label": "ui_on_host_msg()",
+      "file_type": "code",
+      "source_file": "firmware/main/ui.c",
+      "source_location": "L1543",
+      "community": 0,
+      "norm_label": "ui_on_host_msg()",
+      "id": "main_ui_ui_on_host_msg"
+    },
+    {
+      "label": "cli.py",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L1",
+      "community": 3,
+      "norm_label": "cli.py",
+      "id": "knobpilot_cli"
+    },
+    {
+      "label": "hook_command()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L26",
+      "community": 3,
+      "norm_label": "hook_command()",
+      "id": "knobpilot_cli_hook_command"
+    },
+    {
+      "label": "str",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L26",
+      "community": 3,
+      "norm_label": "str",
+      "id": "host_knobpilot_cli_py_str"
+    },
+    {
+      "label": "hooks_block()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L30",
+      "community": 3,
+      "norm_label": "hooks_block()",
+      "id": "knobpilot_cli_hooks_block"
+    },
+    {
+      "label": "_strip_ours()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L40",
+      "community": 3,
+      "norm_label": "_strip_ours()",
+      "id": "knobpilot_cli_strip_ours"
+    },
+    {
+      "label": "cmd_install_hooks()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L49",
+      "community": 3,
+      "norm_label": "cmd_install_hooks()",
+      "id": "knobpilot_cli_cmd_install_hooks"
+    },
+    {
+      "label": "cmd_uninstall_hooks()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L66",
+      "community": 3,
+      "norm_label": "cmd_uninstall_hooks()",
+      "id": "knobpilot_cli_cmd_uninstall_hooks"
+    },
+    {
+      "label": "build_launcher_app()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L86",
+      "community": 3,
+      "norm_label": "build_launcher_app()",
+      "id": "knobpilot_cli_build_launcher_app"
+    },
+    {
+      "label": "_install_systemd()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L139",
+      "community": 3,
+      "norm_label": "_install_systemd()",
+      "id": "knobpilot_cli_install_systemd"
+    },
+    {
+      "label": "cmd_install_service()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L155",
+      "community": 3,
+      "norm_label": "cmd_install_service()",
+      "id": "knobpilot_cli_cmd_install_service"
+    },
+    {
+      "label": "cmd_install_statusline()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L193",
+      "community": 3,
+      "norm_label": "cmd_install_statusline()",
+      "id": "knobpilot_cli_cmd_install_statusline"
+    },
+    {
+      "label": "cmd_uninstall_statusline()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L209",
+      "community": 3,
+      "norm_label": "cmd_uninstall_statusline()",
+      "id": "knobpilot_cli_cmd_uninstall_statusline"
+    },
+    {
+      "label": "cmd_uninstall_service()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L224",
+      "community": 3,
+      "norm_label": "cmd_uninstall_service()",
+      "id": "knobpilot_cli_cmd_uninstall_service"
+    },
+    {
+      "label": "cmd_run()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L240",
+      "community": 3,
+      "norm_label": "cmd_run()",
+      "id": "knobpilot_cli_cmd_run"
+    },
+    {
+      "label": "cmd_hook()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L254",
+      "community": 3,
+      "norm_label": "cmd_hook()",
+      "id": "knobpilot_cli_cmd_hook"
+    },
+    {
+      "label": "cmd_status()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L260",
+      "community": 3,
+      "norm_label": "cmd_status()",
+      "id": "knobpilot_cli_cmd_status"
+    },
+    {
+      "label": "cmd_snap()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L267",
+      "community": 3,
+      "norm_label": "cmd_snap()",
+      "id": "knobpilot_cli_cmd_snap"
+    },
+    {
+      "label": "cmd_send()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L275",
+      "community": 3,
+      "norm_label": "cmd_send()",
+      "id": "knobpilot_cli_cmd_send"
+    },
+    {
+      "label": "cmd_test()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L281",
+      "community": 3,
+      "norm_label": "cmd_test()",
+      "id": "knobpilot_cli_cmd_test"
+    },
+    {
+      "label": "main()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L296",
+      "community": 3,
+      "norm_label": "main()",
+      "id": "knobpilot_cli_main"
+    },
+    {
+      "label": "knobpilot CLI. Imports are lazy so `knobpilot hook` starts fast.",
+      "file_type": "rationale",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L1",
+      "community": 3,
+      "norm_label": "knobpilot cli. imports are lazy so `knobpilot hook` starts fast.",
+      "id": "knobpilot_cli_rationale_1"
+    },
+    {
+      "label": "Builds /Applications/KnobPilot.app around host/macos/launcher.c so macOS permiss",
+      "file_type": "rationale",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L87",
+      "community": 3,
+      "norm_label": "builds /applications/knobpilot.app around host/macos/launcher.c so macos permiss",
+      "id": "knobpilot_cli_rationale_87"
+    },
+    {
+      "label": "Runs the daemon at login and keeps it alive (launchd agent on macOS, systemd use",
+      "file_type": "rationale",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L156",
+      "community": 3,
+      "norm_label": "runs the daemon at login and keeps it alive (launchd agent on macos, systemd use",
+      "id": "knobpilot_cli_rationale_156"
+    },
+    {
+      "label": "Routes Claude Code's statusLine through scripts/statusline-tee.sh (keeps the exi",
+      "file_type": "rationale",
+      "source_file": "host/knobpilot/cli.py",
+      "source_location": "L194",
+      "community": 3,
+      "norm_label": "routes claude code's statusline through scripts/statusline-tee.sh (keeps the exi",
+      "id": "knobpilot_cli_rationale_194"
+    },
+    {
+      "label": "daemon.py",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L1",
+      "community": 22,
+      "norm_label": "daemon.py",
+      "id": "knobpilot_daemon"
+    },
+    {
+      "label": "Daemon",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L24",
+      "community": 2,
+      "norm_label": "daemon",
+      "id": "knobpilot_daemon_daemon"
+    },
+    {
+      "label": ".__init__()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L25",
+      "community": 2,
+      "norm_label": ".__init__()",
+      "id": "knobpilot_daemon_daemon_init"
+    },
+    {
+      "label": "._from_device_thread()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L44",
+      "community": 2,
+      "norm_label": "._from_device_thread()",
+      "id": "knobpilot_daemon_daemon_from_device_thread"
+    },
+    {
+      "label": "._on_connect_thread()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L47",
+      "community": 2,
+      "norm_label": "._on_connect_thread()",
+      "id": "knobpilot_daemon_daemon_on_connect_thread"
+    },
+    {
+      "label": "._on_connect()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L50",
+      "community": 2,
+      "norm_label": "._on_connect()",
+      "id": "knobpilot_daemon_daemon_on_connect"
+    },
+    {
+      "label": "._push_theme()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L54",
+      "community": 2,
+      "norm_label": "._push_theme()",
+      "id": "knobpilot_daemon_daemon_push_theme"
+    },
+    {
+      "label": "bool",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L54",
+      "community": 2,
+      "norm_label": "bool",
+      "id": "host_knobpilot_daemon_py_bool"
+    },
+    {
+      "label": "._theme_loop()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L64",
+      "community": 2,
+      "norm_label": "._theme_loop()",
+      "id": "knobpilot_daemon_daemon_theme_loop"
+    },
+    {
+      "label": "._sync_knob()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L73",
+      "community": 2,
+      "norm_label": "._sync_knob()",
+      "id": "knobpilot_daemon_daemon_sync_knob"
+    },
+    {
+      "label": "._on_device_msg()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L86",
+      "community": 2,
+      "norm_label": "._on_device_msg()",
+      "id": "knobpilot_daemon_daemon_on_device_msg"
+    },
+    {
+      "label": "._on_snap()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L118",
+      "community": 2,
+      "norm_label": "._on_snap()",
+      "id": "knobpilot_daemon_daemon_on_snap"
+    },
+    {
+      "label": ".snapshot()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L134",
+      "community": 2,
+      "norm_label": ".snapshot()",
+      "id": "knobpilot_daemon_daemon_snapshot"
+    },
+    {
+      "label": "str",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L134",
+      "community": 2,
+      "norm_label": "str",
+      "id": "host_knobpilot_daemon_py_str"
+    },
+    {
+      "label": "._on_encoder()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L156",
+      "community": 2,
+      "norm_label": "._on_encoder()",
+      "id": "knobpilot_daemon_daemon_on_encoder"
+    },
+    {
+      "label": "._apply_volume()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L166",
+      "community": 2,
+      "norm_label": "._apply_volume()",
+      "id": "knobpilot_daemon_daemon_apply_volume"
+    },
+    {
+      "label": "._on_button()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L172",
+      "community": 2,
+      "norm_label": "._on_button()",
+      "id": "knobpilot_daemon_daemon_on_button"
+    },
+    {
+      "label": "._do_action()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L192",
+      "community": 2,
+      "norm_label": "._do_action()",
+      "id": "knobpilot_daemon_daemon_do_action"
+    },
+    {
+      "label": "._run()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L206",
+      "community": 2,
+      "norm_label": "._run()",
+      "id": "knobpilot_daemon_daemon_run"
+    },
+    {
+      "label": "._push_state()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L210",
+      "community": 2,
+      "norm_label": "._push_state()",
+      "id": "knobpilot_daemon_daemon_push_state"
+    },
+    {
+      "label": "._push_art()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L233",
+      "community": 2,
+      "norm_label": "._push_art()",
+      "id": "knobpilot_daemon_daemon_push_art"
+    },
+    {
+      "label": "._push_art_locked()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L240",
+      "community": 2,
+      "norm_label": "._push_art_locked()",
+      "id": "knobpilot_daemon_daemon_push_art_locked"
+    },
+    {
+      "label": "._state_loop()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L259",
+      "community": 2,
+      "norm_label": "._state_loop()",
+      "id": "knobpilot_daemon_daemon_state_loop"
+    },
+    {
+      "label": "._stats_loop()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L267",
+      "community": 2,
+      "norm_label": "._stats_loop()",
+      "id": "knobpilot_daemon_daemon_stats_loop"
+    },
+    {
+      "label": "._notif_loop()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L275",
+      "community": 2,
+      "norm_label": "._notif_loop()",
+      "id": "knobpilot_daemon_daemon_notif_loop"
+    },
+    {
+      "label": "._session_state()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L290",
+      "community": 2,
+      "norm_label": "._session_state()",
+      "id": "knobpilot_daemon_daemon_session_state"
+    },
+    {
+      "label": "._sessions_loop()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L301",
+      "community": 22,
+      "norm_label": "._sessions_loop()",
+      "id": "knobpilot_daemon_daemon_sessions_loop"
+    },
+    {
+      "label": "._push_claude_status()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L335",
+      "community": 2,
+      "norm_label": "._push_claude_status()",
+      "id": "knobpilot_daemon_daemon_push_claude_status"
+    },
+    {
+      "label": "._session()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L350",
+      "community": 2,
+      "norm_label": "._session()",
+      "id": "knobpilot_daemon_daemon_session"
+    },
+    {
+      "label": "._handle_client()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L361",
+      "community": 2,
+      "norm_label": "._handle_client()",
+      "id": "knobpilot_daemon_daemon_handle_client"
+    },
+    {
+      "label": "StreamReader",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L361",
+      "community": 2,
+      "norm_label": "streamreader",
+      "id": "streamreader"
+    },
+    {
+      "label": "StreamWriter",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L361",
+      "community": 2,
+      "norm_label": "streamwriter",
+      "id": "streamwriter"
+    },
+    {
+      "label": "._handle_ask()",
+      "file_type": "code",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L394",
+      "community": 2,
+      "norm_label": "._handle_ask()",
+      "id": "knobpilot_daemon_daemon_handle_ask"
+    },
+    {
+      "label": "KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C",
+      "file_type": "rationale",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L1",
+      "community": 22,
+      "norm_label": "knobpilot daemon: bridges the knob (serial), macos (actions, stats) and claude c",
+      "id": "knobpilot_daemon_rationale_1"
     },
     {
       "label": "statusline-tee.sh",
@@ -1803,9 +1803,9 @@
         "language": "bash",
         "kind": "file"
       },
-      "id": "scripts_statusline_tee",
       "community": 27,
-      "norm_label": "statusline-tee.sh"
+      "norm_label": "statusline-tee.sh",
+      "id": "scripts_statusline_tee"
     },
     {
       "label": "statusline-tee.sh script",
@@ -1816,9 +1816,9 @@
         "language": "bash",
         "kind": "bash_entrypoint"
       },
-      "id": "users_ptntonguc_personal_projects_knobpilot_scripts_statusline_tee_sh__entry",
       "community": 27,
-      "norm_label": "statusline-tee.sh script"
+      "norm_label": "statusline-tee.sh script",
+      "id": "users_ptntonguc_personal_projects_knobpilot_scripts_statusline_tee_sh__entry"
     },
     {
       "label": "proto.c",
@@ -2221,7 +2221,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/linux.py",
       "source_location": "L22",
-      "community": 20,
+      "community": 4,
       "norm_label": "session_env()",
       "id": "knobpilot_linux_session_env"
     },
@@ -2464,7 +2464,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L1",
-      "community": 20,
+      "community": 2,
       "norm_label": "notifications.py",
       "id": "knobpilot_notifications"
     },
@@ -2473,7 +2473,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L22",
-      "community": 23,
+      "community": 2,
       "norm_label": "notificationreader",
       "id": "knobpilot_notifications_notificationreader"
     },
@@ -2482,7 +2482,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L23",
-      "community": 20,
+      "community": 2,
       "norm_label": ".__init__()",
       "id": "knobpilot_notifications_notificationreader_init"
     },
@@ -2491,7 +2491,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L23",
-      "community": 20,
+      "community": 2,
       "norm_label": "str",
       "id": "host_knobpilot_notifications_py_str"
     },
@@ -2500,7 +2500,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L30",
-      "community": 23,
+      "community": 2,
       "norm_label": "._connect()",
       "id": "knobpilot_notifications_notificationreader_connect"
     },
@@ -2509,7 +2509,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L30",
-      "community": 23,
+      "community": 2,
       "norm_label": "connection",
       "id": "connection"
     },
@@ -2518,7 +2518,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L33",
-      "community": 23,
+      "community": 2,
       "norm_label": ".poll()",
       "id": "knobpilot_notifications_notificationreader_poll"
     },
@@ -2527,7 +2527,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L72",
-      "community": 23,
+      "community": 2,
       "norm_label": "parse_record()",
       "id": "knobpilot_notifications_parse_record"
     },
@@ -2536,7 +2536,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L72",
-      "community": 23,
+      "community": 2,
       "norm_label": "bytes",
       "id": "host_knobpilot_notifications_py_bytes"
     },
@@ -2545,7 +2545,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L98",
-      "community": 20,
+      "community": 2,
       "norm_label": "match_app()",
       "id": "knobpilot_notifications_match_app"
     },
@@ -2554,7 +2554,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L108",
-      "community": 20,
+      "community": 2,
       "norm_label": "parse_notify()",
       "id": "knobpilot_notifications_parse_notify"
     },
@@ -2563,7 +2563,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L125",
-      "community": 20,
+      "community": 2,
       "norm_label": "dbusnotificationreader",
       "id": "knobpilot_notifications_dbusnotificationreader"
     },
@@ -2572,7 +2572,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L130",
-      "community": 20,
+      "community": 2,
       "norm_label": ".__init__()",
       "id": "knobpilot_notifications_dbusnotificationreader_init"
     },
@@ -2581,7 +2581,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L136",
-      "community": 20,
+      "community": 2,
       "norm_label": ".poll()",
       "id": "knobpilot_notifications_dbusnotificationreader_poll"
     },
@@ -2590,7 +2590,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L142",
-      "community": 20,
+      "community": 2,
       "norm_label": "._run()",
       "id": "knobpilot_notifications_dbusnotificationreader_run"
     },
@@ -2599,7 +2599,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L158",
-      "community": 20,
+      "community": 2,
       "norm_label": "._monitor()",
       "id": "knobpilot_notifications_dbusnotificationreader_monitor"
     },
@@ -2608,7 +2608,7 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L1",
-      "community": 20,
+      "community": 2,
       "norm_label": "mirror macos notification center entries (discord, whatsapp, ...) to the knob.  re",
       "id": "knobpilot_notifications_rationale_1"
     },
@@ -2617,7 +2617,7 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L34",
-      "community": 23,
+      "community": 2,
       "norm_label": "returns new notifications from allowed apps since the previous poll.",
       "id": "knobpilot_notifications_rationale_34"
     },
@@ -2626,7 +2626,7 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L99",
-      "community": 20,
+      "community": 2,
       "norm_label": "apps keys are lowercase names (\\\"discord\\\", \\\"vesktop\\\", \\\"telegram\\\"); substrin",
       "id": "knobpilot_notifications_rationale_99"
     },
@@ -2635,7 +2635,7 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L109",
-      "community": 20,
+      "community": 2,
       "norm_label": "body = notify(app_name, replaces_id, app_icon, summary, body, actions, hints, ex",
       "id": "knobpilot_notifications_rationale_109"
     },
@@ -2644,7 +2644,7 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/notifications.py",
       "source_location": "L126",
-      "community": 20,
+      "community": 2,
       "norm_label": "same interface as notificationreader: poll() returns new items, .error says why",
       "id": "knobpilot_notifications_rationale_126"
     },
@@ -2653,7 +2653,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L1",
-      "community": 22,
+      "community": 2,
       "norm_label": "stats.py",
       "id": "knobpilot_stats"
     },
@@ -2662,7 +2662,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L10",
-      "community": 22,
+      "community": 2,
       "norm_label": "_rate()",
       "id": "knobpilot_stats_rate"
     },
@@ -2671,7 +2671,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L10",
-      "community": 22,
+      "community": 2,
       "norm_label": "float",
       "id": "host_knobpilot_stats_py_float"
     },
@@ -2680,7 +2680,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L10",
-      "community": 22,
+      "community": 2,
       "norm_label": "str",
       "id": "host_knobpilot_stats_py_str"
     },
@@ -2689,7 +2689,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L22",
-      "community": 22,
+      "community": 2,
       "norm_label": "stats",
       "id": "knobpilot_stats_stats"
     },
@@ -2698,7 +2698,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L23",
-      "community": 22,
+      "community": 2,
       "norm_label": ".__init__()",
       "id": "knobpilot_stats_stats_init"
     },
@@ -2707,7 +2707,7 @@
       "file_type": "code",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L28",
-      "community": 22,
+      "community": 2,
       "norm_label": ".sample()",
       "id": "knobpilot_stats_stats_sample"
     },
@@ -2716,7 +2716,7 @@
       "file_type": "rationale",
       "source_file": "host/knobpilot/stats.py",
       "source_location": "L1",
-      "community": 22,
+      "community": 2,
       "norm_label": "system stats for the system page.",
       "id": "knobpilot_stats_rationale_1"
     },
@@ -2959,7 +2959,7 @@
       "file_type": "code",
       "source_file": "host/tests/test_linux_parsers.py",
       "source_location": "L1",
-      "community": 26,
+      "community": 2,
       "norm_label": "test_linux_parsers.py",
       "id": "tests_test_linux_parsers"
     },
@@ -2968,7 +2968,7 @@
       "file_type": "code",
       "source_file": "host/tests/test_linux_parsers.py",
       "source_location": "L10",
-      "community": 26,
+      "community": 2,
       "norm_label": "test_wpctl_volume()",
       "id": "tests_test_linux_parsers_test_wpctl_volume"
     },
@@ -2977,7 +2977,7 @@
       "file_type": "code",
       "source_file": "host/tests/test_linux_parsers.py",
       "source_location": "L16",
-      "community": 26,
+      "community": 2,
       "norm_label": "test_player_pick_prefers_music_over_browser()",
       "id": "tests_test_linux_parsers_test_player_pick_prefers_music_over_browser"
     },
@@ -2986,7 +2986,7 @@
       "file_type": "code",
       "source_file": "host/tests/test_linux_parsers.py",
       "source_location": "L26",
-      "community": 26,
+      "community": 2,
       "norm_label": "test_wtype_args()",
       "id": "tests_test_linux_parsers_test_wtype_args"
     },
@@ -2995,7 +2995,7 @@
       "file_type": "code",
       "source_file": "host/tests/test_linux_parsers.py",
       "source_location": "L31",
-      "community": 20,
+      "community": 2,
       "norm_label": "test_notify_parse()",
       "id": "tests_test_linux_parsers_test_notify_parse"
     },
@@ -3004,7 +3004,7 @@
       "file_type": "code",
       "source_file": "host/tests/test_linux_parsers.py",
       "source_location": "L38",
-      "community": 26,
+      "community": 2,
       "norm_label": "test_theme_dark_and_light()",
       "id": "tests_test_linux_parsers_test_theme_dark_and_light"
     },
@@ -3013,7 +3013,7 @@
       "file_type": "rationale",
       "source_file": "host/tests/test_linux_parsers.py",
       "source_location": "L1",
-      "community": 26,
+      "community": 2,
       "norm_label": "off-linux tests for the omarchy backend parsers (run: python -m pytest host/test",
       "id": "tests_test_linux_parsers_rationale_1"
     },
@@ -3347,7 +3347,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L1",
-      "community": 1,
+      "community": 20,
       "norm_label": "haptic.c",
       "id": "main_haptic"
     },
@@ -3356,7 +3356,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L25",
-      "community": 1,
+      "community": 20,
       "norm_label": "wr()",
       "id": "main_haptic_wr"
     },
@@ -3365,7 +3365,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L25",
-      "community": 1,
+      "community": 20,
       "norm_label": "esp_err_t",
       "id": "firmware_main_haptic_c_esp_err_t"
     },
@@ -3374,7 +3374,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L31",
-      "community": 1,
+      "community": 20,
       "norm_label": "rd()",
       "id": "main_haptic_rd"
     },
@@ -3383,7 +3383,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L36",
-      "community": 1,
+      "community": 20,
       "norm_label": "haptic_task()",
       "id": "main_haptic_haptic_task"
     },
@@ -3392,7 +3392,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L55",
-      "community": 1,
+      "community": 20,
       "norm_label": "haptic_init()",
       "id": "main_haptic_haptic_init"
     },
@@ -3401,7 +3401,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L55",
-      "community": 1,
+      "community": 20,
       "norm_label": "i2c_master_bus_handle_t",
       "id": "firmware_main_haptic_c_i2c_master_bus_handle_t"
     },
@@ -3410,7 +3410,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L84",
-      "community": 1,
+      "community": 20,
       "norm_label": "play_seq()",
       "id": "main_haptic_play_seq"
     },
@@ -3419,7 +3419,7 @@
       "file_type": "code",
       "source_file": "firmware/main/haptic.c",
       "source_location": "L91",
-      "community": 1,
+      "community": 20,
       "norm_label": "haptic_effect()",
       "id": "main_haptic_haptic_effect"
     },
@@ -4056,6 +4056,954 @@
   ],
   "links": [
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L16",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_daemon",
+      "target": "knobpilot_sessions"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L139",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_linux_focus_pid"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L76",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_linux_hypr_clients"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L162",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_ago"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L232",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_claude_meta"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L298",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_context_percent"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L204",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_context_window"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L111",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_focus"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L51",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_host_app"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L74",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_hypr_window"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_is_claude"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L158",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_osascript"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L291",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_pct"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L320",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_plan_usage"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L310",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_read_status"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L212",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_scan_transcript"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L25",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_session"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L65",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions",
+      "target": "knobpilot_sessions_sessiontracker"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_rationale_1",
+      "target": "knobpilot_sessions"
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L111",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_focus",
+      "target": "knobpilot_sessions_session"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L36",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_session",
+      "target": "knobpilot_sessions_session_project"
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L107",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_sessiontracker_get",
+      "target": "knobpilot_sessions_session"
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L70",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_sessiontracker_scan",
+      "target": "knobpilot_sessions_session"
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_session_project",
+      "target": "str",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L193",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_ago",
+      "target": "str",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L204",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_context_window",
+      "target": "str",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L60",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_host_app",
+      "target": "str",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L74",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_hypr_window",
+      "target": "str",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L189",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_osascript",
+      "target": "str",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L311",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_read_status",
+      "target": "str",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L213",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_scan_transcript",
+      "target": "str",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L44",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_is_claude",
+      "target": "bool",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_is_claude",
+      "target": "process"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L73",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_sessiontracker_scan",
+      "target": "knobpilot_sessions_is_claude"
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L51",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_host_app",
+      "target": "process"
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L74",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_hypr_window",
+      "target": "process"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L82",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_sessiontracker_scan",
+      "target": "process"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L88",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_sessiontracker_scan",
+      "target": "knobpilot_sessions_host_app"
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L73",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_hypr_window",
+      "target": "int"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L78",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_hypr_window",
+      "target": "knobpilot_linux_hypr_clients"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L78",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_hypr_window",
+      "target": "knobpilot_sessions_sessiontracker_get"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L75",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_rationale_75",
+      "target": "knobpilot_sessions_hypr_window"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L112",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_sessiontracker_scan",
+      "target": "knobpilot_sessions_hypr_window"
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L232",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_claude_meta",
+      "target": "int"
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L298",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_context_percent",
+      "target": "int"
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L204",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_context_window",
+      "target": "int"
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L291",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_pct",
+      "target": "int"
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L212",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_scan_transcript",
+      "target": "int"
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L131",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_sessiontracker_get",
+      "target": "int"
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L16",
+      "weight": 0.8,
+      "confidence_score": 0.5,
+      "source": "host_knobpilot_daemon_py_bool",
+      "target": "knobpilot_sessions_sessiontracker"
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L16",
+      "weight": 0.8,
+      "confidence_score": 0.5,
+      "source": "host_knobpilot_daemon_py_str",
+      "target": "knobpilot_sessions_sessiontracker"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L16",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_daemon",
+      "target": "knobpilot_sessions_sessiontracker"
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L16",
+      "weight": 0.8,
+      "confidence_score": 0.5,
+      "source": "knobpilot_daemon_daemon",
+      "target": "knobpilot_sessions_sessiontracker"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L35",
+      "weight": 1.0,
+      "source": "knobpilot_daemon_daemon_init",
+      "target": "knobpilot_sessions_sessiontracker"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L107",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_sessiontracker",
+      "target": "knobpilot_sessions_sessiontracker_get"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L66",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_sessiontracker",
+      "target": "knobpilot_sessions_sessiontracker_init"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L70",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_sessiontracker",
+      "target": "knobpilot_sessions_sessiontracker_scan"
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L16",
+      "weight": 0.8,
+      "confidence_score": 0.5,
+      "source": "streamreader",
+      "target": "knobpilot_sessions_sessiontracker"
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L16",
+      "weight": 0.8,
+      "confidence_score": 0.5,
+      "source": "streamwriter",
+      "target": "knobpilot_sessions_sessiontracker"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L246",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_scan_transcript",
+      "target": "knobpilot_sessions_sessiontracker_scan"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L82",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_sessiontracker_scan",
+      "target": "knobpilot_sessions_sessiontracker_get"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L242",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_claude_meta",
+      "target": "knobpilot_sessions_sessiontracker_get"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L299",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_context_percent",
+      "target": "knobpilot_sessions_sessiontracker_get"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L115",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_focus",
+      "target": "knobpilot_sessions_sessiontracker_get"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L331",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_plan_usage",
+      "target": "knobpilot_sessions_sessiontracker_get"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L247",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_scan_transcript",
+      "target": "knobpilot_sessions_sessiontracker_get"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L16",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_daemon",
+      "target": "knobpilot_sessions_focus"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L141",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_focus",
+      "target": "knobpilot_linux_focus_pid"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L126",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_focus",
+      "target": "knobpilot_sessions_osascript"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L137",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_rationale_137",
+      "target": "knobpilot_sessions_focus"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L16",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_daemon",
+      "target": "knobpilot_sessions_ago"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L269",
+      "weight": 1.0,
+      "source": "knobpilot_daemon_daemon_sessions_loop",
+      "target": "knobpilot_sessions_ago"
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L192",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_ago",
+      "target": "float"
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L320",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_plan_usage",
+      "target": "float"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L205",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_rationale_205",
+      "target": "knobpilot_sessions_context_window"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L254",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_scan_transcript",
+      "target": "knobpilot_sessions_context_window"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L280",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_claude_meta",
+      "target": "knobpilot_sessions_scan_transcript"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L214",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_rationale_214",
+      "target": "knobpilot_sessions_scan_transcript",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_daemon",
+      "target": "knobpilot_sessions_claude_meta"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L304",
+      "weight": 1.0,
+      "source": "knobpilot_daemon_daemon_sessions_loop",
+      "target": "knobpilot_sessions_claude_meta"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L260",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_rationale_260",
+      "target": "knobpilot_sessions_claude_meta",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L300",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_context_percent",
+      "target": "knobpilot_sessions_pct"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L336",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_sessions_plan_usage",
+      "target": "knobpilot_sessions_pct"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_daemon",
+      "target": "knobpilot_sessions_context_percent"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L312",
+      "weight": 1.0,
+      "source": "knobpilot_daemon_daemon_sessions_loop",
+      "target": "knobpilot_sessions_context_percent"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_daemon",
+      "target": "knobpilot_sessions_read_status"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L312",
+      "weight": 1.0,
+      "source": "knobpilot_daemon_daemon_sessions_loop",
+      "target": "knobpilot_sessions_read_status"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/daemon.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "knobpilot_daemon",
+      "target": "knobpilot_sessions_plan_usage"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "host/knobpilot/sessions.py",
+      "source_location": "L322",
+      "weight": 1.0,
+      "source": "knobpilot_sessions_rationale_322",
+      "target": "knobpilot_sessions_plan_usage",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
@@ -4131,9 +5079,9 @@
       "source_file": "README.md",
       "source_location": "L68",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "readme_host_daemon_linux_omarchy",
-      "target": "readme_claude_usage_on_the_knob",
-      "confidence_score": 1.0
+      "target": "readme_claude_usage_on_the_knob"
     },
     {
       "relation": "contains",
@@ -4451,9 +5399,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L696",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui",
-      "target": "main_ui_ctx_render",
-      "confidence_score": 1.0
+      "target": "main_ui_ctx_render"
     },
     {
       "relation": "contains",
@@ -5001,9 +5949,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L674",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui",
-      "target": "main_ui_usage_render",
-      "confidence_score": 1.0
+      "target": "main_ui_usage_render"
     },
     {
       "relation": "calls",
@@ -5375,9 +6323,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L664",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_build_claude",
-      "target": "main_ui_label",
-      "confidence_score": 1.0
+      "target": "main_ui_label"
     },
     {
       "relation": "calls",
@@ -5782,9 +6730,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L662",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_build_claude",
-      "target": "main_ui_ring",
-      "confidence_score": 1.0
+      "target": "main_ui_ring"
     },
     {
       "relation": "calls",
@@ -5826,9 +6774,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L1069",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_idle_show",
-      "target": "main_ui_ring",
-      "confidence_score": 1.0
+      "target": "main_ui_ring"
     },
     {
       "relation": "calls",
@@ -6046,9 +6994,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L721",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_sessions_set",
-      "target": "main_ui_json_int",
-      "confidence_score": 1.0
+      "target": "main_ui_json_int"
     },
     {
       "relation": "calls",
@@ -6112,9 +7060,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L721",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_sessions_set",
-      "target": "main_ui_json_has",
-      "confidence_score": 1.0
+      "target": "main_ui_json_has"
     },
     {
       "relation": "calls",
@@ -6123,9 +7071,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L1592",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_ui_on_host_msg",
-      "target": "main_ui_json_has",
-      "confidence_score": 1.0
+      "target": "main_ui_json_has"
     },
     {
       "relation": "calls",
@@ -6728,9 +7676,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L1594",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_ui_on_host_msg",
-      "target": "main_ui_usage_render",
-      "confidence_score": 1.0
+      "target": "main_ui_usage_render"
     },
     {
       "relation": "calls",
@@ -6783,9 +7731,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L766",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_sessions_set",
-      "target": "main_ui_ctx_render",
-      "confidence_score": 1.0
+      "target": "main_ui_ctx_render"
     },
     {
       "relation": "calls",
@@ -6794,9 +7742,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L1279",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_ui_on_knob",
-      "target": "main_ui_ctx_render",
-      "confidence_score": 1.0
+      "target": "main_ui_ctx_render"
     },
     {
       "relation": "calls",
@@ -7069,9 +8017,9 @@
       "source_file": "firmware/main/ui.c",
       "source_location": "L1589",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "main_ui_ui_on_host_msg",
-      "target": "main_ui_idle_refresh",
-      "confidence_score": 1.0
+      "target": "main_ui_idle_refresh"
     },
     {
       "relation": "calls",
@@ -7636,9 +8584,9 @@
       "source_file": "host/knobpilot/cli.py",
       "source_location": "L193",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_install_statusline",
-      "confidence_score": 1.0
+      "target": "knobpilot_cli_cmd_install_statusline"
     },
     {
       "relation": "contains",
@@ -7716,9 +8664,9 @@
       "source_file": "host/knobpilot/cli.py",
       "source_location": "L209",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "knobpilot_cli",
-      "target": "knobpilot_cli_cmd_uninstall_statusline",
-      "confidence_score": 1.0
+      "target": "knobpilot_cli_cmd_uninstall_statusline"
     },
     {
       "relation": "contains",
@@ -7992,9 +8940,9 @@
       "source_file": "host/knobpilot/cli.py",
       "source_location": "L194",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "knobpilot_cli_rationale_194",
-      "target": "knobpilot_cli_cmd_install_statusline",
-      "confidence_score": 1.0
+      "target": "knobpilot_cli_cmd_install_statusline"
     },
     {
       "relation": "calls",
@@ -8181,94 +9129,6 @@
       "confidence_score": 1.0,
       "source": "knobpilot_daemon",
       "target": "knobpilot_paths_ensure_home"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L16",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_daemon",
-      "target": "knobpilot_sessions"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L16",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_daemon",
-      "target": "knobpilot_sessions_ago"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L17",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_daemon",
-      "target": "knobpilot_sessions_claude_meta"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L17",
-      "weight": 1.0,
-      "source": "knobpilot_daemon",
-      "target": "knobpilot_sessions_context_percent",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L16",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_daemon",
-      "target": "knobpilot_sessions_focus"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L17",
-      "weight": 1.0,
-      "source": "knobpilot_daemon",
-      "target": "knobpilot_sessions_plan_usage",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L17",
-      "weight": 1.0,
-      "source": "knobpilot_daemon",
-      "target": "knobpilot_sessions_read_status",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L16",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_daemon",
-      "target": "knobpilot_sessions_sessiontracker"
     },
     {
       "relation": "imports_from",
@@ -8617,16 +9477,6 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L16",
-      "weight": 0.8,
-      "confidence_score": 0.5,
-      "source": "knobpilot_daemon_daemon",
-      "target": "knobpilot_sessions_sessiontracker"
-    },
-    {
-      "relation": "uses",
-      "confidence": "INFERRED",
-      "source_file": "host/knobpilot/daemon.py",
       "source_location": "L18",
       "weight": 0.8,
       "confidence_score": 0.5,
@@ -8654,17 +9504,6 @@
       "weight": 1.0,
       "source": "knobpilot_daemon_daemon_init",
       "target": "knobpilot_notifications_notificationreader"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L35",
-      "weight": 1.0,
-      "source": "knobpilot_daemon_daemon_init",
-      "target": "knobpilot_sessions_sessiontracker"
     },
     {
       "relation": "calls",
@@ -8739,16 +9578,6 @@
       "confidence_score": 0.5,
       "source": "host_knobpilot_daemon_py_bool",
       "target": "knobpilot_notifications_notificationreader"
-    },
-    {
-      "relation": "uses",
-      "confidence": "INFERRED",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L16",
-      "weight": 0.8,
-      "confidence_score": 0.5,
-      "source": "host_knobpilot_daemon_py_bool",
-      "target": "knobpilot_sessions_sessiontracker"
     },
     {
       "relation": "uses",
@@ -8899,16 +9728,6 @@
       "confidence_score": 0.5,
       "source": "host_knobpilot_daemon_py_str",
       "target": "knobpilot_notifications_notificationreader"
-    },
-    {
-      "relation": "uses",
-      "confidence": "INFERRED",
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L16",
-      "weight": 0.8,
-      "confidence_score": 0.5,
-      "source": "host_knobpilot_daemon_py_str",
-      "target": "knobpilot_sessions_sessiontracker"
     },
     {
       "relation": "uses",
@@ -9144,50 +9963,6 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L269",
-      "weight": 1.0,
-      "source": "knobpilot_daemon_daemon_sessions_loop",
-      "target": "knobpilot_sessions_ago"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L304",
-      "weight": 1.0,
-      "source": "knobpilot_daemon_daemon_sessions_loop",
-      "target": "knobpilot_sessions_claude_meta"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L312",
-      "weight": 1.0,
-      "source": "knobpilot_daemon_daemon_sessions_loop",
-      "target": "knobpilot_sessions_context_percent"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L312",
-      "weight": 1.0,
-      "source": "knobpilot_daemon_daemon_sessions_loop",
-      "target": "knobpilot_sessions_read_status"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
       "source_file": "host/knobpilot/daemon.py",
       "source_location": "L323",
       "weight": 1.0,
@@ -9306,16 +10081,6 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L16",
-      "weight": 0.8,
-      "confidence_score": 0.5,
-      "source": "streamreader",
-      "target": "knobpilot_sessions_sessiontracker"
-    },
-    {
-      "relation": "uses",
-      "confidence": "INFERRED",
-      "source_file": "host/knobpilot/daemon.py",
       "source_location": "L18",
       "weight": 0.8,
       "confidence_score": 0.5,
@@ -9367,16 +10132,6 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "host/knobpilot/daemon.py",
-      "source_location": "L16",
-      "weight": 0.8,
-      "confidence_score": 0.5,
-      "source": "streamwriter",
-      "target": "knobpilot_sessions_sessiontracker"
-    },
-    {
-      "relation": "uses",
-      "confidence": "INFERRED",
-      "source_file": "host/knobpilot/daemon.py",
       "source_location": "L18",
       "weight": 0.8,
       "confidence_score": 0.5,
@@ -9384,769 +10139,14 @@
       "target": "knobpilot_stats_stats"
     },
     {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L139",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_linux_focus_pid"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L76",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_linux_hypr_clients"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L162",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_ago"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L232",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_claude_meta"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L298",
-      "weight": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_context_percent",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L204",
-      "weight": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_context_window",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L111",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_focus"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L51",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_host_app"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L74",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_hypr_window"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L40",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_is_claude"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L158",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_osascript"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L291",
-      "weight": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_pct",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L320",
-      "weight": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_plan_usage",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L310",
-      "weight": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_read_status",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L212",
-      "weight": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_scan_transcript",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L25",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_session"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L65",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions",
-      "target": "knobpilot_sessions_sessiontracker"
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L1",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_rationale_1",
-      "target": "knobpilot_sessions"
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L111",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_focus",
-      "target": "knobpilot_sessions_session"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L36",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_session",
-      "target": "knobpilot_sessions_session_project"
-    },
-    {
-      "relation": "references",
-      "context": "generic_arg",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L107",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_sessiontracker_get",
-      "target": "knobpilot_sessions_session"
-    },
-    {
-      "relation": "references",
-      "context": "generic_arg",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L70",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_sessiontracker_scan",
-      "target": "knobpilot_sessions_session"
-    },
-    {
-      "relation": "references",
-      "context": "return_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L36",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_session_project",
-      "target": "host_knobpilot_sessions_py_str"
-    },
-    {
-      "relation": "references",
-      "context": "return_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L162",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_ago",
-      "target": "host_knobpilot_sessions_py_str"
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L204",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_context_window",
-      "target": "host_knobpilot_sessions_py_str",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "references",
-      "context": "generic_arg",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L51",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_host_app",
-      "target": "host_knobpilot_sessions_py_str"
-    },
-    {
-      "relation": "references",
-      "context": "generic_arg",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L74",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_hypr_window",
-      "target": "host_knobpilot_sessions_py_str"
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L158",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_osascript",
-      "target": "host_knobpilot_sessions_py_str"
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L310",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_read_status",
-      "target": "host_knobpilot_sessions_py_str",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L212",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_scan_transcript",
-      "target": "host_knobpilot_sessions_py_str",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "references",
-      "context": "return_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L40",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_is_claude",
-      "target": "host_knobpilot_sessions_py_bool"
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L40",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_is_claude",
-      "target": "process"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L73",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_sessiontracker_scan",
-      "target": "knobpilot_sessions_is_claude"
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L51",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_host_app",
-      "target": "process"
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L74",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_hypr_window",
-      "target": "process"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L82",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_sessiontracker_scan",
-      "target": "process"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L88",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_sessiontracker_scan",
-      "target": "knobpilot_sessions_host_app"
-    },
-    {
-      "relation": "references",
-      "context": "generic_arg",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L73",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_hypr_window",
-      "target": "int"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L78",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_hypr_window",
-      "target": "knobpilot_linux_hypr_clients"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L78",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_hypr_window",
-      "target": "knobpilot_sessions_sessiontracker_get"
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L75",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_rationale_75",
-      "target": "knobpilot_sessions_hypr_window",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L112",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_sessiontracker_scan",
-      "target": "knobpilot_sessions_hypr_window"
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L232",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_claude_meta",
-      "target": "int"
-    },
-    {
-      "relation": "references",
-      "context": "generic_arg",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L298",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_context_percent",
-      "target": "int",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "references",
-      "context": "return_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L204",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_context_window",
-      "target": "int",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "references",
-      "context": "generic_arg",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L291",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_pct",
-      "target": "int",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L212",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_scan_transcript",
-      "target": "int",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L131",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_sessiontracker_get",
-      "target": "int"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L107",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_sessiontracker",
-      "target": "knobpilot_sessions_sessiontracker_get"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L66",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_sessiontracker",
-      "target": "knobpilot_sessions_sessiontracker_init"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L70",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_sessiontracker",
-      "target": "knobpilot_sessions_sessiontracker_scan"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L246",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_scan_transcript",
-      "target": "knobpilot_sessions_sessiontracker_scan",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L82",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_sessiontracker_scan",
-      "target": "knobpilot_sessions_sessiontracker_get"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L242",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_claude_meta",
-      "target": "knobpilot_sessions_sessiontracker_get"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L299",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_context_percent",
-      "target": "knobpilot_sessions_sessiontracker_get",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L115",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_focus",
-      "target": "knobpilot_sessions_sessiontracker_get"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L331",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_plan_usage",
-      "target": "knobpilot_sessions_sessiontracker_get",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L247",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_scan_transcript",
-      "target": "knobpilot_sessions_sessiontracker_get",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L141",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_focus",
-      "target": "knobpilot_linux_focus_pid"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L126",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_focus",
-      "target": "knobpilot_sessions_osascript"
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L137",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_rationale_137",
-      "target": "knobpilot_sessions_focus",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L192",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "knobpilot_sessions_ago",
-      "target": "float"
-    },
-    {
-      "relation": "references",
-      "context": "parameter_type",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L320",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_plan_usage",
-      "target": "float",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L205",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_rationale_205",
-      "target": "knobpilot_sessions_context_window",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L254",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_scan_transcript",
-      "target": "knobpilot_sessions_context_window",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L280",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_claude_meta",
-      "target": "knobpilot_sessions_scan_transcript",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L213",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_rationale_213",
-      "target": "knobpilot_sessions_scan_transcript",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L259",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_rationale_259",
-      "target": "knobpilot_sessions_claude_meta",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L300",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_context_percent",
-      "target": "knobpilot_sessions_pct",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L336",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_plan_usage",
-      "target": "knobpilot_sessions_pct",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "host/knobpilot/sessions.py",
-      "source_location": "L321",
-      "weight": 1.0,
-      "source": "knobpilot_sessions_rationale_321",
-      "target": "knobpilot_sessions_plan_usage",
-      "confidence_score": 1.0
-    },
-    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/statusline-tee.sh",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_statusline_tee",
-      "target": "users_ptntonguc_personal_projects_knobpilot_scripts_statusline_tee_sh__entry",
-      "confidence_score": 1.0
+      "target": "users_ptntonguc_personal_projects_knobpilot_scripts_statusline_tee_sh__entry"
     },
     {
       "relation": "contains",
@@ -14175,5 +14175,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "7447c6e90d7a02e6a015f57d7c3d68db804d5d48"
+  "built_at_commit": "4236dfe60f79756457db6f33aee7c9ea0cbd9b9e"
 }
