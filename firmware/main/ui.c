@@ -90,6 +90,7 @@ static void palette_load(void)
 static void anim_opa_cb(void *o, int32_t v) { lv_obj_set_style_opa((lv_obj_t *)o, (lv_opa_t)v, 0); }
 static void anim_img_opa_cb(void *o, int32_t v) { lv_obj_set_style_image_opa((lv_obj_t *)o, (lv_opa_t)v, 0); }
 static void anim_y_cb(void *o, int32_t v) { lv_obj_set_y((lv_obj_t *)o, v); }
+static void anim_arc_cb(void *o, int32_t v) { lv_arc_set_value((lv_obj_t *)o, (int16_t)v); }
 static void anim_bright_cb(void *var, int32_t v) { display_set_brightness((int)v); }
 static int s_bright_key;   // lv_anim "variable" for the backlight ramp
 
@@ -105,6 +106,15 @@ static void anim_run(void *var, lv_anim_exec_xcb_t cb, int32_t from, int32_t to,
     lv_anim_set_path_cb(&a, path ? path : lv_anim_path_ease_out);
     if (done) lv_anim_set_completed_cb(&a, done);
     lv_anim_start(&a);
+}
+
+// Arc glides to its new value instead of jumping (session switch, usage update).
+static void arc_glide(lv_obj_t *arc, int to)
+{
+    int from = lv_arc_get_value(arc);
+    lv_anim_delete(arc, anim_arc_cb);
+    if (from == to) return;
+    anim_run(arc, anim_arc_cb, from, to, 420, lv_anim_path_ease_out, NULL);
 }
 
 static void bright_ramp(int to, uint32_t ms)
@@ -673,7 +683,7 @@ static void build_claude(lv_obj_t *page)
 
 static void usage_render(void)
 {
-    lv_arc_set_value(s_usage_arc, s_usage_h5 < 0 ? 0 : s_usage_h5);
+    arc_glide(s_usage_arc, s_usage_h5 < 0 ? 0 : s_usage_h5);
     // Near the limit the ring turns amber, then red.
     lv_obj_set_style_arc_color(s_usage_arc, s_usage_h5 >= 90 ? C_RED : s_usage_h5 >= 75 ? C_AMBER : C_CLAUDE,
                                LV_PART_INDICATOR);
@@ -693,11 +703,16 @@ static char s_sess_id[MAX_SESSIONS][16];
 static int s_sess_ctx[MAX_SESSIONS];
 static int s_sess_count, s_sess_default;   // default = first working session (no knob focus yet)
 
-static void ctx_render(void)
+static int ctx_value(void)
 {
     int i = s_sess_focus >= 0 ? s_sess_focus : s_sess_default;
-    int v = (s_sess_count && i < s_sess_count) ? s_sess_ctx[i] : -1;
-    lv_arc_set_value(s_ctx_arc, v < 0 ? 0 : v);
+    return (s_sess_count && i < s_sess_count) ? s_sess_ctx[i] : -1;
+}
+
+static void ctx_render(void)
+{
+    int v = ctx_value();
+    arc_glide(s_ctx_arc, v < 0 ? 0 : v);
     lv_obj_set_style_arc_color(s_ctx_arc, v >= 85 ? C_RED : v >= 65 ? C_AMBER : C_BLUE, LV_PART_INDICATOR);
 }
 
@@ -995,10 +1010,10 @@ static void idle_refresh(void)
         else lv_label_set_text(s_idle_big, "Claude");
         lv_label_set_text(s_idle_sub, s_claude_status_str);
         if (s_idle_usage_arc) {
-            lv_arc_set_value(s_idle_usage_arc, lv_arc_get_value(s_usage_arc));
+            arc_glide(s_idle_usage_arc, s_usage_h5 < 0 ? 0 : s_usage_h5);
             lv_obj_set_style_arc_color(s_idle_usage_arc, lv_obj_get_style_arc_color(s_usage_arc, LV_PART_INDICATOR),
                                        LV_PART_INDICATOR);
-            lv_arc_set_value(s_idle_ctx_arc, lv_arc_get_value(s_ctx_arc));
+            arc_glide(s_idle_ctx_arc, ctx_value() < 0 ? 0 : ctx_value());
             lv_obj_set_style_arc_color(s_idle_ctx_arc, lv_obj_get_style_arc_color(s_ctx_arc, LV_PART_INDICATOR),
                                        LV_PART_INDICATOR);
         }
