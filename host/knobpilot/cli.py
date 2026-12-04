@@ -80,6 +80,44 @@ LAUNCH_LABEL = "com.knobpilot.daemon"
 LAUNCH_PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LAUNCH_LABEL}.plist"
 
 
+APP_PATH = Path("/Applications/KnobPilot.app")
+
+
+def build_launcher_app() -> str:
+    """Builds /Applications/KnobPilot.app around host/macos/launcher.c so macOS permissions can be
+    granted to a findable app instead of Homebrew's Python. Rebuilt only when the source changes,
+    because a new binary gets a new code signature and macOS would forget the granted permissions."""
+    import hashlib
+    import plistlib
+    import subprocess
+
+    src = Path(__file__).resolve().parent.parent / "macos" / "launcher.c"
+    exe = APP_PATH / "Contents" / "MacOS" / "KnobPilot"
+    stamp = APP_PATH / "Contents" / "Resources" / "launcher.sha256"
+    digest = hashlib.sha256(src.read_bytes()).hexdigest()
+    if exe.exists() and stamp.exists() and stamp.read_text().strip() == digest:
+        return str(exe)
+    (APP_PATH / "Contents" / "MacOS").mkdir(parents=True, exist_ok=True)
+    (APP_PATH / "Contents" / "Resources").mkdir(parents=True, exist_ok=True)
+    subprocess.run(["clang", "-O2", "-o", str(exe), str(src)], check=True)
+    info = {
+        "CFBundleIdentifier": "com.knobpilot.daemon",
+        "CFBundleName": "KnobPilot",
+        "CFBundleExecutable": "KnobPilot",
+        "CFBundlePackageType": "APPL",
+        "CFBundleShortVersionString": "0.1.0",
+        "CFBundleVersion": "1",
+        "LSUIElement": True,
+        "LSBackgroundOnly": True,
+    }
+    (APP_PATH / "Contents" / "Info.plist").write_bytes(plistlib.dumps(info))
+    subprocess.run(["codesign", "--force", "--sign", "-", "--identifier", "com.knobpilot.daemon", str(APP_PATH)],
+                   check=True, capture_output=True)
+    stamp.write_text(digest)
+    print(f"Built {APP_PATH}")
+    return str(exe)
+
+
 def cmd_install_service(args) -> None:
     """Runs the daemon at login and keeps it alive (launchd user agent)."""
     import plistlib
@@ -88,9 +126,10 @@ def cmd_install_service(args) -> None:
     from .paths import HOME, ensure_home
 
     ensure_home()
+    app_exec = build_launcher_app()
     plist = {
         "Label": LAUNCH_LABEL,
-        "ProgramArguments": [sys.executable, "-m", "knobpilot", "run"],
+        "ProgramArguments": [app_exec, sys.executable, "-m", "knobpilot", "run"],
         "RunAtLoad": True,
         "KeepAlive": True,
         "ProcessType": "Interactive",
@@ -107,7 +146,7 @@ def cmd_install_service(args) -> None:
         print("launchctl bootstrap failed:", r.stderr.strip())
         return
     print(f"Installed {LAUNCH_PLIST}\nLogs: {HOME / 'daemon.log'}")
-    print(f"Python binary that needs Accessibility + Full Disk Access: {os.path.realpath(sys.executable)}")
+    print(f"Grant Full Disk Access + Accessibility to {APP_PATH} (System Settings > Privacy & Security, + > Applications > KnobPilot)")
 
 
 def cmd_uninstall_service(args) -> None:
