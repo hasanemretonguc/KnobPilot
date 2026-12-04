@@ -709,11 +709,13 @@ static void sessions_set(const cJSON *items)
 
         lv_obj_t *name = label(row, &kp_font_16, C_TEXT, json_str(it, "name", "?"));
         lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
-        lv_obj_set_width(name, 190);
+        lv_obj_set_size(name, 190, lv_font_get_line_height(&kp_font_16));   // one line, "…" when longer
         lv_obj_align(name, LV_ALIGN_TOP_LEFT, 20, -2);
         char sub[64];
         snprintf(sub, sizeof(sub), "%s  ·  %s  ·  %s", json_str(it, "app", ""), state, json_str(it, "age", ""));
         lv_obj_t *meta = label(row, &kp_font_14, C_DIM, sub);
+        lv_label_set_long_mode(meta, LV_LABEL_LONG_DOT);
+        lv_obj_set_size(meta, 190, lv_font_get_line_height(&kp_font_14));
         lv_obj_align(meta, LV_ALIGN_BOTTOM_LEFT, 20, 2);
         lv_obj_t *go = label(row, &kp_font_16, C_DIM, LV_SYMBOL_RIGHT);
         lv_obj_align(go, LV_ALIGN_RIGHT_MID, 0, 0);

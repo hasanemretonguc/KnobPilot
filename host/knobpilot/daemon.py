@@ -14,7 +14,7 @@ from . import artwork, theme
 from .system import IS_MAC, plat
 from .device import Device
 from .notifications import DbusNotificationReader, NotificationReader
-from .sessions import SessionTracker, ago, focus
+from .sessions import SessionTracker, ago, claude_meta, focus
 from .paths import SOCKET, ensure_home
 from .stats import Stats
 
@@ -286,20 +286,25 @@ class Daemon:
                 self.device.send({"t": "msg", **it})
             await asyncio.sleep(poll)
 
-    def _session_state(self, sess) -> str:
+    def _session_state(self, sess, meta: Optional[dict] = None) -> str:
         # Hook-reported state wins (it knows "waiting for approval"); otherwise infer from CPU use.
         for hs in self.sessions.values():
             if hs.get("pid") == sess.pid or (hs.get("cwd") and hs.get("cwd") == sess.cwd):
                 if time.time() - hs["ts"] < 300:
                     return hs["state"]
+        status = (meta or {}).get("status")
+        if status:   # Claude Code's own busy/idle flag
+            return {"busy": "working"}.get(status, status)
         return "working" if sess.cpu > 4.0 else "idle"
 
     async def _sessions_loop(self) -> None:
         while True:
             try:
                 found = await self._run(self.tracker.scan)
-                items = [{"id": f"s:{x.pid}", "name": x.project[:28], "app": x.app_name[:14],
-                          "state": self._session_state(x), "age": ago(x.started)} for x in found]
+                metas = await self._run(lambda: [claude_meta(x.pid) for x in found])
+                # Title = the session's /rename or auto title (what the terminal tab shows); project below it.
+                items = [{"id": f"s:{x.pid}", "name": (m.get("title") or x.project)[:48], "app": x.project[:18],
+                          "state": self._session_state(x, m), "age": ago(x.started)} for x, m in zip(found, metas)]
                 sig = json.dumps(items)
                 if sig != self._sessions_sig and self.device.connected:
                     self._sessions_sig = sig
