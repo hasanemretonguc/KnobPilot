@@ -111,7 +111,7 @@ esp_err_t proto_init(proto_rx_cb_t cb)
     s_tx_lock = xSemaphoreCreateMutex();
     usb_serial_jtag_driver_config_t cfg = {
         .tx_buffer_size = 4096,
-        .rx_buffer_size = 4096,
+        .rx_buffer_size = 16384,   // absorbs album-art bursts while a full-frame render holds the UI lock
     };
     esp_err_t err = usb_serial_jtag_driver_install(&cfg);
     if (err != ESP_OK) return err;

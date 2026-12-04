@@ -1374,6 +1374,7 @@ static void art_end(const cJSON *m)
     if (!s_art_fb[0] || !s_art_id[0] || strcmp(s_art_id, json_str(m, "id", "")) != 0) return;
     if (s_art_got != ART_BYTES) {
         ESP_LOGW(TAG, "album art incomplete (%u bytes)", (unsigned)s_art_got);
+        proto_sendf("art_retry", "\"id\":\"%s\"", s_art_id);   // host sends the cover again
         return;
     }
     lvgl_port_lock(0);

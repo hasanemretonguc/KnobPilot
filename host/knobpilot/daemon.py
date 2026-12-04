@@ -10,9 +10,10 @@ import uuid
 from typing import Optional
 
 from . import config as config_mod
-from . import artwork, macos
+from . import artwork, theme
+from .system import IS_MAC, plat
 from .device import Device
-from .notifications import NotificationReader
+from .notifications import DbusNotificationReader, NotificationReader
 from .sessions import SessionTracker, ago, focus
 from .paths import SOCKET, ensure_home
 from .stats import Stats
@@ -35,7 +36,9 @@ class Daemon:
         self.tracker = SessionTracker()
         self._sessions_sig = ""
         ncfg = self.cfg.get("notifications", {})
-        self.notif = NotificationReader(ncfg.get("apps", {})) if ncfg.get("enabled") else None
+        reader = NotificationReader if IS_MAC else DbusNotificationReader
+        self.notif = reader(ncfg.get("apps", {})) if ncfg.get("enabled") else None
+        self._theme_sig = ""
 
     # ---------- device side ----------
     def _from_device_thread(self, msg: dict) -> None:
@@ -48,11 +51,32 @@ class Daemon:
         # Opening the port resets the chip; the knob sends "hello" once its UI is up, then we sync.
         self.device.send({"t": "hello"})
 
+    def _push_theme(self, force: bool = False) -> None:
+        name, pal = theme.current(self.cfg.get("theme", "auto"))
+        sig = theme.signature(pal)
+        if force or sig != self._theme_sig:
+            if sig != self._theme_sig:
+                log.info("theme: %s", name)
+            self._theme_sig = sig
+            # The knob saves it and restarts only if it differs from what it already shows.
+            self.device.send(theme.message(name, pal))
+
+    async def _theme_loop(self) -> None:
+        while True:
+            await asyncio.sleep(3.0)
+            if self.device.connected:
+                try:
+                    self._push_theme()
+                except Exception:
+                    log.exception("theme check failed")
+
     def _sync_knob(self) -> None:
+        self._push_theme(force=True)
         self.device.send({"t": "keys", "items": [{k: v for k, v in it.items() if k != "action"} for it in self.cfg["keys"]]})
         self._push_claude_status()
         if self.notif:
-            self.device.send({"t": "inbox", "status": "needs Full Disk Access" if self.notif.error else "Discord, WhatsApp, Slack…"})
+            need = "needs Full Disk Access" if IS_MAC else "notifications unavailable"
+            self.device.send({"t": "inbox", "status": need if self.notif.error else "Discord, WhatsApp, Slack…"})
         # Re-send approvals still waiting (device may have rebooted).
         for rid, fut in self.pending.items():
             req = getattr(fut, "knob_request", None)
@@ -72,6 +96,11 @@ class Daemon:
             self._art_key = None  # knob lost its artwork buffer on reboot
             self._sessions_sig = ""
             asyncio.ensure_future(self._push_state())
+        elif t == "art_retry":
+            # Bytes were lost on the USB link; resend the cover (a few times per track at most).
+            self._art_retries = getattr(self, "_art_retries", 0) + 1
+            if self._art_retries <= 3:
+                self._art_key = None
         elif t == "enc":
             self._on_encoder(m)
         elif t == "btn":
@@ -131,13 +160,13 @@ class Daemon:
             if self._vol_target is not None and (self._vol_task is None or self._vol_task.done()):
                 self._vol_task = asyncio.ensure_future(self._apply_volume())
         elif page == "keys":
-            asyncio.ensure_future(self._run(macos.scroll, -d * self.cfg["scroll_lines_per_step"]))
+            asyncio.ensure_future(self._run(plat.scroll, -d * self.cfg["scroll_lines_per_step"]))
 
     async def _apply_volume(self) -> None:
         # Latest-wins: fast knob spins collapse into a few osascript calls.
         while self._vol_target is not None:
             v, self._vol_target = self._vol_target, None
-            await self._run(macos.set_volume, v)
+            await self._run(plat.set_volume, v)
 
     def _on_button(self, m: dict) -> None:
         bid = m.get("id")
@@ -161,17 +190,17 @@ class Daemon:
     @staticmethod
     def _do_action(a: dict) -> None:
         if "media" in a:
-            macos.media_key(a["media"])
+            plat.media_key(a["media"])
         elif "keys" in a:
-            macos.key_combo(a["keys"])
+            plat.key_combo(a["keys"])
         elif "shell" in a:
-            macos.run_shell(a["shell"])
+            plat.run_shell(a["shell"])
         elif "app" in a:
-            macos.open_app(a["app"])
+            plat.open_app(a["app"])
         elif a.get("builtin") == "mute":
-            macos.toggle_mute()
+            plat.toggle_mute()
         elif a.get("builtin") == "mic":
-            macos.toggle_mic()
+            plat.toggle_mic()
 
     async def _run(self, fn, *args):
         return await self.loop.run_in_executor(None, fn, *args)
@@ -180,17 +209,20 @@ class Daemon:
     async def _push_state(self) -> None:
         if not self.device.connected:
             return
-        vol, muted = await self._run(macos.get_volume)
-        np = await self._run(macos.now_playing)
+        vol, muted = await self._run(plat.get_volume)
+        np = await self._run(plat.now_playing)
         art_b64 = np.pop("art_b64", "")
-        self._art_b64 = art_b64
+        art_url = np.pop("art_url", "")
+        self._art_b64, self._art_url = art_b64, art_url
         lt = time.localtime()
         days = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
         months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
         date = f"{days[lt.tm_wday]} {lt.tm_mday} {months[lt.tm_mon - 1]}"
         msg = {"t": "state", "time": time.strftime("%H:%M"), "date": date, "muted": muted, **np}
-        key = f'{np.get("source")}|{np.get("album")}|{np.get("artist")}|{len(art_b64)}' if np.get("title") else ""
+        key = f'{np.get("source")}|{np.get("album")}|{np.get("artist")}|{len(art_b64)}|{art_url}' if np.get("title") else ""
         if key != self._art_key:
+            if self._art_key is not None:
+                self._art_retries = 0   # new track (not a retry)
             self._art_key = key
             asyncio.ensure_future(self._push_art(np.get("source", "") if key else ""))
         if time.monotonic() - self._last_local_vol > 1.5:
@@ -205,7 +237,8 @@ class Daemon:
             await self._push_art_locked(source)
 
     async def _push_art_locked(self, source: str) -> None:
-        raw = await self._run(artwork.fetch, source, getattr(self, "_art_b64", "")) if source else None
+        raw = await self._run(artwork.fetch, source, getattr(self, "_art_b64", ""),
+                              getattr(self, "_art_url", "")) if source else None
         px = await self._run(artwork.to_rgb565, raw) if raw else None
         if not px:
             self.device.send({"t": "art_clear"})
@@ -385,4 +418,5 @@ class Daemon:
         os.chmod(SOCKET, 0o600)
         log.info("listening on %s", SOCKET)
         self.device.start()
-        await asyncio.gather(server.serve_forever(), self._state_loop(), self._stats_loop(), self._notif_loop(), self._sessions_loop())
+        await asyncio.gather(server.serve_forever(), self._state_loop(), self._stats_loop(), self._notif_loop(), self._sessions_loop(),
+                             self._theme_loop())

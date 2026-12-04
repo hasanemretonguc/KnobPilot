@@ -8,7 +8,6 @@ from typing import Optional
 
 from PIL import Image, ImageFilter
 
-from . import macos
 from .paths import HOME
 
 log = logging.getLogger("artwork")
@@ -19,6 +18,8 @@ BLUR = 0            # sharp; darkening alone keeps text readable
 
 
 def _spotify_art() -> Optional[bytes]:
+    from . import macos
+
     url = macos.osascript('tell application "Spotify" to return artwork url of current track')
     if not url.startswith("https://"):
         return None
@@ -43,6 +44,8 @@ write d to f
 close access f
 return "ok"
 '''
+    from . import macos
+
     if macos.osascript(script, timeout=4) != "ok":
         return None
     try:
@@ -51,7 +54,26 @@ return "ok"
         return None
 
 
-def fetch(source: str, art_b64: str = "") -> Optional[bytes]:
+def _url_art(url: str) -> Optional[bytes]:
+    """MPRIS mpris:artUrl: file:// (browsers, local players) or http(s) (Spotify)."""
+    from urllib.parse import unquote, urlparse
+
+    u = urlparse(url)
+    try:
+        if u.scheme == "file":
+            with open(unquote(u.path), "rb") as f:
+                return f.read()
+        if u.scheme in ("http", "https"):
+            with urllib.request.urlopen(url, timeout=5) as r:
+                return r.read()
+    except OSError as e:
+        log.debug("art fetch failed (%s): %s", url, e)
+    return None
+
+
+def fetch(source: str, art_b64: str = "", art_url: str = "") -> Optional[bytes]:
+    if art_url:
+        return _url_art(art_url)
     if art_b64:
         import base64
 

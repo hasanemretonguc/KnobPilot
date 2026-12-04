@@ -8,6 +8,7 @@ Nothing leaves this machine: entries go over USB to the knob only.
 from __future__ import annotations
 
 import logging
+import os
 import plistlib
 import sqlite3
 from pathlib import Path
@@ -83,3 +84,99 @@ def parse_record(blob: bytes) -> Optional[dict]:
     if sub:
         title = f"{title} · {sub}" if title else sub
     return {"title": title[:80], "body": body[:240]}
+
+
+# ---------- Linux: watch org.freedesktop.Notifications.Notify on the session bus ----------
+import html
+import queue
+import re
+import threading
+
+_TAG = re.compile(r"<[^>]+>")
+
+
+def match_app(apps: dict[str, dict], app_name: str, desktop_entry: str = "") -> Optional[dict]:
+    """apps keys are lowercase names (\"discord\", \"vesktop\", \"telegram\"); substring match on
+    the sender's app_name or its desktop-entry hint."""
+    hay = f"{app_name} {desktop_entry}".lower()
+    for key, app in apps.items():
+        if key.lower() in hay:
+            return app
+    return None
+
+
+def parse_notify(apps: dict[str, dict], body: tuple) -> Optional[dict]:
+    """body = Notify(app_name, replaces_id, app_icon, summary, body, actions, hints, expire_timeout)."""
+    try:
+        app_name, _rid, _icon, summary, text, _actions, hints = body[:7]
+    except (TypeError, ValueError):
+        return None
+    entry = hints.get("desktop-entry", ("s", ""))[1] if isinstance(hints, dict) else ""
+    app = match_app(apps, str(app_name), str(entry or ""))
+    if not app:
+        return None
+    clean = lambda s: html.unescape(_TAG.sub("", str(s or ""))).strip()   # mako/dunst allow markup
+    title, text = clean(summary), clean(text)
+    if not (title or text):
+        return None
+    return {"app": app.get("name", app_name), "color": app.get("color", "6AA8FF"), "title": title[:80], "body": text[:240]}
+
+
+class DbusNotificationReader:
+    """Same interface as NotificationReader: poll() returns new items, .error says why it can't read."""
+
+    RULE = "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"
+
+    def __init__(self, apps: dict[str, dict]):
+        self.apps = apps
+        self.error: Optional[str] = None
+        self._q: "queue.Queue[dict]" = queue.Queue()
+        threading.Thread(target=self._run, name="dbus-notify", daemon=True).start()
+
+    def poll(self) -> list[dict]:
+        out = []
+        while not self._q.empty():
+            out.append(self._q.get_nowait())
+        return out
+
+    def _run(self) -> None:
+        import time
+
+        while True:
+            try:
+                self._monitor()
+            except ImportError:
+                self.error = "python jeepney missing"
+                log.warning("notifications: pip install jeepney")
+                return
+            except Exception as e:   # bus restart, logout, …
+                if str(e) != self.error:
+                    log.warning("notification monitor stopped (%s); retrying", e)
+                self.error = str(e)
+            time.sleep(5)
+
+    def _monitor(self) -> None:
+        from jeepney import DBusAddress, MessageType, new_method_call
+        from jeepney.io.blocking import open_dbus_connection
+        from jeepney.low_level import HeaderFields
+
+        from .linux import session_env
+
+        os.environ.setdefault("DBUS_SESSION_BUS_ADDRESS", session_env()["DBUS_SESSION_BUS_ADDRESS"])
+        conn = open_dbus_connection(bus="SESSION")
+        try:
+            mon = DBusAddress("/org/freedesktop/DBus", bus_name="org.freedesktop.DBus",
+                              interface="org.freedesktop.DBus.Monitoring")
+            conn.send_and_get_reply(new_method_call(mon, "BecomeMonitor", "asu", ([self.RULE], 0)), timeout=5)
+            self.error = None
+            log.info("watching desktop notifications on D-Bus")
+            while True:
+                msg = conn.receive()
+                h = msg.header
+                if h.message_type != MessageType.method_call or h.fields.get(HeaderFields.member) != "Notify":
+                    continue
+                item = parse_notify(self.apps, msg.body)
+                if item:
+                    self._q.put(item)
+        finally:
+            conn.close()

@@ -1,0 +1,199 @@
+"""Linux desktop backend (Omarchy: Arch + Hyprland + PipeWire + mako).
+
+Same API as macos.py. Tools: wpctl (volume), playerctl (MPRIS now playing / media keys),
+wtype (key combos), hyprctl (focus). Parsers are pure functions so they can be tested off-Linux.
+"""
+from __future__ import annotations
+
+import glob
+import logging
+import os
+import shlex
+import shutil
+import subprocess
+from typing import Optional
+
+log = logging.getLogger("linux")
+
+SINK, SOURCE = "@DEFAULT_AUDIO_SINK@", "@DEFAULT_AUDIO_SOURCE@"
+
+
+# ---------- environment (systemd user services may start without the Hyprland vars) ----------
+def session_env() -> dict:
+    env = dict(os.environ)
+    rt = env.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    env.setdefault("XDG_RUNTIME_DIR", rt)
+    if not env.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        socks = sorted(glob.glob(f"{rt}/hypr/*/.socket.sock"), key=os.path.getmtime, reverse=True)
+        if socks:
+            env["HYPRLAND_INSTANCE_SIGNATURE"] = os.path.basename(os.path.dirname(socks[0]))
+    if not env.get("WAYLAND_DISPLAY"):
+        ways = sorted(glob.glob(f"{rt}/wayland-[0-9]"))
+        if ways:
+            env["WAYLAND_DISPLAY"] = os.path.basename(ways[0])
+    env.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path={rt}/bus")
+    return env
+
+
+def _run(args: list[str], timeout: float = 3.0) -> str:
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, env=session_env())
+        return r.stdout.strip()
+    except FileNotFoundError:
+        log.warning("%s not installed", args[0])
+    except subprocess.TimeoutExpired:
+        log.debug("%s timed out", args[0])
+    return ""
+
+
+def _spawn(args: list[str] | str, shell: bool = False) -> None:
+    try:
+        subprocess.Popen(args, shell=shell, env=session_env(), start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as e:
+        log.warning("spawn %s failed: %s", args, e)
+
+
+# ---------- volume ----------
+def parse_wpctl_volume(out: str) -> tuple[int, bool]:
+    """'Volume: 0.45 [MUTED]' -> (45, True)."""
+    parts = out.split()
+    try:
+        vol = round(float(parts[1]) * 100)
+    except (IndexError, ValueError):
+        vol = 0
+    return max(0, min(vol, 100)), "[MUTED]" in out
+
+
+def get_volume() -> tuple[int, bool]:
+    return parse_wpctl_volume(_run(["wpctl", "get-volume", SINK]))
+
+
+def set_volume(v: int) -> None:
+    v = max(0, min(int(v), 100))
+    _run(["wpctl", "set-volume", "-l", "1.0", SINK, f"{v / 100:.2f}"])
+    if v > 0:
+        _run(["wpctl", "set-mute", SINK, "0"])
+
+
+def toggle_mute() -> None:
+    _run(["wpctl", "set-mute", SINK, "toggle"])
+
+
+def toggle_mic() -> bool:
+    _run(["wpctl", "set-mute", SOURCE, "toggle"])
+    return parse_wpctl_volume(_run(["wpctl", "get-volume", SOURCE]))[1]
+
+
+# ---------- now playing (MPRIS via playerctl) ----------
+_FMT = "{{playerName}}\t{{status}}\t{{title}}\t{{artist}}\t{{album}}\t{{mpris:artUrl}}"
+# Music apps win over browsers (a muted video tab must not steal the Home page).
+PREFERRED = ("spotify", "spotube", "tidal", "cider", "elisa", "rhythmbox", "strawberry", "mpd", "mpv", "vlc")
+BROWSERS = ("firefox", "chromium", "chrome", "brave", "zen", "vivaldi", "edge", "librewolf")
+
+
+def parse_players(out: str) -> list[dict]:
+    players = []
+    for line in out.splitlines():
+        f = line.split("\t")
+        if len(f) < 6 or not f[0]:
+            continue
+        players.append({"player": f[0], "status": f[1], "title": f[2], "artist": f[3], "album": f[4], "art_url": f[5]})
+    return players
+
+
+def _rank(p: dict) -> tuple:
+    name = p["player"].lower()
+    pref = next((i for i, n in enumerate(PREFERRED) if name.startswith(n)), len(PREFERRED))
+    browser = any(name.startswith(b) for b in BROWSERS)
+    return (p["status"] != "Playing", browser, pref)
+
+
+def pick_player(players: list[dict]) -> Optional[dict]:
+    players = [p for p in players if p["title"]]
+    return min(players, key=_rank) if players else None
+
+
+_last_player = ""
+
+
+def now_playing() -> dict:
+    global _last_player
+    p = pick_player(parse_players(_run(["playerctl", "-a", "metadata", "--format", _FMT])))
+    if not p:
+        return {"playing": False, "title": "", "artist": "", "album": "", "source": ""}
+    _last_player = p["player"]
+    return {"playing": p["status"] == "Playing", "title": p["title"], "artist": p["artist"], "album": p["album"],
+            "source": f"mpris:{p['player']}", "art_url": p["art_url"]}
+
+
+_PLAYERCTL = {"playpause": "play-pause", "next": "next", "prev": "previous"}
+
+
+def media_key(name: str) -> None:
+    if name in _PLAYERCTL:
+        args = ["playerctl"] + (["-p", _last_player] if _last_player else []) + [_PLAYERCTL[name]]
+        _run(args)
+    elif name == "mute":
+        toggle_mute()
+
+
+# ---------- keyboard / pointer ----------
+_MODS = {"cmd": "logo", "super": "logo", "win": "logo", "meta": "logo", "ctrl": "ctrl", "control": "ctrl",
+         "alt": "alt", "opt": "alt", "option": "alt", "shift": "shift"}
+_KEYS = {"up": "Up", "down": "Down", "left": "Left", "right": "Right", "space": "space", "enter": "Return",
+         "return": "Return", "esc": "Escape", "escape": "Escape", "tab": "Tab", "print": "Print",
+         "delete": "Delete", "backspace": "BackSpace"}
+
+
+def wtype_args(combo: str) -> list[str]:
+    """'super+shift+s' -> wtype -M logo -M shift -k s -m shift -m logo"""
+    parts = [p.strip().lower() for p in combo.split("+") if p.strip()]
+    mods = [_MODS[p] for p in parts if p in _MODS]
+    keys = [p for p in parts if p not in _MODS]
+    args = ["wtype"]
+    for m in mods:
+        args += ["-M", m]
+    for k in keys:
+        args += ["-k", _KEYS.get(k, k.upper() if k.startswith("f") and k[1:].isdigit() else k)]
+    for m in reversed(mods):
+        args += ["-m", m]
+    return args
+
+
+def key_combo(combo: str) -> None:
+    _run(wtype_args(combo))
+
+
+def scroll(lines: int) -> None:
+    # Wayland has no portable synthetic scroll; ydotool works when its daemon runs.
+    if shutil.which("ydotool"):
+        _run(["ydotool", "mousemove", "-w", "--", "0", str(-lines)])
+
+
+def run_shell(cmd: str) -> None:
+    _spawn(cmd, shell=True)
+
+
+def open_app(name: str) -> None:
+    # Omarchy: focus the app if it already has a window, else launch it.
+    if shutil.which("omarchy-launch-or-focus"):
+        _spawn(["omarchy-launch-or-focus", name, name])
+    elif shutil.which("gtk-launch"):
+        _spawn(["gtk-launch", name])
+    else:
+        _spawn(shlex.split(name))
+
+
+# ---------- Hyprland ----------
+def hypr_clients() -> list[dict]:
+    import json
+
+    try:
+        return json.loads(_run(["hyprctl", "clients", "-j"]) or "[]")
+    except ValueError:
+        return []
+
+
+def focus_pid(pid: int) -> bool:
+    return _run(["hyprctl", "dispatch", "focuswindow", f"pid:{pid}"]) == "ok"

@@ -118,8 +118,45 @@ def build_launcher_app() -> str:
     return str(exe)
 
 
+SYSTEMD_UNIT = Path.home() / ".config/systemd/user/knobpilot.service"
+UNIT_TEXT = """[Unit]
+Description=KnobPilot desk knob daemon
+# Bound to the desktop session so hyprctl / wtype / playerctl see the Wayland + Hyprland env (uwsm imports it).
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart={python} -m knobpilot run
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=graphical-session.target
+"""
+
+
+def _install_systemd() -> None:
+    import subprocess
+
+    from .paths import ensure_home
+
+    ensure_home()
+    SYSTEMD_UNIT.parent.mkdir(parents=True, exist_ok=True)
+    SYSTEMD_UNIT.write_text(UNIT_TEXT.format(python=sys.executable))
+    for cmd in (["daemon-reload"], ["enable", "knobpilot.service"], ["restart", "knobpilot.service"]):
+        r = subprocess.run(["systemctl", "--user", *cmd], capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"systemctl --user {' '.join(cmd)} failed: {r.stderr.strip()}")
+            return
+    print(f"Installed {SYSTEMD_UNIT}\nLogs: journalctl --user -u knobpilot -f")
+
+
 def cmd_install_service(args) -> None:
-    """Runs the daemon at login and keeps it alive (launchd user agent)."""
+    """Runs the daemon at login and keeps it alive (launchd agent on macOS, systemd user unit on Linux)."""
+    if sys.platform != "darwin":
+        _install_systemd()
+        return
     import plistlib
     import subprocess
 
@@ -151,6 +188,13 @@ def cmd_install_service(args) -> None:
 
 def cmd_uninstall_service(args) -> None:
     import subprocess
+
+    if sys.platform != "darwin":
+        subprocess.run(["systemctl", "--user", "disable", "--now", "knobpilot.service"], capture_output=True)
+        SYSTEMD_UNIT.unlink(missing_ok=True)
+        subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True)
+        print("Service removed.")
+        return
 
     subprocess.run(["launchctl", "bootout", f"gui/{os.getuid()}/{LAUNCH_LABEL}"], capture_output=True)
     if LAUNCH_PLIST.exists():
@@ -226,7 +270,7 @@ def main() -> None:
     i.add_argument("--apply", action="store_true", help="merge into ~/.claude/settings.json (backup is made)")
     i.set_defaults(fn=cmd_install_hooks)
     sub.add_parser("uninstall-hooks").set_defaults(fn=cmd_uninstall_hooks)
-    sub.add_parser("install-service", help="start the daemon at login (launchd)").set_defaults(fn=cmd_install_service)
+    sub.add_parser("install-service", help="start the daemon at login (launchd / systemd --user)").set_defaults(fn=cmd_install_service)
     sub.add_parser("uninstall-service").set_defaults(fn=cmd_uninstall_service)
     sn = sub.add_parser("snap", help="save a screenshot of the knob display")
     sn.add_argument("out", nargs="?", default="knob.png")

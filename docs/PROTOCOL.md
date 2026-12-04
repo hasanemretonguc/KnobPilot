@@ -20,6 +20,10 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `inbox` | `status` | Inbox page status line |
 | `brightness` | `v` 0-100 | Backlight |
 | `haptic` | `e` 1-123 | DRV2605 library effect |
+| `theme` | `name`, `c`: `{"bg":"1a1b26","surf",…}` hex rgb; keys: bg surf surf2 track text dim accent claude amber blue teal green red (missing = default) | Saved in NVS; knob restarts once if it changed |
+| `art_begin` / `art` / `art_end` | `id`, `w`/`h` 360 · `o` offset, `d` base64 RGB565 LE · `id` | Album cover (cross-fades on track change) |
+| `art_clear` | | Remove the cover |
+| `idle` | `s` seconds (0 = never) | Idle-screen timeout |
 
 ## Knob → host
 
@@ -32,6 +36,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `page` | `name` home/system/keys/inbox/claude | page swiped |
 | `bat` / `pong` | `mv` / `bat_mv` | battery |
 | `log` | `m` | firmware log line |
+| `art_retry` | `id` | cover arrived incomplete; host resends |
 
 ## Claude Code approval flow
 

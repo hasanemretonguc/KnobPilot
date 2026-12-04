@@ -105,6 +105,24 @@ class Device:
                 self._close()
             time.sleep(1.0)
 
+    _last_rescue = 0.0
+
+    def _reset_from_download(self, ser: serial.Serial) -> None:
+        """The chip came up in the ROM download mode (no firmware running, blank screen).
+        Pulse RTS with DTR released: that is esptool's hard reset, it boots the app normally."""
+        now = time.monotonic()
+        if now - self._last_rescue < 30:
+            return
+        self._last_rescue = now
+        log.warning("knob is in download mode; resetting it into the firmware")
+        try:
+            ser.dtr = False
+            ser.rts = True
+            time.sleep(0.1)
+            ser.rts = False
+        except (serial.SerialException, OSError) as e:
+            log.warning("reset failed: %s", e)
+
     def _read_loop(self, ser: serial.Serial) -> None:
         buf = b""
         while not self._stop.is_set():
@@ -123,6 +141,8 @@ class Device:
                         text = line.decode(errors="replace")
                         crash = any(k in text for k in ("Guru", "panic", "abort", "Backtrace", "task_wdt", "assert", "rst:"))
                         log.log(logging.WARNING if crash else logging.DEBUG, "raw: %s", text)
+                        if "DOWNLOAD(" in text:
+                            self._reset_from_download(ser)
                     continue
                 try:
                     msg = json.loads(line)

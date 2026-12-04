@@ -49,6 +49,22 @@ Permissions the daemon needs (granted to the terminal app that runs it):
 - **Accessibility**: media keys, shortcuts, scrolling.
 - **Full Disk Access**: Inbox (reads the Notification Center database). Discord: turn on User Settings → Notifications → show message content.
 
+## Host daemon (Linux / Omarchy)
+
+```bash
+scripts/install-linux.sh     # packages, udev rule, venv, systemd --user service (re-runnable)
+journalctl --user -u knobpilot -f
+```
+
+Backends: `wpctl` volume/mic, `playerctl` now playing + cover (`mpris:artUrl`) + media keys,
+D-Bus `Notify` monitor for the Inbox (`jeepney`; apps matched by name: discord, vesktop, slack,
+telegram, whatsapp, signal), `hyprctl` to focus the terminal of a Claude session, Omarchy
+commands for the shortcut ring (`omarchy-capture-screenshot`, `omarchy-system-lock`, `omarchy-menu`…).
+
+**Theme:** the knob takes the active Omarchy theme's colours (`~/.local/state/omarchy/current/theme/colors.toml`,
+older `~/.config/omarchy/current/theme`) and follows `omarchy-theme-set` within a few seconds (the knob
+restarts once to rebuild its UI). `config.json` `"theme"`: `auto` | `default` | path to a theme dir/colors.toml.
+
 ### Claude Code hooks
 
 ```bash

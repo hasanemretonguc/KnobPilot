@@ -1,6 +1,7 @@
 """System stats for the System page."""
 from __future__ import annotations
 
+import sys
 import time
 
 import psutil
@@ -14,6 +15,10 @@ def _rate(n: float) -> str:
     return ""
 
 
+# "/" is the sealed system volume on macOS; user data lives on the Data volume.
+DISK_PATH = "/System/Volumes/Data" if sys.platform == "darwin" else "/"
+
+
 class Stats:
     def __init__(self) -> None:
         psutil.cpu_percent(None)  # prime
@@ -23,8 +28,7 @@ class Stats:
     def sample(self) -> dict:
         cpu = psutil.cpu_percent(None)
         mem = psutil.virtual_memory().percent
-        # "/" is the sealed system volume on macOS; user data lives on the Data volume.
-        disk = psutil.disk_usage("/System/Volumes/Data").percent
+        disk = psutil.disk_usage(DISK_PATH).percent
         net = psutil.net_io_counters()
         now = time.monotonic()
         dt = max(now - self._t, 1e-3)
