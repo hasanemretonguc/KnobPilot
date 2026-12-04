@@ -20,7 +20,7 @@ static const char *TAG = "display";
 #ifndef LCD_PCLK_HZ
 #define LCD_PCLK_HZ (80 * 1000 * 1000)   // vendor default 40 MHz; halves the time to push a frame
 #endif
-#define DRAW_BUF_LINES   (LCD_V_RES / 6)   // 60 lines x2, internal DMA RAM
+#define DRAW_BUF_LINES   16   // SPI transaction size: PSRAM frame is bounced through internal RAM in 16-line chunks
 
 static int s_brightness = 80;
 
@@ -111,14 +111,15 @@ esp_err_t display_init(lv_display_t **out_disp)
     const lvgl_port_display_cfg_t disp_cfg = {
         .io_handle = io,
         .panel_handle = panel,
-        .buffer_size = LCD_H_RES * DRAW_BUF_LINES,
+        // Whole frame is rendered first, then pushed at once: no band-by-band tearing while swiping.
+        .buffer_size = LCD_H_RES * LCD_V_RES,
         .double_buffer = true,
         .hres = LCD_H_RES,
         .vres = LCD_V_RES,
         .monochrome = false,
         .color_format = LV_COLOR_FORMAT_RGB565,
         .rotation = { .swap_xy = false, .mirror_x = DISPLAY_ROTATE_180, .mirror_y = DISPLAY_ROTATE_180 },
-        .flags = { .buff_dma = true, .swap_bytes = true },
+        .flags = { .buff_spiram = true, .swap_bytes = true, .full_refresh = true },
     };
     lv_display_t *disp = lvgl_port_add_disp(&disp_cfg);
     if (!disp) return ESP_FAIL;

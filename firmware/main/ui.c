@@ -1003,7 +1003,7 @@ static void idle_show(void)
         s_idle_cat = lv_image_create(s_idle);
         lv_image_set_src(s_idle_cat, &cat_frames[s_cat_frame]);
         lv_image_set_scale(s_idle_cat, 384);   // 1.5x
-        lv_image_set_antialias(s_idle_cat, false);
+        lv_image_set_antialias(s_idle_cat, true);
         lv_obj_set_style_image_recolor(s_idle_cat, C_TEXT, 0);
         lv_obj_set_style_image_recolor_opa(s_idle_cat, LV_OPA_COVER, 0);
         lv_obj_align(s_idle_cat, LV_ALIGN_CENTER, 0, -110 + 30);
