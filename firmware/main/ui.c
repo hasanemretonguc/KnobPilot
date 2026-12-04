@@ -1219,9 +1219,48 @@ static void build_idle(void)
     lv_obj_add_event_cb(s_idle, idle_tap_cb, LV_EVENT_PRESSED, NULL);   // waking tap (non-media faces)
     lv_obj_add_event_cb(s_idle, idle_tap_cb, LV_EVENT_CLICKED, NULL);   // media face: play/pause
     lv_obj_add_event_cb(s_idle, idle_tap_cb, LV_EVENT_GESTURE, NULL);   // media face: next / previous
+    lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_GESTURE_BUBBLE);   // children bubble swipes up by default; keep them here
     lv_timer_create(idle_timer_cb, 1000, NULL);
     s_tap_timer = lv_timer_create(single_tap_cb, DOUBLE_TAP_MS, NULL);
     lv_timer_pause(s_tap_timer);
+}
+
+// ---------- double tap anywhere = sleep ----------
+// Counts only taps on empty space (pages, lists, background): taps on buttons and rows keep their
+// own meaning, and swipes / scrolls never arrive here as clicks.
+static bool on_control(lv_obj_t *o)
+{
+    for (; o; o = lv_obj_get_parent(o))
+        if (lv_obj_check_type(o, &lv_button_class) || lv_obj_check_type(o, &lv_arc_class)) return true;
+    return false;
+}
+
+static void sleep_tap_cb(lv_event_t *e)
+{
+    static uint32_t last_ms;
+    static lv_point_t last_pt;
+    lv_obj_t *target = lv_event_get_param(e);
+    if (s_idle_on || s_ask_count || !target || on_control(target) || lv_obj_get_screen(target) != lv_screen_active()) {
+        last_ms = 0;
+        return;
+    }
+    lv_point_t pt;
+    lv_indev_get_point(lv_event_get_target(e), &pt);
+    uint32_t now = lv_tick_get();
+    if (last_ms && now - last_ms < DOUBLE_TAP_MS && LV_ABS(pt.x - last_pt.x) < 40 && LV_ABS(pt.y - last_pt.y) < 40) {
+        last_ms = 0;
+        haptic_play(HAPTIC_TICK);
+        idle_show();
+        return;
+    }
+    last_ms = now;
+    last_pt = pt;
+}
+
+static void sleep_gesture_init(void)
+{
+    for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in))
+        if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER) lv_indev_add_event_cb(in, sleep_tap_cb, LV_EVENT_CLICKED, NULL);
 }
 
 // ---------- chrome ----------
@@ -1318,6 +1357,7 @@ void ui_init(lv_display_t *disp)
     build_chrome();
     build_toast();
     build_overlay();
+    sleep_gesture_init();
     s_ui_ready = true;
     lvgl_port_unlock();
     (void)disp;
