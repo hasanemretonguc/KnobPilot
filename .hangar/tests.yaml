@@ -1,0 +1,11 @@
+resources:
+  - id: knobpilot.test
+    kind: job
+    name: pytest (host)
+    desc: Linux ayrıştırıcı testleri; donanım gerekmez
+    group: jobs
+    cwd: host
+    run: ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml {artifacts}/junit.xml"
+    result: { pytest: "{artifacts}/junit.xml" }
+    estimate: 5s
+    stale_when: ["host/knobpilot/**", "host/tests/**"]

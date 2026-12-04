@@ -1,0 +1,77 @@
+resources:
+  - id: knobpilot.daemon
+    kind: service
+    name: KnobPilot daemon
+    desc: launchd ajanı (com.knobpilot.daemon); kartın seri portunu tutar, Claude Code kancalarına cevap verir
+    group: services
+    holds: ["usb:303A:1001"]
+    status: { launchd: com.knobpilot.daemon }
+    start: { run: "launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.knobpilot.daemon.plist", danger: caution }
+    stop: { run: "launchctl bootout gui/$(id -u)/com.knobpilot.daemon", danger: caution }
+    logs: { file: ~/.knobpilot/daemon.log }
+    rules:
+      note: "Plist yoksa önce 'Servisi kur'. Daemon durunca Claude onay istekleri terminale düşer (fail-open). Aynı 303A:1001 kimliğini LegacyMultimedia gauge kartı da kullanır: daemon bulduğu İLK 303A:1001 portunu açar."
+    actions:
+      - id: status
+        name: Daemon durumu (knobpilot status)
+        danger: safe
+        run: "host/.venv/bin/knobpilot status"
+        result: { exit: true }
+        estimate: 3s
+      - id: snap
+        name: Ekran görüntüsü al
+        danger: safe
+        run: "host/.venv/bin/knobpilot snap {artifacts}/knob.png"
+        report: "{artifacts}/knob.png"
+        estimate: 20s
+      - id: test-ask
+        name: Sahte onay isteği gönder
+        danger: safe
+        run: "host/.venv/bin/knobpilot test ask"
+        timeout: 90s
+        confirm: "Knob'da sahte bir Bash onay isteği belirir; karar verene ya da 60 sn zaman aşımına kadar bekler. Hiçbir komut çalıştırılmaz."
+      - id: test-notify
+        name: Sahte bildirim gönder
+        danger: safe
+        run: "host/.venv/bin/knobpilot test notify"
+        estimate: 3s
+      - id: send
+        name: Ham JSON gönder
+        danger: caution
+        run: "host/.venv/bin/knobpilot send '{json}'"
+        params:
+          json: { type: text, label: "Mesaj (ör. {\"t\":\"goto\",\"page\":\"keys\"})", default: "{\"t\":\"goto\",\"page\":\"home\"}" }
+        confirm: "Hata ayıklama: karta doğrudan protokol mesajı gider (docs/PROTOCOL.md)."
+      - id: install-service
+        name: Servisi kur (launchd)
+        danger: caution
+        group: maintenance
+        run: "host/.venv/bin/knobpilot install-service"
+        timeout: 3m
+        confirm: "~/Library/LaunchAgents/com.knobpilot.daemon.plist yazılır, /Applications/KnobPilot.app derlenip imzalanır, ajan bootout + bootstrap edilir."
+        effects:
+          - "launchd ajanı yeniden yüklenir (daemon kısa süre kesilir)"
+          - "launcher.c değiştiyse KnobPilot.app yeni imza alır: Erişilebilirlik ve Tam Disk Erişimi izinleri yeniden verilmeli"
+      - id: uninstall-service
+        name: Servisi kaldır
+        danger: caution
+        group: maintenance
+        run: "host/.venv/bin/knobpilot uninstall-service"
+        confirm: "launchd ajanı durdurulur ve plist silinir; girişte artık açılmaz."
+        effects: ["daemon durur ve plist silinir", "knob 'bağlantı yok' gösterir; Claude onayları terminale düşer"]
+
+  - id: knobpilot.board
+    kind: device
+    name: ESP32-S3 Knob
+    desc: Waveshare ESP32-S3-Knob-Touch-LCD-1.8 (native USB-Serial-JTAG)
+    group: devices
+    detect: { usb: { vid: "303A", pid: "1001" } }
+    rules: { note: "USB-C ters takılırsa yalnız CH340 (1A86:7523, usbserial) görünür; fişi çevir. 303A:1001'i LegacyMultimedia ESP32-C6 göstergesi de kullanır." }
+
+  - id: knobpilot.board-wrong-side
+    kind: device
+    name: Knob ters takılı (CH340)
+    desc: "USB-C'nin diğer yönü yardımcı ESP32'ye (1A86:7523) gider; görünüyorsa fişi çevir"
+    group: devices
+    detect: { usb: { vid: "1A86", pid: "7523" } }
+    rules: { note: "Herhangi bir CH340 adaptörü de bu kimliği gösterir; yalnız knob takılıyken anlamlı." }

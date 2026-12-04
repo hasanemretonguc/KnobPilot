@@ -1,0 +1,61 @@
+resources:
+  - id: knobpilot.firmware
+    kind: job
+    name: Firmware derle
+    desc: ESP-IDF v5.5.6 + LVGL 9 (~/esp/idfenv.sh)
+    group: jobs
+    cwd: firmware
+    run: "~/esp/idfenv.sh idf.py build"
+    timeout: 15m
+    estimate: 2m
+    result: { exit: true }
+    stale_when: ["firmware/main/**", "firmware/sdkconfig", "firmware/sdkconfig.defaults", "firmware/CMakeLists.txt"]
+    rules: { note: "TinyUSB'yi asla açma: S3'te BOOT tuşu yok, bootloader'a tek yol native USB-Serial-JTAG." }
+    actions:
+      - id: flash
+        name: Firmware'i yükle
+        danger: caution
+        group: deploy
+        cwd: firmware
+        run: "~/esp/idfenv.sh idf.py -p {port} flash"
+        params:
+          port: { type: serial, usb: "303A:1001" }
+        holds: ["usb:303A:1001"]
+        requires:
+          - { stopped: knobpilot.daemon, restore: always }
+        timeout: 10m
+        estimate: 90s
+        confirm: "Yükleme sırasında knob ~2 dk çalışmaz. LegacyMultimedia göstergesi de takılıysa doğru portu seç."
+        effects: ["knob ekranı 'bağlantı yok' gösterir", "Claude onay istekleri terminale düşer"]
+        abort_warning: "Yazma yarıda kesilirse kart açılmayabilir; fabrika imajıyla kurtarılır."
+      - id: factory-restore
+        name: Fabrika imajını yaz
+        danger: destructive
+        group: maintenance
+        cwd: .
+        run: "~/esp/idfenv.sh esptool.py --port {port} write_flash 0 backup/factory_16MB.bin"
+        params:
+          port: { type: serial, usb: "303A:1001" }
+        holds: ["usb:303A:1001"]
+        requires:
+          - { stopped: knobpilot.daemon, restore: always }
+        timeout: 15m
+        estimate: 4m
+        confirm: "backup/factory_16MB.bin (git'te yok) kartın 16 MB flash'ının tamamına yazılır."
+        effects:
+          - "16 MB flash'ın tamamı fabrika imajıyla değişir; KnobPilot firmware'i gider"
+          - "kart ayarları (tema, NVS) silinir"
+          - "knob, firmware yeniden yüklenene kadar KnobPilot daemon'u ile konuşmaz"
+        abort_warning: "Yazma yarıda kesilirse kart açılmayabilir; işlemi baştan tekrarla."
+
+  - id: knobpilot.gen-runcat
+    kind: job
+    name: RunCat karelerini üret
+    desc: "tools/gen_runcat.py → firmware/main/cat_frames.c (depoda izlenen dosyayı yeniden yazar)"
+    group: jobs
+    run: "host/.venv/bin/python tools/gen_runcat.py"
+    result: { exit: true }
+    estimate: 10s
+    stale_when: ["firmware/assets/runcat/**", "tools/gen_runcat.py"]
+    variants:
+      - { id: preview, name: "Önizleme PNG'si ile", run: "host/.venv/bin/python tools/gen_runcat.py --preview {artifacts}/runcat.png" }

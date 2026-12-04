@@ -1,0 +1,4 @@
+project: knobpilot
+name: KnobPilot
+desc: Masa üstü kontrol düğmesi · ESP32-S3 (ESP-IDF 5.5 + LVGL 9) + Python daemon
+root: .

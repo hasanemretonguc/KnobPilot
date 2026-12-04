@@ -1,0 +1,45 @@
+resources:
+  - id: knobpilot.claude
+    kind: job
+    name: Claude Code entegrasyonu
+    desc: "Kanca bloğunu gösterir (yazmaz). Eylemler ~/.claude/settings.json'ı değiştirir."
+    group: maintenance
+    run: "host/.venv/bin/knobpilot install-hooks"
+    result: { exit: true }
+    estimate: 3s
+    rules: { note: "Kancalar fail-open: daemon/knob yoksa Claude normal onay istemini gösterir." }
+    actions:
+      - id: hooks-apply
+        name: Kancaları kur
+        danger: caution
+        run: "host/.venv/bin/knobpilot install-hooks --apply"
+        confirm: "~/.claude/settings.json'a 6 kanca (PermissionRequest, Notification, Stop, UserPromptSubmit, SessionStart, SessionEnd) eklenir; önce yedek alınır."
+        effects: ["tüm Claude Code oturumları izin isteklerini knob'a sorar (60 sn)", "settings.json.knobpilot-backup-<zaman> yedeği yazılır"]
+      - id: hooks-remove
+        name: Kancaları kaldır
+        danger: caution
+        run: "host/.venv/bin/knobpilot uninstall-hooks"
+        confirm: "~/.claude/settings.json'dan KnobPilot kancaları silinir. Yedek ALINMAZ."
+        effects: ["Claude onayları yeniden yalnız terminalde", "knob Claude sayfası güncellenmez"]
+      - id: statusline-install
+        name: Durum satırını knob'a bağla
+        danger: caution
+        run: "host/.venv/bin/knobpilot install-statusline"
+        confirm: "Claude Code statusLine komutu scripts/statusline-tee.sh üzerinden geçirilir (mevcut komut çalışmaya devam eder); settings.json yedeklenir."
+        effects: ["statusLine.command değişir", "~/.knobpilot/status/ altına oturum JSON'ları yazılır"]
+      - id: statusline-remove
+        name: Durum satırı bağını kaldır
+        danger: caution
+        run: "host/.venv/bin/knobpilot uninstall-statusline"
+        confirm: "statusLine eski komuta döner. Yedek ALINMAZ."
+        effects: ["knob plan kullanımı/bağlam yüzdesini artık transkriptten tahmin eder"]
+
+  - id: knobpilot.linux-install
+    kind: job
+    name: Linux kurulumu (Omarchy)
+    desc: "scripts/install-linux.sh: paketler, udev kuralı, venv, systemd --user servisi"
+    group: maintenance
+    unsupported_here: true
+    danger: caution
+    run: "scripts/install-linux.sh"
+    rules: { note: "Yalnız Linux/Omarchy; donanımda henüz doğrulanmadı (docs/OMARCHY-TEST.md)." }
