@@ -2,12 +2,12 @@ resources:
   - id: knobpilot.daemon
     kind: service
     name: KnobPilot daemon
-    desc: launchd ajanı (com.knobpilot.daemon); kartın seri portunu tutar, Claude Code kancalarına cevap verir
+    desc: launchd (macOS, com.knobpilot.daemon) / systemd --user (Linux, knobpilot.service) ajanı; kartın seri portunu tutar, Claude Code kancalarına cevap verir
     group: services
     holds: ["usb:303A:1001"]
-    status: { launchd: com.knobpilot.daemon }
-    start: { run: "launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.knobpilot.daemon.plist", danger: caution }
-    stop: { run: "launchctl bootout gui/$(id -u)/com.knobpilot.daemon", danger: caution }
+    status: { run: "if [ \"$(uname)\" = Darwin ]; then launchctl print gui/$(id -u)/com.knobpilot.daemon >/dev/null 2>&1; else systemctl --user is-active --quiet knobpilot.service; fi" }
+    start: { run: "if [ \"$(uname)\" = Darwin ]; then launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.knobpilot.daemon.plist; else systemctl --user start knobpilot.service; fi", danger: caution }
+    stop: { run: "if [ \"$(uname)\" = Darwin ]; then launchctl bootout gui/$(id -u)/com.knobpilot.daemon; else systemctl --user stop knobpilot.service; fi", danger: caution }
     logs: { file: ~/.knobpilot/daemon.log }
     rules:
       note: "Plist yoksa önce 'Servisi kur'. Daemon durunca Claude onay istekleri terminale düşer (fail-open). Aynı 303A:1001 kimliğini LegacyMultimedia gauge kartı da kullanır: daemon bulduğu İLK 303A:1001 portunu açar."
