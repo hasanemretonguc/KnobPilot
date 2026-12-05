@@ -14,7 +14,7 @@ from . import artwork, theme
 from .system import IS_MAC, plat
 from .device import Device
 from .notifications import DbusNotificationReader, NotificationReader
-from .sessions import SessionTracker, ago, claude_meta, context_percent, focus, plan_usage, read_status
+from .sessions import SessionTracker, agy_usage, ago, claude_meta, context_percent, focus, plan_usage, read_status
 from .paths import SOCKET, ensure_home
 from .stats import Stats
 
@@ -316,6 +316,12 @@ class Daemon:
                 for x, m in zip(found, metas):
                     it = {"id": f"s:{x.pid}", "name": (m.get("title") or x.project)[:48], "app": x.project[:18],
                           "state": self._session_state(x, m), "age": ago(x.started)}
+                    if x.kind == "agy":
+                        # Another provider: its own usage, and Claude's plan numbers must not show for it.
+                        it["name"], it["app"] = x.project[:48], "Antigravity"
+                        it.update(await self._run(agy_usage))
+                        items.append(it)
+                        continue
                     # Status line snapshot is exact; the transcript estimate covers sessions without it.
                     ctx = context_percent(read_status(m["sid"])) if m.get("sid") else None
                     if ctx is None:

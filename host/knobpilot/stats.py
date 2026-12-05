@@ -6,6 +6,8 @@ import time
 
 import psutil
 
+from . import gaming
+
 
 def _rate(n: float) -> str:
     for unit in ("B", "KB", "MB", "GB"):
@@ -35,6 +37,23 @@ class Stats:
         down = (net.bytes_recv - self._net.bytes_recv) / dt
         up = (net.bytes_sent - self._net.bytes_sent) / dt
         self._net, self._t = net, now
+        game = gaming.sample()
+        if game:   # playing: GPU replaces DISK on the rings, FPS takes the middle, frame time/temp under it
+            bits = [f'{game["frametime_ms"]:.1f} ms'] if game["frametime_ms"] else []
+            if game["gpu_temp"]:
+                bits.append(f'GPU {game["gpu_temp"]:.0f}°C')
+            if game["vram_gb"]:
+                bits.append(f'{game["vram_gb"]:.1f} GB VRAM')
+            return {
+                "t": "stats",
+                "gauges": [
+                    {"l": "CPU", "v": round(cpu)},
+                    {"l": "GPU", "v": round(game["gpu_load"] or 0)},
+                    {"l": "RAM", "v": round(mem)},
+                ],
+                "fps": max(game["fps"], 1),
+                "net": "  ·  ".join(bits),
+            }
         return {
             "t": "stats",
             "gauges": [

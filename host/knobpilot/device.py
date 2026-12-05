@@ -127,7 +127,9 @@ class Device:
         buf = b""
         while not self._stop.is_set():
             try:
-                chunk = ser.read(512)
+                # read(512) would wait for 512 bytes or the 0.5 s timeout: a 50-byte knob event arrived
+                # half a second late. Block for the first byte, then take whatever is already there.
+                chunk = ser.read(ser.in_waiting or 1)
             except (serial.SerialException, OSError):
                 return
             if not chunk:

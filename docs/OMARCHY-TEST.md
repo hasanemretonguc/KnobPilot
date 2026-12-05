@@ -71,3 +71,26 @@ Done on the work Mac: launchd service via `/Applications/KnobPilot.app` (Full Di
 for the Inbox), `install-statusline` (usage ring), `install-hooks --apply` (knob approvals),
 Firefox `media.hardwaremediakeys.enabled=false` in the default-release profile `user.js` so media
 keys reach the music app.
+
+## Home PC (Omarchy) setup state (2026-12-05)
+
+Done: udev rule `/etc/udev/rules.d/70-knobpilot.rules`, `systemd --user` service, `install-hooks --apply`,
+`install-statusline`, ESP-IDF v5.5.6 in `~/esp` (`~/esp/idfenv.sh`). The Hangar manifest
+`knobpilot.firmware` needs a one-time re-approval in Hangar (file changed after the first approval).
+
+Fixed while bringing it up: D-Bus monitor dropped by dbus-broker (`enable_fds=True`), ring track colour
+equal to the accent in some themes, serial reads waiting 0.5 s for a full 512-byte buffer (knob lag,
+also on the Mac), Omarchy OSD on knob volume changes.
+
+Added: per-session usage on the Claude page (Antigravity CLI sessions show their own limit, taken from
+the 429 "Resets in …" lines of `~/.gemini/antigravity-cli/log`), in-game FPS on the System page and its
+idle face (MangoHud CSV in `~/.cache/mangohud-logs`, needs `mangohud %command%` + `autostart_log=1`).
+
+## To do on the Mac
+
+1. `git pull`, then restart the daemon (`launchctl kickstart -k gui/$(id -u)/com.knobpilot.daemon`).
+   The serial-latency fix is host-only and applies on restart.
+2. The board already runs the new firmware (flashed from the home PC). Only if the Mac's knob is a
+   different board: stop the daemon, `~/esp/idfenv.sh idf.py -p <port> build flash`, bootstrap it again.
+   The new `sessions` (`u5`/`u7`/`ul`) and `stats` (`fps`) fields are optional, so old firmware ignores them.
+3. Nothing else: the Linux-only parts (Antigravity, MangoHud, `omarchy-osd`) are not used on macOS.

@@ -69,15 +69,23 @@ def get_volume() -> tuple[int, bool]:
     return parse_wpctl_volume(_run(["wpctl", "get-volume", SINK]))
 
 
+def _osd(percent: int, muted: bool) -> None:
+    """The Omarchy on-screen volume bar, as the keyboard volume keys show it."""
+    icon = "volume-muted" if muted or percent == 0 else "volume-high"
+    _spawn(["omarchy-osd", "-i", icon, "-p", str(percent)])
+
+
 def set_volume(v: int) -> None:
     v = max(0, min(int(v), 100))
     _run(["wpctl", "set-volume", "-l", "1.0", SINK, f"{v / 100:.2f}"])
     if v > 0:
         _run(["wpctl", "set-mute", SINK, "0"])
+    _osd(v, False)
 
 
 def toggle_mute() -> None:
     _run(["wpctl", "set-mute", SINK, "toggle"])
+    _osd(*get_volume())
 
 
 def toggle_mic() -> bool:

@@ -1,149 +1,205 @@
-# Graph Report - KnobPilot  (2026-12-04)
+# Graph Report - KnobPilot  (2026-12-05)
 
 ## Corpus Check
-- 41 files · ~24,410 words
+- 50 files · ~26,204 words
 - Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 8 file(s) not represented in the graph (top: (none) 4, .toml 2, .lock 1)
 
 ## Summary
-- 483 nodes · 1058 edges · 22 communities (17 shown, 5 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 72 edges (avg confidence: 0.7)
+- 669 nodes · 1320 edges · 37 communities (25 shown, 12 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 87 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `60dec137`
+- Built from commit: `281ce228`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Community 0|Community 0]]
-- [[_COMMUNITY_Community 1|Community 1]]
-- [[_COMMUNITY_Community 2|Community 2]]
-- [[_COMMUNITY_Community 3|Community 3]]
-- [[_COMMUNITY_Community 4|Community 4]]
-- [[_COMMUNITY_Community 5|Community 5]]
-- [[_COMMUNITY_Community 7|Community 7]]
-- [[_COMMUNITY_Community 8|Community 8]]
-- [[_COMMUNITY_Community 10|Community 10]]
-- [[_COMMUNITY_Community 11|Community 11]]
-- [[_COMMUNITY_Community 13|Community 13]]
-- [[_COMMUNITY_Community 14|Community 14]]
-- [[_COMMUNITY_Community 15|Community 15]]
-- [[_COMMUNITY_Community 18|Community 18]]
-- [[_COMMUNITY_Community 19|Community 19]]
-- [[_COMMUNITY_Community 20|Community 20]]
-- [[_COMMUNITY_Community 21|Community 21]]
-- [[_COMMUNITY_Community 22|Community 22]]
-- [[_COMMUNITY_Community 26|Community 26]]
-- [[_COMMUNITY_Community 27|Community 27]]
+- anim_run
+- app_main
+- Daemon
+- linux.py
+- resources
+- resources
+- macos.py
+- Device
+- cli.py
+- ui.c
+- theme.py
+- KnobPilot wire protocol
+- resources
+- ui_on_host_msg
+- KnobPilot
+- graphify-bootstrap.sh
+- hw.h
+- proto.c
+- graphify-autopush.sh
+- display.c
+- Omarchy test checklist
+- install-linux.sh
+- sessions.py
+- touch.c
+- resources
+- haptic_play
+- label
+- statusline-tee.sh
+- ui_on_knob
+- battery.c
+- haptic.c
+- idle_refresh
+- dependencies
+- project.yaml
+- knobpilot
 
 ## God Nodes (most connected - your core abstractions)
-1. `Daemon` - 36 edges
+1. `Daemon` - 37 edges
 2. `ui_on_host_msg()` - 29 edges
-3. `cJSON` - 19 edges
-4. `label()` - 19 edges
-5. `lv_obj_t` - 16 edges
-6. `Device` - 16 edges
-7. `anim_run()` - 14 edges
-8. `json_str()` - 14 edges
-9. `ui_init()` - 14 edges
-10. `haptic_play()` - 14 edges
+3. `label()` - 19 edges
+4. `haptic_play()` - 16 edges
+5. `resources` - 15 edges
+6. `actions` - 15 edges
+7. `main()` - 15 edges
+8. `resources` - 14 edges
+9. `anim_run()` - 14 edges
+10. `json_str()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Host → knob` --references--> `art_begin()`  [INFERRED]
+  docs/PROTOCOL.md → firmware/main/ui.c
+- `Host → knob` --references--> `sym_from_name()`  [INFERRED]
+  docs/PROTOCOL.md → firmware/main/ui.c
+- `Host → knob` --references--> `art_end()`  [INFERRED]
+  docs/PROTOCOL.md → firmware/main/ui.c
 - `on_knob()` --calls--> `ui_on_knob()`  [INFERRED]
   firmware/main/main.c → firmware/main/ui.c
-- `anim_bright_cb()` --calls--> `display_set_brightness()`  [INFERRED]
-  firmware/main/ui.c → firmware/main/display.c
-- `send_btn()` --calls--> `proto_send()`  [INFERRED]
-  firmware/main/ui.c → firmware/main/proto.c
-- `ov_answer()` --calls--> `proto_send()`  [INFERRED]
-  firmware/main/ui.c → firmware/main/proto.c
-- `link_timer_cb()` --calls--> `proto_host_alive()`  [INFERRED]
-  firmware/main/ui.c → firmware/main/proto.c
+- `app_main()` --calls--> `battery_init()`  [INFERRED]
+  firmware/main/main.c → firmware/main/battery.c
 
 ## Import Cycles
 - None detected.
 
-## Communities (22 total, 5 thin omitted)
+## Communities (37 total, 12 thin omitted)
 
-### Community 0 - "Community 0"
-Cohesion: 0.06
-Nodes (84): cJSON, haptic_t, lv_anim_completed_cb_t, lv_anim_exec_xcb_t, lv_anim_path_cb_t, lv_anim_t, lv_event_t, lv_timer_t (+76 more)
-
-### Community 1 - "Community 1"
-Cohesion: 0.06
-Nodes (47): esp_err_t, esp_err_t, esp_err_t, lv_display_t, lv_event_t, esp_err_t, i2c_master_bus_handle_t, esp_err_t (+39 more)
-
-### Community 2 - "Community 2"
-Cohesion: 0.05
-Nodes (27): bool, bytes, Connection, str, str, float, str, Daemon (+19 more)
-
-### Community 3 - "Community 3"
-Cohesion: 0.08
-Nodes (35): str, bool, float, int, str, build_launcher_app(), cmd_hook(), cmd_install_hooks() (+27 more)
-
-### Community 4 - "Community 4"
-Cohesion: 0.18
-Nodes (24): bool, float, int, str, focus_pid(), get_volume(), key_combo(), media_key() (+16 more)
-
-### Community 5 - "Community 5"
-Cohesion: 0.15
-Nodes (23): bool, float, int, str, _applescript_now_playing(), get_volume(), _installed(), key_combo() (+15 more)
-
-### Community 7 - "Community 7"
-Cohesion: 0.16
-Nodes (9): bool, str, Device, find_port(), Serial link to the knob: newline-delimited JSON over the ESP32-S3 USB-Serial-JTA, The chip came up in the ROM download mode (no firmware running, blank screen)., Returns (port, warning)., Owns the serial port, reconnects on unplug, and delivers parsed messages to on_m (+1 more)
-
-### Community 8 - "Community 8"
-Cohesion: 0.13
-Nodes (29): bool, float, int, Path, str, Image, current(), _derive() (+21 more)
-
-### Community 10 - "Community 10"
-Cohesion: 0.29
-Nodes (7): Claude Code hooks, Claude usage on the knob, Firmware, Hardware notes, Host daemon (Linux / Omarchy), Host daemon (macOS), KnobPilot
-
-### Community 11 - "Community 11"
-Cohesion: 0.40
-Nodes (4): Claude Code approval flow, Host → knob, Knob → host, KnobPilot wire protocol
-
-### Community 13 - "Community 13"
-Cohesion: 0.50
-Nodes (3): hooks, PreToolUse, SessionStart
-
-### Community 19 - "Community 19"
-Cohesion: 0.38
-Nodes (9): bytes, str, fetch(), _music_art(), Album art for the Home page background: fetch, crop, blur, darken, encode as RGB, MPRIS mpris:artUrl: file:// (browsers, local players) or http(s) (Spotify)., _spotify_art(), to_rgb565() (+1 more)
-
-### Community 20 - "Community 20"
-Cohesion: 0.18
-Nodes (10): 1. Install, 2. Theme, 3. Home page (playerctl / wpctl), 4. System page, 5. Keys page (Omarchy commands), 6. Inbox (D-Bus notifications), 7. Claude page, 8. Recovery (+2 more)
-
-### Community 22 - "Community 22"
+### Community 0 - "anim_run"
 Cohesion: 0.12
-Nodes (33): float, bool, float, int, str, int, KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C, hypr_clients() (+25 more)
+Nodes (21): Host → knob, display_get_brightness(), anim_run(), art_end(), art_fade_in(), bright_hide_cb(), bright_ramp(), cat_tick_cb() (+13 more)
 
-### Community 26 - "Community 26"
+### Community 1 - "app_main"
 Cohesion: 0.20
-Nodes (24): lv_align_t, lv_color_t, lv_display_t, lv_font_t, lv_obj_t, build_claude(), build_home(), build_idle() (+16 more)
+Nodes (5): knob_init(), app_main(), proto_init(), i2c_bus_init(), touch_init()
+
+### Community 3 - "linux.py"
+Cohesion: 0.06
+Nodes (28): get_volume(), hypr_clients(), key_combo(), media_key(), now_playing(), open_app(), parse_players(), parse_wpctl_volume() (+20 more)
+
+### Community 4 - "resources"
+Cohesion: 0.05
+Nodes (41): confirm, danger, effects, estimate, group, id, name, params (+33 more)
+
+### Community 5 - "resources"
+Cohesion: 0.05
+Nodes (39): abort_warning, confirm, cwd, danger, effects, estimate, group, holds (+31 more)
+
+### Community 6 - "macos.py"
+Cohesion: 0.09
+Nodes (16): fetch(), _music_art(), _spotify_art(), to_rgb565(), _url_art(), _applescript_now_playing(), get_volume(), _installed() (+8 more)
+
+### Community 8 - "cli.py"
+Cohesion: 0.08
+Nodes (28): build_launcher_app(), cmd_hook(), cmd_install_hooks(), cmd_install_service(), cmd_install_statusline(), cmd_run(), cmd_send(), cmd_snap() (+20 more)
+
+### Community 9 - "ui.c"
+Cohesion: 0.11
+Nodes (14): art_xfade_done(), ask_remove(), build_chrome(), cat_set_cpu(), idle_art_xfade_done(), idle_gone_cb(), ov_answer(), ov_btn_cb() (+6 more)
+
+### Community 10 - "theme.py"
+Cohesion: 0.16
+Nodes (14): current(), _derive(), from_alacritty(), from_colors_toml(), _hex(), load_path(), _load_toml(), luminance() (+6 more)
+
+### Community 11 - "KnobPilot wire protocol"
+Cohesion: 0.50
+Nodes (3): Claude Code approval flow, Knob → host, KnobPilot wire protocol
+
+### Community 12 - "resources"
+Cohesion: 0.09
+Nodes (21): confirm, danger, effects, id, name, run, resources, actions (+13 more)
+
+### Community 13 - "ui_on_host_msg"
+Cohesion: 0.37
+Nodes (17): art_begin(), art_chunk(), ask_find(), json_has(), json_int(), json_str(), on_app_msg(), on_ask() (+9 more)
+
+### Community 17 - "proto.c"
+Cohesion: 0.18
+Nodes (5): log_vprintf(), proto_host_alive(), proto_send(), tx_raw(), link_timer_cb()
+
+### Community 19 - "display.c"
+Cohesion: 0.17
+Nodes (3): backlight_init(), display_init(), rounder_cb()
+
+### Community 20 - "Omarchy test checklist"
+Cohesion: 0.11
+Nodes (17): 1. Install, 2. Theme, 3. Home page (playerctl / wpctl), 4. System page, 5. Keys page (Omarchy commands), 6. Inbox (D-Bus notifications), 7. Claude page, 8. Recovery (+9 more)
+
+### Community 22 - "sessions.py"
+Cohesion: 0.05
+Nodes (30): _newest_live(), _read_header_and_tail(), sample(), focus_pid(), ago(), _agy_file_reset(), agy_usage(), claude_meta() (+22 more)
+
+### Community 24 - "resources"
+Cohesion: 0.15
+Nodes (12): resources, cwd, desc, estimate, group, id, kind, name (+4 more)
+
+### Community 25 - "haptic_play"
+Cohesion: 0.33
+Nodes (9): haptic_play(), btn_event_cb(), key_event_cb(), keys_center_cb(), on_control(), send_btn(), session_tap_cb(), sleep_tap_cb() (+1 more)
+
+### Community 26 - "label"
+Cohesion: 0.18
+Nodes (21): build_claude(), build_home(), build_idle(), build_inbox(), build_keys(), build_overlay(), build_system(), build_toast() (+13 more)
+
+### Community 28 - "ui_on_knob"
+Cohesion: 0.22
+Nodes (10): display_set_brightness(), proto_sendf(), anim_bright_cb(), focus_mark(), home_render_volume(), keys_focus(), list_focus_move(), on_msg_gone() (+2 more)
+
+### Community 29 - "battery.c"
+Cohesion: 0.22
+Nodes (3): battery_init(), battery_mv(), battery_task()
+
+### Community 30 - "haptic.c"
+Cohesion: 0.42
+Nodes (6): haptic_effect(), haptic_init(), haptic_task(), play_seq(), rd(), wr()
+
+### Community 31 - "idle_refresh"
+Cohesion: 0.39
+Nodes (8): arc_glide(), ctx_render(), ctx_value(), idle_refresh(), usage_main(), usage_render(), usage_select(), usage_text()
+
+### Community 33 - "dependencies"
+Cohesion: 0.33
+Nodes (5): dependencies, espressif/esp_lcd_st77916, espressif/esp_lvgl_port, idf, lvgl/lvgl
+
+### Community 34 - "project.yaml"
+Cohesion: 0.40
+Nodes (4): desc, name, project, root
 
 ## Knowledge Gaps
-- **60 isolated node(s):** `1. Install`, `2. Theme`, `3. Home page (playerctl / wpctl)`, `4. System page`, `5. Keys page (Omarchy commands)` (+55 more)
-  These have ≤1 connection - possible missing edges or undocumented components.
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2 isolated node(s):** `knobpilot`, `PATH`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 266 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **12 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Daemon` connect `Community 2` to `Community 3`, `Community 22`, `Community 7`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
-- **Why does `Path` connect `Community 8` to `Community 3`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
-- **Why does `build_launcher_app()` connect `Community 3` to `Community 8`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
-- **Are the 6 inferred relationships involving `Daemon` (e.g. with `str` and `Device`) actually correct?**
-  _`Daemon` has 6 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Daemon` connect `Daemon` to `cli.py`, `linux.py`, `sessions.py`, `Device`?**
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+- **Are the 5 inferred relationships involving `Daemon` (e.g. with `Device` and `DbusNotificationReader`) actually correct?**
+  _`Daemon` has 5 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `knobpilot`, `PATH` to the rest of the system?**
+  _2 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `anim_run` be split into smaller, more focused modules?**
+  _Cohesion score 0.11666666666666667 - nodes in this community are weakly interconnected._
+- **Why does `haptic_play()` connect `haptic_play` to `anim_run`, `app_main`, `ui.c`, `ui_on_host_msg`, `ui_on_knob`, `haptic.c`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `ui_on_host_msg()` (e.g. with `on_host_msg()` and `battery_mv()`) actually correct?**
   _`ui_on_host_msg()` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `1. Install`, `2. Theme`, `3. Home page (playerctl / wpctl)` to the rest of the system?**
-  _102 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.06354515050167224 - nodes in this community are weakly interconnected._
+- **Should `linux.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.056866303690260134 - nodes in this community are weakly interconnected._

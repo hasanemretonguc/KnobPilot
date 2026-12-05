@@ -193,7 +193,8 @@ class DbusNotificationReader:
         from .linux import session_env
 
         os.environ.setdefault("DBUS_SESSION_BUS_ADDRESS", session_env()["DBUS_SESSION_BUS_ADDRESS"])
-        conn = open_dbus_connection(bus="SESSION")
+        # fd passing must be on: dbus-broker drops a monitor that is handed a message carrying fds
+        conn = open_dbus_connection(bus="SESSION", enable_fds=True)
         try:
             mon = DBusAddress("/org/freedesktop/DBus", bus_name="org.freedesktop.DBus",
                               interface="org.freedesktop.DBus.Monitoring")

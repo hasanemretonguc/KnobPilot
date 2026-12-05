@@ -10,7 +10,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `hello` | | knob replies `hello` |
 | `ping` | | knob replies `pong` with `bat_mv` |
 | `state` | `vol` 0-100, `muted`, `time` "HH:MM", `title`, `artist`, `playing` | Home page |
-| `stats` | `gauges`: `[{"l":"CPU","v":23}, …]` (3), `net` string | System page |
+| `stats` | `gauges`: `[{"l":"CPU","v":23}, …]` (3), `net` string, `fps`? | System page. `fps` > 0 (a game is running, from MangoHud) replaces the cat with a big FPS number; absent/0 brings the cat back |
 | `keys` | `items`: `[{"id","icon","label"}]` (max 8) | Keys page ring. Icons: see `sym_from_name()` in `firmware/main/ui.c` |
 | `ask` | `id`, `tool`, `detail`, `project`, `timeout` s | Approval overlay, queued |
 | `dismiss` | `id`, `reason` | Remove a queued approval |
@@ -19,7 +19,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `msg` | `id`, `app`, `title`, `body`, `color` hex, `silent`? | Inbox page feed + toast |
 | `msg_gone` | `ids`: [..] | Remove Inbox rows: notifications cleared on the computer, or Claude rows that are stale |
 | `inbox` | `status` | Inbox page status line |
-| `sessions` | `items`: `[{"id":"s:<pid>","name","app","state","age","ctx"?}]` | Claude page rows; `ctx` % feeds the inner ring for the selected row |
+| `sessions` | `items`: `[{"id":"s:<pid>","name","app","state","age","ctx"?,"u5"?,"u7"?,"ul"?}]` | Claude page rows; `ctx` % feeds the inner ring for the selected row. `u5`/`u7`/`ul` (5h %, 7d %, provider label) are that session's own usage, e.g. an Antigravity row; a row without them shows the account-wide `usage` |
 | `usage` | `h5`?, `d7`? (% of the 5-hour / 7-day plan limits) | Claude page outer ring + idle face |
 | `brightness` | `v` 0-100 | Backlight |
 | `haptic` | `e` 1-123 | DRV2605 library effect |

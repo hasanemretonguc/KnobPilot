@@ -190,6 +190,7 @@ static size_t s_art_got;
 // system
 #define GAUGES 3
 static lv_obj_t *s_g_arc[GAUGES], *s_g_lbl[GAUGES], *s_net_lbl, *s_bright_lbl;
+static lv_obj_t *s_fps_lbl, *s_fps_unit;   // in-game frame rate, replaces the cat while a game reports fps
 static lv_obj_t *s_cat;
 static lv_timer_t *s_cat_timer;
 static int s_cat_frame;
@@ -207,7 +208,9 @@ static int s_inbox_focus = -1, s_sess_focus = -1;
 // claude
 static lv_obj_t *s_claude_status, *s_claude_list, *s_claude_empty;
 static lv_obj_t *s_usage_arc, *s_ctx_arc, *s_usage_lbl;
-static int s_usage_h5 = -1, s_usage_d7 = -1;
+static int s_usage_h5 = -1, s_usage_d7 = -1;      // effective usage shown (selected session's, else account-wide)
+static int s_glob_h5 = -1, s_glob_d7 = -1;        // last account-wide `usage` message
+static char s_usage_ul[28];                       // provider label of the selected session ("" = none)
 
 // inbox
 static lv_obj_t *s_inbox_list, *s_inbox_empty, *s_inbox_status;
@@ -233,7 +236,7 @@ static lv_obj_t *s_idle_usage_arc, *s_idle_ctx_arc;   // Claude idle face
 static lv_obj_t *s_idle_media_icon;                   // media idle face: gesture feedback
 static lv_obj_t *s_idle_art, *s_idle_art_top;        // media idle face: cover + cross-fade layer
 static char s_time_str[8] = "--:--", s_date_str[24] = "", s_track[96] = "", s_artist_str[64] = "";
-static int s_cpu, s_unread;
+static int s_cpu, s_unread, s_fps;
 static char s_claude_status_str[64] = "";
 
 // toast
@@ -475,6 +478,13 @@ static void build_system(lv_obj_t *page)
     lv_obj_set_style_image_recolor_opa(s_cat, LV_OPA_COVER, 0);
     lv_obj_align(s_cat, LV_ALIGN_CENTER, 0, -42);
     s_cat_timer = lv_timer_create(cat_tick_cb, 200, NULL);
+
+    s_fps_lbl = label(page, &lv_font_montserrat_48, C_TEXT, "");
+    lv_obj_align(s_fps_lbl, LV_ALIGN_CENTER, 0, -62);
+    s_fps_unit = label(page, &kp_font_14, C_DIM, "FPS");
+    lv_obj_align(s_fps_unit, LV_ALIGN_CENTER, 0, -26);
+    lv_obj_add_flag(s_fps_lbl, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(s_fps_unit, LV_OBJ_FLAG_HIDDEN);
 
     lv_obj_align(s_g_lbl[0], LV_ALIGN_CENTER, 0, 10);
     lv_obj_align(s_g_lbl[1], LV_ALIGN_CENTER, -46, 42);
@@ -719,15 +729,27 @@ static void claude_empty_style(void)
     lv_obj_set_flex_align(s_claude_list, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 }
 
+static void usage_text(char *buf, size_t n, const char *sep)
+{
+    int len = snprintf(buf, n, "%s", s_usage_ul);
+    if (s_usage_h5 >= 0 && len < (int)n) len += snprintf(buf + len, n - len, "%s5h %d%%", len ? sep : "", s_usage_h5);
+    if (s_usage_d7 >= 0 && len < (int)n) len += snprintf(buf + len, n - len, "%s7d %d%%", len ? sep : "", s_usage_d7);
+}
+
+static int usage_main(void)   // ring value: 5h window when known, else the weekly one
+{
+    return s_usage_h5 >= 0 ? s_usage_h5 : s_usage_d7;
+}
+
 static void usage_render(void)
 {
-    arc_glide(s_usage_arc, s_usage_h5 < 0 ? 0 : s_usage_h5 * 10);
+    int v = usage_main();
+    arc_glide(s_usage_arc, v < 0 ? 0 : v * 10);
     // Near the limit the ring turns amber, then red.
-    lv_obj_set_style_arc_color(s_usage_arc, s_usage_h5 >= 90 ? C_RED : s_usage_h5 >= 75 ? C_AMBER : C_CLAUDE,
-                               LV_PART_INDICATOR);
-    if (s_usage_h5 < 0) lv_label_set_text(s_usage_lbl, "");
-    else if (s_usage_d7 < 0) lv_label_set_text_fmt(s_usage_lbl, "5h %d%%", s_usage_h5);
-    else lv_label_set_text_fmt(s_usage_lbl, "5h %d%%   ·   7d %d%%", s_usage_h5, s_usage_d7);
+    lv_obj_set_style_arc_color(s_usage_arc, v >= 90 ? C_RED : v >= 75 ? C_AMBER : C_CLAUDE, LV_PART_INDICATOR);
+    char buf[64];
+    usage_text(buf, sizeof(buf), "   ·   ");
+    lv_label_set_text(s_usage_lbl, buf);
 }
 
 // Claude events (approvals, notifications) go to the Inbox feed; the Claude page lists sessions.
@@ -739,6 +761,9 @@ static lv_obj_t *claude_add_event(const char *title, const char *body, lv_color_
 #define MAX_SESSIONS 8
 static char s_sess_id[MAX_SESSIONS][16];
 static int s_sess_ctx[MAX_SESSIONS];
+static int s_sess_u5[MAX_SESSIONS], s_sess_u7[MAX_SESSIONS];
+static bool s_sess_has_u[MAX_SESSIONS];   // session carries its own usage (u5/u7/ul), else the account-wide one
+static char s_sess_ul[MAX_SESSIONS][28];
 static int s_sess_count, s_sess_default;   // default = first working session (no knob focus yet)
 
 static int ctx_value(void)
@@ -747,8 +772,24 @@ static int ctx_value(void)
     return (s_sess_count && i < s_sess_count) ? s_sess_ctx[i] : -1;
 }
 
+static void usage_select(void)
+{
+    int i = s_sess_focus >= 0 ? s_sess_focus : s_sess_default;
+    if (s_sess_count && i < s_sess_count && s_sess_has_u[i]) {
+        s_usage_h5 = s_sess_u5[i];
+        s_usage_d7 = s_sess_u7[i];
+        snprintf(s_usage_ul, sizeof(s_usage_ul), "%s", s_sess_ul[i]);
+    } else {
+        s_usage_h5 = s_glob_h5;
+        s_usage_d7 = s_glob_d7;
+        s_usage_ul[0] = 0;
+    }
+    usage_render();
+}
+
 static void ctx_render(void)
 {
+    usage_select();
     int v = ctx_value();
     arc_glide(s_ctx_arc, v < 0 ? 0 : v * 10);
     lv_obj_set_style_arc_color(s_ctx_arc, v >= 85 ? C_RED : v >= 65 ? C_AMBER : C_BLUE, LV_PART_INDICATOR);
@@ -772,6 +813,10 @@ static void sessions_set(const cJSON *items)
         if (n >= MAX_SESSIONS) break;
         snprintf(s_sess_id[n], sizeof(s_sess_id[n]), "%s", json_str(it, "id", ""));
         s_sess_ctx[n] = json_has(it, "ctx") ? json_int(it, "ctx", -1) : -1;
+        s_sess_u5[n] = json_has(it, "u5") ? json_int(it, "u5", -1) : -1;
+        s_sess_u7[n] = json_has(it, "u7") ? json_int(it, "u7", -1) : -1;
+        snprintf(s_sess_ul[n], sizeof(s_sess_ul[n]), "%s", json_str(it, "ul", ""));
+        s_sess_has_u[n] = json_has(it, "u5") || json_has(it, "u7") || s_sess_ul[n][0];
         const char *state = json_str(it, "state", "idle");
         if (strcmp(state, "working") == 0 && default_i < 0) default_i = n;
         lv_color_t dotc = strcmp(state, "working") == 0 ? C_CLAUDE : strcmp(state, "waiting") == 0 ? C_AMBER : C_DIM;
@@ -1040,19 +1085,27 @@ static void idle_refresh(void)
         lv_label_set_text(s_idle_sub, s_artist_str);
         break;
     case PG_SYSTEM:
-        lv_label_set_text_fmt(s_idle_big, "CPU %d%%", s_cpu);
+        if (s_fps > 0) lv_label_set_text_fmt(s_idle_big, "%d FPS", s_fps);
+        else lv_label_set_text_fmt(s_idle_big, "CPU %d%%", s_cpu);
+        lv_label_set_text(s_idle_sub, "");
+        if (s_idle_cat) {
+            if (s_fps > 0) lv_obj_add_flag(s_idle_cat, LV_OBJ_FLAG_HIDDEN);
+            else lv_obj_remove_flag(s_idle_cat, LV_OBJ_FLAG_HIDDEN);
+        }
         break;
     case PG_INBOX:
         if (s_unread) lv_label_set_text_fmt(s_idle_big, "%d new", s_unread);
         else lv_label_set_text(s_idle_big, "No new messages");
         break;
     case PG_CLAUDE:
-        if (s_usage_h5 >= 0 && s_usage_d7 >= 0) lv_label_set_text_fmt(s_idle_big, "5h %d%%  ·  7d %d%%", s_usage_h5, s_usage_d7);
-        else if (s_usage_h5 >= 0) lv_label_set_text_fmt(s_idle_big, "5h %d%%", s_usage_h5);
-        else lv_label_set_text(s_idle_big, "Claude");
+        {
+            char ub[64];
+            usage_text(ub, sizeof(ub), "  ·  ");
+            lv_label_set_text(s_idle_big, ub[0] ? ub : "Claude");
+        }
         lv_label_set_text(s_idle_sub, s_claude_status_str);
         if (s_idle_usage_arc) {
-            arc_glide(s_idle_usage_arc, s_usage_h5 < 0 ? 0 : s_usage_h5 * 10);
+            arc_glide(s_idle_usage_arc, usage_main() < 0 ? 0 : usage_main() * 10);
             lv_obj_set_style_arc_color(s_idle_usage_arc, lv_obj_get_style_arc_color(s_usage_arc, LV_PART_INDICATOR),
                                        LV_PART_INDICATOR);
             arc_glide(s_idle_ctx_arc, ctx_value() < 0 ? 0 : ctx_value() * 10);
@@ -1524,7 +1577,22 @@ static void on_stats(const cJSON *m)
         }
         i++;
     }
-    if (json_has(m, "net")) lv_label_set_text(s_net_lbl, json_str(m, "net", ""));
+    if (json_has(m, "net")) {
+        lv_label_set_text(s_net_lbl, json_str(m, "net", ""));
+    }
+    int fps = json_has(m, "fps") ? json_int(m, "fps", 0) : 0;
+    s_fps = fps;
+    if (fps > 0) {
+        lv_label_set_text_fmt(s_fps_lbl, "%d", fps);
+        lv_obj_remove_flag(s_fps_lbl, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(s_fps_unit, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(s_cat, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        lv_obj_add_flag(s_fps_lbl, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(s_fps_unit, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(s_cat, LV_OBJ_FLAG_HIDDEN);
+    }
+    idle_refresh();
 }
 
 static void on_keys(const cJSON *m)
@@ -1831,9 +1899,9 @@ void ui_on_host_msg(const cJSON *m)
         idle_refresh();
     }
     else if (strcmp(t, "usage") == 0) {
-        s_usage_h5 = json_has(m, "h5") ? json_int(m, "h5", -1) : -1;
-        s_usage_d7 = json_has(m, "d7") ? json_int(m, "d7", -1) : -1;
-        usage_render();
+        s_glob_h5 = json_has(m, "h5") ? json_int(m, "h5", -1) : -1;
+        s_glob_d7 = json_has(m, "d7") ? json_int(m, "d7", -1) : -1;
+        usage_select();
         idle_refresh();
     }
     else if (strcmp(t, "art_clear") == 0) {

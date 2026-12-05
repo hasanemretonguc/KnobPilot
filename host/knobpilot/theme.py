@@ -79,8 +79,9 @@ def from_colors_toml(d: dict) -> dict:
     fg = g("bright_foreground", "foreground") or "f2f1ee"
     light = str(d.get("mode", "")).lower() == "light" or luminance(bg) > 0.5
     return _derive(bg, fg, light, {
-        "surf": g("lighter_background") if not light else g("dark_background"),
-        "track": g("selection"),
+        "surf": g("lighter_background", "lighter_bg") if not light else g("dark_background", "dark_bg"),
+        # no "track": `selection` is a vivid accent in many themes (equal to `accent` here), which
+        # made every ring look full. The empty part of a ring is a neutral bg/fg mix.
         "accent": g("accent", "blue"),
         "claude": g("orange", "bright_yellow", "red"),
         "amber": g("yellow"),

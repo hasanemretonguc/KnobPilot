@@ -35,6 +35,7 @@ class Session:
     started: float = 0.0
     cpu: float = 0.0
     win_pid: int = 0   # Linux: pid that owns the Hyprland window hosting this session
+    kind: str = "claude"   # "claude" | "agy" (Antigravity CLI)
 
     @property
     def project(self) -> str:
@@ -53,6 +54,30 @@ def _is_claude(p: psutil.Process) -> bool:
         # npm install: `node …/@anthropic-ai/claude-code/cli.js` (process name is node).
         return (os.path.basename(cmd[0]) in ("node", "bun") and len(cmd) > 1
                 and ("@anthropic-ai/claude-code" in cmd[1] or os.path.basename(cmd[1]) == "claude"))
+    except (psutil.Error, OSError):
+        return False
+
+
+def _is_agy(p: psutil.Process) -> bool:
+    """An interactive Antigravity CLI (`agy` / `antigravity`). Its language server and print-mode runs
+    have no terminal, and a child of another agy is a helper, so neither counts as a session."""
+    try:
+        cmd = p.cmdline()
+        if not cmd or os.path.basename(cmd[0]) not in ("agy", "antigravity"):
+            return False
+        if "antigravity-cli" not in (p.exe() or "") and "antigravity-cli" not in cmd[0]:
+            return False
+        if not p.terminal():
+            return False
+        parent = p.parent()
+        return not (parent and parent.pid != 1 and _is_agy_name(parent))
+    except (psutil.Error, OSError):
+        return False
+
+
+def _is_agy_name(p: psutil.Process) -> bool:
+    try:
+        return os.path.basename((p.cmdline() or [""])[0]) in ("agy", "antigravity")
     except (psutil.Error, OSError):
         return False
 
@@ -93,7 +118,7 @@ class SessionTracker:
     def scan(self) -> list[Session]:
         seen = set()
         for p in psutil.process_iter():
-            if p.pid in self._static or _is_claude(p):
+            if p.pid in self._static or _is_claude(p) or _is_agy(p):
                 seen.add(p.pid)
         for pid in list(self._static):
             if pid not in seen:
@@ -121,6 +146,7 @@ class SessionTracker:
                         app_name=(os.path.basename(app)[:-4] if app else
                                   (win_class.split(".")[-1].capitalize() if win_class else "Terminal")),
                         cmux=env, started=proc.create_time(), win_pid=win_pid,
+                        kind="claude" if _is_claude(proc) else "agy",
                     )
                 s = self._static[pid]
                 s.cpu = proc.cpu_percent(None)
@@ -340,3 +366,64 @@ def plan_usage(max_age_s: float = 6 * 3600) -> dict:
         if out:
             return out
     return {}
+
+
+# ---------- Antigravity CLI quota ----------
+AGY_LOG_DIR = os.path.expanduser("~/.gemini/antigravity-cli/log")
+_AGY_429 = re.compile(
+    rb"^E(\d\d)(\d\d) (\d\d):(\d\d):(\d\d)\.\d+ .*Individual quota reached.*?Resets in (?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?",
+    re.M)
+_agy_file_cache: dict[str, tuple[float, int, float]] = {}   # log path -> (mtime, size, latest reset_at)
+
+
+def _agy_file_reset(path: str) -> float:
+    """Latest quota reset time (epoch) any 429 line of this log announces; 0 if none."""
+    import datetime
+
+    try:
+        st = os.stat(path)
+    except OSError:
+        return 0.0
+    cached = _agy_file_cache.get(path)
+    if cached and cached[0] == st.st_mtime and cached[1] == st.st_size:
+        return cached[2]
+    best = 0.0
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+        if b"Individual quota reached" in data:
+            year = datetime.datetime.fromtimestamp(st.st_mtime).year
+            for m in _AGY_429.finditer(data):
+                mo, d, hh, mi, ss, rh, rm, rs = (int(x or 0) for x in m.groups())
+                try:
+                    at = datetime.datetime(year, mo, d, hh, mi, ss).timestamp()
+                except ValueError:
+                    continue
+                if at > st.st_mtime + 86400:   # Dec log read in January etc.
+                    at = datetime.datetime(year - 1, mo, d, hh, mi, ss).timestamp()
+                best = max(best, at + rh * 3600 + rm * 60 + rs)
+    except OSError:
+        pass
+    _agy_file_cache[path] = (st.st_mtime, st.st_size, best)
+    return best
+
+
+def _span(seconds: float) -> str:
+    h = int(seconds // 3600)
+    return f"{h // 24}d{h % 24}h" if h >= 24 else f"{h}h{int(seconds % 3600 // 60):02d}"
+
+
+def agy_usage(now: Optional[float] = None) -> dict:
+    """Antigravity exposes no usage percentage locally; the only quota fact it logs is the 429
+    "Individual quota reached. Resets in XhYm" it gets once a limit is hit. While that reset is
+    still in the future the limit is reached: >24h away is the weekly one (u7), else the 5-hour one
+    (u5). Otherwise only the label is returned, i.e. "unknown", never a made-up percentage."""
+    import glob
+
+    now = now or time.time()
+    files = sorted(glob.glob(os.path.join(AGY_LOG_DIR, "cli-*.log")), key=os.path.getmtime, reverse=True)[:60]
+    reset = max((_agy_file_reset(f) for f in files), default=0.0)
+    if reset > now:
+        left = reset - now
+        return {"u7" if left > 86400 else "u5": 100, "ul": f"Antigravity · resets {_span(left)}"}
+    return {"ul": "Antigravity"}
