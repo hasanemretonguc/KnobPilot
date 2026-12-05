@@ -39,11 +39,12 @@ class Stats:
         self._net, self._t = net, now
         game = gaming.sample()
         if game:   # playing: GPU replaces DISK on the rings, FPS takes the middle, frame time/temp under it
+            # Bottom line is ~190 px wide on the knob (<= ~24 chars): keep it short.
             bits = [f'{game["frametime_ms"]:.1f} ms'] if game["frametime_ms"] else []
             if game["gpu_temp"]:
-                bits.append(f'GPU {game["gpu_temp"]:.0f}°C')
+                bits.append(f'{game["gpu_temp"]:.0f}°C')
             if game["vram_gb"]:
-                bits.append(f'{game["vram_gb"]:.1f} GB VRAM')
+                bits.append(f'{game["vram_gb"]:.1f} GB')
             return {
                 "t": "stats",
                 "gauges": [
@@ -52,7 +53,7 @@ class Stats:
                     {"l": "RAM", "v": round(mem)},
                 ],
                 "fps": max(game["fps"], 1),
-                "net": "  ·  ".join(bits),
+                "net": " · ".join(bits),
             }
         return {
             "t": "stats",

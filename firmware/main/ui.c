@@ -491,6 +491,10 @@ static void build_system(lv_obj_t *page)
     lv_obj_align(s_g_lbl[2], LV_ALIGN_CENTER, 50, 42);
 
     s_net_lbl = label(page, &kp_font_14, C_DIM, LV_SYMBOL_DOWNLOAD " --   " LV_SYMBOL_UPLOAD " --");
+    // Bottom chord between the ring ends is ~190 px: fixed width, centred, never wider.
+    lv_obj_set_width(s_net_lbl, 190);
+    lv_obj_set_style_text_align(s_net_lbl, LV_TEXT_ALIGN_CENTER, 0);
+    lv_label_set_long_mode(s_net_lbl, LV_LABEL_LONG_DOT);
     lv_obj_align(s_net_lbl, LV_ALIGN_BOTTOM_MID, 0, -46);
 
     s_bright_lbl = label(page, &kp_font_16, C_TEXT, "");

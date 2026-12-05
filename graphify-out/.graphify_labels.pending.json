@@ -6,7 +6,7 @@
   "4": "resources",
   "5": "resources",
   "6": "macos.py",
-  "7": "notifications.py",
+  "7": "ui-fit-gate.sh",
   "8": "cli.py",
   "9": "ui.c",
   "10": "theme.py",
@@ -39,5 +39,7 @@
   "37": "cJSON",
   "38": "lv_display_t",
   "39": "lv_event_t",
-  "40": "Path"
+  "40": "Path",
+  "41": "ui-fit-snap.sh",
+  "42": "ui-fit-reviewer.md"
 }

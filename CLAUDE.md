@@ -16,3 +16,11 @@ Rules:
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+
+## UI fit review (mandatory, all agents)
+
+The display is a 360x360 round panel: text easily overflows or hits the bezel. Whenever you add or change ANY on-screen content (label, number, string sent by the host, page, widget, font) you MUST, before finishing:
+1. Run the `ui-fit-reviewer` agent (`.claude/agents/ui-fit-reviewer.md`); it renders worst-case values (`scripts/ui-fit-snap.sh`, fixtures in `tools/ui-fit/`) and reports overflow/clipping/overlap.
+2. Fix every reported issue and re-run until clean (labels get fixed width + `LV_LABEL_LONG_DOT`/scroll; host strings stay short).
+3. Record it with `scripts/ui-fit-gate.sh mark`. A Stop/SubagentStop hook blocks finishing while UI code changed without a recorded review.
+Subagents must follow this too: include this rule when delegating UI work.

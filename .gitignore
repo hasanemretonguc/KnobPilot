@@ -15,3 +15,6 @@ graphify-out/.graphify_root
 graphify-out/.DS_Store
 graphify-out/20??-??-??/
 *.egg-info/
+
+# ui-fit review marker
+.claude/.ui-fit-reviewed
