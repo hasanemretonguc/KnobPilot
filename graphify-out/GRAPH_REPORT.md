@@ -1,7 +1,7 @@
 # Graph Report - KnobPilot  (2026-12-05)
 
 ## Corpus Check
-- 55 files · ~27,223 words
+- 55 files · ~27,274 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 4, .toml 2, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `19f8495b`
+- Built from commit: `94fa7158`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -61,21 +61,21 @@
 5. `main()` - 15 edges
 6. `resources` - 15 edges
 7. `actions` - 15 edges
-8. `anim_run()` - 14 edges
-9. `json_str()` - 14 edges
-10. `ui_init()` - 14 edges
+8. `resources` - 14 edges
+9. `anim_run()` - 14 edges
+10. `json_str()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Host → knob` --references--> `sym_from_name()`  [INFERRED]
-  docs/PROTOCOL.md → firmware/main/ui.c
 - `Host → knob` --references--> `art_begin()`  [INFERRED]
   docs/PROTOCOL.md → firmware/main/ui.c
 - `Host → knob` --references--> `art_end()`  [INFERRED]
   docs/PROTOCOL.md → firmware/main/ui.c
-- `anim_bright_cb()` --calls--> `display_set_brightness()`  [INFERRED]
-  firmware/main/ui.c → firmware/main/display.c
+- `Host → knob` --references--> `sym_from_name()`  [INFERRED]
+  docs/PROTOCOL.md → firmware/main/ui.c
 - `on_knob()` --calls--> `ui_on_knob()`  [INFERRED]
   firmware/main/main.c → firmware/main/ui.c
+- `anim_bright_cb()` --calls--> `display_set_brightness()`  [INFERRED]
+  firmware/main/ui.c → firmware/main/display.c
 
 ## Import Cycles
 - None detected.
