@@ -6,7 +6,7 @@
   "4": "resources",
   "5": "resources",
   "6": "macos.py",
-  "7": "Device",
+  "7": "notifications.py",
   "8": "cli.py",
   "9": "ui.c",
   "10": "theme.py",
@@ -27,7 +27,7 @@
   "25": "haptic_play",
   "26": "label",
   "27": "statusline-tee.sh",
-  "28": "ui_on_knob",
+  "28": "focus_mark",
   "29": "battery.c",
   "30": "haptic.c",
   "31": "idle_refresh",
@@ -35,5 +35,9 @@
   "33": "dependencies",
   "34": "project.yaml",
   "35": "NOTICE.md",
-  "36": "knobpilot"
+  "36": "knobpilot",
+  "37": "cJSON",
+  "38": "lv_display_t",
+  "39": "lv_event_t",
+  "40": "Path"
 }
