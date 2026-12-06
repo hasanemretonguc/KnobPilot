@@ -23,6 +23,19 @@ log = logging.getLogger("daemon")
 _VENDORS = {"logitech", "sony", "apple", "bose", "jabra", "razer", "steelseries", "corsair", "microsoft", "samsung", "anker"}
 
 
+def device_kind(d: dict) -> str:
+    """Icon on the knob: kb / mouse / hs (headset) / bt (anything else). The name beats the OS hint
+    (upower files a Logitech mouse under "keyboard_...")."""
+    groups = (("hs", ("headset", "headphone", "buds", "airpods", "virtuoso", "wh-", "earbud", "audio")),
+              ("kb", ("keyboard", "kbd", "g915", "k380")),
+              ("mouse", ("mouse", "g502", "mx master", "trackpad", "pointer")))
+    for text in (d["n"].lower(), d.get("k", "").lower()):
+        for kind, words in groups:
+            if any(w in text for w in words):
+                return kind
+    return "bt"
+
+
 def short_device_name(name: str) -> str:
     """Idle-face label: drop a leading vendor word, keep it under ~8 chars ("Logitech G915 TKL" -> "G915")."""
     words = name.split()
@@ -337,10 +350,10 @@ class Daemon:
                     devs = (await asyncio.get_running_loop().run_in_executor(None, plat.battery_devices))[:6]
                     for d in devs:
                         d["s"] = short_device_name(d["n"])
-                    sig = json.dumps(devs)
-                    if sig != self._bat_sig:
-                        self._bat_sig = sig
-                        self.device.send({"t": "bt", "items": devs})
+                        d["k"] = device_kind(d)
+                    # Always resend: the knob drops it while its UI is still booting, and it is tiny.
+                    self._bat_sig = "sent"
+                    self.device.send({"t": "bt", "items": devs})
                 except Exception:
                     log.exception("battery poll failed")
             for _ in range(60):

@@ -279,25 +279,47 @@ def parse_upower(out: str) -> Optional[dict]:
     name = f.get("model") or f.get("native-path") or ""
     if not name:
         return None
-    return {"n": name, "p": min(int(pct), 100), "chg": f.get("state") == "charging"}
+    return {"n": name, "p": min(int(pct), 100), "chg": f.get("state") == "charging",
+            "k": f.get("native-path", "") + " " + f.get("icon-name", "")}
 
 
 def parse_bluetoothctl_info(out: str) -> Optional[dict]:
     """`bluetoothctl info <mac>` -> {"n","p"} for a connected device that reports a battery."""
-    name, pct, connected = "", None, False
+    name, pct, connected, icon = "", None, False, ""
     for line in out.splitlines():
         line = line.strip()
         if line.startswith("Alias:") or (line.startswith("Name:") and not name):
             name = line.split(":", 1)[1].strip()
         elif line.startswith("Connected:"):
             connected = line.endswith("yes")
+        elif line.startswith("Icon:"):
+            icon = line.split(":", 1)[1].strip()
         elif line.startswith("Battery Percentage:"):
             m = re.search(r"\((\d+)\)", line)
             if m:
                 pct = int(m.group(1))
     if not (connected and name and pct is not None):
         return None
-    return {"n": name, "p": min(pct, 100), "chg": False}
+    return {"n": name, "p": min(pct, 100), "chg": False, "k": icon}
+
+
+def parse_headsetcontrol(out: str) -> list[dict]:
+    """`headsetcontrol -b -o json` -> wireless headsets (Corsair, SteelSeries, Logitech G...) with a battery."""
+    import json
+    try:
+        data = json.loads(out)
+    except ValueError:
+        return []
+    res = []
+    for d in data.get("devices", []):
+        b = d.get("battery") or {}
+        if b.get("status") == "BATTERY_AVAILABLE" and isinstance(b.get("level"), int):
+            res.append({"n": d.get("device") or d.get("product") or "Headset", "p": max(0, min(b["level"], 100)),
+                        "chg": False, "k": "headset"})
+        elif b.get("status") == "BATTERY_CHARGING":
+            res.append({"n": d.get("device") or "Headset", "p": max(0, min(b.get("level") or 0, 100)), "chg": True,
+                        "k": "headset"})
+    return res
 
 
 def battery_devices() -> list[dict]:
@@ -308,6 +330,7 @@ def battery_devices() -> list[dict]:
             continue
         d = parse_upower(_run(["upower", "-i", path]))
         if d:
+            d["k"] += " " + path.rsplit("/", 1)[-1]
             devs[d["n"]] = d
     for line in _run(["bluetoothctl", "devices", "Connected"]).splitlines():
         parts = line.split()
@@ -315,4 +338,7 @@ def battery_devices() -> list[dict]:
             d = parse_bluetoothctl_info(_run(["bluetoothctl", "info", parts[1]]))
             if d:
                 devs.setdefault(d["n"], d)
+    if shutil.which("headsetcontrol"):
+        for d in parse_headsetcontrol(_run(["headsetcontrol", "-b", "-o", "json"], timeout=5.0)):
+            devs.setdefault(d["n"], d)
     return sorted(devs.values(), key=lambda d: d["n"].lower())

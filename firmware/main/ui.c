@@ -33,6 +33,7 @@ LV_FONT_DECLARE(kp_font_16);
 LV_FONT_DECLARE(kp_font_20);
 LV_FONT_DECLARE(kp_font_28);
 extern const lv_image_dsc_t cat_frames[];
+extern const lv_image_dsc_t bt_icon_mouse, bt_icon_headset;
 extern const int cat_frame_count;
 
 // ---------- palette ----------
@@ -229,6 +230,7 @@ static int s_bt_n;
 static int s_bt_pct[MAX_BT];
 static char s_bt_name[MAX_BT][32];    // full name (page rows)
 static char s_bt_short[MAX_BT][12];   // short name (idle faces)
+static char s_bt_kind[MAX_BT];        // k keyboard, m mouse, h headset, b other
 
 // inbox
 static lv_obj_t *s_inbox_list, *s_inbox_empty, *s_inbox_status;
@@ -733,18 +735,38 @@ static void build_bt(lv_obj_t *page)
     s_bt_list = feed_create(page, &s_bt_empty, "No devices with a battery");
 }
 
-// Idle-face line: the two emptiest devices, lowest first ("WH-1000 8%  G502 95%").
-static void bt_idle_text(char *buf, size_t n)
+// Idle-face row: icon + percent for the (up to) three emptiest devices, lowest first.
+static void bt_icon(lv_obj_t *parent, char kind, lv_color_t col)
 {
-    buf[0] = 0;
-    size_t o = 0;
+    if (kind == 'm' || kind == 'h') {   // no such glyphs in the symbol font: small prebuilt A8 masks
+        lv_obj_t *img = lv_image_create(parent);
+        lv_image_set_src(img, kind == 'm' ? &bt_icon_mouse : &bt_icon_headset);
+        lv_obj_set_style_image_recolor(img, col, 0);
+        lv_obj_set_style_image_recolor_opa(img, LV_OPA_COVER, 0);
+        return;
+    }
+    const char *sym = kind == 'k' ? LV_SYMBOL_KEYBOARD : LV_SYMBOL_BLUETOOTH;
+    label(parent, &kp_font_14, col, sym);
+}
+
+static void bt_idle_fill(lv_obj_t *row, bool on_art)
+{
+    lv_obj_clean(row);
     bool used[MAX_BT] = {0};
-    for (int k = 0; k < 2 && k < s_bt_n; k++) {
+    for (int k = 0; k < 3 && k < s_bt_n; k++) {
         int lo = -1;
         for (int i = 0; i < s_bt_n; i++)
             if (!used[i] && (lo < 0 || s_bt_pct[i] < s_bt_pct[lo])) lo = i;
         used[lo] = true;
-        o += snprintf(buf + o, n - o, "%s%s %d%%", k ? "  " : "", s_bt_short[lo], s_bt_pct[lo]);
+        lv_obj_t *it = lv_obj_create(row);
+        lv_obj_remove_style_all(it);
+        lv_obj_set_size(it, LV_SIZE_CONTENT, 18);
+        lv_obj_set_flex_flow(it, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(it, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        lv_obj_set_style_pad_column(it, 3, 0);
+        bt_icon(it, s_bt_kind[lo], on_art ? C_ONART_DIM : C_DIM);
+        label(it, &kp_font_14, s_bt_pct[lo] <= 30 ? bt_color(s_bt_pct[lo]) : (on_art ? C_ONART : C_TEXT), "");
+        lv_label_set_text_fmt(lv_obj_get_child(it, -1), "%d%%", s_bt_pct[lo]);
     }
 }
 
@@ -752,6 +774,12 @@ static void idle_refresh(void);
 
 static void bt_set(const cJSON *items)
 {
+    // The host resends every minute: rebuilding identical widgets only churns the small internal heap.
+    char *sig = cJSON_PrintUnformatted(items);
+    static char *last;
+    if (sig && last && strcmp(sig, last) == 0) { cJSON_free(sig); return; }
+    if (last) cJSON_free(last);
+    last = sig;
     s_bt_n = 0;
     lv_obj_clean(s_bt_list);
     s_bt_empty = NULL;
@@ -767,6 +795,8 @@ static void bt_set(const cJSON *items)
         s_bt_pct[i] = p;
         snprintf(s_bt_name[i], sizeof(s_bt_name[i]), "%s", json_str(it, "n", "?"));
         snprintf(s_bt_short[i], sizeof(s_bt_short[i]), "%s", json_str(it, "s", s_bt_name[i]));
+        const char *kd = json_str(it, "k", "bt");
+        s_bt_kind[i] = kd[0] == 'k' ? 'k' : kd[0] == 'm' ? 'm' : kd[0] == 'h' ? 'h' : 'b';
         bool chg = cJSON_IsTrue(cJSON_GetObjectItem(it, "chg"));
         lv_color_t col = bt_color(p);
 
@@ -801,6 +831,7 @@ static void bt_set(const cJSON *items)
         lv_obj_set_style_radius(bar, 3, LV_PART_INDICATOR);
     }
     if (!s_bt_n) s_bt_empty = label(s_bt_list, &kp_font_14, C_DIM, "No devices with a battery");
+    if (s_idle_bt) bt_idle_fill(s_idle_bt, s_idle_page == PG_HOME && s_idle_art);
     idle_refresh();
 }
 
@@ -1273,11 +1304,6 @@ static void idle_refresh(void)
 {
     if (!s_idle_on) return;
     lv_label_set_text(s_idle_clock, s_time_str);
-    if (s_idle_bt) {
-        char bb[64];
-        bt_idle_text(bb, sizeof(bb));
-        lv_label_set_text(s_idle_bt, bb);
-    }
     switch (s_idle_page) {
     case PG_HOME:
         lv_label_set_text(s_idle_big, *s_track ? s_track : "");
@@ -1384,9 +1410,14 @@ static void idle_show(void)
     }
 
     if (s_idle_page != PG_BT) {   // the battery face already shows them big
-        s_idle_bt = idle_label(&kp_font_14, on_art ? C_ONART_DIM : C_DIM, LV_ALIGN_CENTER, -120);
-        lv_label_set_long_mode(s_idle_bt, LV_LABEL_LONG_DOT);
-        lv_obj_set_size(s_idle_bt, 200, lv_font_get_line_height(&kp_font_14));
+        s_idle_bt = lv_obj_create(s_idle);
+        lv_obj_remove_style_all(s_idle_bt);
+        lv_obj_set_size(s_idle_bt, 210, 20);
+        lv_obj_set_flex_flow(s_idle_bt, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(s_idle_bt, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        lv_obj_set_style_pad_column(s_idle_bt, 10, 0);
+        lv_obj_remove_flag(s_idle_bt, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_align(s_idle_bt, LV_ALIGN_CENTER, 0, -120);
     }
 
     if (s_idle_page == PG_SYSTEM) {
@@ -1414,6 +1445,7 @@ static void idle_show(void)
         lv_obj_set_style_text_color(s_idle_big, C_TEXT, 0);
     }
 
+    if (s_idle_bt) bt_idle_fill(s_idle_bt, on_art);
     lv_obj_set_style_opa(s_idle, LV_OPA_TRANSP, 0);
     lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_HIDDEN);
     lv_obj_move_foreground(s_idle);

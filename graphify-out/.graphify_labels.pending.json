@@ -44,9 +44,9 @@
   "42": "ui-fit-reviewer.md",
   "43": "NotificationReader",
   "44": "knob.c",
-  "45": "battery_devices",
-  "46": "DbusNotificationReader",
-  "47": "now_playing",
+  "45": "test_linux_parsers.py",
+  "46": "ui_on_knob",
+  "47": "parse_wpctl_volume",
   "48": "parse_sonora_queue",
   "49": "wtype_args"
 }
