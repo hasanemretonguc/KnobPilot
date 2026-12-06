@@ -47,6 +47,10 @@ def _is_claude(p: psutil.Process) -> bool:
         cmd = p.cmdline()
         if not cmd:
             return False
+        # Desktop-app / print-mode / SDK runs have no controlling terminal: nothing to focus, not a
+        # session the user can open.
+        if not p.terminal():
+            return False
         # The claude binary also runs its bundled tools (ugrep, rg…) under their own argv[0]:
         # only argv[0] == claude is a session.
         if os.path.basename(cmd[0]) == "claude":
@@ -164,6 +168,11 @@ def focus(s: Session) -> None:
     if IS_LINUX:
         from .linux import focus_pid
 
+        if not s.win_pid:   # window was not mapped yet at first scan (or the terminal moved): look again
+            try:
+                s.win_pid = _hypr_window(psutil.Process(s.pid))[0]
+            except (psutil.Error, OSError):
+                pass
         if not (s.win_pid and focus_pid(s.win_pid)):
             log.info("no Hyprland window found for session %s", s.pid)
         return
