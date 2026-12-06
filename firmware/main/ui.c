@@ -733,13 +733,14 @@ static void queue_set(const cJSON *items)
 {
     lv_obj_clean(s_queue_list);
     s_queue_empty = NULL;
-    int n = 0;
+    int n = 0, cur = -1;
     const cJSON *it;
     cJSON_ArrayForEach(it, items)
     {
         if (n >= MAX_QUEUE) break;
         snprintf(s_queue_id[n], sizeof(s_queue_id[n]), "%s", json_str(it, "u", ""));
-        bool now = n == 0;   // host lists the playing track first
+        bool now = json_has(it, "c");   // the playing track; rows before it already played
+        if (now) cur = n;
         lv_obj_t *row = lv_button_create(s_queue_list);
         lv_obj_set_size(row, lv_pct(100), 52);
         lv_obj_set_style_bg_color(row, C_SURF, 0);
@@ -748,7 +749,7 @@ static void queue_set(const cJSON *items)
         lv_obj_set_style_shadow_width(row, 0, 0);
         lv_obj_set_style_pad_hor(row, 12, 0);
         lv_obj_add_event_cb(row, queue_tap_cb, LV_EVENT_CLICKED, (void *)(intptr_t)n);
-        lv_obj_t *name = label(row, &kp_font_16, now ? C_ACCENT : C_TEXT, json_str(it, "t", "?"));
+        lv_obj_t *name = label(row, &kp_font_16, now ? C_ACCENT : (cur < 0 ? C_DIM : C_TEXT), json_str(it, "t", "?"));
         lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
         lv_obj_set_size(name, 230, lv_font_get_line_height(&kp_font_16));
         lv_obj_align(name, LV_ALIGN_TOP_LEFT, 0, -2);
@@ -763,9 +764,14 @@ static void queue_set(const cJSON *items)
     if (n == 0) {
         s_queue_empty = label(s_queue_list, &kp_font_14, C_DIM, "Nothing queued");
         s_queue_focus = -1;
-    } else if (s_queue_focus >= 0) {
+    } else {
         if (s_queue_focus >= n) s_queue_focus = n - 1;
-        focus_mark(lv_obj_get_child(s_queue_list, s_queue_focus), true);
+        if (s_queue_focus >= 0) focus_mark(lv_obj_get_child(s_queue_list, s_queue_focus), true);
+        // Open on the playing track (previous ones sit above, scroll up to see them).
+        if (cur >= 0) {
+            lv_obj_update_layout(s_queue_list);
+            lv_obj_scroll_to_y(s_queue_list, lv_obj_get_y(lv_obj_get_child(s_queue_list, cur)) - 62, LV_ANIM_OFF);   // one played row peeks above
+        }
     }
 }
 

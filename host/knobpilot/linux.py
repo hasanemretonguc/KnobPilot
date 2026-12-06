@@ -147,6 +147,7 @@ def media_key(name: str) -> None:
 
 
 # ---------- queue ("playlist" view on the knob) ----------
+QUEUE_PREV = 5    # tracks shown before the playing one
 QUEUE_ROWS = 20   # current track + upcoming; keeps the wire line well under the knob's 4 KB RX limit
 _TRACK_LINKS = {
     "spotify": "https://open.spotify.com/track/{}",
@@ -155,7 +156,7 @@ _TRACK_LINKS = {
 
 
 def parse_sonora_queue(out: str, provider: str = "") -> list[dict]:
-    """`sonora --json queue` -> [{"u","t","a","id"}]: the playing track first, then what follows.
+    """`sonora --json queue` -> [{"u","t","a","id"}]: last played, the playing track (`c`=1), then what follows.
     `u` is the short row key the knob sends back; `id` (host only) builds the play link."""
     import json
 
@@ -163,14 +164,19 @@ def parse_sonora_queue(out: str, provider: str = "") -> list[dict]:
         d = json.loads(out)
     except ValueError:
         return []
-    rows = ([d["current"]] if isinstance(d.get("current"), dict) else []) + list(d.get("upcoming") or [])
+    prev = list(d.get("previous") or [])[-QUEUE_PREV:]
+    cur = [d["current"]] if isinstance(d.get("current"), dict) else []
+    rows = prev + cur + list(d.get("upcoming") or [])
     items = []
     for r in rows[:QUEUE_ROWS]:
         tr = r.get("track") or {}
         if not tr.get("title"):
             continue
-        items.append({"u": str(r.get("uid", ""))[-8:], "t": tr["title"][:40],
-                      "a": ", ".join(tr.get("artists") or [])[:30], "id": str(tr.get("id", ""))})
+        it = {"u": str(r.get("uid", ""))[-8:], "t": tr["title"][:40],
+              "a": ", ".join(tr.get("artists") or [])[:30], "id": str(tr.get("id", ""))}
+        if cur and r is cur[0]:
+            it["c"] = 1
+        items.append(it)
     return items
 
 

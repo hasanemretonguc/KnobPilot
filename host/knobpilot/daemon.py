@@ -273,7 +273,7 @@ class Daemon:
             return
         self._queue_sig = sig
         self._queue_rows = rows
-        self.device.send({"t": "queue", "items": [{k: r[k] for k in ("u", "t", "a")} for r in rows]})
+        self.device.send({"t": "queue", "items": [{k: r[k] for k in ("u", "t", "a", "c") if k in r} for r in rows]})
 
     async def _push_art(self, source: str) -> None:
         # One transfer at a time; a newer track simply follows the current one.

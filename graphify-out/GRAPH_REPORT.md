@@ -1,17 +1,17 @@
 # Graph Report - KnobPilot  (2026-12-06)
 
 ## Corpus Check
-- 59 files · ~28,895 words
+- 59 files · ~29,001 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 4, .toml 2, .lock 1)
 
 ## Summary
-- 698 nodes · 1370 edges · 43 communities (27 shown, 16 thin omitted)
+- 698 nodes · 1371 edges · 43 communities (27 shown, 16 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 85 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `51853c4b`
+- Built from commit: `fc9f5a20`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -132,7 +132,7 @@ Cohesion: 0.09
 Nodes (21): confirm, danger, effects, id, name, run, resources, actions (+13 more)
 
 ### Community 13 - "ui_on_host_msg"
-Cohesion: 0.25
+Cohesion: 0.26
 Nodes (23): Host → knob, display_set_brightness(), proto_sendf(), art_begin(), art_chunk(), art_end(), ask_find(), home_art_colors() (+15 more)
 
 ### Community 14 - "KnobPilot"

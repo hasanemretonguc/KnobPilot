@@ -51,6 +51,7 @@ def test_sonora_queue_parse():
                       "upcoming": [tr("n", "T" * 80, ["C"])] * 30})
     items = linux.parse_sonora_queue(out)
     assert len(items) == linux.QUEUE_ROWS
-    assert items[0] == {"u": "89abcdef", "t": "Now", "a": "A, B", "id": "c"}
-    assert len(items[1]["t"]) == 40
+    assert items[0]["t"] == "Old" and "c" not in items[0]
+    assert items[1] == {"u": "89abcdef", "t": "Now", "a": "A, B", "id": "c", "c": 1}
+    assert len(items[2]["t"]) == 40
     assert linux.parse_sonora_queue("not json") == []
