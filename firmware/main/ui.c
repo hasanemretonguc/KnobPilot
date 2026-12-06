@@ -7,6 +7,7 @@
 //   [4] Claude  session status + recent notifications          knob -> scroll list
 //   Overlay     approval request: Deny / Allow / Terminal      knob -> choose, tap -> confirm
 #include "ui.h"
+#include "boot_anim.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1704,6 +1705,11 @@ static void tile_changed_cb(lv_event_t *e)
     }
 }
 
+// Boot animation is gone: the home page fades in under it.
+static void boot_done(void) { lv_obj_set_style_opa(s_tv, 0, 0); anim_run(s_tv, anim_opa_cb, 0, 255, 300, lv_anim_path_ease_out, NULL); }
+
+static void backlight_on_cb(lv_timer_t *t) { display_backlight_on(); }
+
 void ui_init(lv_display_t *disp)
 {
     palette_load();
@@ -1738,6 +1744,9 @@ void ui_init(lv_display_t *disp)
     build_toast();
     build_overlay();
     sleep_gesture_init();
+    boot_anim_start(-1, boot_done);
+    lv_timer_t *bl = lv_timer_create(backlight_on_cb, 250, NULL);   // first frame is flushed by then
+    lv_timer_set_repeat_count(bl, 1);
     s_ui_ready = true;
     lvgl_port_unlock();
     (void)disp;
@@ -2155,6 +2164,12 @@ void ui_on_host_msg(const cJSON *m)
                 lvgl_port_unlock();
             }
         }
+        return;
+    }
+    if (strcmp(t, "boot") == 0) {                                                // debug: replay boot animation n
+        lvgl_port_lock(0);
+        boot_anim_start(json_int(m, "n", -1), NULL);
+        lvgl_port_unlock();
         return;
     }
     if (strcmp(t, "theme") == 0) { on_theme(m); return; }

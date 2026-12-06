@@ -82,13 +82,15 @@ class Device:
                 time.sleep(1.5)
                 continue
             try:
-                # dsrdtr/rtscts off and DTR/RTS deasserted: toggling them on this port resets the chip.
+                # Linux raises DTR+RTS on open; leave them asserted. Lowering DTR first (the old
+                # dtr=False/rts=False) walks through DTR=0/RTS=1, which is the chip's reset code and
+                # restarted the firmware (and its boot animation) on every connect.
                 ser = serial.Serial()
                 ser.port = port
                 ser.baudrate = 115200
                 ser.timeout = 0.5
-                ser.dtr = False
-                ser.rts = False
+                ser.dtr = True
+                ser.rts = True
                 ser.open()
             except (serial.SerialException, OSError) as e:
                 log.debug("open %s failed: %s", port, e)

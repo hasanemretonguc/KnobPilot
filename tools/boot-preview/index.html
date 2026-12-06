@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KnobPilot Açılış Animasyonu Önizleme</title>
+<style>
+:root{--bg:#0B0B0E;--surf:#1A1A20;--text:#F2F1EE;--dim:#8C8A93;--accent:#F2B35A}
+*{box-sizing:border-box}body{margin:0;background:#050507;color:var(--text);font:16px system-ui,sans-serif;padding:24px}
+h1{margin:0 0 4px}p.sub{color:var(--dim);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.card{background:var(--surf);border-radius:16px;padding:16px;text-align:center}
+.card h2{margin:8px 0 2px;font-size:18px}.card p{color:var(--dim);margin:0 0 12px;font-size:14px;min-height:40px}
+canvas{width:300px;height:300px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 6px #2C2C34,0 0 30px #000}
+button{background:var(--accent);color:#1a1205;border:0;border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer;margin-top:12px}
+.src{color:var(--dim);font-size:13px;margin-top:28px}.src a{color:var(--accent)}
+</style></head><body>
+<h1>KnobPilot – Açılış Animasyonu Adayları</h1>
+<p class="sub">360×360 yuvarlak ekranın renkleriyle (koyu zemin, amber/turuncu/mavi/yeşil). Her biri ~3 sn; beğendiğini söyle, firmware'e ekleyelim.</p>
+<div class="grid" id="g"></div>
+<p class="src">İlham: <a href="https://learn.adafruit.com/adafruit-monster-eyes">Adafruit Monster Eyes</a>, <a href="https://components.espressif.com/components/espp/expressive_eyes/versions/1.3.8/readme?language=en">Espressif expressive_eyes</a>, <a href="https://forum.lvgl.io/t/boot-screen-animation/22328">LVGL boot screen forumu</a>, <a href="https://wiki.seeedstudio.com/round_display_animation_workshop/">Seeed round display animation</a>.</p>
+<script>
+const C={bg:'#0B0B0E',text:'#F2F1EE',dim:'#8C8A93',amber:'#F2B35A',claude:'#D97757',blue:'#6AA8FF',teal:'#5ED3B5',green:'#3FCF7F',surf2:'#2C2C34'};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3),eb=x=>{const c=1.70158+1;return 1+c*Math.pow(x-1,3)+1.70158*Math.pow(x-1,2)},eio=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const R=Math.PI/180;
+function ring(g,r,w,col,a0,a1,alpha=1){g.save();g.globalAlpha=alpha;g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.arc(180,180,r,a0,a1);g.stroke();g.restore()}
+function text(g,s,y,size,col,alpha=1,sp=0){g.save();g.globalAlpha=alpha;g.fillStyle=col;g.font=`600 ${size}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.letterSpacing=sp+'px';g.fillText(s,180,y);g.restore()}
+function glow(g,x,y,r,col,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,'transparent');g.save();g.globalAlpha=a;g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()}
+function eye(g,x,y,w,h,open,px,py,col){ // oval göz
+  const hh=Math.max(2,h*open);g.save();g.fillStyle=col;g.beginPath();g.ellipse(x,y,w/2,hh/2,0,0,7);g.fill();
+  if(open>.4){g.fillStyle=C.bg;g.beginPath();g.ellipse(x+px,y+py,w*.2,hh*.22,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x+px+5,y+py-6,4,0,7);g.fill()}g.restore()}
+
+const anims=[
+{name:'1. Uyanan Gözler',desc:'Uykulu iki göz yavaşça açılır, etrafa bakar, göz kırpar, sonra mutlu ^ ^ olur ve logo belirir.',D:4,
+ draw(g,t){
+  const o=t<.4?0:t<1.2?eo(seg(t,.4,1.2)):1;
+  let open=o; if(t>2.0&&t<2.25)open*=1-Math.sin(seg(t,2,2.25)*Math.PI);
+  const lx=t>1.3&&t<2?Math.sin(seg(t,1.3,2)*Math.PI)*-18:t>2.3&&t<2.9?18*Math.sin(seg(t,2.3,2.9)*Math.PI):0;
+  const happy=seg(t,3,3.3);
+  glow(g,180,170,150,C.amber,.12*o);
+  if(happy<1){const a=1-happy;g.save();g.globalAlpha=a;eye(g,125,160,64,88,open,lx,0,C.text);eye(g,235,160,64,88,open,lx,0,C.text);g.restore()}
+  if(happy>0){ring(g,0,0,0,0,0);for(const x of[125,235]){g.save();g.globalAlpha=happy;g.strokeStyle=C.amber;g.lineWidth=12;g.lineCap='round';g.beginPath();g.arc(x,172,30,200*R,340*R);g.stroke();g.restore()}}
+  g.save();g.fillStyle=C.claude;g.globalAlpha=happy*.5;g.beginPath();g.ellipse(85,215,18,10,0,0,7);g.ellipse(275,215,18,10,0,0,7);g.fill();g.restore();
+  text(g,'KnobPilot',270,30,C.text,seg(t,3.1,3.6),2)}},
+{name:'2. Düğme Dönüşü',desc:'Halka çentikleri tek tek yanar, ortada düğme dönerek belirir (yaylanma), "KnobPilot" yazısı gelir. Ürüne en uygun, sade.',D:3.5,
+ draw(g,t){
+  const n=36;for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2;const on=seg(t,.2+i*.035,.3+i*.035);
+   const r0=150,r1=150-(i%3==0?22:12);g.save();g.strokeStyle=on>0?(i%3==0?C.amber:C.dim):C.surf2;g.globalAlpha=.3+.7*on;g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(180+Math.cos(a)*r0,180+Math.sin(a)*r0);g.lineTo(180+Math.cos(a)*r1,180+Math.sin(a)*r1);g.stroke();g.restore()}
+  const s=eb(seg(t,1.1,1.8)),rot=eo(seg(t,1.1,2.2))*360*R;
+  if(s>0){g.save();g.translate(180,170);g.scale(s,s);g.rotate(rot);
+   const gr=g.createRadialGradient(-20,-20,5,0,0,70);gr.addColorStop(0,'#3a3a44');gr.addColorStop(1,'#1d1d24');g.fillStyle=gr;g.beginPath();g.arc(0,0,64,0,7);g.fill();
+   g.strokeStyle=C.amber;g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(0,-22);g.lineTo(0,-52);g.stroke();g.restore()}
+  text(g,'KnobPilot',262,28,C.text,seg(t,2.2,2.8),3);text(g,'hazır',292,16,C.dim,seg(t,2.6,3.1),2)}},
+{name:'3. Işıldayan Dalga',desc:'Merkezden renkli dalgalar yayılır, yıldız parıltıları çıkar, ortada pırıltılı bir nokta logoya dönüşür.',D:3.5,
+ draw(g,t){
+  const cols=[C.amber,C.claude,C.blue,C.teal];
+  cols.forEach((c,i)=>{const p=seg(t,.2+i*.35,1.6+i*.35);if(p>0&&p<1)ring(g,eo(p)*160,5*(1-p)+1,c,0,7,1-p)});
+  const core=eb(seg(t,.2,.8));glow(g,180,170,70*core,C.amber,.5);g.fillStyle=C.text;g.beginPath();g.arc(180,170,16*core,0,7);g.fill();
+  for(let i=0;i<14;i++){const a=i*2.4,rp=seg(t,.6+i*.05,1.8+i*.05);if(rp<=0||rp>=1)continue;const r=30+eo(rp)*125;
+   const x=180+Math.cos(a)*r,y=170+Math.sin(a)*r,s=Math.sin(rp*Math.PI)*7;g.save();g.translate(x,y);g.rotate(a);g.fillStyle=cols[i%4];g.beginPath();g.moveTo(0,-s);g.lineTo(s*.3,-s*.3);g.lineTo(s,0);g.lineTo(s*.3,s*.3);g.lineTo(0,s);g.lineTo(-s*.3,s*.3);g.lineTo(-s,0);g.lineTo(-s*.3,-s*.3);g.fill();g.restore()}
+  text(g,'KnobPilot',262,28,C.text,seg(t,2,2.6),3)}},
+{name:'4. Zıplayan Top',desc:'Küçük bir top yukarıdan düşer, ezilip esner, zıplar ve sonunda halkaya dönüşüp patlar. Sevimli, oyuncaklı.',D:3.5,
+ draw(g,t){
+  const gy=240;let y,sx=1,sy=1;
+  if(t<.7){y=-20+(gy+20)*t*t/.49}
+  else if(t<1.5){const p=(t-.7)/.8;y=gy-Math.sin(p*Math.PI)*110;}
+  else if(t<2.1){const p=(t-1.5)/.6;y=gy-Math.sin(p*Math.PI)*45}
+  else y=gy;
+  const nearG=y>gy-14;if(nearG&&t<2.2){sx=1.35;sy=.7}else if(y<gy-14&&t<2.1){sx=.9;sy=1.15}
+  const fade=1-seg(t,2.2,2.6);
+  g.save();g.globalAlpha=.35*fade;g.fillStyle='#000';g.beginPath();g.ellipse(180,gy+22,32*(1-(gy-y)/200),7,0,0,7);g.fill();g.restore();
+  if(fade>0){g.save();g.globalAlpha=fade;g.translate(180,y);g.scale(sx,sy);g.fillStyle=C.claude;g.beginPath();g.arc(0,0,22,0,7);g.fill();g.fillStyle=C.text;g.beginPath();g.arc(-8,-4,5,0,7);g.arc(8,-4,5,0,7);g.fill();g.fillStyle=C.bg;g.beginPath();g.arc(-7,-4,2.5,0,7);g.arc(9,-4,2.5,0,7);g.fill();g.restore()}
+  const p=seg(t,2.1,3);if(p>0){ring(g,eo(p)*140,8*(1-p)+2,C.amber,0,7,1-p*.7);ring(g,110*eo(seg(p,0,1)),6,C.teal,-Math.PI/2,-Math.PI/2+Math.PI*2*eo(seg(t,2.3,3.1)),seg(t,2.3,2.6))}
+  text(g,'KnobPilot',180,28*1,C.text,seg(t,2.6,3.2),3)}},
+{name:'5. Gün Doğumu',desc:'Alttan sıcak bir güneş doğar, ışınlar yayılır, "Günaydın" yazar. Sabah masaya oturunca güzel bir selam.',D:4,
+ draw(g,t){
+  const p=eo(seg(t,.2,2.2));
+  const gr=g.createLinearGradient(0,0,0,360);gr.addColorStop(0,'#0B0B0E');gr.addColorStop(1,`rgba(217,119,87,${.55*p})`);g.fillStyle=gr;g.fillRect(0,0,360,360);
+  const sy=330-p*150;glow(g,180,sy,150,C.amber,.5*p);
+  for(let i=0;i<16;i++){const a=i/16*Math.PI*2+t*.4,l=seg(t,1.5,2.4)*34;g.save();g.strokeStyle=C.amber;g.globalAlpha=.6*seg(t,1.5,2.4);g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(180+Math.cos(a)*64,sy+Math.sin(a)*64);g.lineTo(180+Math.cos(a)*(64+l),sy+Math.sin(a)*(64+l));g.stroke();g.restore()}
+  g.fillStyle=C.amber;g.beginPath();g.arc(180,sy,52,0,7);g.fill();
+  g.fillStyle=C.bg;g.globalAlpha=.9*seg(t,2.2,2.6);g.beginPath();g.arc(165,sy-6,4,0,7);g.arc(195,sy-6,4,0,7);g.fill();g.strokeStyle=C.bg;g.lineWidth=4;g.lineCap='round';g.beginPath();g.arc(180,sy+4,14,20*R,160*R);g.stroke();g.globalAlpha=1;
+  g.fillStyle=C.bg;g.fillRect(0,300+0,360,60);text(g,'Günaydın',92,36,C.text,seg(t,2.6,3.2),1);text(g,'KnobPilot',330,20,C.dim,seg(t,3,3.5),3)}},
+{name:'6. Sevimli Mascot',desc:'Yüzlü küçük bir düğme sıçrayarak gelir, el sallar (kulak), göz kırpar, sonra dönerek logoya geçer. En karakterli seçenek.',D:4,
+ draw(g,t){
+  const hop=t<.9?eb(seg(t,0,.9)):1;const bob=Math.sin(t*5)*(t>1.2?4:0);
+  const y=170-(1-hop)*-150*-1+(-1)*0+bob; const yy=170+(1-hop)*-160*-1+bob-(t<.9?0:0);
+  const cy=t<.9?-60+(230)*eb(seg(t,0,.9)):170+bob;
+  const sq=t>.5&&t<.9?1+.12*Math.sin(seg(t,.5,.9)*Math.PI):1;
+  glow(g,180,cy,130,C.teal,.14);
+  g.save();g.translate(180,cy);g.scale(1/sq,sq);
+  g.fillStyle='#2a2a33';g.beginPath();g.arc(0,0,78,0,7);g.fill();g.strokeStyle=C.teal;g.lineWidth=6;g.stroke();
+  const wave=seg(t,1.2,2.4);const wv=Math.sin(wave*Math.PI*6)*18*Math.sin(wave*Math.PI);
+  g.fillStyle=C.teal;g.beginPath();g.ellipse(-82,-10+wv*.3,14,22,-.3-wv*.02,0,7);g.fill();g.beginPath();g.ellipse(82,-10,14,22,.3,0,7);g.fill();
+  let o=1;if(t>2.6&&t<2.85)o=1-Math.sin(seg(t,2.6,2.85)*Math.PI);
+  eye(g,-26,-8,22,34,o,0,2,C.text);eye(g,26,-8,22,34,o,0,2,C.text);
+  g.strokeStyle=C.amber;g.lineWidth=5;g.lineCap='round';g.beginPath();g.arc(0,22,15,25*R,155*R);g.stroke();
+  g.fillStyle=C.claude;g.globalAlpha=.5;g.beginPath();g.ellipse(-46,22,11,6,0,0,7);g.ellipse(46,22,11,6,0,0,7);g.fill();g.restore();
+  text(g,'KnobPilot',296,26,C.text,seg(t,2.9,3.5),3)}}
+,
+{name:'7. Cyberpunk Glitch',desc:'Neon camgöbeği/macenta, tarama çizgileri, RGB kayması; "KNOBPILOT" glitch ile belirir, alt çubuk yüklenir.',D:3.8,
+ draw(g,t){
+  const cy='#00F0FF',mg='#FF2A6D',yl='#FCEE0A';
+  g.fillStyle='#07060d';g.fillRect(0,0,360,360);
+  g.save();g.strokeStyle=cy;g.globalAlpha=.12;g.lineWidth=1;for(let x=0;x<=360;x+=30){g.beginPath();g.moveTo(x,0);g.lineTo(x,360);g.stroke()}for(let y=0;y<=360;y+=30){g.beginPath();g.moveTo(0,y);g.lineTo(360,y);g.stroke()}g.restore();
+  const seed=Math.floor(t*24);const rnd=n=>{const s=Math.sin(seed*91.7+n*17.3)*43758.5;return s-Math.floor(s)};
+  const gl=(t>.3&&t<1.4)||(t>2.9&&t<3.1);const sh=gl?(rnd(1)-.5)*22:0;
+  const a=seg(t,.3,1.2);
+  const f=(s,x,col)=>{g.save();g.globalAlpha=a;g.fillStyle=col;g.font='800 40px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(s,180+x,160);g.restore()};
+  const txt='KNOBPILOT';f(txt,sh-3,mg);f(txt,-sh+3,cy);f(txt,0,'#fff');
+  if(gl){g.fillStyle=cy;g.globalAlpha=.5;for(let i=0;i<4;i++)g.fillRect(rnd(i)*200,100+rnd(i+5)*120,60+rnd(i+9)*120,3+rnd(i+3)*8);g.globalAlpha=1}
+  const p=eio(seg(t,1.3,3));g.strokeStyle=yl;g.lineWidth=3;g.strokeRect(90,225,180,16);g.fillStyle=yl;g.fillRect(93,228,174*p,10);
+  text(g,'SYSTEM BOOT '+Math.round(p*100)+'%',262,14,yl,seg(t,1.2,1.5),2);
+  g.save();g.globalAlpha=.18;g.fillStyle='#000';for(let y=0;y<360;y+=4)g.fillRect(0,y,360,2);g.restore();
+  const sw=((t*.9)%1)*400-20;g.save();g.globalAlpha=.1;g.fillStyle=cy;g.fillRect(0,sw,360,24);g.restore()}},
+{name:'8. Witcher Madalyonu',desc:'Kurt başlı madalyon (jenerik bir tılsım) zincirde sallanır, büyüye titreyip gözleri parlar, çevresinde Igni alevi ve rünler.',D:4,
+ draw(g,t){
+  const gold='#C9B27C',ember='#FF7A2B';
+  g.fillStyle='#0a0c0f';g.fillRect(0,0,360,360);
+  const fog=g.createRadialGradient(180,230,10,180,230,200);fog.addColorStop(0,'rgba(120,140,150,.25)');fog.addColorStop(1,'transparent');g.fillStyle=fog;g.fillRect(0,0,360,360);
+  const sw=Math.sin(t*3)*8*(1-seg(t,1.2,2));const vib=seg(t,1.6,3.4)*(1-seg(t,3.4,3.9));
+  const sx=sw+Math.sin(t*90)*3*vib,sy=Math.cos(t*80)*3*vib;
+  g.save();g.translate(180,0);g.rotate(sw*.01);g.strokeStyle='#777';g.lineWidth=4;g.setLineDash([6,4]);g.beginPath();g.moveTo(0,0);g.lineTo(sx,95+sy);g.stroke();g.setLineDash([]);
+  g.translate(sx,170+sy);g.scale(eb(seg(t,.1,.8)),eb(seg(t,.1,.8)));
+  const run=g.createRadialGradient(0,0,0,0,0,80);run.addColorStop(0,'#3a3a3a');run.addColorStop(1,'#1d1d1d');
+  g.fillStyle=run;g.strokeStyle=gold;g.lineWidth=7;g.beginPath();g.arc(0,0,72,0,7);g.fill();g.stroke();
+  g.strokeStyle=gold;g.lineWidth=3;g.beginPath();g.arc(0,0,60,0,7);g.stroke();
+  g.fillStyle=gold;g.beginPath();g.moveTo(0,50);g.lineTo(-38,12);g.lineTo(-44,-34);g.lineTo(-24,-18);g.lineTo(-18,-44);g.lineTo(0,-24);g.lineTo(18,-44);g.lineTo(24,-18);g.lineTo(44,-34);g.lineTo(38,12);g.closePath();g.fill();
+  const eg=seg(t,1.6,2.2);g.fillStyle=ember;g.shadowColor=ember;g.shadowBlur=18*eg;g.globalAlpha=.3+.7*eg;g.beginPath();g.ellipse(-14,-6,7,3.5,.25,0,7);g.ellipse(14,-6,7,3.5,-.25,0,7);g.fill();g.restore();
+  const ig=seg(t,2.4,3.2);if(ig>0){for(let i=0;i<22;i++){const ph=(t*1.5+i*.137)%1,a=i/22*Math.PI*2;const r=95+ph*30;g.save();g.globalAlpha=(1-ph)*ig;g.fillStyle=i%2?ember:'#FFC15A';g.beginPath();g.arc(180+Math.cos(a)*r,170+Math.sin(a)*r-ph*40,5*(1-ph)+1,0,7);g.fill();g.restore()}}
+  text(g,'KNOBPILOT',300,24,gold,seg(t,3,3.6),6)}},
+{name:'9. D20 Zar (Baldur\'s Gate tarzı)',desc:'Büyük bir 20 yüzlü zar dönerek düşer, sayılar karışır, sonunda "20" gelir, altın parıltı ve "Kritik Başarı!".',D:4,
+ draw(g,t){
+  g.fillStyle='#120d16';g.fillRect(0,0,360,360);
+  const roll=seg(t,.2,2.2),land=eo(roll);
+  const cx=180,cy=-60+(235)*Math.min(1,eb(seg(t,.1,1.1)))+(t>1.1?0:0),bounce=t>1.1&&t<1.7?-Math.sin(seg(t,1.1,1.7)*Math.PI)*40:0;
+  const y=t<1.1?cy:170+bounce*(1)+0;
+  const rot=(1-land)*Math.PI*8,sc=1;
+  const glowA=seg(t,2.3,2.8);glow(g,180,170,170,'#F2D36B',.35*glowA);
+  g.save();g.translate(cx,t<1.1?-60+230*eio(seg(t,.1,1.1)):170+bounce);g.rotate(rot);
+  const R0=88;const hex=(r,rt)=>{g.beginPath();for(let i=0;i<6;i++){const a=rt+i*Math.PI/3;i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath()};
+  const gr=g.createLinearGradient(-R0,-R0,R0,R0);gr.addColorStop(0,'#7b5ea7');gr.addColorStop(1,'#2d1b4e');
+  g.fillStyle=gr;g.strokeStyle=glowA>0?'#F2D36B':'#c9b6e4';g.lineWidth=5;g.lineJoin='round';hex(R0,Math.PI/6);g.fill();g.stroke();
+  g.lineWidth=2.5;hex(R0*.52,Math.PI/6);g.stroke();
+  for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;g.beginPath();g.moveTo(Math.cos(a)*R0*.52,Math.sin(a)*R0*.52);g.lineTo(Math.cos(a)*R0,Math.sin(a)*R0);g.stroke()}
+  g.restore();
+  const n=roll<1?(Math.floor(t*30)%20)+1:20;
+  g.save();g.fillStyle=glowA>0?'#F2D36B':'#fff';g.font='900 54px system-ui';g.textAlign='center';g.textBaseline='middle';
+  const yy=t<1.1?-60+230*eio(seg(t,.1,1.1)):170+bounce;g.fillText(n,180,yy+2);g.restore();
+  if(glowA>0)for(let i=0;i<12;i++){const a=i*Math.PI/6,p=seg(t,2.3,3.2),r=100+eo(p)*45;g.save();g.globalAlpha=1-p;g.strokeStyle='#F2D36B';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(180+Math.cos(a)*(r),170+Math.sin(a)*r);g.lineTo(180+Math.cos(a)*(r+18),170+Math.sin(a)*(r+18));g.stroke();g.restore()}
+  text(g,'Kritik Başarı!',300,26,'#F2D36B',seg(t,2.7,3.2),1);text(g,'KnobPilot',328,14,C.dim,seg(t,3.1,3.6),4)}}
+,
+{name:'10. Araç Göstergesi Selamlaması',desc:'Kontak açılır: ibre sıfırdan sonuna süpürür ve geri düşer, uyarı ikonları sırayla yanıp söner, ortada "Hoş geldin" ve gösterge ışıkları.',D:4.2,
+ draw(g,t){
+  g.fillStyle='#08090c';g.fillRect(0,0,360,360);
+  const A0=135*R,A1=405*R,CX=180,CY=185,Rr=140;
+  const sweep=t<.2?0:t<1.1?eio(seg(t,.2,1.1)):t<1.9?1-eio(seg(t,1.1,1.9))*.93:.07;
+  const on=seg(t,0,.3);
+  for(let i=0;i<=40;i++){const a=A0+(A1-A0)*i/40,big=i%5==0,r0=Rr,r1=Rr-(big?18:9);
+   const lit=i/40<=sweep+.001;g.save();g.strokeStyle=lit?(i/40>.8?C.red:C.blue):'#2a2d36';g.globalAlpha=on;g.lineWidth=big?4:2;g.lineCap='round';g.beginPath();g.moveTo(CX+Math.cos(a)*r0,CY+Math.sin(a)*r0);g.lineTo(CX+Math.cos(a)*r1,CY+Math.sin(a)*r1);g.stroke();g.restore();
+   if(big){const rn=Rr-34;g.save();g.globalAlpha=on*.7;g.fillStyle=C.dim;g.font='600 13px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(i/5,CX+Math.cos(a)*rn,CY+Math.sin(a)*rn);g.restore()}}
+  ring(g,Rr+8,4,C.blue,A0,A0+(A1-A0)*sweep,.6*on);
+  const na=A0+(A1-A0)*sweep;g.save();g.translate(CX,CY);g.rotate(na);g.shadowColor=C.red;g.shadowBlur=14;g.fillStyle=C.red;g.beginPath();g.moveTo(-12,-3);g.lineTo(Rr-26,-1.5);g.lineTo(Rr-26,1.5);g.lineTo(-12,3);g.fill();g.restore();
+  {const spin=t<1.9?7*t:13.3+2.2*(t-1.9);g.save();g.translate(CX,CY);g.globalAlpha=on;
+   g.fillStyle='#14151a';g.strokeStyle='#3a3d48';g.lineWidth=3;g.beginPath();g.arc(0,0,44,0,7);g.fill();g.stroke();
+   g.lineCap='round';g.lineWidth=7;for(let i=0;i<3;i++){const a=spin+i*Math.PI*2/3;g.strokeStyle=i==0?C.red:C.blue;g.globalAlpha=on*(.45+.55*Math.min(1,sweep*3+.2));g.beginPath();g.arc(0,0,30,a,a+Math.PI*.45);g.stroke()}
+   g.globalAlpha=on;g.fillStyle='#1a1b21';g.strokeStyle='#5a5f70';g.lineWidth=2;g.beginPath();g.arc(0,0,12,0,7);g.fill();g.stroke();g.restore()}
+  const icons=[['!',C.red],['⚙',C.amber],['≋',C.amber],['●',C.green],['◀',C.green]];
+  icons.forEach((ic,i)=>{const p=seg(t,.4+i*.18,.6+i*.18);const fl=p>0&&t<2.4?1:(t>=2.4?.18:0);const x=130+i*25;g.save();g.globalAlpha=Math.min(1,fl*(t<2.4?Math.abs(Math.sin(t*10+i))*.6+.4:1));g.fillStyle=ic[1];g.font='700 17px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(ic[0],x,300);g.restore()});
+  const w=seg(t,2.2,2.8);glow(g,CX,CY+30,90,C.blue,.18*w);
+  text(g,'Hoş geldin',CY+60,30,C.text,w,1);text(g,'KnobPilot',CY+92,14,C.dim,seg(t,2.8,3.4),4);
+  const hl=seg(t,3,3.5);if(hl>0){g.save();g.globalAlpha=hl*.8;g.fillStyle='#EAF4FF';g.shadowColor='#9fd0ff';g.shadowBlur=20;g.beginPath();g.ellipse(CX-40,330,22,5,0,0,7);g.ellipse(CX+40,330,22,5,0,0,7);g.fill();g.restore()}}}
+];
+const grid=document.getElementById('g');
+anims.forEach(a=>{
+  const d=document.createElement('div');d.className='card';
+  d.innerHTML=`<canvas width="360" height="360"></canvas><h2>${a.name}</h2><p>${a.desc}</p><button>▶ Tekrar oynat</button>`;
+  grid.append(d);const cv=d.querySelector('canvas'),g=cv.getContext('2d');let t0=performance.now();
+  d.querySelector('button').onclick=()=>t0=performance.now();
+  (function loop(now){const t=(now-t0)/1000;
+    g.save();g.clearRect(0,0,360,360);g.fillStyle=C.bg;g.fillRect(0,0,360,360);
+    g.beginPath();g.arc(180,180,180,0,7);g.clip();
+    try{a.draw(g,Math.min(t,a.D))}catch(e){console.error(e)}
+    g.restore();
+    if(t>a.D+1.5)t0=now;requestAnimationFrame(loop)})(performance.now());
+});
+</script></body></html>

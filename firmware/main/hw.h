@@ -9,6 +9,7 @@
 esp_err_t display_init(lv_display_t **out_disp);
 void display_set_brightness(int percent);   // 0..100
 int display_get_brightness(void);
+void display_backlight_on(void);   // apply the stored brightness (backlight starts off)
 
 // i2c bus shared by touch + haptics
 esp_err_t i2c_bus_init(i2c_master_bus_handle_t *out_bus);

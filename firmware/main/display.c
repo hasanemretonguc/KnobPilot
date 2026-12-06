@@ -58,6 +58,7 @@ void display_set_brightness(int percent)
 }
 
 int display_get_brightness(void) { return s_brightness; }
+void display_backlight_on(void) { display_set_brightness(s_brightness); }
 
 // ST77916 needs flush areas aligned to even pixel boundaries.
 static void rounder_cb(lv_event_t *e)
@@ -125,7 +126,8 @@ esp_err_t display_init(lv_display_t **out_disp)
     if (!disp) return ESP_FAIL;
     lv_display_add_event_cb(disp, rounder_cb, LV_EVENT_INVALIDATE_AREA, NULL);
 
-    display_set_brightness(s_brightness);
+    // Backlight stays off until the first frame is on the panel (display_backlight_on), so the panel's
+    // power-on GRAM contents are never shown.
     *out_disp = disp;
     return ESP_OK;
 }
