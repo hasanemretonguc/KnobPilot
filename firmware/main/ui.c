@@ -176,6 +176,13 @@ static int s_vol = 50;
 static bool s_muted;
 static int64_t s_vol_local_until;   // ignore host volume echoes briefly after local knob moves
 
+// queue ("playlist") tile below home: swipe up from the music page
+#define MAX_QUEUE 20
+static lv_obj_t *s_queue_tile, *s_queue_list, *s_queue_empty, *s_queue_status;
+static int s_queue_focus = -1;
+static bool s_in_queue;   // the queue tile is the visible one (s_page stays PG_HOME)
+static char s_queue_id[MAX_QUEUE][12];
+
 // album art background (home page): host sends ART_DST x ART_DST RGB565, drawn 1:1
 #define ART_DST 360
 #define ART_BYTES (ART_DST * ART_DST * 2)
@@ -703,6 +710,63 @@ static void build_inbox(lv_obj_t *page)
     page_header(page, "Inbox", C_BLUE, &s_inbox_status);
     lv_label_set_text(s_inbox_status, "Discord, Slack, Mail…");
     s_inbox_list = feed_create(page, &s_inbox_empty, "No messages yet");
+}
+
+// ---------- page: queue (playlist under home) ----------
+static void queue_tap_cb(lv_event_t *e)
+{
+    int i = (int)(intptr_t)lv_event_get_user_data(e);
+    char id[16];
+    snprintf(id, sizeof(id), "q:%s", s_queue_id[i]);
+    haptic_play(HAPTIC_CLICK);
+    send_btn("home", id);
+}
+
+static void build_queue(lv_obj_t *page)
+{
+    page_header(page, "Queue", C_ACCENT, &s_queue_status);
+    lv_label_set_text(s_queue_status, "tap to play");
+    s_queue_list = feed_create(page, &s_queue_empty, "Nothing queued");
+}
+
+static void queue_set(const cJSON *items)
+{
+    lv_obj_clean(s_queue_list);
+    s_queue_empty = NULL;
+    int n = 0;
+    const cJSON *it;
+    cJSON_ArrayForEach(it, items)
+    {
+        if (n >= MAX_QUEUE) break;
+        snprintf(s_queue_id[n], sizeof(s_queue_id[n]), "%s", json_str(it, "u", ""));
+        bool now = n == 0;   // host lists the playing track first
+        lv_obj_t *row = lv_button_create(s_queue_list);
+        lv_obj_set_size(row, lv_pct(100), 52);
+        lv_obj_set_style_bg_color(row, C_SURF, 0);
+        lv_obj_set_style_bg_color(row, lv_color_lighten(C_SURF, 30), LV_STATE_PRESSED);
+        lv_obj_set_style_radius(row, 14, 0);
+        lv_obj_set_style_shadow_width(row, 0, 0);
+        lv_obj_set_style_pad_hor(row, 12, 0);
+        lv_obj_add_event_cb(row, queue_tap_cb, LV_EVENT_CLICKED, (void *)(intptr_t)n);
+        lv_obj_t *name = label(row, &kp_font_16, now ? C_ACCENT : C_TEXT, json_str(it, "t", "?"));
+        lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
+        lv_obj_set_size(name, 230, lv_font_get_line_height(&kp_font_16));
+        lv_obj_align(name, LV_ALIGN_TOP_LEFT, 0, -2);
+        lv_obj_t *meta = label(row, &kp_font_14, C_DIM, json_str(it, "a", ""));
+        lv_label_set_long_mode(meta, LV_LABEL_LONG_DOT);
+        lv_obj_set_size(meta, 230, lv_font_get_line_height(&kp_font_14));
+        lv_obj_align(meta, LV_ALIGN_BOTTOM_LEFT, 0, 2);
+        n++;
+    }
+    lv_obj_set_flex_align(s_queue_list, n <= 4 ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER);
+    if (n == 0) {
+        s_queue_empty = label(s_queue_list, &kp_font_14, C_DIM, "Nothing queued");
+        s_queue_focus = -1;
+    } else if (s_queue_focus >= 0) {
+        if (s_queue_focus >= n) s_queue_focus = n - 1;
+        focus_mark(lv_obj_get_child(s_queue_list, s_queue_focus), true);
+    }
 }
 
 // ---------- page: claude ----------
@@ -1467,6 +1531,10 @@ static void build_chrome(void)
 static void tile_changed_cb(lv_event_t *e)
 {
     lv_obj_t *tile = lv_tileview_get_tile_active(s_tv);
+    if (s_in_queue != (tile == s_queue_tile)) {
+        s_in_queue = tile == s_queue_tile;
+        haptic_play(HAPTIC_TICK);
+    }
     for (int i = 0; i < PAGE_COUNT; i++) {
         if (lv_obj_get_child(s_tv, i) == tile) {
             if (i != s_page) {
@@ -1495,10 +1563,12 @@ void ui_init(lv_display_t *disp)
     lv_obj_set_scrollbar_mode(s_tv, LV_SCROLLBAR_MODE_OFF);
     lv_obj_t *pages[PAGE_COUNT];
     for (int i = 0; i < PAGE_COUNT; i++) {
-        lv_dir_t dir = (i == 0 ? LV_DIR_RIGHT : i == PAGE_COUNT - 1 ? LV_DIR_LEFT : LV_DIR_HOR);
+        lv_dir_t dir = (i == 0 ? (LV_DIR_RIGHT | LV_DIR_BOTTOM) : i == PAGE_COUNT - 1 ? LV_DIR_LEFT : LV_DIR_HOR);
         pages[i] = lv_tileview_add_tile(s_tv, i, 0, dir);
         lv_obj_remove_flag(pages[i], LV_OBJ_FLAG_SCROLLABLE);
     }
+    s_queue_tile = lv_tileview_add_tile(s_tv, 0, 1, LV_DIR_TOP);
+    lv_obj_remove_flag(s_queue_tile, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_event_cb(s_tv, tile_changed_cb, LV_EVENT_VALUE_CHANGED, NULL);
 
     build_home(pages[0]);
@@ -1506,6 +1576,7 @@ void ui_init(lv_display_t *disp)
     build_keys(pages[2]);
     build_inbox(pages[PG_INBOX]);
     build_claude(pages[PG_CLAUDE]);
+    build_queue(s_queue_tile);
     build_idle();
     build_chrome();
     build_toast();
@@ -1531,6 +1602,12 @@ void ui_on_knob(int steps)
         if (ASK_FOCUS) { lvgl_port_unlock(); return; }
         s_choice = ((s_choice + steps) % 3 + 3) % 3;
         ov_render_choice();
+        haptic_play(HAPTIC_TICK);
+        lvgl_port_unlock();
+        return;
+    }
+    if (s_in_queue) {   // queue tile: the knob moves the highlight
+        if (!s_queue_empty) list_focus_move(s_queue_list, &s_queue_focus, steps);
         haptic_play(HAPTIC_TICK);
         lvgl_port_unlock();
         return;
@@ -1903,6 +1980,13 @@ void ui_on_host_msg(const cJSON *m)
     if (strcmp(t, "knob") == 0) { ui_on_knob(json_int(m, "d", 1)); return; }   // debug: simulate rotation
     if (strcmp(t, "goto") == 0) {                                                // debug: switch page
         const char *name = json_str(m, "page", "");
+        if (strcmp(name, "queue") == 0) {
+            lvgl_port_lock(0);
+            lv_tileview_set_tile(s_tv, s_queue_tile, LV_ANIM_ON);
+            s_in_queue = true;
+            lvgl_port_unlock();
+            return;
+        }
         for (int i = 0; i < PAGE_COUNT; i++) {
             if (strcmp(name, PAGE_NAMES[i]) == 0) {
                 lvgl_port_lock(0);
@@ -1928,6 +2012,7 @@ void ui_on_host_msg(const cJSON *m)
     else if (strcmp(t, "notify") == 0) on_notify(m);
     else if (strcmp(t, "msg") == 0) on_app_msg(m);
     else if (strcmp(t, "msg_gone") == 0) on_msg_gone(m);
+    else if (strcmp(t, "queue") == 0) queue_set(cJSON_GetObjectItem(m, "items"));
     else if (strcmp(t, "sessions") == 0) {
         sessions_set(cJSON_GetObjectItem(m, "items"));
         idle_refresh();

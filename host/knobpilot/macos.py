@@ -251,3 +251,11 @@ def run_shell(cmd: str) -> None:
 
 def open_app(name: str) -> None:
     subprocess.Popen(["open", "-a", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def queue():
+    return None   # no playlist source on macOS yet
+
+
+def play_queue_item(track_id: str) -> None:
+    pass

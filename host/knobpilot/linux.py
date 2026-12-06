@@ -146,6 +146,57 @@ def media_key(name: str) -> None:
         toggle_mute()
 
 
+# ---------- queue ("playlist" view on the knob) ----------
+QUEUE_ROWS = 20   # current track + upcoming; keeps the wire line well under the knob's 4 KB RX limit
+_TRACK_LINKS = {
+    "spotify": "https://open.spotify.com/track/{}",
+    "youtube": "https://music.youtube.com/watch?v={}",
+}
+
+
+def parse_sonora_queue(out: str, provider: str = "") -> list[dict]:
+    """`sonora --json queue` -> [{"u","t","a","id"}]: the playing track first, then what follows.
+    `u` is the short row key the knob sends back; `id` (host only) builds the play link."""
+    import json
+
+    try:
+        d = json.loads(out)
+    except ValueError:
+        return []
+    rows = ([d["current"]] if isinstance(d.get("current"), dict) else []) + list(d.get("upcoming") or [])
+    items = []
+    for r in rows[:QUEUE_ROWS]:
+        tr = r.get("track") or {}
+        if not tr.get("title"):
+            continue
+        items.append({"u": str(r.get("uid", ""))[-8:], "t": tr["title"][:40],
+                      "a": ", ".join(tr.get("artists") or [])[:30], "id": str(tr.get("id", ""))})
+    return items
+
+
+def queue() -> Optional[list[dict]]:
+    """Queue of the Sonora player; None when Sonora is not installed or not the active player."""
+    if not shutil.which("sonora") or not _last_player.startswith("sonora"):
+        return None
+    out = _run(["sonora", "--json", "queue"], timeout=4.0)
+    return parse_sonora_queue(out) if out else None
+
+
+def play_queue_item(track_id: str) -> None:
+    import json
+
+    provider = ""
+    try:
+        provider = json.loads(_run(["sonora", "--json", "current"])).get("provider", "")
+    except ValueError:
+        pass
+    link = _TRACK_LINKS.get(provider)
+    if link and track_id:
+        _run(["sonora", "play", link.format(track_id)], timeout=6.0)
+    else:
+        log.warning("no track link for provider %r", provider)
+
+
 # ---------- keyboard / pointer ----------
 _MODS = {"cmd": "logo", "super": "logo", "win": "logo", "meta": "logo", "ctrl": "ctrl", "control": "ctrl",
          "alt": "alt", "opt": "alt", "option": "alt", "shift": "shift"}

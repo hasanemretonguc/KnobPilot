@@ -27,7 +27,7 @@
   "25": "haptic_play",
   "26": "label",
   "27": "statusline-tee.sh",
-  "28": "focus_mark",
+  "28": "ov_answer",
   "29": "battery.c",
   "30": "haptic.c",
   "31": "idle_refresh",
@@ -36,6 +36,9 @@
   "34": "project.yaml",
   "35": "NOTICE.md",
   "36": "knobpilot",
+  "37": "cJSON",
+  "38": "lv_display_t",
+  "39": "lv_event_t",
   "41": "ui-fit-snap.sh",
   "42": "ui-fit-reviewer.md",
   "44": "knob.c"

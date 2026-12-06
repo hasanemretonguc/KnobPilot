@@ -42,3 +42,15 @@ def test_theme_dark_and_light():
     _, light = theme.load_path(FIX / "catppuccin-latte" / "colors.toml")
     assert light["bg"] == "eff1f5" and theme.luminance(light["text"]) < 0.5
     assert all(len(v) == 6 for v in light.values())
+
+
+def test_sonora_queue_parse():
+    import json
+    tr = lambda i, t, a: {"track": {"id": i, "title": t, "artists": a}, "uid": "sonora-0123456789abcdef"}
+    out = json.dumps({"previous": [tr("p", "Old", ["X"])], "current": tr("c", "Now", ["A", "B"]),
+                      "upcoming": [tr("n", "T" * 80, ["C"])] * 30})
+    items = linux.parse_sonora_queue(out)
+    assert len(items) == linux.QUEUE_ROWS
+    assert items[0] == {"u": "89abcdef", "t": "Now", "a": "A, B", "id": "c"}
+    assert len(items[1]["t"]) == 40
+    assert linux.parse_sonora_queue("not json") == []

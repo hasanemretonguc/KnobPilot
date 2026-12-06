@@ -26,6 +26,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `theme` | `name`, `c`: `{"bg":"1a1b26","surf",…}` hex rgb; keys: bg surf surf2 track text dim accent claude amber blue teal green red (missing = default) | Saved in NVS; knob restarts once if it changed |
 | `art_begin` / `art` / `art_end` | `id`, `w`/`h` 360 · `o` offset, `d` base64 RGB565 LE · `id` | Album cover (cross-fades on track change) |
 | `art_clear` | | Remove the cover |
+| `queue` | `items`: `[{"u","t","a"}]` (max 20; first = playing track, `t` title ≤40, `a` artist ≤30) | Queue tile below Home (swipe up). Tapping a row sends `btn` page `home` id `q:<u>` |
 | `idle` | `s` seconds (0 = never), `off`? seconds idle before the backlight turns off (default 600, 0 = never) | Idle face timeout; the face drifts 2 px per minute |
 
 ## Knob → host

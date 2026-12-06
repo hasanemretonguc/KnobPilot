@@ -39,6 +39,10 @@ class Daemon:
         self._art_key: Optional[str] = None
         self.tracker = SessionTracker()
         self._sessions_sig = ""
+        self._queue_rows: list[dict] = []   # last queue sent to the knob (host keeps the track ids)
+        self._queue_sig = ""
+        self._queue_key = ""
+        self._queue_at = 0.0
         ncfg = self.cfg.get("notifications", {})
         reader = NotificationReader if IS_MAC else DbusNotificationReader
         self.notif = reader(ncfg.get("apps", {})) if ncfg.get("enabled") else None
@@ -110,6 +114,8 @@ class Daemon:
             self._art_key = None  # knob lost its artwork buffer on reboot
             self._sessions_sig = ""
             self._usage_sig = ""
+            self._queue_sig = ""
+            self._queue_at = 0.0
             asyncio.ensure_future(self._push_state())
         elif t == "art_retry":
             # Bytes were lost on the USB link; resend the cover (a few times per track at most).
@@ -191,6 +197,13 @@ class Daemon:
                 log.info("focus session %s (%s in %s)", sess.pid, sess.project, sess.app_name)
                 asyncio.ensure_future(self._run(focus, sess))
             return
+        if m.get("page") == "home" and str(bid).startswith("q:"):
+            row = next((r for r in self._queue_rows if r["u"] == str(bid)[2:]), None)
+            if row:
+                log.info("queue: play %s", row["t"])
+                asyncio.ensure_future(self._run(plat.play_queue_item, row["id"]))
+                asyncio.get_running_loop().call_later(1.5, lambda: asyncio.ensure_future(self._push_state()))
+            return
         if m.get("page") == "home":
             action = {"mute": {"builtin": "mute"}, "playpause": {"media": "playpause"},
                       "next": {"media": "next"}, "prev": {"media": "prev"}}.get(bid)
@@ -243,6 +256,24 @@ class Daemon:
         if time.monotonic() - self._last_local_vol > 1.5:
             msg["vol"] = vol
         self.device.send(msg)
+        await self._push_queue(key)
+
+    async def _push_queue(self, track_key: str) -> None:
+        # Refresh when the track changed, and every 10 s to follow edits made in the player.
+        now = time.monotonic()
+        if track_key == self._queue_key and now - self._queue_at < 10:
+            return
+        self._queue_at = now
+        self._queue_key = track_key
+        rows = await self._run(plat.queue)
+        if rows is None:
+            rows = []
+        sig = repr([(r["u"], r["t"]) for r in rows])
+        if sig == self._queue_sig:
+            return
+        self._queue_sig = sig
+        self._queue_rows = rows
+        self.device.send({"t": "queue", "items": [{k: r[k] for k in ("u", "t", "a")} for r in rows]})
 
     async def _push_art(self, source: str) -> None:
         # One transfer at a time; a newer track simply follows the current one.
