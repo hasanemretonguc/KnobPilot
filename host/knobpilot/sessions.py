@@ -47,6 +47,10 @@ def _is_claude(p: psutil.Process) -> bool:
         cmd = p.cmdline()
         if not cmd:
             return False
+        # Desktop-app / print-mode / SDK runs have no controlling terminal: nothing to focus, not a
+        # session the user can open.
+        if not p.terminal():
+            return False
         # The claude binary also runs its bundled tools (ugrep, rg…) under their own argv[0]:
         # only argv[0] == claude is a session.
         if os.path.basename(cmd[0]) == "claude":
@@ -164,6 +168,11 @@ def focus(s: Session) -> None:
     if IS_LINUX:
         from .linux import focus_pid
 
+        if not s.win_pid:   # window was not mapped yet at first scan (or the terminal moved): look again
+            try:
+                s.win_pid = _hypr_window(psutil.Process(s.pid))[0]
+            except (psutil.Error, OSError):
+                pass
         if not (s.win_pid and focus_pid(s.win_pid)):
             log.info("no Hyprland window found for session %s", s.pid)
         return
@@ -363,6 +372,12 @@ def plan_usage(max_age_s: float = 6 * 3600) -> dict:
             p = _pct((rl.get(name) or {}).get("used_percentage"))
             if p is not None:
                 out[key] = p
+                try:
+                    left = float((rl.get(name) or {}).get("resets_at") or 0) - time.time()
+                except (TypeError, ValueError):
+                    left = 0
+                if left > 0:   # "r5"/"r7": time until the window resets, e.g. "2h13", "3d4h"
+                    out["r" + key[1]] = _span(left)
         if out:
             return out
     return {}
@@ -425,5 +440,5 @@ def agy_usage(now: Optional[float] = None) -> dict:
     reset = max((_agy_file_reset(f) for f in files), default=0.0)
     if reset > now:
         left = reset - now
-        return {"u7" if left > 86400 else "u5": 100, "ul": f"Antigravity · resets {_span(left)}"}
+        return {"u7" if left > 86400 else "u5": 100, "ul": f"Antigravity · {_span(left)}"}
     return {"ul": "Antigravity"}

@@ -28,7 +28,7 @@ def test_agy_quota_reached_then_reset(tmp_path, monkeypatch):
     monkeypatch.setattr(sessions, "AGY_LOG_DIR", _agy_log(tmp_path, line))
     sessions._agy_file_cache.clear()
     u = sessions.agy_usage(now)
-    assert u["u7"] == 100 and u["ul"].startswith("Antigravity · resets 3d")
+    assert u["u7"] == 100 and u["ul"].startswith("Antigravity · 3d")
     # after the reset time: no percentage is invented, only the label
     assert sessions.agy_usage(now + 5 * 86400) == {"ul": "Antigravity"}
 

@@ -1,17 +1,17 @@
-# Graph Report - KnobPilot  (2026-12-05)
+# Graph Report - issue-1  (2026-12-06)
 
 ## Corpus Check
-- 57 files · ~27,515 words
+- 56 files · ~27,667 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 8 file(s) not represented in the graph (top: (none) 4, .toml 2, .lock 1)
+- Unclassified: 9 file(s) not represented in the graph (top: (none) 5, .toml 2, .lock 1)
 
 ## Summary
-- 683 nodes · 1328 edges · 44 communities (26 shown, 18 thin omitted)
+- 687 nodes · 1338 edges · 45 communities (27 shown, 18 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 83 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `89e342c3`
+- Built from commit: `6d777fec`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -32,7 +32,6 @@
 - ui_on_host_msg
 - KnobPilot
 - graphify-bootstrap.sh
-- hw.h
 - proto.c
 - graphify-autopush.sh
 - display.c
@@ -53,9 +52,10 @@
 - knobpilot
 - ui-fit-snap.sh
 - Device
+- knob.c
 
 ## God Nodes (most connected - your core abstractions)
-1. `Daemon` - 32 edges
+1. `Daemon` - 35 edges
 2. `ui_on_host_msg()` - 29 edges
 3. `label()` - 19 edges
 4. `haptic_play()` - 16 edges
@@ -81,15 +81,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (44 total, 18 thin omitted)
+## Communities (45 total, 18 thin omitted)
 
 ### Community 0 - "anim_run"
 Cohesion: 0.14
 Nodes (18): display_get_brightness(), anim_run(), bright_hide_cb(), bright_ramp(), cat_tick_cb(), home_render_volume(), idle_dim_level(), idle_is_media() (+10 more)
 
 ### Community 1 - "app_main"
-Cohesion: 0.20
-Nodes (5): knob_init(), app_main(), proto_init(), i2c_bus_init(), touch_init()
+Cohesion: 0.28
+Nodes (4): app_main(), proto_init(), i2c_bus_init(), touch_init()
 
 ### Community 3 - "linux.py"
 Cohesion: 0.06
@@ -151,6 +151,10 @@ Nodes (19): 1. Install, 2. Theme, 3. Home page (playerctl / wpctl), 4. System pa
 Cohesion: 0.05
 Nodes (31): _newest_live(), _read_header_and_tail(), sample(), focus_pid(), hypr_clients(), ago(), _agy_file_reset(), agy_usage() (+23 more)
 
+### Community 23 - "touch.c"
+Cohesion: 0.18
+Nodes (4): on_host_msg(), on_knob(), lv_touch_read_cb(), touch_read()
+
 ### Community 24 - "resources"
 Cohesion: 0.15
 Nodes (12): resources, cwd, desc, estimate, group, id, kind, name (+4 more)
@@ -189,14 +193,14 @@ Nodes (4): desc, name, project, root
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `PATH`, `knobpilot`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 280 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 282 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Daemon` connect `Daemon` to `cli.py`, `sessions.py`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `ui_on_host_msg()` (e.g. with `on_host_msg()` and `battery_mv()`) actually correct?**
   _`ui_on_host_msg()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PATH`, `knobpilot` to the rest of the system?**
@@ -205,7 +209,7 @@ _Questions this graph is uniquely positioned to answer:_
   _Cohesion score 0.13852813852813853 - nodes in this community are weakly interconnected._
 - **Why does `haptic_play()` connect `haptic_play` to `anim_run`, `app_main`, `ui.c`, `ui_on_host_msg`, `haptic.c`?**
   _High betweenness centrality (0.033) - this node is a cross-community bridge._
-- **Should `linux.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.06103896103896104 - nodes in this community are weakly interconnected._
+- **Should `Daemon` be split into smaller, more focused modules?**
+  _Cohesion score 0.13213213213213212 - nodes in this community are weakly interconnected._
 - **Why does `Device` connect `Device` to `cli.py`, `Daemon`, `sessions.py`?**
   _High betweenness centrality (0.020) - this node is a cross-community bridge._

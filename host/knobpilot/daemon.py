@@ -43,6 +43,16 @@ class Daemon:
         reader = NotificationReader if IS_MAC else DbusNotificationReader
         self.notif = reader(ncfg.get("apps", {})) if ncfg.get("enabled") else None
         self._theme_sig = ""
+        self._last_alert = 0.0
+
+    def _quiet(self) -> bool:
+        """True when an alert (toast + haptic) fired moments ago: a burst of notifications still lands
+        in the Inbox one by one, but only the first one buzzes the knob."""
+        now = time.monotonic()
+        burst = now - self._last_alert < 8.0
+        if not burst:
+            self._last_alert = now
+        return burst
 
     # ---------- device side ----------
     def _from_device_thread(self, msg: dict) -> None:
@@ -288,7 +298,7 @@ class Daemon:
                 self.device.send({"t": "inbox", "status": "needs Full Disk Access" if was_error else "Discord, WhatsApp, Slack…"})
             for it in items:
                 log.info("notification from %s", it["app"])
-                self.device.send({"t": "msg", **it})
+                self.device.send({"t": "msg", **it, **({"silent": 1} if self._quiet() else {})})
             gone = await self._run(self.notif.gone)
             if gone:
                 log.info("notifications cleared on the computer: %s", gone)
@@ -329,6 +339,7 @@ class Daemon:
                     if ctx is not None:
                         it["ctx"] = ctx
                     items.append(it)
+                self._prune_dead_sessions({x.cwd for x in found})
                 usage = await self._run(plan_usage)
                 usig = json.dumps(usage, sort_keys=True)
                 if usig != getattr(self, "_usage_sig", "") and self.device.connected:
@@ -344,6 +355,15 @@ class Daemon:
             except Exception:
                 log.exception("session scan failed")
             await asyncio.sleep(2.0)
+
+    def _prune_dead_sessions(self, live_cwds: set) -> None:
+        """Hook sessions whose terminal is gone (killed, SessionEnd never fired) must not leave their
+        "Done"/"waiting" rows stuck in the Inbox."""
+        for sid in list(self.sessions):
+            cwd = self.sessions[sid].get("cwd")
+            if cwd and cwd not in live_cwds and time.time() - self.sessions[sid]["ts"] > 10:
+                self.sessions.pop(sid, None)
+                self._clear_session_notifs(sid)
 
     # ---------- Claude session tracking ----------
     def _push_claude_status(self) -> None:
@@ -395,7 +415,7 @@ class Daemon:
                     self._notify_ids[sid] = [self._notify_seq]
                 self.device.send({"t": "notify", "id": self._notify_seq, "title": req.get("title", "Claude"),
                                   "body": req.get("body", ""), "kind": req.get("kind", "info"),
-                                  **({"silent": 1} if req.get("silent") else {})})
+                                  **({"silent": 1} if req.get("silent") or self._quiet() else {})})
             elif op == "session":
                 self._session(req.get("session", ""), req.get("state", "idle"), req.get("cwd", ""))
             elif op == "session_end":
