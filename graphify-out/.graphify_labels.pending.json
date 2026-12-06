@@ -27,7 +27,7 @@
   "25": "haptic_play",
   "26": "label",
   "27": "statusline-tee.sh",
-  "28": "ov_answer",
+  "28": "Device",
   "29": "battery.c",
   "30": "haptic.c",
   "31": "idle_refresh",
@@ -39,7 +39,14 @@
   "37": "cJSON",
   "38": "lv_display_t",
   "39": "lv_event_t",
+  "40": "notifications.py",
   "41": "ui-fit-snap.sh",
   "42": "ui-fit-reviewer.md",
-  "44": "knob.c"
+  "43": "NotificationReader",
+  "44": "knob.c",
+  "45": "battery_devices",
+  "46": "DbusNotificationReader",
+  "47": "now_playing",
+  "48": "parse_sonora_queue",
+  "49": "wtype_args"
 }

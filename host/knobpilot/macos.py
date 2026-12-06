@@ -259,3 +259,26 @@ def queue():
 
 def play_queue_item(track_id: str) -> None:
     pass
+
+
+# ---------- peripheral batteries ----------
+def parse_bt_profile(data: dict) -> list[dict]:
+    """`system_profiler SPBluetoothDataType -json` -> connected devices with a battery level."""
+    out = []
+    for block in data.get("SPBluetoothDataType", []):
+        for entry in block.get("device_connected", []):
+            for name, info in entry.items():
+                levels = [int(str(v).rstrip("%")) for k, v in info.items()
+                          if k.startswith("device_batteryLevel") and str(v).rstrip("%").isdigit()]
+                if levels:
+                    out.append({"n": name, "p": min(min(levels), 100), "chg": False})
+    return sorted(out, key=lambda d: d["n"].lower())
+
+
+def battery_devices() -> list[dict]:
+    import json
+    try:
+        r = subprocess.run(["system_profiler", "SPBluetoothDataType", "-json"], capture_output=True, text=True, timeout=10)
+        return parse_bt_profile(json.loads(r.stdout))
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return []

@@ -27,6 +27,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `art_begin` / `art` / `art_end` | `id`, `w`/`h` 360 · `o` offset, `d` base64 RGB565 LE · `id` | Album cover (cross-fades on track change) |
 | `art_clear` | | Remove the cover |
 | `queue` | `items`: `[{"u","t","a","c"?}]` (max 20; last 5 played, then the playing track with `c`=1, then upcoming; `t` title ≤40, `a` artist ≤30) | Queue tile below Home (swipe up). Tapping a row sends `btn` page `home` id `q:<u>` |
+| `bt` | `items`: `[{"n","s","p","chg"?}]` (max 6; `n` full name, `s` short name ≤8 for idle faces, `p` battery %, `chg` charging) | Battery page (last page) + a line with the two emptiest devices at the top of every idle face. Host polls every 60 s (Linux: upower + bluetoothctl, macOS: system_profiler) |
 | `idle` | `s` seconds (0 = never), `off`? seconds idle before the backlight turns off (default 600, 0 = never) | Idle face timeout; the face drifts 2 px per minute |
 
 ## Knob → host
@@ -37,7 +38,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `enc` | `page`, `d` (+cw / −ccw steps), `vol` (home) | knob turned |
 | `btn` | `page`, `id` | button tapped |
 | `answer` | `id`, `decision` allow/deny/terminal | approval answered |
-| `page` | `name` home/system/keys/inbox/claude | page swiped |
+| `page` | `name` home/system/keys/inbox/claude/bt | page swiped |
 | `bat` / `pong` | `mv` / `bat_mv` | battery |
 | `log` | `m` | firmware log line |
 | `art_retry` | `id` | cover arrived incomplete; host resends |

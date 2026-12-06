@@ -20,6 +20,16 @@ from .stats import Stats
 
 log = logging.getLogger("daemon")
 
+_VENDORS = {"logitech", "sony", "apple", "bose", "jabra", "razer", "steelseries", "corsair", "microsoft", "samsung", "anker"}
+
+
+def short_device_name(name: str) -> str:
+    """Idle-face label: drop a leading vendor word, keep it under ~8 chars ("Logitech G915 TKL" -> "G915")."""
+    words = name.split()
+    if len(words) > 1 and words[0].lower() in _VENDORS:
+        words = words[1:]
+    return words[0][:8] if words else name[:8]
+
 
 class Daemon:
     def __init__(self) -> None:
@@ -47,6 +57,7 @@ class Daemon:
         reader = NotificationReader if IS_MAC else DbusNotificationReader
         self.notif = reader(ncfg.get("apps", {})) if ncfg.get("enabled") else None
         self._theme_sig = ""
+        self._bat_sig = ""
         self._last_alert = 0.0
 
     def _quiet(self) -> bool:
@@ -116,6 +127,7 @@ class Daemon:
             self._usage_sig = ""
             self._queue_sig = ""
             self._queue_at = 0.0
+            self._bat_sig = ""
             asyncio.ensure_future(self._push_state())
         elif t == "art_retry":
             # Bytes were lost on the USB link; resend the cover (a few times per track at most).
@@ -316,6 +328,25 @@ class Daemon:
             else:
                 self.stats.sample()
             await asyncio.sleep(1.0)
+
+    async def _battery_loop(self) -> None:
+        """Peripheral batteries every 60 s (and at once after the knob (re)boots: sig reset)."""
+        while True:
+            if self.device.connected:
+                try:
+                    devs = (await asyncio.get_running_loop().run_in_executor(None, plat.battery_devices))[:6]
+                    for d in devs:
+                        d["s"] = short_device_name(d["n"])
+                    sig = json.dumps(devs)
+                    if sig != self._bat_sig:
+                        self._bat_sig = sig
+                        self.device.send({"t": "bt", "items": devs})
+                except Exception:
+                    log.exception("battery poll failed")
+            for _ in range(60):
+                await asyncio.sleep(1.0)
+                if not self._bat_sig:
+                    break
 
     async def _notif_loop(self) -> None:
         if not self.notif:
@@ -522,5 +553,5 @@ class Daemon:
         os.chmod(SOCKET, 0o600)
         log.info("listening on %s", SOCKET)
         self.device.start()
-        await asyncio.gather(server.serve_forever(), self._state_loop(), self._stats_loop(), self._notif_loop(), self._sessions_loop(),
+        await asyncio.gather(server.serve_forever(), self._state_loop(), self._stats_loop(), self._notif_loop(), self._sessions_loop(), self._battery_loop(),
                              self._theme_loop())

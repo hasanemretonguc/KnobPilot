@@ -8,6 +8,7 @@ from __future__ import annotations
 import glob
 import logging
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -262,3 +263,56 @@ def hypr_clients() -> list[dict]:
 
 def focus_pid(pid: int) -> bool:
     return _run(["hyprctl", "dispatch", "focuswindow", f"pid:{pid}"]) == "ok"
+
+
+# ---------- peripheral batteries (Bluetooth + wireless receivers) ----------
+def parse_upower(out: str) -> Optional[dict]:
+    """One `upower -i` block -> {"n": name, "p": percent}; None for the laptop's own battery / mains / empty."""
+    f: dict[str, str] = {}
+    for line in out.splitlines():
+        if ":" in line:
+            k, _, v = line.partition(":")
+            f.setdefault(k.strip(), v.strip())
+    pct = f.get("percentage", "").rstrip("%")
+    if not pct.isdigit() or f.get("power supply") == "yes":
+        return None
+    name = f.get("model") or f.get("native-path") or ""
+    if not name:
+        return None
+    return {"n": name, "p": min(int(pct), 100), "chg": f.get("state") == "charging"}
+
+
+def parse_bluetoothctl_info(out: str) -> Optional[dict]:
+    """`bluetoothctl info <mac>` -> {"n","p"} for a connected device that reports a battery."""
+    name, pct, connected = "", None, False
+    for line in out.splitlines():
+        line = line.strip()
+        if line.startswith("Alias:") or (line.startswith("Name:") and not name):
+            name = line.split(":", 1)[1].strip()
+        elif line.startswith("Connected:"):
+            connected = line.endswith("yes")
+        elif line.startswith("Battery Percentage:"):
+            m = re.search(r"\((\d+)\)", line)
+            if m:
+                pct = int(m.group(1))
+    if not (connected and name and pct is not None):
+        return None
+    return {"n": name, "p": min(pct, 100), "chg": False}
+
+
+def battery_devices() -> list[dict]:
+    """Battery level of every connected peripheral (headphones, mouse, keyboard...), lowest-name first."""
+    devs: dict[str, dict] = {}
+    for path in _run(["upower", "-e"]).splitlines():
+        if "DisplayDevice" in path or "line_power" in path:
+            continue
+        d = parse_upower(_run(["upower", "-i", path]))
+        if d:
+            devs[d["n"]] = d
+    for line in _run(["bluetoothctl", "devices", "Connected"]).splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[0] == "Device":
+            d = parse_bluetoothctl_info(_run(["bluetoothctl", "info", parts[1]]))
+            if d:
+                devs.setdefault(d["n"], d)
+    return sorted(devs.values(), key=lambda d: d["n"].lower())

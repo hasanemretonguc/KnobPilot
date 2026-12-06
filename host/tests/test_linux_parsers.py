@@ -55,3 +55,18 @@ def test_sonora_queue_parse():
     assert items[1] == {"u": "89abcdef", "t": "Now", "a": "A, B", "id": "c", "c": 1}
     assert len(items[2]["t"]) == 40
     assert linux.parse_sonora_queue("not json") == []
+
+
+def test_upower_peripheral_battery():
+    mouse = "  native-path: hidpp_battery_1\n  model: G502 X PLUS\n  power supply: no\n    state: discharging\n    percentage: 95%\n"
+    assert linux.parse_upower(mouse) == {"n": "G502 X PLUS", "p": 95, "chg": False}
+    laptop = "  model: BAT0\n  power supply: yes\n    percentage: 80%\n"
+    assert linux.parse_upower(laptop) is None
+    assert linux.parse_upower("  model: X\n") is None
+
+
+def test_bluetoothctl_battery():
+    info = "Device AA:BB\n\tAlias: WH-1000XM5\n\tConnected: yes\n\tBattery Percentage: 0x55 (85)\n"
+    assert linux.parse_bluetoothctl_info(info) == {"n": "WH-1000XM5", "p": 85, "chg": False}
+    assert linux.parse_bluetoothctl_info(info.replace("yes", "no")) is None
+    assert linux.parse_bluetoothctl_info("Alias: X\nConnected: yes\n") is None

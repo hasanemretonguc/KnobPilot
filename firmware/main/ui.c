@@ -159,9 +159,9 @@ static void on_theme(const cJSON *m)
     esp_timer_start_once(t, 300 * 1000);
 }
 
-#define PAGE_COUNT 5
-enum { PG_HOME, PG_SYSTEM, PG_KEYS, PG_INBOX, PG_CLAUDE };
-static const char *PAGE_NAMES[PAGE_COUNT] = {"home", "system", "keys", "inbox", "claude"};
+#define PAGE_COUNT 6
+enum { PG_HOME, PG_SYSTEM, PG_KEYS, PG_INBOX, PG_CLAUDE, PG_BT };
+static const char *PAGE_NAMES[PAGE_COUNT] = {"home", "system", "keys", "inbox", "claude", "bt"};
 
 // ---------- state ----------
 static lv_obj_t *s_tv;
@@ -221,6 +221,15 @@ static char s_glob_r5[10], s_glob_r7[10];        // time until each plan window 
 static char s_usage_r5[10], s_usage_r7[10];        // last account-wide `usage` message
 static char s_usage_ul[28];                       // provider label of the selected session ("" = none)
 
+// battery of connected peripherals (Bluetooth headphones, mouse, keyboard...)
+#define MAX_BT 6
+static lv_obj_t *s_bt_list, *s_bt_empty;
+static int s_bt_focus = -1;
+static int s_bt_n;
+static int s_bt_pct[MAX_BT];
+static char s_bt_name[MAX_BT][32];    // full name (page rows)
+static char s_bt_short[MAX_BT][12];   // short name (idle faces)
+
 // inbox
 static lv_obj_t *s_inbox_list, *s_inbox_empty, *s_inbox_status;
 
@@ -241,6 +250,7 @@ static int s_idle_page;
 static int s_idle_saved_bright;
 static int idle_dim_level(void) { return s_idle_saved_bright > 30 ? s_idle_saved_bright / 3 : 10; }
 static lv_obj_t *s_idle_clock, *s_idle_big, *s_idle_sub, *s_idle_cat;
+static lv_obj_t *s_idle_bt;                           // peripheral batteries, top of every idle face
 static lv_obj_t *s_idle_usage_arc, *s_idle_ctx_arc;   // Claude idle face
 static lv_obj_t *s_idle_media_icon;                   // media idle face: gesture feedback
 static lv_obj_t *s_idle_art, *s_idle_art_top;        // media idle face: cover + cross-fade layer
@@ -712,6 +722,88 @@ static void build_inbox(lv_obj_t *page)
     s_inbox_list = feed_create(page, &s_inbox_empty, "No messages yet");
 }
 
+// ---------- page: battery (connected peripherals) ----------
+static lv_color_t bt_color(int p) { return p <= 15 ? C_RED : p <= 30 ? C_AMBER : C_GREEN; }
+
+static void build_bt(lv_obj_t *page)
+{
+    lv_obj_t *status;
+    page_header(page, "Battery", C_GREEN, &status);
+    lv_label_set_text(status, "connected devices");
+    s_bt_list = feed_create(page, &s_bt_empty, "No devices with a battery");
+}
+
+// Idle-face line: the two emptiest devices, lowest first ("WH-1000 8%  G502 95%").
+static void bt_idle_text(char *buf, size_t n)
+{
+    buf[0] = 0;
+    size_t o = 0;
+    bool used[MAX_BT] = {0};
+    for (int k = 0; k < 2 && k < s_bt_n; k++) {
+        int lo = -1;
+        for (int i = 0; i < s_bt_n; i++)
+            if (!used[i] && (lo < 0 || s_bt_pct[i] < s_bt_pct[lo])) lo = i;
+        used[lo] = true;
+        o += snprintf(buf + o, n - o, "%s%s %d%%", k ? "  " : "", s_bt_short[lo], s_bt_pct[lo]);
+    }
+}
+
+static void idle_refresh(void);
+
+static void bt_set(const cJSON *items)
+{
+    s_bt_n = 0;
+    lv_obj_clean(s_bt_list);
+    s_bt_empty = NULL;
+    s_bt_focus = -1;
+    const cJSON *it;
+    cJSON_ArrayForEach(it, items)
+    {
+        if (s_bt_n >= MAX_BT) break;
+        int i = s_bt_n++;
+        int p = json_int(it, "p", 0);
+        if (p < 0) p = 0;
+        if (p > 100) p = 100;
+        s_bt_pct[i] = p;
+        snprintf(s_bt_name[i], sizeof(s_bt_name[i]), "%s", json_str(it, "n", "?"));
+        snprintf(s_bt_short[i], sizeof(s_bt_short[i]), "%s", json_str(it, "s", s_bt_name[i]));
+        bool chg = cJSON_IsTrue(cJSON_GetObjectItem(it, "chg"));
+        lv_color_t col = bt_color(p);
+
+        lv_obj_t *row = lv_obj_create(s_bt_list);
+        lv_obj_set_size(row, lv_pct(100), LV_SIZE_CONTENT);
+        lv_obj_set_style_bg_color(row, C_SURF, 0);
+        lv_obj_set_style_radius(row, 12, 0);
+        lv_obj_set_style_border_width(row, 0, 0);
+        lv_obj_set_style_pad_all(row, 8, 0);
+        lv_obj_set_style_pad_row(row, 5, 0);
+        lv_obj_set_flex_flow(row, LV_FLEX_FLOW_COLUMN);
+        lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+
+        lv_obj_t *top = lv_obj_create(row);
+        lv_obj_remove_style_all(top);
+        lv_obj_set_size(top, lv_pct(100), lv_font_get_line_height(&kp_font_14));
+        lv_obj_t *name = label(top, &kp_font_14, C_TEXT, s_bt_name[i]);
+        lv_obj_set_size(name, 160, lv_font_get_line_height(&kp_font_14));   // one line; "+100%" stays clear on the right
+        lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
+        lv_obj_align(name, LV_ALIGN_LEFT_MID, 0, 0);
+        lv_obj_t *pc = label(top, &kp_font_14, col, "");
+        lv_label_set_text_fmt(pc, "%s%d%%", chg ? "+" : "", p);
+        lv_obj_align(pc, LV_ALIGN_RIGHT_MID, 0, 0);
+
+        lv_obj_t *bar = lv_bar_create(row);
+        lv_obj_set_size(bar, lv_pct(100), 6);
+        lv_bar_set_range(bar, 0, 100);
+        lv_bar_set_value(bar, p, LV_ANIM_OFF);
+        lv_obj_set_style_bg_color(bar, C_TRACK, LV_PART_MAIN);
+        lv_obj_set_style_bg_color(bar, col, LV_PART_INDICATOR);
+        lv_obj_set_style_radius(bar, 3, LV_PART_MAIN);
+        lv_obj_set_style_radius(bar, 3, LV_PART_INDICATOR);
+    }
+    if (!s_bt_n) s_bt_empty = label(s_bt_list, &kp_font_14, C_DIM, "No devices with a battery");
+    idle_refresh();
+}
+
 // ---------- page: queue (playlist under home) ----------
 static void queue_tap_cb(lv_event_t *e)
 {
@@ -1181,6 +1273,11 @@ static void idle_refresh(void)
 {
     if (!s_idle_on) return;
     lv_label_set_text(s_idle_clock, s_time_str);
+    if (s_idle_bt) {
+        char bb[64];
+        bt_idle_text(bb, sizeof(bb));
+        lv_label_set_text(s_idle_bt, bb);
+    }
     switch (s_idle_page) {
     case PG_HOME:
         lv_label_set_text(s_idle_big, *s_track ? s_track : "");
@@ -1193,6 +1290,18 @@ static void idle_refresh(void)
         if (s_idle_cat) {
             if (s_fps > 0) lv_obj_add_flag(s_idle_cat, LV_OBJ_FLAG_HIDDEN);
             else lv_obj_remove_flag(s_idle_cat, LV_OBJ_FLAG_HIDDEN);
+        }
+        break;
+    case PG_BT:
+        if (s_bt_n) {
+            int lo = 0;
+            for (int i = 1; i < s_bt_n; i++) if (s_bt_pct[i] < s_bt_pct[lo]) lo = i;
+            lv_label_set_text_fmt(s_idle_big, "%s %d%%", s_bt_short[lo], s_bt_pct[lo]);
+            lv_obj_set_style_text_color(s_idle_big, bt_color(s_bt_pct[lo]), 0);
+            lv_label_set_text_fmt(s_idle_sub, "%d device%s", s_bt_n, s_bt_n == 1 ? "" : "s");
+        } else {
+            lv_label_set_text(s_idle_big, "No devices");
+            lv_label_set_text(s_idle_sub, "");
         }
         break;
     case PG_INBOX:
@@ -1234,6 +1343,7 @@ static void idle_show(void)
     lv_obj_add_flag(s_idle, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_clean(s_idle);
     s_idle_cat = NULL;
+    s_idle_bt = NULL;
     s_idle_usage_arc = s_idle_ctx_arc = NULL;
     s_idle_media_icon = NULL;
     s_idle_art = s_idle_art_top = NULL;
@@ -1273,6 +1383,12 @@ static void idle_show(void)
         lv_obj_set_style_text_color(s_idle_sub, C_ONART_DIM, 0);
     }
 
+    if (s_idle_page != PG_BT) {   // the battery face already shows them big
+        s_idle_bt = idle_label(&kp_font_14, on_art ? C_ONART_DIM : C_DIM, LV_ALIGN_CENTER, -120);
+        lv_label_set_long_mode(s_idle_bt, LV_LABEL_LONG_DOT);
+        lv_obj_set_size(s_idle_bt, 200, lv_font_get_line_height(&kp_font_14));
+    }
+
     if (s_idle_page == PG_SYSTEM) {
         // Big running cat above the clock.
         s_idle_cat = lv_image_create(s_idle);
@@ -1281,7 +1397,7 @@ static void idle_show(void)
         lv_image_set_antialias(s_idle_cat, true);
         lv_obj_set_style_image_recolor(s_idle_cat, C_TEXT, 0);
         lv_obj_set_style_image_recolor_opa(s_idle_cat, LV_OPA_COVER, 0);
-        lv_obj_align(s_idle_cat, LV_ALIGN_CENTER, 0, -110 + 30);
+        lv_obj_align(s_idle_cat, LV_ALIGN_CENTER, 0, -110 + 46);
         lv_obj_align(s_idle_clock, LV_ALIGN_CENTER, 0, 40);
         lv_obj_align(s_idle_big, LV_ALIGN_CENTER, 0, 92);
         lv_obj_set_style_text_color(s_idle_big, C_CLAUDE, 0);
@@ -1317,6 +1433,7 @@ static void idle_gone_cb(lv_anim_t *a)
     lv_obj_add_flag(s_idle, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clean(s_idle);
     s_idle_cat = NULL;
+    s_idle_bt = NULL;
     s_idle_usage_arc = s_idle_ctx_arc = NULL;
     s_idle_media_icon = NULL;
     s_idle_art = s_idle_art_top = NULL;
@@ -1582,6 +1699,7 @@ void ui_init(lv_display_t *disp)
     build_keys(pages[2]);
     build_inbox(pages[PG_INBOX]);
     build_claude(pages[PG_CLAUDE]);
+    build_bt(pages[PG_BT]);
     build_queue(s_queue_tile);
     build_idle();
     build_chrome();
@@ -1642,6 +1760,9 @@ void ui_on_knob(int steps)
         break;
     case PG_INBOX:
         if (!s_inbox_empty) list_focus_move(s_inbox_list, &s_inbox_focus, steps);
+        break;
+    case PG_BT:
+        if (!s_bt_empty) list_focus_move(s_bt_list, &s_bt_focus, steps);
         break;
     case PG_CLAUDE:
         if (!s_claude_empty) {
@@ -2018,6 +2139,7 @@ void ui_on_host_msg(const cJSON *m)
     else if (strcmp(t, "notify") == 0) on_notify(m);
     else if (strcmp(t, "msg") == 0) on_app_msg(m);
     else if (strcmp(t, "msg_gone") == 0) on_msg_gone(m);
+    else if (strcmp(t, "bt") == 0) bt_set(cJSON_GetObjectItem(m, "items"));
     else if (strcmp(t, "queue") == 0) queue_set(cJSON_GetObjectItem(m, "items"));
     else if (strcmp(t, "sessions") == 0) {
         sessions_set(cJSON_GetObjectItem(m, "items"));
