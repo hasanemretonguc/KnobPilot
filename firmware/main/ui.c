@@ -209,7 +209,9 @@ static int s_inbox_focus = -1, s_sess_focus = -1;
 static lv_obj_t *s_claude_status, *s_claude_list, *s_claude_empty;
 static lv_obj_t *s_usage_arc, *s_ctx_arc, *s_usage_lbl;
 static int s_usage_h5 = -1, s_usage_d7 = -1;      // effective usage shown (selected session's, else account-wide)
-static int s_glob_h5 = -1, s_glob_d7 = -1;        // last account-wide `usage` message
+static int s_glob_h5 = -1, s_glob_d7 = -1;
+static char s_glob_r5[10], s_glob_r7[10];        // time until each plan window resets ("2h13", "3d4h")
+static char s_usage_r5[10], s_usage_r7[10];        // last account-wide `usage` message
 static char s_usage_ul[28];                       // provider label of the selected session ("" = none)
 
 // inbox
@@ -711,14 +713,18 @@ static void build_claude(lv_obj_t *page)
     lv_arc_set_range(s_usage_arc, 0, 1000);   // per-mille: fine steps while gliding
     lv_arc_set_range(s_ctx_arc, 0, 1000);
     // Rings carry the numbers; text only appears when there is nothing to list.
-    s_usage_lbl = label(page, &kp_font_14, C_TEXT, "");
-    lv_obj_add_flag(s_usage_lbl, LV_OBJ_FLAG_HIDDEN);
+    // Under the list: plan usage with the time left until each window resets (two short lines).
+    s_usage_lbl = label(page, &kp_font_14, C_DIM, "");
+    lv_obj_set_width(s_usage_lbl, 200);
+    lv_label_set_long_mode(s_usage_lbl, LV_LABEL_LONG_DOT);
+    lv_obj_set_style_text_align(s_usage_lbl, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_align(s_usage_lbl, LV_ALIGN_BOTTOM_MID, 0, -34);
     s_claude_status = label(page, &kp_font_14, C_DIM, "waiting for host");
     lv_obj_add_flag(s_claude_status, LV_OBJ_FLAG_HIDDEN);
 
     s_claude_list = feed_create(page, &s_claude_empty, "No open Claude sessions");
-    lv_obj_set_size(s_claude_list, 268, 262);
-    lv_obj_align(s_claude_list, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_set_size(s_claude_list, 268, 240);
+    lv_obj_align(s_claude_list, LV_ALIGN_CENTER, 0, -12);
     claude_empty_style();
 }
 
@@ -733,11 +739,17 @@ static void claude_empty_style(void)
     lv_obj_set_flex_align(s_claude_list, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 }
 
-static void usage_text(char *buf, size_t n, const char *sep)
+static void usage_text(char *buf, size_t n, const char *sep, bool resets)
 {
     int len = snprintf(buf, n, "%s", s_usage_ul);
-    if (s_usage_h5 >= 0 && len < (int)n) len += snprintf(buf + len, n - len, "%s5h %d%%", len ? sep : "", s_usage_h5);
-    if (s_usage_d7 >= 0 && len < (int)n) len += snprintf(buf + len, n - len, "%s7d %d%%", len ? sep : "", s_usage_d7);
+    if (s_usage_h5 >= 0 && len < (int)n) {
+        len += snprintf(buf + len, n - len, "%s5h %d%%", len ? sep : "", s_usage_h5);
+        if (resets && s_usage_r5[0] && len < (int)n) len += snprintf(buf + len, n - len, " · %s", s_usage_r5);
+    }
+    if (s_usage_d7 >= 0 && len < (int)n) {
+        len += snprintf(buf + len, n - len, "%s7d %d%%", len ? sep : "", s_usage_d7);
+        if (resets && s_usage_r7[0] && len < (int)n) len += snprintf(buf + len, n - len, " · %s", s_usage_r7);
+    }
 }
 
 static int usage_main(void)   // ring value: 5h window when known, else the weekly one
@@ -751,8 +763,8 @@ static void usage_render(void)
     arc_glide(s_usage_arc, v < 0 ? 0 : v * 10);
     // Near the limit the ring turns amber, then red.
     lv_obj_set_style_arc_color(s_usage_arc, v >= 90 ? C_RED : v >= 75 ? C_AMBER : C_CLAUDE, LV_PART_INDICATOR);
-    char buf[64];
-    usage_text(buf, sizeof(buf), "   ·   ");
+    char buf[96];
+    usage_text(buf, sizeof(buf), "\n", true);
     lv_label_set_text(s_usage_lbl, buf);
 }
 
@@ -782,10 +794,13 @@ static void usage_select(void)
     if (s_sess_count && i < s_sess_count && s_sess_has_u[i]) {
         s_usage_h5 = s_sess_u5[i];
         s_usage_d7 = s_sess_u7[i];
+        s_usage_r5[0] = s_usage_r7[0] = 0;
         snprintf(s_usage_ul, sizeof(s_usage_ul), "%s", s_sess_ul[i]);
     } else {
         s_usage_h5 = s_glob_h5;
         s_usage_d7 = s_glob_d7;
+        snprintf(s_usage_r5, sizeof(s_usage_r5), "%s", s_glob_r5);
+        snprintf(s_usage_r7, sizeof(s_usage_r7), "%s", s_glob_r7);
         s_usage_ul[0] = 0;
     }
     usage_render();
@@ -1104,7 +1119,7 @@ static void idle_refresh(void)
     case PG_CLAUDE:
         {
             char ub[64];
-            usage_text(ub, sizeof(ub), "  ·  ");
+            usage_text(ub, sizeof(ub), "  ·  ", false);
             lv_label_set_text(s_idle_big, ub[0] ? ub : "Claude");
         }
         lv_label_set_text(s_idle_sub, s_claude_status_str);
@@ -1905,6 +1920,8 @@ void ui_on_host_msg(const cJSON *m)
     else if (strcmp(t, "usage") == 0) {
         s_glob_h5 = json_has(m, "h5") ? json_int(m, "h5", -1) : -1;
         s_glob_d7 = json_has(m, "d7") ? json_int(m, "d7", -1) : -1;
+        snprintf(s_glob_r5, sizeof(s_glob_r5), "%s", json_str(m, "r5", ""));
+        snprintf(s_glob_r7, sizeof(s_glob_r7), "%s", json_str(m, "r7", ""));
         usage_select();
         idle_refresh();
     }

@@ -372,6 +372,12 @@ def plan_usage(max_age_s: float = 6 * 3600) -> dict:
             p = _pct((rl.get(name) or {}).get("used_percentage"))
             if p is not None:
                 out[key] = p
+                try:
+                    left = float((rl.get(name) or {}).get("resets_at") or 0) - time.time()
+                except (TypeError, ValueError):
+                    left = 0
+                if left > 0:   # "r5"/"r7": time until the window resets, e.g. "2h13", "3d4h"
+                    out["r" + key[1]] = _span(left)
         if out:
             return out
     return {}
@@ -434,5 +440,5 @@ def agy_usage(now: Optional[float] = None) -> dict:
     reset = max((_agy_file_reset(f) for f in files), default=0.0)
     if reset > now:
         left = reset - now
-        return {"u7" if left > 86400 else "u5": 100, "ul": f"Antigravity · resets {_span(left)}"}
+        return {"u7" if left > 86400 else "u5": 100, "ul": f"Antigravity · {_span(left)}"}
     return {"ul": "Antigravity"}

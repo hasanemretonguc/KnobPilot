@@ -20,7 +20,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `msg_gone` | `ids`: [..] | Remove Inbox rows: notifications cleared on the computer, or Claude rows that are stale |
 | `inbox` | `status` | Inbox page status line |
 | `sessions` | `items`: `[{"id":"s:<pid>","name","app","state","age","ctx"?,"u5"?,"u7"?,"ul"?}]` | Claude page rows; `ctx` % feeds the inner ring for the selected row. `u5`/`u7`/`ul` (5h %, 7d %, provider label) are that session's own usage, e.g. an Antigravity row; a row without them shows the account-wide `usage` |
-| `usage` | `h5`?, `d7`? (% of the 5-hour / 7-day plan limits) | Claude page outer ring + idle face |
+| `usage` | `h5`?, `d7`? (% of the 5-hour / 7-day plan limits), `r5`?, `r7`? (time until that window resets, e.g. `2h13`, `3d4h`) | Claude page outer ring + idle face |
 | `brightness` | `v` 0-100 | Backlight |
 | `haptic` | `e` 1-123 | DRV2605 library effect |
 | `theme` | `name`, `c`: `{"bg":"1a1b26","surf",…}` hex rgb; keys: bg surf surf2 track text dim accent claude amber blue teal green red (missing = default) | Saved in NVS; knob restarts once if it changed |
