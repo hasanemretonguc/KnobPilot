@@ -1,0 +1,1 @@
+{"t":"ask","id":"fit2","focus":1,"tool":"mcp__very_long_tool_name_here","detail":"Which of the three database migration strategies would you like me to use for the production customer table, given the downtime constraints and rollback requirements we discussed earlier today?","project":"my-extremely-long-project-name-for-monorepo-frontend","timeout":300}

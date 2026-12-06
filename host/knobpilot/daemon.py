@@ -430,7 +430,7 @@ class Daemon:
         rid = uuid.uuid4().hex[:12]
         timeout = int(req.get("timeout") or self.cfg["approval_timeout_s"])
         knob_req = {"t": "ask", "id": rid, "tool": req.get("tool", "Tool")[:38], "detail": req.get("detail", "")[:300],
-                    "project": req.get("project", "")[:60], "timeout": timeout}
+                    "project": req.get("project", "")[:60], "timeout": timeout, **({"focus": 1} if req.get("focus") else {})}
         fut: asyncio.Future = self.loop.create_future()
         fut.knob_request = knob_req  # type: ignore[attr-defined]
         self.pending[rid] = fut
@@ -447,6 +447,11 @@ class Daemon:
                 log.info("ask %s -> %s", rid, decision)
                 await reply(decision)
                 self._session(req.get("session", ""), "working" if decision == "allow" else "waiting")
+                if req.get("focus") and decision == "terminal":
+                    cwd = req.get("cwd", "")
+                    sess = next((s for s in self.tracker._static.values() if s.cwd == cwd), None)
+                    if sess:
+                        asyncio.ensure_future(self._run(focus, sess))
             elif eof in done:
                 self.device.send({"t": "dismiss", "id": rid, "reason": "Answered in terminal"})
             else:

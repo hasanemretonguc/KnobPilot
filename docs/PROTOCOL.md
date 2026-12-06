@@ -12,7 +12,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `state` | `vol` 0-100, `muted`, `time` "HH:MM", `title`, `artist`, `playing` | Home page |
 | `stats` | `gauges`: `[{"l":"CPU","v":23}, …]` (3), `net` string, `fps`? | System page. `fps` > 0 (a game is running, from MangoHud) replaces the cat with a big FPS number; absent/0 brings the cat back |
 | `keys` | `items`: `[{"id","icon","label"}]` (max 8) | Keys page ring. Icons: see `sym_from_name()` in `firmware/main/ui.c` |
-| `ask` | `id`, `tool`, `detail`, `project`, `timeout` s | Approval overlay, queued |
+| `ask` | `id`, `tool`, `detail`, `project`, `timeout` s, optional `focus`=1 (question: single FOCUS button) | Approval overlay, queued |
 | `dismiss` | `id`, `reason` | Remove a queued approval |
 | `notify` | `id`?, `title`, `body`, `kind` info/attention/done, `silent`? | Inbox row + toast. The daemon keeps one row per Claude session and takes it back (`msg_gone`) once the user answers that session or it ends |
 | `claude` | `status` | Claude page status line |

@@ -251,15 +251,18 @@ typedef struct {
     char detail[320];
     char project[64];
     int timeout_s;
+    bool focus;   // question, not a permission: one FOCUS button, no allow/deny
     int64_t deadline_us;
 } ask_t;
 static ask_t s_asks[ASK_QUEUE];
 static int s_ask_count;
+static lv_obj_t *s_ov_hdr, *s_ov_hint;
 static lv_obj_t *s_ov, *s_ov_arc, *s_ov_tool, *s_ov_detail, *s_ov_project, *s_ov_btn, *s_ov_btn_lbl, *s_ov_queue;
 static lv_timer_t *s_ov_timer;
 static int s_choice;   // 0 deny, 1 allow, 2 terminal
 static const char *CHOICE_NAME[3] = {"deny", "allow", "terminal"};
 static const char *CHOICE_TEXT[3] = {"DENY", "ALLOW", "TERMINAL"};
+#define ASK_FOCUS (s_ask_count && s_asks[0].focus)
 
 // ---------- helpers ----------
 static lv_obj_t *label(lv_obj_t *parent, const lv_font_t *font, lv_color_t color, const char *text)
@@ -931,8 +934,8 @@ static void toast_show(const char *title, const char *body, lv_color_t accent)
 static void ov_render_choice(void)
 {
     lv_color_t col[3] = {C_RED, C_GREEN, C_SURF2};
-    lv_obj_set_style_bg_color(s_ov_btn, col[s_choice], 0);
-    lv_label_set_text(s_ov_btn_lbl, CHOICE_TEXT[s_choice]);
+    lv_obj_set_style_bg_color(s_ov_btn, ASK_FOCUS ? C_ACCENT : col[s_choice], 0);
+    lv_label_set_text(s_ov_btn_lbl, ASK_FOCUS ? "FOCUS" : CHOICE_TEXT[s_choice]);
 }
 
 static void ov_gone_cb(lv_anim_t *a)
@@ -961,13 +964,15 @@ static void ov_show_current(void)
     lv_label_set_text(s_ov_tool, a->tool);
     lv_label_set_text(s_ov_detail, a->detail);
     lv_label_set_text(s_ov_project, a->project);
+    lv_label_set_text(s_ov_hdr, a->focus ? "Claude asks you" : "Claude wants to use");
+    lv_label_set_text(s_ov_hint, a->focus ? "tap to focus" : LV_SYMBOL_LEFT "  turn to choose, tap  " LV_SYMBOL_RIGHT);
     if (s_ask_count > 1) {
         lv_label_set_text_fmt(s_ov_queue, "+%d waiting", s_ask_count - 1);
         lv_obj_remove_flag(s_ov_queue, LV_OBJ_FLAG_HIDDEN);
     } else {
         lv_obj_add_flag(s_ov_queue, LV_OBJ_FLAG_HIDDEN);
     }
-    s_choice = 0;   // safe default: an accidental tap denies
+    s_choice = a->focus ? 2 : 0;   // safe default: an accidental tap denies (focus: terminal)
     ov_render_choice();
     lv_arc_set_value(s_ov_arc, 100);
     lv_obj_remove_flag(s_ov, LV_OBJ_FLAG_HIDDEN);
@@ -998,7 +1003,7 @@ static void ov_answer(void)
     cJSON_AddStringToObject(o, "decision", CHOICE_NAME[s_choice]);
     proto_send(o);
     haptic_play(HAPTIC_CLICK);
-    claude_add_event(s_choice == 1 ? "Allowed" : s_choice == 0 ? "Denied" : "Sent to terminal",
+    claude_add_event(s_asks[0].focus ? "Focused" : s_choice == 1 ? "Allowed" : s_choice == 0 ? "Denied" : "Sent to terminal",
                      s_asks[0].tool, s_choice == 1 ? C_GREEN : s_choice == 0 ? C_RED : C_DIM);
     ask_remove(0);
     ov_show_current();
@@ -1036,8 +1041,12 @@ static void build_overlay(void)
     s_ov_arc = ring(s_ov, 344, 6, C_CLAUDE, 270, 630);
 
     lv_obj_t *hdr = label(s_ov, &kp_font_14, C_CLAUDE, "Claude wants to use");
+    s_ov_hdr = hdr;
     lv_obj_align(hdr, LV_ALIGN_TOP_MID, 0, 46);
     s_ov_tool = label(s_ov, &kp_font_28, C_TEXT, "");
+    lv_label_set_long_mode(s_ov_tool, LV_LABEL_LONG_DOT);
+    lv_obj_set_size(s_ov_tool, 250, 34);
+    lv_obj_set_style_text_align(s_ov_tool, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(s_ov_tool, LV_ALIGN_TOP_MID, 0, 68);
 
     s_ov_detail = label(s_ov, &kp_font_16, C_TEXT, "");
@@ -1048,6 +1057,9 @@ static void build_overlay(void)
     lv_obj_align(s_ov_detail, LV_ALIGN_TOP_MID, 0, 110);
 
     s_ov_project = label(s_ov, &kp_font_14, C_DIM, "");
+    lv_label_set_long_mode(s_ov_project, LV_LABEL_LONG_DOT);
+    lv_obj_set_size(s_ov_project, 240, 18);
+    lv_obj_set_style_text_align(s_ov_project, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(s_ov_project, LV_ALIGN_TOP_MID, 0, 198);
 
     s_ov_btn = lv_button_create(s_ov);
@@ -1060,6 +1072,7 @@ static void build_overlay(void)
     lv_obj_center(s_ov_btn_lbl);
 
     lv_obj_t *hint = label(s_ov, &kp_font_14, C_DIM, LV_SYMBOL_LEFT "  turn to choose, tap  " LV_SYMBOL_RIGHT);
+    s_ov_hint = hint;
     lv_obj_align(hint, LV_ALIGN_BOTTOM_MID, 0, -52);
 
     s_ov_queue = label(s_ov, &kp_font_14, C_AMBER, "");
@@ -1500,6 +1513,7 @@ void ui_on_knob(int steps)
     }
     lv_display_trigger_activity(NULL);
     if (s_ov && !lv_obj_has_flag(s_ov, LV_OBJ_FLAG_HIDDEN)) {
+        if (ASK_FOCUS) { lvgl_port_unlock(); return; }
         s_choice = ((s_choice + steps) % 3 + 3) % 3;
         ov_render_choice();
         haptic_play(HAPTIC_TICK);
@@ -1627,6 +1641,7 @@ static void on_ask(const cJSON *m)
     snprintf(a->tool, sizeof(a->tool), "%s", json_str(m, "tool", "Tool"));
     snprintf(a->detail, sizeof(a->detail), "%s", json_str(m, "detail", ""));
     snprintf(a->project, sizeof(a->project), "%s", json_str(m, "project", ""));
+    a->focus = json_int(m, "focus", 0) != 0;
     a->timeout_s = json_int(m, "timeout", 60);
     if (a->timeout_s < 5) a->timeout_s = 5;
     a->deadline_us = esp_timer_get_time() + (int64_t)a->timeout_s * 1000000;

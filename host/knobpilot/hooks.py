@@ -78,8 +78,13 @@ def handle(event: dict) -> Optional[dict]:
     if name == "PermissionRequest":
         tool = event.get("tool_name", "Tool")
         timeout = int(os.environ.get("KNOBPILOT_TIMEOUT", "45"))
+        detail = describe_tool(tool, event.get("tool_input", {}))
+        focus = tool == "AskUserQuestion"   # a question, not a permission: knob offers FOCUS only
+        if focus:
+            qs = (event.get("tool_input") or {}).get("questions") or [{}]
+            detail = _short((qs[0] or {}).get("question", "") or "Claude has a question", 300)
         resp = _request(
-            {"op": "ask", "tool": _tool_title(tool), "detail": describe_tool(tool, event.get("tool_input", {})),
+            {"op": "ask", "tool": "Question" if focus else _tool_title(tool), "detail": detail, "focus": focus,
              "project": project, "session": sid, "cwd": cwd, "timeout": timeout},
             wait_reply=True, timeout=timeout + 5,
         )
