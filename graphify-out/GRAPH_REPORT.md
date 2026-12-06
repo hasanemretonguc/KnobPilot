@@ -1,17 +1,17 @@
 # Graph Report - KnobPilot  (2026-12-05)
 
 ## Corpus Check
-- 55 files · ~27,274 words
+- 57 files · ~27,515 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 4, .toml 2, .lock 1)
 
 ## Summary
-- 683 nodes · 1331 edges · 43 communities (27 shown, 16 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 87 edges (avg confidence: 0.86)
+- 683 nodes · 1328 edges · 44 communities (26 shown, 18 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 83 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `94fa7158`
+- Built from commit: `89e342c3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -52,35 +52,36 @@
 - project.yaml
 - knobpilot
 - ui-fit-snap.sh
+- Device
 
 ## God Nodes (most connected - your core abstractions)
-1. `Daemon` - 37 edges
+1. `Daemon` - 32 edges
 2. `ui_on_host_msg()` - 29 edges
 3. `label()` - 19 edges
 4. `haptic_play()` - 16 edges
 5. `main()` - 15 edges
 6. `resources` - 15 edges
 7. `actions` - 15 edges
-8. `resources` - 14 edges
-9. `anim_run()` - 14 edges
-10. `json_str()` - 14 edges
+8. `anim_run()` - 14 edges
+9. `json_str()` - 14 edges
+10. `ui_init()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Host → knob` --references--> `sym_from_name()`  [INFERRED]
+  docs/PROTOCOL.md → firmware/main/ui.c
 - `Host → knob` --references--> `art_begin()`  [INFERRED]
   docs/PROTOCOL.md → firmware/main/ui.c
 - `Host → knob` --references--> `art_end()`  [INFERRED]
   docs/PROTOCOL.md → firmware/main/ui.c
-- `Host → knob` --references--> `sym_from_name()`  [INFERRED]
-  docs/PROTOCOL.md → firmware/main/ui.c
-- `on_knob()` --calls--> `ui_on_knob()`  [INFERRED]
-  firmware/main/main.c → firmware/main/ui.c
 - `anim_bright_cb()` --calls--> `display_set_brightness()`  [INFERRED]
   firmware/main/ui.c → firmware/main/display.c
+- `on_knob()` --calls--> `ui_on_knob()`  [INFERRED]
+  firmware/main/main.c → firmware/main/ui.c
 
 ## Import Cycles
 - None detected.
 
-## Communities (43 total, 16 thin omitted)
+## Communities (44 total, 18 thin omitted)
 
 ### Community 0 - "anim_run"
 Cohesion: 0.14
@@ -89,10 +90,6 @@ Nodes (18): display_get_brightness(), anim_run(), bright_hide_cb(), bright_ramp(
 ### Community 1 - "app_main"
 Cohesion: 0.20
 Nodes (5): knob_init(), app_main(), proto_init(), i2c_bus_init(), touch_init()
-
-### Community 2 - "Daemon"
-Cohesion: 0.10
-Nodes (3): Daemon, Device, find_port()
 
 ### Community 3 - "linux.py"
 Cohesion: 0.06
@@ -111,7 +108,7 @@ Cohesion: 0.09
 Nodes (16): fetch(), _music_art(), _spotify_art(), to_rgb565(), _url_art(), _applescript_now_playing(), get_volume(), _installed() (+8 more)
 
 ### Community 8 - "cli.py"
-Cohesion: 0.07
+Cohesion: 0.08
 Nodes (28): build_launcher_app(), cmd_hook(), cmd_install_hooks(), cmd_install_service(), cmd_install_statusline(), cmd_run(), cmd_send(), cmd_snap() (+20 more)
 
 ### Community 9 - "ui.c"
@@ -193,22 +190,22 @@ Nodes (4): desc, name, project, root
 ## Knowledge Gaps
 - **2 isolated node(s):** `PATH`, `knobpilot`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 280 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Daemon` connect `Daemon` to `cli.py`, `linux.py`, `sessions.py`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
-- **Are the 5 inferred relationships involving `Daemon` (e.g. with `Device` and `DbusNotificationReader`) actually correct?**
-  _`Daemon` has 5 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Daemon` connect `Daemon` to `cli.py`, `sessions.py`?**
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+- **Are the 5 inferred relationships involving `ui_on_host_msg()` (e.g. with `on_host_msg()` and `battery_mv()`) actually correct?**
+  _`ui_on_host_msg()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PATH`, `knobpilot` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `anim_run` be split into smaller, more focused modules?**
   _Cohesion score 0.13852813852813853 - nodes in this community are weakly interconnected._
 - **Why does `haptic_play()` connect `haptic_play` to `anim_run`, `app_main`, `ui.c`, `ui_on_host_msg`, `haptic.c`?**
   _High betweenness centrality (0.033) - this node is a cross-community bridge._
-- **Are the 5 inferred relationships involving `ui_on_host_msg()` (e.g. with `on_host_msg()` and `battery_mv()`) actually correct?**
-  _`ui_on_host_msg()` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **Should `Daemon` be split into smaller, more focused modules?**
-  _Cohesion score 0.0966183574879227 - nodes in this community are weakly interconnected._
+- **Should `linux.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.06103896103896104 - nodes in this community are weakly interconnected._
+- **Why does `Device` connect `Device` to `cli.py`, `Daemon`, `sessions.py`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
