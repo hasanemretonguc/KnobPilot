@@ -1,0 +1,19 @@
+"""Omarchy's stock themes as knob palettes (before `theme.semantic`), embedded in the firmware too.
+
+Regenerate the firmware table after editing: `python3 tools/gen_themes.py`.
+"""
+# id: (display name, palette). Order = order on the knob's Theme page (after Auto).
+BUILTIN: dict[str, tuple[str, dict]] = {
+    "tokyo-night": ("Tokyo Night", {"bg": "1a1b26", "text": "c0caf5", "surf": "24283b", "surf2": "34384e", "track": "2e303f", "dim": "7a809e", "accent": "7aa2f7", "claude": "eb927b", "amber": "e0af68", "blue": "7aa2f7", "teal": "449dab", "green": "9ece6a", "red": "f7768e", "magenta": "ad8ee6"}),
+    "catppuccin": ("Catppuccin", {"bg": "1e1e2e", "text": "cdd6f4", "surf": "313244", "surf2": "414256", "track": "333446", "dim": "8489a1", "accent": "89b4fa", "claude": "f6b6ab", "amber": "f9e2af", "blue": "89b4fa", "teal": "94e2d5", "green": "a6e3a1", "red": "f38ba8", "magenta": "f5c2e7"}),
+    "catppuccin-latte": ("Catppuccin Latte", {"bg": "eff1f5", "text": "4c4f69", "surf": "e3e4e8", "surf2": "d4d5db", "track": "dbdee4", "dim": "9093a4", "accent": "1e66f5", "claude": "d84e2b", "amber": "df8e1d", "blue": "1e66f5", "teal": "179299", "green": "40a02b", "red": "d20f39", "magenta": "ea76cb"}),
+    "gruvbox": ("Gruvbox", {"bg": "282828", "text": "d4be98", "surf": "3c3836", "surf2": "4b4540", "track": "3d3a35", "dim": "8c7f69", "accent": "7daea3", "claude": "e1875c", "amber": "d8a657", "blue": "7daea3", "teal": "89b482", "green": "a9b665", "red": "ea6962", "magenta": "d3869b"}),
+    "nord": ("Nord", {"bg": "2e3440", "text": "d8dee9", "surf": "3b4252", "surf2": "4b5261", "track": "424854", "dim": "9197a2", "accent": "81a1c1", "claude": "d5967a", "amber": "ebcb8b", "blue": "81a1c1", "teal": "88c0d0", "green": "a3be8c", "red": "bf616a", "magenta": "b48ead"}),
+    "rose-pine": ("Rose Pine", {"bg": "faf4ed", "text": "575279", "surf": "ede7e1", "surf2": "ded8d7", "track": "e6e1df", "dim": "9b96aa", "accent": "56949f", "claude": "cf8057", "amber": "ea9d34", "blue": "56949f", "teal": "d7827e", "green": "286983", "red": "b4637a", "magenta": "907aa9"}),
+    "everforest": ("Everforest", {"bg": "2d353b", "text": "d3c6aa", "surf": "343f44", "surf2": "444c4e", "track": "414648", "dim": "8d897b", "accent": "7fbbb3", "claude": "e09d7f", "amber": "dbbc7f", "blue": "7fbbb3", "teal": "83c092", "green": "a7c080", "red": "e67e80", "magenta": "d699b6"}),
+    "matte-black": ("Matte Black", {"bg": "121212", "text": "bebebe", "surf": "1e1e1e", "surf2": "2e2e2e", "track": "272727", "dim": "767676", "accent": "e68e0d", "claude": "c63d3d", "amber": "b91c1c", "blue": "e68e0d", "teal": "bebebe", "green": "ffc107", "red": "d35f5f", "magenta": "d35f5f"}),
+    "kanagawa": ("Kanagawa", {"bg": "1f1f28", "text": "dcd7ba", "surf": "223249", "surf2": "354254", "track": "36353a", "dim": "8d8a7d", "accent": "dcd7ba", "claude": "c17158", "amber": "c0a36e", "blue": "7e9cd8", "teal": "6a9589", "green": "76946a", "red": "c34043", "magenta": "957fb8"}),
+    "ristretto": ("Ristretto", {"bg": "2c2525", "text": "e6d9db", "surf": "3d2f2a", "surf2": "4e403c", "track": "423b3b", "dim": "988d8f", "accent": "f38d70", "claude": "fb9a77", "amber": "f9cc6c", "blue": "f38d70", "teal": "85dacc", "green": "adda78", "red": "fd6883", "magenta": "a8a9eb"}),
+    "flexoki-light": ("Flexoki Light", {"bg": "fffcf0", "text": "100f0f", "surf": "f2efe4", "surf2": "dbd9cf", "track": "e2e0d5", "dim": "74736e", "accent": "205ea6", "claude": "d0772b", "amber": "d0a215", "blue": "205ea6", "teal": "3aa99f", "green": "879a39", "red": "d14d41", "magenta": "ce5d97"}),
+    "hackerman": ("Hackerman", {"bg": "0b0c16", "text": "ddf7ff", "surf": "151828", "surf2": "292e3e", "track": "242832", "dim": "85949d", "accent": "82fb9c", "claude": "50f7a3", "amber": "50f7d4", "blue": "829dd4", "teal": "7cf8f7", "green": "4fe88f", "red": "50f872", "magenta": "86a7df"}),
+}

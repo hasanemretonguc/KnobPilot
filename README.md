@@ -63,9 +63,16 @@ D-Bus `Notify` monitor for the Inbox (`jeepney`; apps matched by name: discord, 
 telegram, whatsapp, signal), `hyprctl` to focus the terminal of a Claude session, Omarchy
 commands for the shortcut ring (`omarchy-capture-screenshot`, `omarchy-system-lock`, `omarchy-menu`…).
 
-**Theme:** the knob takes the active Omarchy theme's colours (`~/.local/state/omarchy/current/theme/colors.toml`,
-older `~/.config/omarchy/current/theme`) and follows `omarchy-theme-set` within a few seconds (the knob
-restarts once to rebuild its UI). `config.json` `"theme"`: `auto` | `default` | path to a theme dir/colors.toml.
+**Theme:** swipe right from Home for the Theme page. **Auto** takes the active Omarchy theme's colours
+(`~/.local/state/omarchy/current/theme/colors.toml`, older `~/.config/omarchy/current/theme`) and follows
+`omarchy-theme-set` within a few seconds; on macOS it follows the system appearance (Dark: KnobPilot,
+Light: Catppuccin Latte). Or pin one of 12 stock Omarchy themes on the knob (**Manual**; works without the
+host). Turn to browse (the page recolours live), tap the small preview for a full-size Home / Game preview,
+Apply or Cancel. Colours change in place, no restart. `config.json` `"theme"` (what Auto follows): `auto` |
+`default` | a stock theme id (`gruvbox`) | path to a theme dir/colors.toml.
+
+**Game screen:** while MangoHud reports a game, a curtain covers the pages: FPS, CPU/GPU/RAM load, music
+and volume (knob). Swipe down for the pages; pull up the purple strip at the bottom to bring it back.
 
 ### Claude usage on the knob
 

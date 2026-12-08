@@ -7,7 +7,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 
 | t | fields | effect |
 |---|---|---|
-| `hello` | | knob replies `hello` |
+| `hello` | | knob replies `hello` (and `theme_mode`) |
 | `ping` | | knob replies `pong` with `bat_mv` |
 | `state` | `vol` 0-100, `muted`, `time` "HH:MM", `title`, `artist`, `playing` | Home page |
 | `stats` | `gauges`: `[{"l":"CPU","v":23}, …]` (3), `net` string, `fps`? | System page. `fps` > 0 (a game is running, from MangoHud) replaces the cat with a big FPS number; absent/0 brings the cat back |
@@ -24,7 +24,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `usage` | `h5`?, `d7`? (% of the 5-hour / 7-day plan limits), `r5`?, `r7`? (time until that window resets, e.g. `2h13`, `3d4h`) | Claude page outer ring + idle face |
 | `brightness` | `v` 0-100 | Backlight |
 | `haptic` | `e` 1-123 | DRV2605 library effect |
-| `theme` | `name`, `c`: `{"bg":"1a1b26","surf",…}` hex rgb; keys: bg surf surf2 track text dim accent claude amber blue teal green red game (missing = default). `amber` = volume and music, `game` (purple) only ever means a game is running | Saved in NVS; knob restarts once if it changed |
+| `theme` | `name` (theme id, e.g. `gruvbox`), `src`? (`Omarchy`/`macOS`: what Auto follows), `c`: `{"bg":"1a1b26","surf",…}` hex rgb; keys: bg surf surf2 track text dim accent claude amber blue teal green red mail game bar (missing = default; `mail` defaults to `blue`). `amber` = volume and music, `game` (purple) only ever means a game is running, `mail` messages, `bar` neutral load bars | What the knob's **Auto** theme shows. Kept in NVS. On Auto the knob recolours in place (0.4 s dip, none over the game face; no restart); on a pinned (Manual) theme it only notes the name and, when the name changes, shows a 6 s "Use Auto" card (game face: a short line instead). Meaning colours fall back to KnobPilot's tones when the theme's own is not of that hue, and are darkened on light themes (`theme.semantic()`) |
 | `art_begin` / `art` / `art_end` | `id`, `w`/`h` 360 · `o` offset, `d` base64 RGB565 LE · `id` | Album cover (cross-fades on track change) |
 | `art_clear` | | Remove the cover |
 | `queue` | `items`: `[{"u","t","a","c"?}]` (max 20; last 5 played, then the playing track with `c`=1, then upcoming; `t` title ≤40, `a` artist ≤30) | Queue tile below Home (swipe up). Tapping a row sends `btn` page `home` id `q:<u>` |
@@ -39,7 +39,8 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `enc` | `page`, `d` (+cw / −ccw steps), `vol` (home) | knob turned |
 | `btn` | `page`, `id` | button tapped |
 | `answer` | `id`, `decision` allow/deny/terminal | approval answered |
-| `page` | `name` home/system/keys/inbox/claude/bt | page changed |
+| `page` | `name` theme/home/system/keys/inbox/claude/bt | page changed |
+| `theme_mode` | `auto` bool, `id` (stock theme id when `auto` is false) | theme picked on the knob's Theme page; also sent after `hello` |
 | `bat` / `pong` | `mv` / `bat_mv` | battery |
 | `log` | `m` | firmware log line |
 | `art_retry` | `id` | cover arrived incomplete; host resends |
@@ -53,3 +54,13 @@ Claude Code ──PermissionRequest hook──▶ knobpilot hook ──unix sock
 ```
 
 Fail-open: daemon not running, knob unplugged, timeout or "Terminal" → the hook prints nothing and Claude Code shows its own prompt. The knob never approves by itself. Default choice on the overlay is **Deny**, so an accidental tap is safe.
+
+## Themes
+
+The Theme page (left of Home) lists **Auto** and the stock themes of `host/knobpilot/builtin_themes.py`,
+compiled into the firmware as `firmware/main/themes_builtin.h` (`python3 tools/gen_themes.py`; a host test
+fails when it is stale). Auto follows the host's `theme` message; picking a stock theme pins it (**Manual**)
+until Auto is picked again. Turning the knob recolours the page; tapping the small preview opens a
+full-size Home / Game preview. Leaving the page without Apply keeps the theme in use. Light themes sleep on
+a dark face (Catppuccin Latte → Catppuccin, others swap background and text).
+Debug: `{"t":"goto","page":"theme"|"preview"}` (`"target":1` opens the preview on the Game face), `{"t":"theme_pick","i":N}` applies entry N (0 = Auto, 1.. = the stock themes in table order).

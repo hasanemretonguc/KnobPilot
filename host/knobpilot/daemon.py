@@ -94,14 +94,14 @@ class Daemon:
         self.device.send({"t": "hello"})
 
     def _push_theme(self, force: bool = False) -> None:
-        name, pal = theme.current(self.cfg.get("theme", "auto"))
-        sig = theme.signature(pal)
+        name, pal, src = theme.current(self.cfg.get("theme", "auto"))
+        sig = theme.signature({**pal, "_name": name, "_src": src})
         if force or sig != self._theme_sig:
             if sig != self._theme_sig:
                 log.info("theme: %s", name)
             self._theme_sig = sig
-            # The knob saves it and restarts only if it differs from what it already shows.
-            self.device.send(theme.message(name, pal))
+            # The knob recolours itself in place if it is on Auto; on a pinned theme it only notes the name.
+            self.device.send(theme.message(name, pal, src))
 
     async def _theme_loop(self) -> None:
         while True:
@@ -159,6 +159,9 @@ class Daemon:
             self._on_snap(m)
         elif t == "page":
             log.debug("page -> %s", m.get("name"))
+        elif t == "theme_mode":
+            # Picked on the knob's Theme page: Auto follows what we send, Manual pins a stock theme.
+            log.info("knob theme: %s", "auto" if m.get("auto") else "manual %s" % m.get("id"))
 
     def _on_snap(self, m: dict) -> None:
         import base64

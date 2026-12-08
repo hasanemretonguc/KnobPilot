@@ -14,7 +14,7 @@ def test_ring_track_is_not_the_selection_colour(tmp_path):
 
 
 def test_greyed_out_magenta_is_not_the_game_colour():
-    assert "game" not in theme.from_colors_toml({"magenta": "#7f8190"})
+    assert theme.from_colors_toml({"magenta": "#7f8190"})["game"] == "b48cff"   # KnobPilot's purple
     assert theme.from_colors_toml({"magenta": "#bb9af7"})["game"] == "bb9af7"
 
 

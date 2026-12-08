@@ -1,10 +1,11 @@
-// KnobPilot UI: four swipeable pages on a 360x360 round panel plus a Claude approval overlay.
+// KnobPilot UI: swipeable pages on a 360x360 round panel plus a Claude approval overlay.
 //
-//   [0] Home    volume arc, now playing, media buttons        knob -> volume (host)
-//   [1] System  CPU / RAM / disk rings + network               knob -> backlight
-//   [2] Keys    ring of shortcut buttons                       knob -> scroll (host)
-//   [3] Inbox   app notifications mirrored from macOS (Discord…)  knob -> scroll list
-//   [4] Claude  session status + recent notifications          knob -> scroll list
+//   [0] Theme   colour palettes: Auto (host) or a pinned stock theme   knob -> browse, live recolour
+//   [1] Home    volume arc, now playing, media buttons        knob -> volume (host)
+//   [2] System  CPU / RAM / disk rings + network               knob -> backlight
+//   [3] Keys    ring of shortcut buttons                       knob -> scroll (host)
+//   [4] Inbox   app notifications mirrored from macOS (Discord…)  knob -> scroll list
+//   [5] Claude  session status + recent notifications          knob -> scroll list
 //   Overlay     approval request: Deny / Allow / Terminal      knob -> choose, tap -> confirm
 //   Game face   curtain over the pages while a game runs       knob -> volume (host)
 #include "ui.h"
@@ -39,16 +40,21 @@ extern const lv_image_dsc_t bt_icon_mouse, bt_icon_headset;
 extern const int cat_frame_count;
 
 // ---------- palette ----------
-// Runtime palette: the host sends {"t":"theme","c":{...}} (Omarchy theme on Linux, defaults on macOS).
-// It is kept in NVS and applied at boot, so every widget is built with the right colours; a change
-// is saved and the chip restarts once (the next "theme" carries the same palette, so no loop).
+// Runtime palette. "Auto" follows the host's {"t":"theme","c":{...}} (Omarchy theme on Linux, the
+// macOS appearance on a Mac); "Manual" pins one of the stock themes in themes_builtin.h, picked on the
+// Theme page. A change recolours every widget in place (theme_swap), no restart. NVS keeps the mode,
+// the pinned id and the last Auto palette, so the right colours are there from the first frame.
 typedef struct {
-    uint32_t bg, surf, surf2, track, text, dim, accent, claude, amber, blue, teal, green, red, game;
+    uint32_t bg, surf, surf2, track, text, dim, accent, claude, amber, blue, teal, green, red, mail, game, bar;
 } palette_t;
+#define PAL_N (sizeof(palette_t) / sizeof(uint32_t))
+typedef struct { const char *id; const char *name; palette_t pal; } builtin_theme_t;
+#include "themes_builtin.h"
+
 static const palette_t PAL_DEFAULT = {
     .bg = 0x0B0B0E, .surf = 0x1A1A20, .surf2 = 0x2C2C34, .track = 0x24242C, .text = 0xF2F1EE, .dim = 0x8C8A93,
     .accent = 0xF2B35A, .claude = 0xD97757, .amber = 0xF2B35A, .blue = 0x6AA8FF, .teal = 0x5ED3B5,
-    .green = 0x3FCF7F, .red = 0xF0545C, .game = 0xB48CFF,
+    .green = 0x3FCF7F, .red = 0xF0545C, .mail = 0x6AA8FF, .game = 0xB48CFF, .bar = 0x8A898C,
 };
 static const struct { const char *key; size_t off; } PAL_KEYS[] = {
     {"bg", offsetof(palette_t, bg)},         {"surf", offsetof(palette_t, surf)},
@@ -57,7 +63,8 @@ static const struct { const char *key; size_t off; } PAL_KEYS[] = {
     {"accent", offsetof(palette_t, accent)}, {"claude", offsetof(palette_t, claude)},
     {"amber", offsetof(palette_t, amber)},   {"blue", offsetof(palette_t, blue)},
     {"teal", offsetof(palette_t, teal)},     {"green", offsetof(palette_t, green)},
-    {"red", offsetof(palette_t, red)},       {"game", offsetof(palette_t, game)},
+    {"red", offsetof(palette_t, red)},       {"mail", offsetof(palette_t, mail)},
+    {"game", offsetof(palette_t, game)},     {"bar", offsetof(palette_t, bar)},
 };
 static palette_t s_pal;
 
@@ -74,20 +81,106 @@ static palette_t s_pal;
 #define C_TEAL    lv_color_hex(s_pal.teal)
 #define C_GREEN   lv_color_hex(s_pal.green)
 #define C_RED     lv_color_hex(s_pal.red)
-#define C_GAME    lv_color_hex(s_pal.game)   // only ever means "a game is running"
+#define C_MAIL    lv_color_hex(s_pal.mail)
+#define C_GAME    lv_color_hex(s_pal.game)
+#define C_BAR     lv_color_hex(s_pal.bar)
 // Text drawn over the (darkened) album art stays light whatever the theme.
-#define C_ONART      lv_color_hex(0xF2F1EE)
-#define C_ONART_DIM  lv_color_hex(0xBDBBC4)
+#define ONART_HEX     0xF2F1EFu
+#define ONART_DIM_HEX 0xBDBBC4u
+#define C_ONART      lv_color_hex(ONART_HEX)
+#define C_ONART_DIM  lv_color_hex(ONART_DIM_HEX)
+
+static uint32_t *pal_slot(palette_t *p, size_t i) { return (uint32_t *)p + i; }
+
+static uint32_t rgb_lum(uint32_t c)   // 0..255, rough perceived brightness
+{
+    return (((c >> 16) & 0xFF) * 54 + ((c >> 8) & 0xFF) * 183 + (c & 0xFF) * 19) >> 8;
+}
+static bool pal_light(const palette_t *p) { return rgb_lum(p->bg) > 128; }
+
+// theme_swap() finds each widget's palette role by its colour, so no two roles (and none of the fixed
+// colours) may share a value. Nudging the low bits by a step or two is invisible.
+static void pal_normalize(palette_t *p)
+{
+    static const uint32_t fixed[] = {ONART_HEX, ONART_DIM_HEX, 0x000000, 0xFFFFFF};
+    for (size_t i = 0; i < PAL_N; i++) {
+        uint32_t *v = pal_slot(p, i);
+        for (uint32_t k = 0; k < 64; k++) {
+            uint32_t c = *v ^ k;
+            bool clash = false;
+            for (size_t j = 0; j < i && !clash; j++) clash = *pal_slot(p, j) == c;
+            for (size_t j = 0; j < sizeof(fixed) / sizeof(fixed[0]) && !clash; j++) clash = fixed[j] == c;
+            if (!clash) { *v = c; break; }
+        }
+    }
+}
+
+// Persistent theme choice.
+#define THEME_STORE_VER 1
+typedef struct {
+    uint8_t ver;
+    uint8_t manual;           // 1: pinned to `id`; 0: Auto
+    uint8_t has_auto;         // auto_pal holds a palette the host sent
+    uint8_t hint_done;        // "Themes" hint on Home seen
+    char id[24];              // pinned builtin id
+    char auto_name[32];       // last name the host sent ("gruvbox", "knobpilot")
+    char auto_src[12];        // "Omarchy", "macOS" or ""
+    palette_t auto_pal;
+} theme_store_t;
+static theme_store_t s_th;
+
+static int builtin_find(const char *id)
+{
+    for (int i = 0; i < BUILTIN_THEME_COUNT; i++)
+        if (strcmp(BUILTIN_THEMES[i].id, id) == 0) return i;
+    return -1;
+}
+
+// Palette of a Theme page entry: 0 = Auto, 1.. = BUILTIN_THEMES.
+static palette_t theme_entry_pal(int e)
+{
+    palette_t p = e > 0 ? BUILTIN_THEMES[e - 1].pal : s_th.has_auto ? s_th.auto_pal : PAL_DEFAULT;
+    pal_normalize(&p);
+    return p;
+}
+
+static int theme_active_entry(void)
+{
+    int b = s_th.manual ? builtin_find(s_th.id) : -1;
+    return b < 0 ? 0 : b + 1;
+}
+
+static void theme_store_save(void)
+{
+    nvs_handle_t h;
+    if (nvs_open("knobpilot", NVS_READWRITE, &h) != ESP_OK) return;
+    if (nvs_set_blob(h, "thm", &s_th, sizeof(s_th)) == ESP_OK) nvs_commit(h);
+    nvs_close(h);
+}
 
 static void palette_load(void)
 {
-    s_pal = PAL_DEFAULT;
+    memset(&s_th, 0, sizeof(s_th));
     nvs_handle_t h;
-    if (nvs_open("knobpilot", NVS_READONLY, &h) != ESP_OK) return;
-    palette_t p;
-    size_t len = sizeof(p);
-    if (nvs_get_blob(h, "pal", &p, &len) == ESP_OK && len == sizeof(p)) s_pal = p;
-    nvs_close(h);
+    if (nvs_open("knobpilot", NVS_READONLY, &h) == ESP_OK) {
+        size_t len = sizeof(s_th);
+        if (nvs_get_blob(h, "thm", &s_th, &len) != ESP_OK || len != sizeof(s_th) || s_th.ver != THEME_STORE_VER) {
+            memset(&s_th, 0, sizeof(s_th));
+            // Older firmware kept only the host palette (13 colours) under "pal".
+            uint32_t old[13];
+            len = sizeof(old);
+            if (nvs_get_blob(h, "pal", old, &len) == ESP_OK && len == sizeof(old)) {
+                s_th.auto_pal = PAL_DEFAULT;
+                memcpy(&s_th.auto_pal, old, sizeof(old));
+                s_th.auto_pal.mail = s_th.auto_pal.blue;
+                s_th.has_auto = 1;
+            }
+        }
+        nvs_close(h);
+    }
+    s_th.ver = THEME_STORE_VER;
+    s_th.id[sizeof(s_th.id) - 1] = s_th.auto_name[sizeof(s_th.auto_name) - 1] = s_th.auto_src[sizeof(s_th.auto_src) - 1] = 0;
+    s_pal = theme_entry_pal(theme_active_entry());
 }
 
 // ---------- animation helpers ----------
@@ -127,45 +220,9 @@ static void bright_ramp(int to, uint32_t ms)
     anim_run(&s_bright_key, anim_bright_cb, display_get_brightness(), to, ms, lv_anim_path_ease_in_out, NULL);
 }
 
-static void restart_cb(void *arg) { esp_restart(); }
-
-// {"t":"theme","name":"tokyo-night","c":{"bg":"1a1b26",...}}: keys left out keep the default.
-static void on_theme(const cJSON *m)
-{
-    palette_t p = PAL_DEFAULT;
-    const cJSON *c = cJSON_GetObjectItem(m, "c");
-    for (size_t i = 0; i < sizeof(PAL_KEYS) / sizeof(PAL_KEYS[0]); i++) {
-        const cJSON *v = cJSON_GetObjectItem(c, PAL_KEYS[i].key);
-        if (!cJSON_IsString(v)) continue;
-        const char *hex = v->valuestring[0] == '#' ? v->valuestring + 1 : v->valuestring;
-        char *end = NULL;
-        unsigned long rgb = strtoul(hex, &end, 16);
-        if (end && end != hex && *end == 0 && rgb <= 0xFFFFFF) *(uint32_t *)((uint8_t *)&p + PAL_KEYS[i].off) = rgb;
-    }
-    if (memcmp(&p, &s_pal, sizeof(p)) == 0) return;
-    nvs_handle_t h;
-    esp_err_t err = nvs_open("knobpilot", NVS_READWRITE, &h);
-    if (err == ESP_OK) {
-        err = nvs_set_blob(h, "pal", &p, sizeof(p));
-        if (err == ESP_OK) err = nvs_commit(h);
-        nvs_close(h);
-    }
-    if (err != ESP_OK) {   // never restart without a saved palette: that would loop forever
-        ESP_LOGE("ui", "theme save failed: %s", esp_err_to_name(err));
-        return;
-    }
-    ESP_LOGI("ui", "theme '%s' saved, restarting", cJSON_GetStringValue(cJSON_GetObjectItem(m, "name")) ?: "?");
-    static esp_timer_handle_t t;
-    if (!t) {
-        const esp_timer_create_args_t a = {.callback = restart_cb, .name = "theme_rst"};
-        esp_timer_create(&a, &t);
-    }
-    esp_timer_start_once(t, 300 * 1000);
-}
-
-#define PAGE_COUNT 6
-enum { PG_HOME, PG_SYSTEM, PG_KEYS, PG_INBOX, PG_CLAUDE, PG_BT };
-static const char *PAGE_NAMES[PAGE_COUNT] = {"home", "system", "keys", "inbox", "claude", "bt"};
+#define PAGE_COUNT 7
+enum { PG_THEME, PG_HOME, PG_SYSTEM, PG_KEYS, PG_INBOX, PG_CLAUDE, PG_BT };
+static const char *PAGE_NAMES[PAGE_COUNT] = {"theme", "home", "system", "keys", "inbox", "claude", "bt"};
 
 // ---------- state ----------
 static lv_obj_t *s_tv;
@@ -294,6 +351,19 @@ static const char *CHOICE_NAME[3] = {"deny", "allow", "terminal"};
 static const char *CHOICE_TEXT[3] = {"DENY", "ALLOW", "TERMINAL"};
 #define ASK_FOCUS (s_ask_count && s_asks[0].focus)
 
+static uint32_t color_u32(lv_color_t c) { return lv_color_to_u32(c) & 0xFFFFFF; }
+
+// theme page / game screen (defined further down)
+static void toast_show_ms(const char *title, const char *body, lv_color_t accent, uint32_t ms);
+static void go_page(int page, bool queue);
+static void game_preview(bool on);
+static void game_strip(const char *text);
+static void theme_cancel(bool toast);
+static void theme_page_refresh(void);
+static void theme_focus_step(int steps);
+static void pv_wake_buttons(void);
+static bool theme_session(void);
+
 // ---------- helpers ----------
 static lv_obj_t *label(lv_obj_t *parent, const lv_font_t *font, lv_color_t color, const char *text)
 {
@@ -374,7 +444,7 @@ static void btn_event_cb(lv_event_t *e)
 static void home_render_volume(void)
 {
     lv_arc_set_value(s_vol_arc, s_vol);
-    lv_obj_set_style_arc_color(s_vol_arc, s_muted ? C_DIM : C_ACCENT, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_color(s_vol_arc, s_muted ? C_DIM : C_AMBER, LV_PART_INDICATOR);   // amber = volume
     if (s_muted) {
         lv_label_set_text(s_vol_lbl, LV_SYMBOL_MUTE);
         lv_label_set_text(s_vol_unit, "muted");
@@ -428,7 +498,7 @@ static void build_home(lv_obj_t *page)
     lv_obj_add_flag(s_art_top, LV_OBJ_FLAG_HIDDEN);
     lv_obj_remove_flag(s_art_top, LV_OBJ_FLAG_CLICKABLE);
 
-    s_vol_arc = ring(page, 336, 14, C_ACCENT, 135, 405);
+    s_vol_arc = ring(page, 336, 14, C_AMBER, 135, 405);
 
     s_time_lbl = label(page, &kp_font_20, C_DIM, "--:--");
     lv_obj_align(s_time_lbl, LV_ALIGN_TOP_MID, 0, 48);
@@ -696,7 +766,8 @@ static lv_obj_t *feed_add(lv_obj_t *list, lv_obj_t **empty, const char *title, c
     lv_obj_set_style_pad_row(item, 2, 0);
     lv_obj_set_flex_flow(item, LV_FLEX_FLOW_COLUMN);
     lv_obj_remove_flag(item, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_t *t = label(item, &kp_font_14, accent, title);
+    // Light themes: app colours are pulled toward the text colour so the source line stays readable.
+    lv_obj_t *t = label(item, &kp_font_14, pal_light(&s_pal) ? lv_color_mix(C_TEXT, accent, 140) : accent, title);
     lv_label_set_long_mode(t, LV_LABEL_LONG_DOT);
     lv_obj_set_width(t, lv_pct(100));
     lv_obj_t *b = label(item, &kp_font_14, C_TEXT, body);
@@ -729,7 +800,7 @@ static lv_obj_t *page_header(lv_obj_t *page, const char *text, lv_color_t dot_co
 // ---------- page: inbox ----------
 static void build_inbox(lv_obj_t *page)
 {
-    page_header(page, "Inbox", C_BLUE, &s_inbox_status);
+    page_header(page, "Inbox", C_MAIL, &s_inbox_status);
     lv_label_set_text(s_inbox_status, "Discord, Slack, Mail…");
     s_inbox_list = feed_create(page, &s_inbox_empty, "No messages yet");
 }
@@ -857,7 +928,7 @@ static void queue_tap_cb(lv_event_t *e)
 
 static void build_queue(lv_obj_t *page)
 {
-    page_header(page, "Queue", C_ACCENT, &s_queue_status);
+    page_header(page, "Queue", C_AMBER, &s_queue_status);   // amber = volume + music
     lv_label_set_text(s_queue_status, "tap to play");
     s_queue_list = feed_create(page, &s_queue_empty, "Nothing queued");
 }
@@ -882,7 +953,7 @@ static void queue_set(const cJSON *items)
         lv_obj_set_style_shadow_width(row, 0, 0);
         lv_obj_set_style_pad_hor(row, 12, 0);
         lv_obj_add_event_cb(row, queue_tap_cb, LV_EVENT_CLICKED, (void *)(intptr_t)n);
-        lv_obj_t *name = label(row, &kp_font_16, now ? C_ACCENT : (cur < 0 ? C_DIM : C_TEXT), json_str(it, "t", "?"));
+        lv_obj_t *name = label(row, &kp_font_16, now ? C_AMBER : (cur < 0 ? C_DIM : C_TEXT), json_str(it, "t", "?"));
         if (now) lv_label_set_text_fmt(name, LV_SYMBOL_PLAY " %s", json_str(it, "t", "?"));
         lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
         lv_obj_set_size(name, 230, lv_font_get_line_height(&kp_font_16));
@@ -1121,6 +1192,8 @@ static void build_toast(void)
     lv_obj_set_flex_flow(s_toast, LV_FLEX_FLOW_COLUMN);
     lv_obj_remove_flag(s_toast, LV_OBJ_FLAG_SCROLLABLE);
     s_toast_title = label(s_toast, &kp_font_14, C_CLAUDE, "");
+    lv_label_set_long_mode(s_toast_title, LV_LABEL_LONG_DOT);   // long theme / app names end in "…"
+    lv_obj_set_size(s_toast_title, lv_pct(100), lv_font_get_line_height(&kp_font_14));
     s_toast_body = label(s_toast, &kp_font_14, C_TEXT, "");
     lv_label_set_long_mode(s_toast_body, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(s_toast_body, lv_pct(100));
@@ -1130,8 +1203,9 @@ static void build_toast(void)
     lv_timer_pause(s_toast_timer);
 }
 
-static void toast_show(const char *title, const char *body, lv_color_t accent)
+static void toast_show_ms(const char *title, const char *body, lv_color_t accent, uint32_t ms)
 {
+    lv_timer_set_period(s_toast_timer, ms);
     lv_obj_set_style_border_color(s_toast, accent, 0);
     lv_obj_set_style_text_color(s_toast_title, accent, 0);
     lv_label_set_text(s_toast_title, title);
@@ -1144,10 +1218,13 @@ static void toast_show(const char *title, const char *body, lv_color_t accent)
              lv_anim_path_overshoot, NULL);
     anim_run(s_toast, anim_opa_cb, from_hidden ? LV_OPA_TRANSP : lv_obj_get_style_opa(s_toast, 0), LV_OPA_COVER, 240,
              NULL, NULL);
+    lv_obj_move_foreground(s_toast);
     if (s_ov) lv_obj_move_foreground(s_ov);
     lv_timer_reset(s_toast_timer);
     lv_timer_resume(s_toast_timer);
 }
+
+static void toast_show(const char *title, const char *body, lv_color_t accent) { toast_show_ms(title, body, accent, 4500); }
 
 // ---------- approval overlay ----------
 static void ov_render_choice(void)
@@ -1370,14 +1447,70 @@ static void idle_refresh(void)
 static void idle_tap_cb(lv_event_t *e);
 static bool idle_relight(void);
 
+// Light themes sleep on their dark twin (Catppuccin Latte -> Catppuccin), or with background and text
+// swapped when there is none: a white screen glowing at night is the opposite of sleeping.
+static palette_t pal_sleep_twin(void)
+{
+    if (!pal_light(&s_pal)) return s_pal;
+    const char *id = s_th.manual ? s_th.id : s_th.auto_name;
+    if (strcmp(id, "catppuccin-latte") == 0 && builtin_find("catppuccin") >= 0) {
+        palette_t p = BUILTIN_THEMES[builtin_find("catppuccin")].pal;
+        pal_normalize(&p);
+        return p;
+    }
+    palette_t p = s_pal;
+    // Text colour darkened ~55 % (Rose Pine's #575279 alone left accents at ~2.1:1); surfaces and ring
+    // tracks follow the new dark background instead of staying near-white.
+    lv_color_t bg = lv_color_mix(lv_color_black(), lv_color_hex(s_pal.text), 140), fg = lv_color_hex(s_pal.bg);
+    p.bg = color_u32(bg);
+    p.text = s_pal.bg;
+    p.dim = color_u32(lv_color_mix(lv_color_hex(s_pal.bg), lv_color_hex(s_pal.text), 150));
+    p.surf = color_u32(lv_color_mix(fg, bg, 30));
+    p.track = color_u32(lv_color_mix(fg, bg, 40));
+    p.surf2 = color_u32(lv_color_mix(fg, bg, 55));
+    pal_normalize(&p);
+    return p;
+}
+
+static void idle_build_face(void);
+
 static void idle_show(void)
 {
     if (s_idle_on || s_ask_count || s_game_on) return;
+    if (theme_session()) {   // walked away mid-choice: the theme in use stays
+        theme_cancel(false);
+        go_page(PG_HOME, false);
+    }
     bool fading_out = !lv_obj_has_flag(s_idle, LV_OBJ_FLAG_HIDDEN);   // previous wake still fading
     s_idle_on = true;
     s_idle_page = s_page;
     lv_anim_delete(s_idle, NULL);
     lv_obj_add_flag(s_idle, LV_OBJ_FLAG_CLICKABLE);
+    idle_build_face();
+    lv_obj_set_style_opa(s_idle, LV_OPA_TRANSP, 0);
+    lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_foreground(s_idle);
+    if (s_toast) lv_obj_move_foreground(s_toast);
+    idle_refresh();
+    // Slow cross-fade into the idle face while the backlight eases down.
+    anim_run(s_idle, anim_opa_cb, LV_OPA_TRANSP, LV_OPA_COVER, 700, lv_anim_path_ease_in_out, NULL);
+    if (!fading_out) s_idle_saved_bright = display_get_brightness();
+    s_idle_since = lv_tick_get();
+    s_backlight_off = false;
+    bright_ramp(idle_dim_level(), 1200);
+}
+
+// Theme changed while asleep: the face is built again in the new colours.
+static void idle_face_rebuild(void)
+{
+    idle_build_face();
+    idle_refresh();
+}
+
+static void idle_build_face(void)
+{
+    palette_t saved = s_pal;
+    s_pal = pal_sleep_twin();
     lv_obj_clean(s_idle);
     s_idle_cat = NULL;
     s_idle_bt = NULL;
@@ -1445,7 +1578,7 @@ static void idle_show(void)
         lv_obj_set_style_text_color(s_idle_big, C_CLAUDE, 0);
         lv_obj_set_style_text_font(s_idle_clock, &kp_font_28, 0);
     } else if (s_idle_page == PG_INBOX) {
-        lv_obj_set_style_text_color(s_idle_big, s_unread ? C_BLUE : C_DIM, 0);
+        lv_obj_set_style_text_color(s_idle_big, s_unread ? C_MAIL : C_DIM, 0);
         lv_label_set_text(s_idle_sub, s_date_str);
     } else if (s_idle_page == PG_CLAUDE) {
         // Same two rings as the page: plan usage outside, selected session's context inside.
@@ -1457,17 +1590,7 @@ static void idle_show(void)
     }
 
     if (s_idle_bt) bt_idle_fill(s_idle_bt, on_art);
-    lv_obj_set_style_opa(s_idle, LV_OPA_TRANSP, 0);
-    lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_move_foreground(s_idle);
-    if (s_toast) lv_obj_move_foreground(s_toast);
-    idle_refresh();
-    // Slow cross-fade into the idle face while the backlight eases down.
-    anim_run(s_idle, anim_opa_cb, LV_OPA_TRANSP, LV_OPA_COVER, 700, lv_anim_path_ease_in_out, NULL);
-    if (!fading_out) s_idle_saved_bright = display_get_brightness();
-    s_idle_since = lv_tick_get();
-    s_backlight_off = false;
-    bright_ramp(idle_dim_level(), 1200);
+    s_pal = saved;
 }
 
 static void idle_gone_cb(lv_anim_t *a)
@@ -1599,6 +1722,7 @@ static void build_idle(void)
     lv_obj_set_style_pad_all(s_idle, 0, 0);
     lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_flag(s_idle, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(s_idle, LV_OBJ_FLAG_USER_1);   // own colours (dark twin on light themes); rebuilt on a theme change
     lv_obj_add_event_cb(s_idle, idle_tap_cb, LV_EVENT_PRESSED, NULL);   // waking tap (non-media faces)
     lv_obj_add_event_cb(s_idle, idle_tap_cb, LV_EVENT_CLICKED, NULL);   // media face: play/pause
     lv_obj_add_event_cb(s_idle, idle_tap_cb, LV_EVENT_GESTURE, NULL);   // media face: next / previous
@@ -1623,7 +1747,7 @@ static void sleep_tap_cb(lv_event_t *e)
     static uint32_t last_ms;
     static lv_point_t last_pt;
     lv_obj_t *target = lv_event_get_param(e);
-    if (s_idle_on || s_ask_count || s_game_on || !target || on_control(target) || lv_obj_get_screen(target) != lv_screen_active()) {
+    if (s_idle_on || s_ask_count || s_game_on || theme_session() || !target || on_control(target) || lv_obj_get_screen(target) != lv_screen_active()) {
         last_ms = 0;
         return;
     }
@@ -1646,6 +1770,647 @@ static void sleep_gesture_init(void)
         if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER) lv_indev_add_event_cb(in, sleep_tap_cb, LV_EVENT_CLICKED, NULL);
 }
 
+// ---------- theme swap: recolour every widget in place ----------
+// Each palette role has a unique colour (pal_normalize), so a widget's role is found from the colour
+// it carries. Local style colours on the screen and the top layer move from the old palette to the
+// new one; objects flagged USER_1 (theme swatches, the sleeping face) keep theirs.
+static const lv_style_prop_t SWAP_PROPS[] = {LV_STYLE_BG_COLOR, LV_STYLE_TEXT_COLOR, LV_STYLE_BORDER_COLOR,
+                                             LV_STYLE_OUTLINE_COLOR, LV_STYLE_ARC_COLOR, LV_STYLE_IMAGE_RECOLOR,
+                                             LV_STYLE_LINE_COLOR, LV_STYLE_SHADOW_COLOR};
+static const lv_style_selector_t SWAP_SELS[] = {0, LV_PART_INDICATOR, LV_STATE_PRESSED, LV_PART_KNOB};
+#define SWAP_N (PAL_N * 3)   // exact colours, then the 30 % and 40 % lighter pressed shades
+static uint32_t s_swap_from[SWAP_N], s_swap_to[SWAP_N];
+
+static void swap_obj(lv_obj_t *o)
+{
+    if (lv_obj_has_flag(o, LV_OBJ_FLAG_USER_1)) return;
+    for (size_t p = 0; p < sizeof(SWAP_PROPS) / sizeof(SWAP_PROPS[0]); p++) {
+        for (size_t k = 0; k < sizeof(SWAP_SELS) / sizeof(SWAP_SELS[0]); k++) {
+            lv_style_value_t v;
+            if (lv_obj_get_local_style_prop(o, SWAP_PROPS[p], &v, SWAP_SELS[k]) != LV_STYLE_RES_FOUND) continue;
+            uint32_t c = color_u32(v.color);
+            for (size_t i = 0; i < SWAP_N; i++) {
+                if (s_swap_from[i] != c) continue;
+                if (s_swap_to[i] != c) {
+                    v.color = lv_color_hex(s_swap_to[i]);
+                    lv_obj_set_local_style_prop(o, SWAP_PROPS[p], v, SWAP_SELS[k]);
+                }
+                break;
+            }
+        }
+    }
+    uint32_t n = lv_obj_get_child_count(o);
+    for (uint32_t i = 0; i < n; i++) swap_obj(lv_obj_get_child(o, i));
+}
+
+static void theme_after_swap(void);
+static void idle_face_rebuild(void);
+
+static void theme_recolor(const palette_t *to)
+{
+    if (memcmp(to, &s_pal, sizeof(*to)) == 0) return;
+    for (size_t i = 0; i < PAL_N; i++) {
+        lv_color_t f = lv_color_hex(*pal_slot(&s_pal, i)), t = lv_color_hex(*pal_slot((palette_t *)to, i));
+        s_swap_from[i] = color_u32(f);
+        s_swap_to[i] = color_u32(t);
+        s_swap_from[PAL_N + i] = color_u32(lv_color_lighten(f, 30));
+        s_swap_to[PAL_N + i] = color_u32(lv_color_lighten(t, 30));
+        s_swap_from[2 * PAL_N + i] = color_u32(lv_color_lighten(f, 40));
+        s_swap_to[2 * PAL_N + i] = color_u32(lv_color_lighten(t, 40));
+    }
+    swap_obj(lv_screen_active());
+    swap_obj(lv_layer_top());
+    s_pal = *to;
+    theme_after_swap();
+}
+
+// A real theme change dips the screen to black for 0.4 s and swaps colours in the dark.
+static lv_obj_t *s_fade;
+static palette_t s_fade_to;
+static void fade_done_cb(lv_anim_t *a) { lv_obj_add_flag(s_fade, LV_OBJ_FLAG_HIDDEN); }
+static void fade_mid_cb(lv_anim_t *a)
+{
+    theme_recolor(&s_fade_to);
+    anim_run(s_fade, anim_opa_cb, LV_OPA_COVER, LV_OPA_TRANSP, 200, lv_anim_path_ease_out, fade_done_cb);
+}
+
+static void theme_swap(const palette_t *to, bool fade)
+{
+    if (!fade || !s_fade) {
+        theme_recolor(to);
+        return;
+    }
+    s_fade_to = *to;
+    lv_opa_t from = lv_obj_has_flag(s_fade, LV_OBJ_FLAG_HIDDEN) ? LV_OPA_TRANSP : lv_obj_get_style_opa(s_fade, 0);
+    lv_anim_delete(s_fade, NULL);
+    lv_obj_set_style_opa(s_fade, from, 0);
+    lv_obj_remove_flag(s_fade, LV_OBJ_FLAG_HIDDEN);
+    anim_run(s_fade, anim_opa_cb, from, LV_OPA_COVER, 200, lv_anim_path_ease_in, fade_mid_cb);
+}
+
+// ---------- theme names ----------
+// "gruvbox" -> "Gruvbox", "tokyo-night" -> "Tokyo Night", stock themes by their table name.
+static void theme_display(const char *id, char *buf, size_t n)
+{
+    int b = builtin_find(id);
+    if (b >= 0) { snprintf(buf, n, "%s", BUILTIN_THEMES[b].name); return; }
+    if (!*id || strcmp(id, "default") == 0 || strcmp(id, "knobpilot") == 0) { snprintf(buf, n, "KnobPilot"); return; }
+    size_t i = 0;
+    bool up = true;
+    for (; id[i] && i + 1 < n; i++) {
+        char c = id[i] == '-' || id[i] == '_' ? ' ' : id[i];
+        buf[i] = up && c >= 'a' && c <= 'z' ? c - 32 : c;
+        up = c == ' ';
+    }
+    buf[i] = 0;
+}
+
+static const char *entry_name(int e, char *buf, size_t n)
+{
+    if (e == 0) snprintf(buf, n, "Auto");
+    else snprintf(buf, n, "%s", BUILTIN_THEMES[e - 1].name);
+    return buf;
+}
+
+// "Auto · Omarchy: Gruvbox", "Auto · macOS: Dark", "Auto · KnobPilot", "Auto · host offline, last: Gruvbox"
+static void auto_desc(char *buf, size_t n)
+{
+    char name[40];
+    theme_display(s_th.auto_name, name, sizeof(name));
+    if (!proto_host_alive()) {
+        if (s_th.has_auto) snprintf(buf, n, "Auto · host offline, last: %s", name);
+        else snprintf(buf, n, "Auto · host offline");
+    } else if (strcmp(s_th.auto_src, "macOS") == 0) {
+        snprintf(buf, n, "Auto · macOS: %s", s_th.has_auto && pal_light(&s_th.auto_pal) ? "Light" : "Dark");
+    } else if (s_th.auto_src[0]) {
+        snprintf(buf, n, "Auto · %s: %s", s_th.auto_src, name);
+    } else {
+        snprintf(buf, n, "Auto · %s", name);
+    }
+}
+
+static void current_desc(char *buf, size_t n)
+{
+    if (s_th.manual) {
+        char name[40];
+        theme_display(s_th.id, name, sizeof(name));
+        snprintf(buf, n, "Manual · %s", name);
+    } else {
+        auto_desc(buf, n);
+    }
+}
+
+static void theme_send_mode(void)
+{
+    proto_sendf("theme_mode", "\"auto\":%s,\"id\":\"%s\"", s_th.manual ? "false" : "true", s_th.manual ? s_th.id : "");
+}
+
+// ---------- page: theme ----------
+#define THEME_ENTRIES (BUILTIN_THEME_COUNT + 1)
+static lv_obj_t *s_th_box, *s_th_name, *s_th_count, *s_th_sub, *s_th_hint, *s_th_mini, *s_th_apply;
+static int s_th_focus;
+static bool s_pv_open;
+static lv_obj_t *s_pv, *s_pv_chip, *s_pv_btns, *s_pv_pill[2];
+static int s_pv_target;   // 0 Home, 1 Game
+
+// Four-colour disc: "Auto" on the Theme page and the first page dot.
+static void quad_disc(lv_obj_t *d, int size)
+{
+    static const uint32_t q[4] = {0xF2B35A, 0x6AA8FF, 0x3FCF7F, 0xF0545C};
+    for (int i = 0; i < 4; i++) {
+        lv_obj_t *c = lv_obj_create(d);
+        lv_obj_remove_style_all(c);
+        lv_obj_set_size(c, (size + 1) / 2, (size + 1) / 2);
+        lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(c, lv_color_hex(q[i]), 0);
+        lv_obj_align(c, i == 0 ? LV_ALIGN_TOP_LEFT : i == 1 ? LV_ALIGN_TOP_RIGHT : i == 2 ? LV_ALIGN_BOTTOM_RIGHT
+                                                                                 : LV_ALIGN_BOTTOM_LEFT, 0, 0);
+        lv_obj_remove_flag(c, LV_OBJ_FLAG_CLICKABLE);
+    }
+}
+
+static lv_obj_t *disc(lv_obj_t *parent, int size)
+{
+    lv_obj_t *d = lv_obj_create(parent);
+    lv_obj_remove_style_all(d);
+    lv_obj_set_size(d, size, size);
+    lv_obj_set_style_radius(d, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
+    lv_obj_set_style_clip_corner(d, true, 0);
+    lv_obj_remove_flag(d, LV_OBJ_FLAG_SCROLLABLE);
+    return d;
+}
+
+static void theme_preview_entry(int e);
+static void swatch_tap_cb(lv_event_t *e)
+{
+    haptic_play(HAPTIC_TICK);
+    theme_preview_entry((int)(intptr_t)lv_event_get_user_data(e));
+}
+
+// Swatch of entry e: theme background with its accent inside (Auto: four-colour disc).
+static lv_obj_t *swatch(lv_obj_t *parent, int e, int size)
+{
+    lv_obj_t *d = disc(parent, size);
+    if (e == 0) {
+        quad_disc(d, size);
+    } else {
+        const palette_t *p = &BUILTIN_THEMES[e - 1].pal;
+        lv_obj_set_style_bg_color(d, lv_color_hex(p->bg), 0);
+        lv_obj_set_style_border_color(d, lv_color_hex(p->surf2), 0);
+        lv_obj_set_style_border_width(d, 2, 0);
+        lv_obj_t *in = disc(d, size / 2);
+        lv_obj_set_style_bg_color(in, lv_color_hex(p->accent), 0);
+        lv_obj_center(in);
+        lv_obj_remove_flag(in, LV_OBJ_FLAG_CLICKABLE);
+    }
+    return d;
+}
+
+static void theme_swatches(void)
+{
+    lv_obj_clean(s_th_box);
+    int active = theme_active_entry();
+    for (int k = -2; k <= 2; k++) {   // a third neighbour would sit on the name row
+        int e = s_th_focus + k;
+        if (e < 0 || e >= THEME_ENTRIES) continue;
+        int size = k == 0 ? 40 : 24;
+        int r = k == 0 ? 140 : 150;   // focus: 140 + 20 + 6 outline = 166, 14 px inside the bezel
+        int16_t ang = (int16_t)(270 + k * 20);
+        int x = (int)(lv_trigo_cos(ang) * r / LV_TRIGO_SIN_MAX);
+        int y = (int)(lv_trigo_sin(ang) * r / LV_TRIGO_SIN_MAX);
+        lv_obj_t *d = swatch(s_th_box, e, size);
+        lv_obj_align(d, LV_ALIGN_CENTER, x, y + 180 - 65);   // box is 130 high, its centre 65 px from the top
+        lv_obj_add_flag(d, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_ext_click_area(d, 8);
+        lv_obj_add_event_cb(d, swatch_tap_cb, LV_EVENT_CLICKED, (void *)(intptr_t)e);
+        if (k == 0) {
+            lv_obj_set_style_outline_color(d, C_TEXT, 0);
+            lv_obj_set_style_outline_width(d, 3, 0);
+            lv_obj_set_style_outline_pad(d, 3, 0);
+        }
+        if (e == active) {   // check badge on the theme in use
+            lv_obj_t *b = disc(s_th_box, 16);
+            lv_obj_set_style_bg_color(b, lv_color_hex(0x3FCF7F), 0);
+            lv_obj_t *ok = label(b, &kp_font_14, lv_color_hex(0x0B0B0E), LV_SYMBOL_OK);
+            lv_obj_set_style_transform_scale(ok, 180, 0);
+            lv_obj_center(ok);
+            lv_obj_align_to(b, d, LV_ALIGN_BOTTOM_RIGHT, 6, 4);
+            lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE);
+        }
+    }
+}
+
+static void theme_page_refresh(void)
+{
+    if (!s_th_name) return;
+    theme_swatches();
+    char name[40], buf[96];
+    entry_name(s_th_focus, name, sizeof(name));
+    lv_label_set_text(s_th_name, name);
+    lv_label_set_text_fmt(s_th_count, "%d/%d", s_th_focus + 1, THEME_ENTRIES);
+    // Name and counter sit side by side, centred together; long names end in "…".
+    lv_point_t sz, csz;
+    lv_text_get_size(&sz, name, &kp_font_20, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    lv_text_get_size(&csz, lv_label_get_text(s_th_count), &kp_font_14, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    int w = sz.x > 180 ? 180 : sz.x;
+    lv_obj_set_width(s_th_name, w);
+    int left = (360 - (w + 6 + csz.x)) / 2;
+    lv_obj_set_pos(s_th_name, left, 86);
+    lv_obj_set_pos(s_th_count, left + w + 6, 90);
+    if (s_th_focus == 0) {
+        auto_desc(buf, sizeof(buf));
+    } else {
+        char cur[80];
+        current_desc(cur, sizeof(cur));
+        snprintf(buf, sizeof(buf), "Now: %s", cur);
+    }
+    lv_label_set_text(s_th_sub, buf);
+    bool light = pal_light(&s_pal);
+    if (light) lv_obj_remove_flag(s_th_hint, LV_OBJ_FLAG_HIDDEN);
+    else lv_obj_add_flag(s_th_hint, LV_OBJ_FLAG_HIDDEN);
+    if (s_pv_chip) lv_label_set_text_fmt(s_pv_chip, "Preview · %s", name);
+}
+
+static void theme_preview_entry(int e)
+{
+    if (e < 0) e = 0;
+    if (e >= THEME_ENTRIES) e = THEME_ENTRIES - 1;
+    s_th_focus = e;
+    palette_t p = theme_entry_pal(e);
+    theme_swap(&p, false);
+    theme_page_refresh();
+}
+
+static void theme_focus_step(int steps) { theme_preview_entry(s_th_focus + steps); }
+
+static bool theme_session(void) { return s_page == PG_THEME || s_pv_open; }
+
+static void pv_close(void);
+
+// Leaves the candidate: back to the theme in use. `toast`: say so (left the page without Apply).
+static void theme_cancel(bool toast)
+{
+    if (s_pv_open) pv_close();
+    palette_t cur = theme_entry_pal(theme_active_entry());
+    if (memcmp(&cur, &s_pal, sizeof(cur)) != 0) {
+        theme_swap(&cur, true);
+        if (toast) toast_show_ms("Not applied", "Theme unchanged", C_DIM, 1500);
+    }
+    s_th_focus = theme_active_entry();
+}
+
+static void theme_apply(void)
+{
+    int e = s_th_focus;
+    s_th.manual = e > 0;
+    if (e > 0) snprintf(s_th.id, sizeof(s_th.id), "%s", BUILTIN_THEMES[e - 1].id);
+    theme_store_save();
+    theme_send_mode();
+    if (s_pv_open) pv_close();
+    palette_t p = theme_entry_pal(e);
+    theme_swap(&p, true);   // already showing: just the 0.4 s dip that says "done"
+    char name[40], body[80];
+    current_desc(body, sizeof(body));
+    if (pal_light(&p)) strncat(body, " · sleep face dark", sizeof(body) - strlen(body) - 1);
+    snprintf(name, sizeof(name), "Theme · %s", e ? BUILTIN_THEMES[e - 1].name : "Auto");
+    toast_show_ms(name, body, C_ACCENT, 3000);
+    go_page(PG_HOME, false);
+}
+
+static void th_cancel_cb(lv_event_t *e)
+{
+    haptic_play(HAPTIC_CLICK);
+    theme_cancel(false);
+    go_page(PG_HOME, false);
+}
+
+static void th_apply_cb(lv_event_t *e)
+{
+    haptic_play(HAPTIC_CLICK);
+    theme_apply();
+}
+
+static lv_obj_t *pill_btn(lv_obj_t *parent, int w, int h, bool filled, const char *text, lv_event_cb_t cb)
+{
+    lv_obj_t *b = lv_button_create(parent);
+    lv_obj_set_size(b, w, h);
+    lv_obj_set_style_radius(b, h / 2, 0);
+    lv_obj_set_style_shadow_width(b, 0, 0);
+    lv_obj_set_style_bg_color(b, filled ? C_ACCENT : C_BG, 0);
+    lv_obj_set_style_bg_opa(b, filled ? LV_OPA_COVER : LV_OPA_70, 0);
+    lv_obj_set_style_border_color(b, C_SURF2, 0);
+    lv_obj_set_style_border_width(b, filled ? 0 : 2, 0);
+    lv_obj_t *l = label(b, &kp_font_16, filled ? C_BG : C_TEXT, text);
+    lv_obj_center(l);
+    if (cb) lv_obj_add_event_cb(b, cb, LV_EVENT_CLICKED, NULL);
+    return b;
+}
+
+// Cancel / Apply pair; kept inside the bezel (outer corners ~163 px from the centre).
+static lv_obj_t *cancel_apply(lv_obj_t *parent, lv_obj_t **apply_out)
+{
+    lv_obj_t *row = lv_obj_create(parent);
+    lv_obj_remove_style_all(row);
+    lv_obj_set_size(row, 210, 38);
+    lv_obj_align(row, LV_ALIGN_TOP_MID, 0, 266);
+    lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_t *c = pill_btn(row, 100, 38, false, "Cancel", th_cancel_cb);
+    lv_obj_align(c, LV_ALIGN_LEFT_MID, 0, 0);
+    lv_obj_t *a = pill_btn(row, 100, 38, true, "Apply", th_apply_cb);
+    lv_obj_align(a, LV_ALIGN_RIGHT_MID, 0, 0);
+    if (apply_out) *apply_out = a;
+    return row;
+}
+
+static void pv_open(void);
+static void mini_tap_cb(lv_event_t *e)
+{
+    haptic_play(HAPTIC_CLICK);
+    pv_open();
+}
+
+static void build_theme(lv_obj_t *page)
+{
+    s_th_box = lv_obj_create(page);
+    lv_obj_remove_style_all(s_th_box);
+    lv_obj_set_size(s_th_box, 360, 130);
+    lv_obj_align(s_th_box, LV_ALIGN_TOP_MID, 0, 0);
+    lv_obj_remove_flag(s_th_box, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_flag(s_th_box, LV_OBJ_FLAG_USER_1);   // swatches carry their own theme's colours
+
+    s_th_name = label(page, &kp_font_20, C_TEXT, "");
+    lv_label_set_long_mode(s_th_name, LV_LABEL_LONG_DOT);
+    s_th_count = label(page, &kp_font_14, C_DIM, "");
+    s_th_sub = label(page, &kp_font_14, C_DIM, "");
+    lv_label_set_long_mode(s_th_sub, LV_LABEL_LONG_DOT);
+    lv_obj_set_size(s_th_sub, 270, lv_font_get_line_height(&kp_font_14));   // one line, long names end in "…"
+    lv_obj_set_style_text_align(s_th_sub, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_align(s_th_sub, LV_ALIGN_TOP_MID, 0, 114);
+    s_th_hint = label(page, &kp_font_14, C_DIM, "sleep face dark");
+    lv_obj_align(s_th_hint, LV_ALIGN_TOP_MID, 0, 132);
+
+    // Mini kartela: the Home face in the focused colours. Tap = full-size preview.
+    s_th_mini = lv_button_create(page);
+    lv_obj_set_size(s_th_mini, 96, 96);
+    lv_obj_align(s_th_mini, LV_ALIGN_TOP_MID, 0, 158);
+    lv_obj_set_style_radius(s_th_mini, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_shadow_width(s_th_mini, 0, 0);
+    lv_obj_set_style_bg_color(s_th_mini, C_BG, 0);
+    lv_obj_set_style_bg_color(s_th_mini, C_SURF, LV_STATE_PRESSED);
+    lv_obj_set_style_border_color(s_th_mini, C_SURF2, 0);
+    lv_obj_set_style_border_width(s_th_mini, 2, 0);
+    lv_obj_set_style_pad_all(s_th_mini, 0, 0);
+    lv_obj_add_event_cb(s_th_mini, mini_tap_cb, LV_EVENT_CLICKED, NULL);
+    lv_obj_t *arc = ring(s_th_mini, 80, 5, C_AMBER, 135, 405);
+    lv_arc_set_value(arc, 62);
+    lv_obj_t *num = label(s_th_mini, &kp_font_28, C_TEXT, "62");
+    lv_obj_align(num, LV_ALIGN_CENTER, 0, -6);
+    for (int i = 0; i < 3; i++) {
+        lv_obj_t *d = disc(s_th_mini, i == 1 ? 14 : 10);
+        lv_obj_set_style_bg_color(d, i == 1 ? C_SURF2 : C_SURF, 0);
+        lv_obj_align(d, LV_ALIGN_CENTER, (i - 1) * 16, 22);
+        lv_obj_remove_flag(d, LV_OBJ_FLAG_CLICKABLE);
+    }
+    cancel_apply(page, &s_th_apply);
+    s_th_focus = theme_active_entry();
+    theme_page_refresh();
+}
+
+// ---------- full-size preview: the real Home / Game face in the candidate colours ----------
+static lv_timer_t *s_pv_fade_timer;
+
+static void pv_fade_cb(lv_timer_t *t)
+{
+    lv_timer_pause(t);
+    anim_run(s_pv_btns, anim_opa_cb, LV_OPA_COVER, LV_OPA_40, 400, NULL, NULL);
+}
+
+static void pv_wake_buttons(void)
+{
+    if (!s_pv_open) return;
+    lv_anim_delete(s_pv_btns, NULL);
+    lv_obj_set_style_opa(s_pv_btns, LV_OPA_COVER, 0);
+    lv_timer_reset(s_pv_fade_timer);
+    lv_timer_resume(s_pv_fade_timer);
+}
+
+static void pv_render_pills(void)
+{
+    for (int i = 0; i < 2; i++) {
+        lv_obj_set_style_bg_color(s_pv_pill[i], i == s_pv_target ? C_ACCENT : C_SURF2, 0);
+        lv_obj_set_style_text_color(lv_obj_get_child(s_pv_pill[i], 0), i == s_pv_target ? C_BG : C_TEXT, 0);
+    }
+}
+
+static void pv_show_target(void)
+{
+    game_preview(s_pv_target == 1);
+    pv_render_pills();
+    lv_obj_move_foreground(s_pv);
+}
+
+static void pv_pill_cb(lv_event_t *e)
+{
+    haptic_play(HAPTIC_TICK);
+    s_pv_target = (int)(intptr_t)lv_event_get_user_data(e);
+    pv_show_target();
+    pv_wake_buttons();
+}
+
+static void pv_touch_cb(lv_event_t *e) { pv_wake_buttons(); }
+
+static void pv_open(void)
+{
+    s_pv_open = true;
+    s_pv_target = 0;
+    go_page(PG_HOME, false);
+    s_pv_open = true;
+    theme_page_refresh();
+    lv_obj_remove_flag(s_pv, LV_OBJ_FLAG_HIDDEN);
+    pv_show_target();
+    pv_wake_buttons();
+}
+
+static void pv_close(void)
+{
+    if (!s_pv_open) return;
+    s_pv_open = false;
+    lv_obj_add_flag(s_pv, LV_OBJ_FLAG_HIDDEN);
+    lv_timer_pause(s_pv_fade_timer);
+    game_preview(false);
+}
+
+static void build_preview(void)
+{
+    s_pv = lv_obj_create(lv_layer_top());
+    lv_obj_remove_style_all(s_pv);
+    lv_obj_set_size(s_pv, 360, 360);
+    lv_obj_center(s_pv);
+    lv_obj_add_flag(s_pv, LV_OBJ_FLAG_CLICKABLE);   // the face under it is a picture, not live controls
+    lv_obj_remove_flag(s_pv, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_event_cb(s_pv, pv_touch_cb, LV_EVENT_PRESSED, NULL);
+    // Thin dashed ring: this is a preview, not the theme in use.
+    for (int i = 0; i < 36; i++) {
+        lv_obj_t *a = ring(s_pv, 354, 2, C_TEXT, i * 10, i * 10 + 5);
+        lv_obj_set_style_arc_color(a, C_TEXT, LV_PART_MAIN);
+        lv_obj_set_style_arc_opa(a, LV_OPA_70, LV_PART_MAIN);
+        lv_obj_set_style_arc_rounded(a, false, LV_PART_MAIN);
+        lv_obj_set_style_arc_opa(a, LV_OPA_TRANSP, LV_PART_INDICATOR);
+    }
+    s_pv_chip = label(s_pv, &kp_font_14, C_TEXT, "Preview");
+    lv_label_set_long_mode(s_pv_chip, LV_LABEL_LONG_DOT);
+    // One line: 212 wide fits "Preview · Catppuccin Latte" (~192 px + dot reserve). Below the pills, above Home's volume number.
+    lv_obj_set_size(s_pv_chip, 212, lv_font_get_line_height(&kp_font_14) + 6);
+    lv_obj_set_style_text_align(s_pv_chip, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_bg_color(s_pv_chip, C_SURF2, 0);
+    lv_obj_set_style_bg_opa(s_pv_chip, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(s_pv_chip, 12, 0);
+    lv_obj_set_style_pad_ver(s_pv_chip, 3, 0);
+    lv_obj_set_style_pad_hor(s_pv_chip, 6, 0);
+    lv_obj_align(s_pv_chip, LV_ALIGN_TOP_MID, 0, 62);
+    static const char *names[2] = {"Home", "Game"};
+    for (int i = 0; i < 2; i++) {
+        s_pv_pill[i] = lv_button_create(s_pv);
+        lv_obj_set_size(s_pv_pill[i], 72, 26);
+        lv_obj_set_style_radius(s_pv_pill[i], 13, 0);
+        lv_obj_set_style_shadow_width(s_pv_pill[i], 0, 0);
+        lv_obj_set_ext_click_area(s_pv_pill[i], 8);
+        lv_obj_align(s_pv_pill[i], LV_ALIGN_TOP_MID, i ? 40 : -40, 30);   // outer ends 16 px inside the bezel
+        lv_obj_add_event_cb(s_pv_pill[i], pv_pill_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+        lv_obj_center(label(s_pv_pill[i], &kp_font_14, C_TEXT, names[i]));
+    }
+    s_pv_btns = cancel_apply(s_pv, NULL);
+    lv_obj_add_flag(s_pv, LV_OBJ_FLAG_HIDDEN);
+    s_pv_fade_timer = lv_timer_create(pv_fade_cb, 2000, NULL);
+    lv_timer_pause(s_pv_fade_timer);
+}
+
+// ---------- "Use Auto" card: the system theme changed while a theme is pinned ----------
+static lv_obj_t *s_ua, *s_ua_title, *s_ua_sub;
+static lv_timer_t *s_ua_timer;
+
+static void ua_hide_cb(lv_timer_t *t)
+{
+    lv_timer_pause(t);
+    lv_obj_add_flag(s_ua, LV_OBJ_FLAG_HIDDEN);
+}
+
+static void ua_use_auto_cb(lv_event_t *e)
+{
+    haptic_play(HAPTIC_CLICK);
+    lv_obj_add_flag(s_ua, LV_OBJ_FLAG_HIDDEN);
+    lv_timer_pause(s_ua_timer);
+    s_th.manual = 0;
+    theme_store_save();
+    theme_send_mode();
+    s_th_focus = 0;
+    palette_t p = theme_entry_pal(0);
+    theme_swap(&p, true);
+    char body[80];
+    auto_desc(body, sizeof(body));
+    toast_show_ms("Theme · Auto", body, C_ACCENT, 3000);
+}
+
+static void build_use_auto(void)
+{
+    s_ua = lv_obj_create(lv_layer_top());
+    lv_obj_set_size(s_ua, 264, LV_SIZE_CONTENT);
+    lv_obj_align(s_ua, LV_ALIGN_TOP_MID, 0, 76);
+    lv_obj_set_style_bg_color(s_ua, C_SURF2, 0);
+    lv_obj_set_style_radius(s_ua, 18, 0);
+    lv_obj_set_style_border_width(s_ua, 0, 0);
+    lv_obj_set_style_pad_all(s_ua, 10, 0);
+    lv_obj_set_style_pad_row(s_ua, 2, 0);
+    lv_obj_set_flex_flow(s_ua, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(s_ua, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(s_ua, LV_OBJ_FLAG_SCROLLABLE);
+    s_ua_title = label(s_ua, &kp_font_16, C_TEXT, "");
+    s_ua_sub = label(s_ua, &kp_font_14, C_DIM, "");
+    for (int i = 0; i < 2; i++) {
+        lv_obj_t *l = i ? s_ua_sub : s_ua_title;
+        lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+        lv_obj_set_size(l, 240, lv_font_get_line_height(i ? &kp_font_14 : &kp_font_16));   // one line each
+        lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    }
+    lv_obj_t *b = pill_btn(s_ua, 124, 32, true, "Use Auto", ua_use_auto_cb);
+    lv_obj_set_style_margin_top(b, 6, 0);
+    lv_obj_add_flag(s_ua, LV_OBJ_FLAG_HIDDEN);
+    s_ua_timer = lv_timer_create(ua_hide_cb, 6000, NULL);
+    lv_timer_pause(s_ua_timer);
+}
+
+
+static void ua_show(const char *name)
+{
+    char sys[48], cur[48];
+    theme_display(name, sys, sizeof(sys));
+    if (s_game_up) {   // playing: a thin line instead of a card over the game
+        game_strip(sys);
+        return;
+    }
+    theme_display(s_th.id, cur, sizeof(cur));
+    lv_label_set_text_fmt(s_ua_title, "%s: %s", s_th.auto_src[0] ? s_th.auto_src : "System", sys);
+    lv_label_set_text_fmt(s_ua_sub, "Manual: %s kept", cur);   // "Not applied · Manual · …" ran past 240 px
+    lv_obj_remove_flag(s_ua, LV_OBJ_FLAG_HIDDEN);
+    if (!lv_obj_has_flag(s_toast, LV_OBJ_FLAG_HIDDEN)) toast_hide_cb(s_toast_timer);   // the card sits on the toast
+    lv_obj_move_foreground(s_ua);
+    lv_timer_reset(s_ua_timer);
+    lv_timer_resume(s_ua_timer);
+}
+
+// {"t":"theme","name":"gruvbox","src":"Omarchy","c":{"bg":"282828",...}}: what Auto follows.
+static void on_theme(const cJSON *m)
+{
+    palette_t p = PAL_DEFAULT;
+    const cJSON *c = cJSON_GetObjectItem(m, "c");
+    bool has_mail = false;
+    for (size_t i = 0; i < sizeof(PAL_KEYS) / sizeof(PAL_KEYS[0]); i++) {
+        const cJSON *v = cJSON_GetObjectItem(c, PAL_KEYS[i].key);
+        if (!cJSON_IsString(v)) continue;
+        const char *hex = v->valuestring[0] == '#' ? v->valuestring + 1 : v->valuestring;
+        char *end = NULL;
+        unsigned long rgb = strtoul(hex, &end, 16);
+        if (end && end != hex && *end == 0 && rgb <= 0xFFFFFF) {
+            *(uint32_t *)((uint8_t *)&p + PAL_KEYS[i].off) = rgb;
+            if (PAL_KEYS[i].off == offsetof(palette_t, mail)) has_mail = true;
+        }
+    }
+    if (!has_mail) p.mail = p.blue;
+    const char *name = json_str(m, "name", "default");
+    const char *src = json_str(m, "src", "");
+    bool name_changed = strncmp(name, s_th.auto_name, sizeof(s_th.auto_name) - 1) != 0;
+    bool had = s_th.auto_name[0] != 0;
+    if (s_th.has_auto && !name_changed && strcmp(src, s_th.auto_src) == 0 && memcmp(&p, &s_th.auto_pal, sizeof(p)) == 0) {
+        theme_page_refresh();   // "host offline" may have turned back into the real source
+        return;
+    }
+    s_th.auto_pal = p;
+    s_th.has_auto = 1;
+    snprintf(s_th.auto_name, sizeof(s_th.auto_name), "%s", name);
+    snprintf(s_th.auto_src, sizeof(s_th.auto_src), "%s", src);
+    theme_store_save();
+    ESP_LOGI(TAG, "auto theme '%s' (%s)", name, s_th.manual ? "manual, not applied" : "applied");
+    if (s_th.manual) {
+        if (had && name_changed) ua_show(name);
+    } else if (theme_session()) {
+        if (s_th_focus == 0) theme_preview_entry(0);   // looking at Auto: show its new colours
+    } else {
+        palette_t n = theme_entry_pal(0);
+        theme_swap(&n, !s_game_up);   // over a game: no dip, the colours just change
+        if (had && name_changed) {
+            char disp[40], title[56], body[64];
+            theme_display(name, disp, sizeof(disp));
+            snprintf(title, sizeof(title), "Theme · %s", disp);
+            auto_desc(body, sizeof(body));
+            if (s_game_up) game_strip(disp);
+            else toast_show_ms(title, body, C_ACCENT, 3000);
+        }
+    }
+    theme_page_refresh();
+}
+
+
 // ---------- game mode ----------
 // While a game runs, a "curtain" covers the pages: FPS and load bars on top, music below, knob =
 // volume. Swipe down to drop it and use the pages; pull up from the purple band at the bottom edge to
@@ -1661,6 +2426,9 @@ static lv_obj_t *s_game_row[GAME_BARS], *s_game_bar[GAME_BARS], *s_game_val[GAME
 static lv_obj_t *s_game_media, *s_game_title, *s_game_artist, *s_game_play_lbl, *s_game_btn[3];
 static lv_obj_t *s_game_arc, *s_game_vol;
 static lv_obj_t *s_game_band, *s_game_handle, *s_game_band_lbl;
+static lv_obj_t *s_game_div, *s_game_hint;
+static lv_timer_t *s_game_hint_timer;
+static bool s_game_pv, s_game_pv_was_up;   // theme preview is showing the game face
 static lv_obj_t *s_game_card, *s_game_card_name, *s_game_card_dur;
 static lv_timer_t *s_game_card_timer, *s_game_vol_timer;
 static int s_game_fps_val, s_game_load[GAME_BARS], s_game_temp = -1;
@@ -1687,28 +2455,71 @@ static lv_obj_t *one_line(lv_obj_t *parent, const lv_font_t *f, lv_color_t c, in
     return l;
 }
 
-// Page switch without a swipe (game face shortcuts, game closed, debug "goto").
+static void page_switched(int from, int to);
+
+// Page switch without a swipe (game face shortcuts, game closed, theme Apply/Cancel, debug "goto").
 static void go_page(int page, bool queue)
 {
     lv_tileview_set_tile(s_tv, queue ? s_queue_tile : lv_obj_get_child(s_tv, page), LV_ANIM_OFF);
     s_in_queue = queue;
     if (page == PG_INBOX) s_unread = 0;
-    if (page != s_page) {
-        s_page = page;
-        render_dots();
-        proto_sendf("page", "\"name\":\"%s\"", PAGE_NAMES[page]);
-    }
+    if (page != s_page) page_switched(s_page, page);
+}
+
+static int color_dist(uint32_t a, uint32_t b)
+{
+    int dr = (int)((a >> 16) & 0xFF) - (int)((b >> 16) & 0xFF);
+    int dg = (int)((a >> 8) & 0xFF) - (int)((b >> 8) & 0xFF);
+    int db = (int)(a & 0xFF) - (int)(b & 0xFF);
+    return LV_ABS(dr) + LV_ABS(dg) + LV_ABS(db);
+}
+
+// The line between the halves carries the theme's accent, unless that is close to a colour with a
+// meaning (Matte Black's orange accent vs. the amber volume): then neutral.
+static lv_color_t game_div_color(void)
+{
+    const uint32_t meaning[] = {s_pal.amber, s_pal.green, s_pal.red, s_pal.game};
+    for (size_t i = 0; i < sizeof(meaning) / sizeof(meaning[0]); i++)
+        if (color_dist(s_pal.accent, meaning[i]) < 160) return C_BAR;
+    return C_ACCENT;
+}
+
+// Colours mixed from two palette roles are not found by theme_swap: set them again.
+static void game_retint(void)
+{
+    if (!s_game) return;
+    lv_obj_set_style_bg_color(s_game, lv_color_mix(C_GAME, C_BG, 14), 0);
+    lv_obj_set_style_bg_color(s_game_div, game_div_color(), 0);
+    game_render_volume();   // its light-theme text colour is a mix theme_swap cannot map
+}
+
+static void game_hint_cb(lv_timer_t *t)
+{
+    lv_timer_pause(t);
+    lv_label_set_text(s_game_hint, LV_SYMBOL_DOWN " pages");
+    lv_obj_set_style_text_color(s_game_hint, C_DIM, 0);
+}
+
+// Theme changed while playing: a short line in place of the "pages" hint, no card over the game.
+static void game_strip(const char *text)
+{
+    lv_label_set_text(s_game_hint, text);
+    lv_obj_set_style_text_color(s_game_hint, C_TEXT, 0);
+    lv_timer_reset(s_game_hint_timer);
+    lv_timer_resume(s_game_hint_timer);
 }
 
 static void game_render_volume(void)
 {
     if (!s_game) return;
     lv_arc_set_value(s_game_arc, s_vol);
-    lv_color_t idle = lv_color_mix(C_AMBER, C_DIM, 70);
-    lv_obj_set_style_arc_color(s_game_arc, s_muted ? C_DIM : s_game_turning ? C_AMBER : idle, LV_PART_INDICATOR);
+    // Same amber at rest and while turning; turning only makes it thicker.
+    lv_obj_set_style_arc_color(s_game_arc, s_muted ? C_DIM : C_AMBER, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_width(s_game_arc, s_game_turning ? 10 : 5, LV_PART_INDICATOR);
     if (s_muted) lv_label_set_text(s_game_vol, "muted");
     else lv_label_set_text_fmt(s_game_vol, "vol %d%%", s_vol);
-    lv_obj_set_style_text_color(s_game_vol, s_game_turning ? C_AMBER : C_DIM, 0);
+    // Light themes: amber text is ~2.8:1 on the pale surface, pulled halfway to the text colour (4.2:1 or better).
+    lv_obj_set_style_text_color(s_game_vol, pal_light(&s_pal) ? lv_color_mix(C_TEXT, C_AMBER, 130) : C_AMBER, 0);
     lv_obj_set_style_text_font(s_game_vol, s_game_turning ? &kp_font_16 : &kp_font_14, 0);
 }
 
@@ -1745,7 +2556,7 @@ static void game_render_media(void)
     lv_label_set_text(s_game_play_lbl, s_playing ? LV_SYMBOL_PAUSE : LV_SYMBOL_PLAY);
     if (music == s_game_music) return;
     s_game_music = music;
-    lv_obj_t *media[] = {s_game_low, s_game_media, s_game_btn[0], s_game_btn[1], s_game_btn[2]};
+    lv_obj_t *media[] = {s_game_low, s_game_div, s_game_media, s_game_btn[0], s_game_btn[1], s_game_btn[2]};
     for (size_t i = 0; i < sizeof(media) / sizeof(media[0]); i++) {
         if (music) lv_obj_remove_flag(media[i], LV_OBJ_FLAG_HIDDEN);
         else lv_obj_add_flag(media[i], LV_OBJ_FLAG_HIDDEN);
@@ -2013,18 +2824,25 @@ static void build_game(void)
     lv_obj_set_pos(s_game_low, 0, 182);
     lv_obj_set_style_bg_color(s_game_low, C_SURF, 0);
     lv_obj_set_style_bg_opa(s_game_low, LV_OPA_COVER, 0);
+    s_game_div = plain(s_game, LCD_H_RES, 2);
+    lv_obj_set_pos(s_game_div, 0, 181);
+    lv_obj_set_style_bg_opa(s_game_div, LV_OPA_COVER, 0);
 
     s_game_arc = ring(s_game, 340, 10, C_AMBER, 20, 160);
     lv_arc_set_mode(s_game_arc, LV_ARC_MODE_REVERSE);   // fills from the left end
 
-    lv_obj_t *hint = label(s_game, &kp_font_14, C_DIM, LV_SYMBOL_DOWN " pages");
-    lv_obj_align(hint, LV_ALIGN_CENTER, 0, -154);
+    s_game_hint = label(s_game, &kp_font_14, C_DIM, LV_SYMBOL_DOWN " pages");
+    lv_label_set_long_mode(s_game_hint, LV_LABEL_LONG_DOT);
+    // 114 wide: text tops (y ~22) stay 12 px inside the bezel; theme names end in "…".
+    lv_obj_set_size(s_game_hint, 114, lv_font_get_line_height(&kp_font_14));
+    lv_obj_set_style_text_align(s_game_hint, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_align(s_game_hint, LV_ALIGN_CENTER, 0, -154);
 
     s_game_name = one_line(s_game, &kp_font_14, C_GAME, 116);
     s_game_badge = lv_button_create(s_game);
     lv_obj_set_size(s_game_badge, 56, 28);
     lv_obj_set_style_radius(s_game_badge, 14, 0);
-    lv_obj_set_style_bg_color(s_game_badge, C_BLUE, 0);
+    lv_obj_set_style_bg_color(s_game_badge, C_MAIL, 0);
     lv_obj_set_style_shadow_width(s_game_badge, 0, 0);
     lv_obj_set_style_pad_all(s_game_badge, 0, 0);
     lv_obj_set_ext_click_area(s_game_badge, 10);
@@ -2044,7 +2862,8 @@ static void build_game(void)
     s_game_ms = label(s_game_unit, &kp_font_14, C_DIM, "");
 
     static const char *names[GAME_BARS] = {"CPU", "GPU", "RAM"};
-    lv_color_t cols[GAME_BARS] = {C_TEAL, C_BLUE, lv_color_mix(C_TEXT, C_DIM, 160)};   // RAM neutral: amber = volume
+    // Load bars stay neutral in every theme: green/amber/red belong to the FPS number.
+    lv_color_t cols[GAME_BARS] = {C_BAR, C_BAR, C_BAR};
     for (int i = 0; i < GAME_BARS; i++) {
         s_game_row[i] = plain(s_game, 262, 17);
         lv_obj_t *n = label(s_game_row[i], &kp_font_14, C_DIM, names[i]);
@@ -2110,15 +2929,62 @@ static void build_game(void)
 
     s_game_card_timer = lv_timer_create(game_card_hide_cb, 3000, NULL);
     lv_timer_pause(s_game_card_timer);
+    s_game_hint_timer = lv_timer_create(game_hint_cb, 3000, NULL);
+    lv_timer_pause(s_game_hint_timer);
+    game_retint();
     s_game_vol_timer = lv_timer_create(game_vol_off_cb, 1500, NULL);
     lv_timer_pause(s_game_vol_timer);
     lv_timer_create(game_tick_cb, 500, NULL);
 }
 
+// Theme preview "Game" pill: the game face with sample numbers when no game runs.
+static void game_preview(bool on)
+{
+    if (on == s_game_pv) return;
+    s_game_pv = on;
+    if (on) {
+        s_game_pv_was_up = s_game_up;
+        if (!s_game_on) {
+            snprintf(s_game_name_str, sizeof(s_game_name_str), "game");
+            snprintf(s_game_ms_str, sizeof(s_game_ms_str), "13.3 ms");
+            s_game_fps_val = 75;
+            s_game_load[0] = 34; s_game_load[1] = 69; s_game_load[2] = 58;
+            s_game_temp = 71;
+            s_game_linked = true;
+        }
+        game_render();
+        game_render_media();
+        game_render_volume();
+        game_badge_render();
+        lv_anim_delete(s_game, anim_y_cb);
+        lv_obj_set_y(s_game, 0);
+        lv_obj_remove_flag(s_game, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_move_foreground(s_game);
+    } else if (!s_game_pv_was_up) {
+        lv_obj_add_flag(s_game, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+static void theme_after_swap(void)
+{
+    game_retint();
+    render_dots();
+    if (s_idle_on) idle_face_rebuild();
+}
+
 // ---------- chrome ----------
+// First dot is a small four-colour disc: the Theme page sits left of Home.
 static void render_dots(void)
 {
-    for (int i = 0; i < PAGE_COUNT; i++) {
+    int d0 = s_page == PG_THEME ? 12 : 8;
+    lv_obj_set_size(s_dots[0], d0, d0);
+    for (uint32_t q = 0; q < lv_obj_get_child_count(s_dots[0]); q++)
+        lv_obj_set_size(lv_obj_get_child(s_dots[0], q), (d0 + 1) / 2, (d0 + 1) / 2);
+    if (s_link_dot) {   // on the Theme page it would sit on the focused swatch
+        if (s_page == PG_THEME) lv_obj_add_flag(s_link_dot, LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_remove_flag(s_link_dot, LV_OBJ_FLAG_HIDDEN);
+    }
+    for (int i = 1; i < PAGE_COUNT; i++) {
         lv_obj_set_width(s_dots[i], i == s_page ? 18 : 6);
         lv_color_t on = s_game_on ? C_GAME : C_TEXT;
         lv_color_t off = s_game_on ? lv_color_mix(C_GAME, C_BG, 100) : C_DIM;
@@ -2142,13 +3008,16 @@ static void build_chrome(void)
     lv_obj_t *bar = lv_obj_create(lv_layer_top());
     s_dot_bar = bar;
     lv_obj_remove_style_all(bar);
-    lv_obj_set_size(bar, 80, 10);
+    lv_obj_set_size(bar, 110, 12);
     lv_obj_align(bar, LV_ALIGN_BOTTOM_MID, 0, -16);
     lv_obj_set_flex_flow(bar, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(bar, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(bar, 5, 0);
     lv_obj_remove_flag(bar, LV_OBJ_FLAG_CLICKABLE);
-    for (int i = 0; i < PAGE_COUNT; i++) {
+    s_dots[0] = disc(bar, 8);
+    quad_disc(s_dots[0], 12);
+    lv_obj_add_flag(s_dots[0], LV_OBJ_FLAG_USER_1);   // fixed colours
+    for (int i = 1; i < PAGE_COUNT; i++) {
         s_dots[i] = lv_obj_create(bar);
         lv_obj_remove_style_all(s_dots[i]);
         lv_obj_set_size(s_dots[i], 6, 6);
@@ -2176,15 +3045,37 @@ static void tile_changed_cb(lv_event_t *e)
     for (int i = 0; i < PAGE_COUNT; i++) {
         if (lv_obj_get_child(s_tv, i) == tile) {
             if (i != s_page) {
-                s_page = i;
-                render_dots();
                 if (i == PG_INBOX) s_unread = 0;
                 haptic_play(HAPTIC_TICK);
-                proto_sendf("page", "\"name\":\"%s\"", PAGE_NAMES[i]);
+                page_switched(s_page, i);
             }
             break;
         }
     }
+}
+
+// Bookkeeping when the visible page changes (swipe or go_page).
+static void page_switched(int from, int to)
+{
+    s_page = to;
+    render_dots();
+    if (from == PG_THEME && !s_pv_open) theme_cancel(true);   // swiped away without Apply
+    if (to == PG_THEME) {
+        s_th_focus = theme_active_entry();
+        theme_page_refresh();
+        if (!s_th.hint_done) {
+            s_th.hint_done = 1;
+            theme_store_save();
+        }
+    }
+    proto_sendf("page", "\"name\":\"%s\"", PAGE_NAMES[to]);
+}
+
+// First boots: point at the new Theme page until it has been opened once.
+static void theme_hint_cb(lv_timer_t *t)
+{
+    if (!s_th.hint_done && s_page == PG_HOME && !s_game_on)
+        toast_show_ms("Themes", "New page left of Home: swipe right", C_ACCENT, 4000);
 }
 
 // Boot animation is gone: the home page fades in under it.
@@ -2206,17 +3097,19 @@ void ui_init(lv_display_t *disp)
     lv_obj_set_scrollbar_mode(s_tv, LV_SCROLLBAR_MODE_OFF);
     lv_obj_t *pages[PAGE_COUNT];
     for (int i = 0; i < PAGE_COUNT; i++) {
-        lv_dir_t dir = (i == 0 ? (LV_DIR_RIGHT | LV_DIR_BOTTOM) : i == PAGE_COUNT - 1 ? LV_DIR_LEFT : LV_DIR_HOR);
+        lv_dir_t dir = i == PG_THEME ? LV_DIR_RIGHT : i == PG_HOME ? (LV_DIR_HOR | LV_DIR_BOTTOM)
+                     : i == PAGE_COUNT - 1 ? LV_DIR_LEFT : LV_DIR_HOR;
         pages[i] = lv_tileview_add_tile(s_tv, i, 0, dir);
         lv_obj_remove_flag(pages[i], LV_OBJ_FLAG_SCROLLABLE);
     }
-    s_queue_tile = lv_tileview_add_tile(s_tv, 0, 1, LV_DIR_TOP);
+    s_queue_tile = lv_tileview_add_tile(s_tv, PG_HOME, 1, LV_DIR_TOP);
     lv_obj_remove_flag(s_queue_tile, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_event_cb(s_tv, tile_changed_cb, LV_EVENT_VALUE_CHANGED, NULL);
 
-    build_home(pages[0]);
-    build_system(pages[1]);
-    build_keys(pages[2]);
+    build_theme(pages[PG_THEME]);
+    build_home(pages[PG_HOME]);
+    build_system(pages[PG_SYSTEM]);
+    build_keys(pages[PG_KEYS]);
     build_inbox(pages[PG_INBOX]);
     build_claude(pages[PG_CLAUDE]);
     build_bt(pages[PG_BT]);
@@ -2224,8 +3117,22 @@ void ui_init(lv_display_t *disp)
     build_idle();
     build_chrome();
     build_game();
+    build_use_auto();
     build_toast();
     build_overlay();
+    build_preview();
+    s_fade = lv_obj_create(lv_layer_sys());   // black dip for theme changes, above everything
+    lv_obj_remove_style_all(s_fade);
+    lv_obj_set_size(s_fade, LCD_H_RES, LCD_V_RES);
+    lv_obj_set_style_bg_color(s_fade, lv_color_black(), 0);
+    lv_obj_set_style_bg_opa(s_fade, LV_OPA_COVER, 0);
+    lv_obj_remove_flag(s_fade, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(s_fade, LV_OBJ_FLAG_HIDDEN);
+    s_page = PG_HOME;
+    lv_tileview_set_tile_by_index(s_tv, PG_HOME, 0, LV_ANIM_OFF);
+    render_dots();
+    lv_timer_t *hint = lv_timer_create(theme_hint_cb, 3500, NULL);
+    lv_timer_set_repeat_count(hint, 1);
     sleep_gesture_init();
     boot_anim_start(-1, boot_done);
     lv_timer_t *bl = lv_timer_create(backlight_on_cb, 250, NULL);   // first frame is flushed by then
@@ -2269,6 +3176,13 @@ void ui_on_knob(int steps)
         lvgl_port_unlock();
         return;
     }
+    if (s_pv_open) {   // full theme preview: next / previous theme
+        theme_focus_step(steps);
+        pv_wake_buttons();
+        haptic_play(HAPTIC_TICK);
+        lvgl_port_unlock();
+        return;
+    }
     if (s_game_up) {   // game face: always the volume
         s_game_turning = true;
         lv_timer_reset(s_game_vol_timer);
@@ -2285,10 +3199,13 @@ void ui_on_knob(int steps)
         return;
     }
     switch (s_page) {
-    case 0:
+    case PG_HOME:
         knob_volume(steps);
         break;
-    case 1: {
+    case PG_THEME:
+        theme_focus_step(steps);
+        break;
+    case PG_SYSTEM: {
         display_set_brightness(display_get_brightness() + steps * 5);
         lv_label_set_text_fmt(s_bright_lbl, LV_SYMBOL_EYE_OPEN "  %d%%", display_get_brightness());
         lv_obj_remove_flag(s_bright_lbl, LV_OBJ_FLAG_HIDDEN);
@@ -2312,7 +3229,7 @@ void ui_on_knob(int steps)
         }
         break;
     }
-    if (s_page != 1 || (display_get_brightness() > 0 && display_get_brightness() < 100)) haptic_play(HAPTIC_TICK);
+    if (s_page != PG_SYSTEM || (display_get_brightness() > 0 && display_get_brightness() < 100)) haptic_play(HAPTIC_TICK);
     lvgl_port_unlock();
 }
 
@@ -2637,6 +3554,7 @@ void ui_on_host_msg(const cJSON *m)
     if (strcmp(t, "hello") == 0) {
         proto_sendf("hello", "\"fw\":\"%s\",\"bat_mv\":%d,\"page\":\"%s\"", KNOBPILOT_FW_VERSION, battery_mv(),
                     PAGE_NAMES[s_page]);
+        theme_send_mode();
         return;
     }
     if (strcmp(t, "ping") == 0) {
@@ -2652,8 +3570,17 @@ void ui_on_host_msg(const cJSON *m)
     if (strcmp(t, "goto") == 0) {                                                // debug: switch page
         const char *name = json_str(m, "page", "");
         lvgl_port_lock(0);
+        if (s_pv_open) pv_close();
         if (strcmp(name, "game") == 0) {
             if (s_game_on) game_open();
+        } else if (strcmp(name, "preview") == 0) {   // full-size theme preview
+            game_drop();
+            go_page(PG_THEME, false);
+            pv_open();
+            if (json_int(m, "target", 0) == 1) {   // debug: the Game face instead of Home
+                s_pv_target = 1;
+                pv_show_target();
+            }
         } else if (strcmp(name, "queue") == 0) {
             go_page(PG_HOME, true);
             game_drop();
@@ -2673,7 +3600,6 @@ void ui_on_host_msg(const cJSON *m)
         lvgl_port_unlock();
         return;
     }
-    if (strcmp(t, "theme") == 0) { on_theme(m); return; }
     if (strcmp(t, "haptic") == 0) {
         haptic_effect((uint8_t)json_int(m, "e", 1));
         return;
@@ -2682,6 +3608,11 @@ void ui_on_host_msg(const cJSON *m)
     if (strcmp(t, "state") == 0) on_state(m);
     else if (strcmp(t, "stats") == 0) on_stats(m);
     else if (strcmp(t, "game") == 0) on_game(m);
+    else if (strcmp(t, "theme") == 0) on_theme(m);
+    else if (strcmp(t, "theme_pick") == 0) {   // debug: Apply theme entry i (0 = Auto) without touch
+        s_th_focus = LV_CLAMP(0, json_int(m, "i", 0), THEME_ENTRIES - 1);
+        theme_apply();
+    }
     else if (strcmp(t, "keys") == 0) on_keys(m);
     else if (strcmp(t, "ask") == 0) on_ask(m);
     else if (strcmp(t, "dismiss") == 0) on_dismiss(m);

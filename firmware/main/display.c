@@ -9,6 +9,7 @@
 #include "esp_lcd_st77916.h"
 #include "esp_log.h"
 #include "esp_lvgl_port.h"
+#include "esp_timer.h"
 
 static const char *TAG = "display";
 
@@ -59,6 +60,28 @@ void display_set_brightness(int percent)
 
 int display_get_brightness(void) { return s_brightness; }
 void display_backlight_on(void) { display_set_brightness(s_brightness); }
+
+// Flush watchdog: when the SPI driver cannot queue a frame (no internal DMA memory for the bounce
+// buffer: "spi transmit (queue) color failed"), the LVGL port never reports the flush as done and
+// LVGL waits for it forever (task_wdt on taskLVGL, frozen screen). After 500 ms that frame is given
+// up so the next one can go out.
+static lv_display_t *s_disp;
+static volatile int64_t s_wait_since;   // 0 = not waiting for a flush
+
+static void flush_wait_cb(lv_event_t *e)
+{
+    s_wait_since = lv_event_get_code(e) == LV_EVENT_FLUSH_WAIT_START ? esp_timer_get_time() : 0;
+}
+
+static void flush_guard_cb(void *arg)
+{
+    int64_t since = s_wait_since;
+    if (since && esp_timer_get_time() - since > 500 * 1000) {
+        s_wait_since = 0;
+        ESP_LOGW(TAG, "flush lost, frame dropped");
+        lv_display_flush_ready(s_disp);
+    }
+}
 
 // ST77916 needs flush areas aligned to even pixel boundaries.
 static void rounder_cb(lv_event_t *e)
@@ -125,6 +148,12 @@ esp_err_t display_init(lv_display_t **out_disp)
     lv_display_t *disp = lvgl_port_add_disp(&disp_cfg);
     if (!disp) return ESP_FAIL;
     lv_display_add_event_cb(disp, rounder_cb, LV_EVENT_INVALIDATE_AREA, NULL);
+    s_disp = disp;
+    lv_display_add_event_cb(disp, flush_wait_cb, LV_EVENT_FLUSH_WAIT_START, NULL);
+    lv_display_add_event_cb(disp, flush_wait_cb, LV_EVENT_FLUSH_WAIT_FINISH, NULL);
+    const esp_timer_create_args_t guard = {.callback = flush_guard_cb, .name = "flush_guard"};
+    esp_timer_handle_t t;
+    if (esp_timer_create(&guard, &t) == ESP_OK) esp_timer_start_periodic(t, 200 * 1000);
 
     // Backlight stays off until the first frame is on the panel (display_backlight_on), so the panel's
     // power-on GRAM contents are never shown.
