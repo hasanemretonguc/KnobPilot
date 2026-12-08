@@ -338,6 +338,8 @@ class Daemon:
         while True:
             if self.device.connected:
                 self.device.send(self.stats.sample())
+                if self.stats.game_msg:
+                    self.device.send(self.stats.game_msg)
             else:
                 self.stats.sample()
             await asyncio.sleep(1.0)

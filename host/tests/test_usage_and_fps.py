@@ -13,6 +13,11 @@ def test_ring_track_is_not_the_selection_colour(tmp_path):
     assert pal["track"] != pal["accent"]
 
 
+def test_greyed_out_magenta_is_not_the_game_colour():
+    assert "game" not in theme.from_colors_toml({"magenta": "#7f8190"})
+    assert theme.from_colors_toml({"magenta": "#bb9af7"})["game"] == "bb9af7"
+
+
 def _agy_log(tmp_path, line):
     d = tmp_path / "log"
     d.mkdir()
@@ -49,3 +54,17 @@ def test_mangohud_sample_live_and_stale(tmp_path):
     old = time.time() - 60
     os.utime(f, (old, old))
     assert gaming.sample(str(tmp_path)) is None   # game closed
+
+
+def test_game_tracker_survives_stall_and_closes_once():
+    t = gaming.Tracker()
+    sample = {"game": "bg3_dx11", "fps": 75, "started": 1000.0}
+    assert t.update(sample, 1000.0 + 8040)[0] is sample
+    assert t.update(None, 1000.0 + 8044) == (sample, None)   # loading stall: still running
+    assert t.update(None, 1000.0 + 8047) == (None, {"name": "bg3_dx11", "dur": "2h 14m"})
+    assert t.update(None, 1000.0 + 8048) == (None, None)
+
+
+def test_game_name_fits_the_knob():
+    assert gaming.short_name("Cyberpunk2077.exe") == "Cyberpunk2077"
+    assert len(gaming.short_name("TheWitcher3WildHuntNextGen")) == gaming.NAME_MAX

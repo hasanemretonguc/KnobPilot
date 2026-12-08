@@ -72,6 +72,11 @@ def _load_toml(path: Path) -> dict:
         return tomllib.load(f)
 
 
+def _vivid(h: Optional[str]) -> Optional[str]:
+    """The game colour has to stand out: a greyed-out theme "magenta" falls back to the knob's purple."""
+    return h if h and max(_rgb(h)) - min(_rgb(h)) >= 60 else None
+
+
 def from_colors_toml(d: dict) -> dict:
     """Omarchy colors.toml (semantic keys) -> knob palette."""
     g = lambda *keys: next((h for k in keys if (h := _hex(d.get(k)))), None)
@@ -89,6 +94,7 @@ def from_colors_toml(d: dict) -> dict:
         "teal": g("cyan"),
         "green": g("green"),
         "red": g("red"),
+        "game": _vivid(g("magenta", "purple", "bright_magenta")),
     })
 
 
@@ -102,7 +108,7 @@ def from_alacritty(d: dict) -> dict:
     pick = lambda k: _hex(norm.get(k)) or _hex(bright.get(k))
     return _derive(bg, fg, light, {
         "accent": pick("blue"), "claude": _hex(bright.get("red")) or pick("yellow"), "amber": pick("yellow"),
-        "blue": pick("blue"), "teal": pick("cyan"), "green": pick("green"), "red": pick("red"),
+        "blue": pick("blue"), "teal": pick("cyan"), "green": pick("green"), "red": pick("red"), "game": _vivid(pick("magenta")),
     })
 
 

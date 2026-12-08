@@ -26,6 +26,8 @@ class Stats:
         psutil.cpu_percent(None)  # prime
         self._net = psutil.net_io_counters()
         self._t = time.monotonic()
+        self._game = gaming.Tracker()
+        self.game_msg: dict | None = None   # {"t":"game"} to send along with the last sample()
 
     def sample(self) -> dict:
         cpu = psutil.cpu_percent(None)
@@ -37,8 +39,16 @@ class Stats:
         down = (net.bytes_recv - self._net.bytes_recv) / dt
         up = (net.bytes_sent - self._net.bytes_sent) / dt
         self._net, self._t = net, now
-        game = gaming.sample()
-        if game:   # playing: GPU replaces DISK on the rings, FPS takes the middle, frame time/temp under it
+        game, closed = self._game.update(gaming.sample(), time.time())
+        self.game_msg = {"t": "game", "on": 0, **closed} if closed else None
+        if game:
+            self.game_msg = {
+                "t": "game", "on": 1, "name": gaming.short_name(game["game"]), "fps": max(game["fps"], 1),
+                "ms": f'{game["frametime_ms"]:.1f} ms' if game["frametime_ms"] else "",
+                "cpu": round(cpu), "ram": round(mem),
+                "gpu": -1 if game["gpu_load"] is None else round(game["gpu_load"]),
+                "temp": round(game["gpu_temp"] or -1),
+            }   # playing: GPU replaces DISK on the rings, FPS takes the middle, frame time/temp under it
             # Bottom line is ~190 px wide on the knob (<= ~24 chars): keep it short.
             bits = [f'{game["frametime_ms"]:.1f} ms'] if game["frametime_ms"] else []
             if game["gpu_temp"]:

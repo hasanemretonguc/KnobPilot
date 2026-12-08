@@ -6,6 +6,7 @@
 //   [3] Inbox   app notifications mirrored from macOS (Discord…)  knob -> scroll list
 //   [4] Claude  session status + recent notifications          knob -> scroll list
 //   Overlay     approval request: Deny / Allow / Terminal      knob -> choose, tap -> confirm
+//   Game face   curtain over the pages while a game runs       knob -> volume (host)
 #include "ui.h"
 #include "boot_anim.h"
 
@@ -42,12 +43,12 @@ extern const int cat_frame_count;
 // It is kept in NVS and applied at boot, so every widget is built with the right colours; a change
 // is saved and the chip restarts once (the next "theme" carries the same palette, so no loop).
 typedef struct {
-    uint32_t bg, surf, surf2, track, text, dim, accent, claude, amber, blue, teal, green, red;
+    uint32_t bg, surf, surf2, track, text, dim, accent, claude, amber, blue, teal, green, red, game;
 } palette_t;
 static const palette_t PAL_DEFAULT = {
     .bg = 0x0B0B0E, .surf = 0x1A1A20, .surf2 = 0x2C2C34, .track = 0x24242C, .text = 0xF2F1EE, .dim = 0x8C8A93,
     .accent = 0xF2B35A, .claude = 0xD97757, .amber = 0xF2B35A, .blue = 0x6AA8FF, .teal = 0x5ED3B5,
-    .green = 0x3FCF7F, .red = 0xF0545C,
+    .green = 0x3FCF7F, .red = 0xF0545C, .game = 0xB48CFF,
 };
 static const struct { const char *key; size_t off; } PAL_KEYS[] = {
     {"bg", offsetof(palette_t, bg)},         {"surf", offsetof(palette_t, surf)},
@@ -56,7 +57,7 @@ static const struct { const char *key; size_t off; } PAL_KEYS[] = {
     {"accent", offsetof(palette_t, accent)}, {"claude", offsetof(palette_t, claude)},
     {"amber", offsetof(palette_t, amber)},   {"blue", offsetof(palette_t, blue)},
     {"teal", offsetof(palette_t, teal)},     {"green", offsetof(palette_t, green)},
-    {"red", offsetof(palette_t, red)},
+    {"red", offsetof(palette_t, red)},       {"game", offsetof(palette_t, game)},
 };
 static palette_t s_pal;
 
@@ -73,6 +74,7 @@ static palette_t s_pal;
 #define C_TEAL    lv_color_hex(s_pal.teal)
 #define C_GREEN   lv_color_hex(s_pal.green)
 #define C_RED     lv_color_hex(s_pal.red)
+#define C_GAME    lv_color_hex(s_pal.game)   // only ever means "a game is running"
 // Text drawn over the (darkened) album art stays light whatever the theme.
 #define C_ONART      lv_color_hex(0xF2F1EE)
 #define C_ONART_DIM  lv_color_hex(0xBDBBC4)
@@ -167,7 +169,7 @@ static const char *PAGE_NAMES[PAGE_COUNT] = {"home", "system", "keys", "inbox", 
 
 // ---------- state ----------
 static lv_obj_t *s_tv;
-static lv_obj_t *s_dots[PAGE_COUNT];
+static lv_obj_t *s_dots[PAGE_COUNT], *s_dot_bar;
 static lv_obj_t *s_link_dot;
 static int s_page;
 static volatile bool s_ui_ready;   // host messages are ignored until the UI objects exist
@@ -259,6 +261,12 @@ static lv_obj_t *s_idle_media_icon;                   // media idle face: gestur
 static lv_obj_t *s_idle_art, *s_idle_art_top;        // media idle face: cover + cross-fade layer
 static char s_time_str[8] = "--:--", s_date_str[24] = "", s_track[96] = "", s_artist_str[64] = "";
 static int s_cpu, s_unread, s_fps;
+static bool s_playing;
+static bool s_game_on;   // a game is running on the host: no idle face, game curtain available
+static bool s_game_up;   // the curtain covers the pages
+static void game_render_volume(void);
+static void game_render_media(void);
+static void render_dots(void);
 static char s_claude_status_str[64] = "";
 
 // toast
@@ -374,6 +382,7 @@ static void home_render_volume(void)
         lv_label_set_text_fmt(s_vol_lbl, "%d", s_vol);
         lv_label_set_text(s_vol_unit, "volume");
     }
+    game_render_volume();
 }
 
 // Labels over the album art switch to fixed light colours; without art they follow the theme.
@@ -443,7 +452,7 @@ static void build_home(lv_obj_t *page)
     lv_obj_align(s_title_lbl, LV_ALIGN_CENTER, 0, 10);
     s_artist_lbl = label(page, &kp_font_14, C_DIM, "");
     lv_label_set_long_mode(s_artist_lbl, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(s_artist_lbl, 190);
+    lv_obj_set_size(s_artist_lbl, 190, lv_font_get_line_height(&kp_font_14));   // one line, never over the buttons
     lv_obj_set_style_text_align(s_artist_lbl, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(s_artist_lbl, LV_ALIGN_CENTER, 0, 32);
 
@@ -867,13 +876,14 @@ static void queue_set(const cJSON *items)
         if (now) cur = n;
         lv_obj_t *row = lv_button_create(s_queue_list);
         lv_obj_set_size(row, lv_pct(100), 52);
-        lv_obj_set_style_bg_color(row, C_SURF, 0);
+        lv_obj_set_style_bg_color(row, now ? C_SURF2 : C_SURF, 0);
         lv_obj_set_style_bg_color(row, lv_color_lighten(C_SURF, 30), LV_STATE_PRESSED);
         lv_obj_set_style_radius(row, 14, 0);
         lv_obj_set_style_shadow_width(row, 0, 0);
         lv_obj_set_style_pad_hor(row, 12, 0);
         lv_obj_add_event_cb(row, queue_tap_cb, LV_EVENT_CLICKED, (void *)(intptr_t)n);
         lv_obj_t *name = label(row, &kp_font_16, now ? C_ACCENT : (cur < 0 ? C_DIM : C_TEXT), json_str(it, "t", "?"));
+        if (now) lv_label_set_text_fmt(name, LV_SYMBOL_PLAY " %s", json_str(it, "t", "?"));
         lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
         lv_obj_set_size(name, 230, lv_font_get_line_height(&kp_font_16));
         lv_obj_align(name, LV_ALIGN_TOP_LEFT, 0, -2);
@@ -1362,7 +1372,7 @@ static bool idle_relight(void);
 
 static void idle_show(void)
 {
-    if (s_idle_on || s_ask_count) return;
+    if (s_idle_on || s_ask_count || s_game_on) return;
     bool fading_out = !lv_obj_has_flag(s_idle, LV_OBJ_FLAG_HIDDEN);   // previous wake still fading
     s_idle_on = true;
     s_idle_page = s_page;
@@ -1613,7 +1623,7 @@ static void sleep_tap_cb(lv_event_t *e)
     static uint32_t last_ms;
     static lv_point_t last_pt;
     lv_obj_t *target = lv_event_get_param(e);
-    if (s_idle_on || s_ask_count || !target || on_control(target) || lv_obj_get_screen(target) != lv_screen_active()) {
+    if (s_idle_on || s_ask_count || s_game_on || !target || on_control(target) || lv_obj_get_screen(target) != lv_screen_active()) {
         last_ms = 0;
         return;
     }
@@ -1636,12 +1646,483 @@ static void sleep_gesture_init(void)
         if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER) lv_indev_add_event_cb(in, sleep_tap_cb, LV_EVENT_CLICKED, NULL);
 }
 
+// ---------- game mode ----------
+// While a game runs, a "curtain" covers the pages: FPS and load bars on top, music below, knob =
+// volume. Swipe down to drop it and use the pages; pull up from the purple band at the bottom edge to
+// bring it back (it also returns by itself after a quiet spell). The knob never sleeps meanwhile.
+#define GAME_RETURN_MS     30000              // untouched page -> back to the game face
+#define GAME_DIM_MS        (10 * 60 * 1000)   // untouched game face -> 40% backlight + pixel drift
+#define GAME_HOST_GONE_MS  (2 * 60 * 1000)    // host silent this long: the computer slept, leave game mode
+#define GAME_BARS          3
+
+static lv_obj_t *s_game, *s_game_low, *s_game_name, *s_game_badge, *s_game_badge_lbl;
+static lv_obj_t *s_game_fps_row, *s_game_fps, *s_game_unit, *s_game_ms;
+static lv_obj_t *s_game_row[GAME_BARS], *s_game_bar[GAME_BARS], *s_game_val[GAME_BARS];
+static lv_obj_t *s_game_media, *s_game_title, *s_game_artist, *s_game_play_lbl, *s_game_btn[3];
+static lv_obj_t *s_game_arc, *s_game_vol;
+static lv_obj_t *s_game_band, *s_game_handle, *s_game_band_lbl;
+static lv_obj_t *s_game_card, *s_game_card_name, *s_game_card_dur;
+static lv_timer_t *s_game_card_timer, *s_game_vol_timer;
+static int s_game_fps_val, s_game_load[GAME_BARS], s_game_temp = -1;
+static char s_game_ms_str[16], s_game_name_str[80];   // host caps 18 characters, up to 4 bytes each
+static bool s_game_linked = true, s_game_turning, s_game_dimmed;
+static int s_game_saved_bright, s_game_music = -1;
+
+static lv_obj_t *plain(lv_obj_t *parent, int w, int h)
+{
+    lv_obj_t *o = lv_obj_create(parent);
+    lv_obj_remove_style_all(o);
+    lv_obj_set_size(o, w, h);
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    return o;
+}
+
+static lv_obj_t *one_line(lv_obj_t *parent, const lv_font_t *f, lv_color_t c, int w)
+{
+    lv_obj_t *l = label(parent, f, c, "");
+    lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+    lv_obj_set_size(l, w, lv_font_get_line_height(f));
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    return l;
+}
+
+// Page switch without a swipe (game face shortcuts, game closed, debug "goto").
+static void go_page(int page, bool queue)
+{
+    lv_tileview_set_tile(s_tv, queue ? s_queue_tile : lv_obj_get_child(s_tv, page), LV_ANIM_OFF);
+    s_in_queue = queue;
+    if (page == PG_INBOX) s_unread = 0;
+    if (page != s_page) {
+        s_page = page;
+        render_dots();
+        proto_sendf("page", "\"name\":\"%s\"", PAGE_NAMES[page]);
+    }
+}
+
+static void game_render_volume(void)
+{
+    if (!s_game) return;
+    lv_arc_set_value(s_game_arc, s_vol);
+    lv_color_t idle = lv_color_mix(C_AMBER, C_DIM, 70);
+    lv_obj_set_style_arc_color(s_game_arc, s_muted ? C_DIM : s_game_turning ? C_AMBER : idle, LV_PART_INDICATOR);
+    if (s_muted) lv_label_set_text(s_game_vol, "muted");
+    else lv_label_set_text_fmt(s_game_vol, "vol %d%%", s_vol);
+    lv_obj_set_style_text_color(s_game_vol, s_game_turning ? C_AMBER : C_DIM, 0);
+    lv_obj_set_style_text_font(s_game_vol, s_game_turning ? &kp_font_16 : &kp_font_14, 0);
+}
+
+static void game_vol_off_cb(lv_timer_t *t)
+{
+    lv_timer_pause(t);
+    s_game_turning = false;
+    game_render_volume();
+}
+
+static void game_badge_render(void)
+{
+    if (s_unread) {
+        if (s_unread > 99) lv_label_set_text(s_game_badge_lbl, LV_SYMBOL_ENVELOPE " 99+");
+        else lv_label_set_text_fmt(s_game_badge_lbl, LV_SYMBOL_ENVELOPE " %d", s_unread);
+        lv_obj_remove_flag(s_game_badge, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        lv_obj_add_flag(s_game_badge, LV_OBJ_FLAG_HIDDEN);
+    }
+    // Game name shares the row with the badge, or takes the middle on its own.
+    int y = s_game_music ? -130 : -90;
+    lv_obj_set_width(s_game_name, s_unread ? 116 : 168);
+    lv_obj_align(s_game_name, LV_ALIGN_CENTER, s_unread ? -42 : 0, y);
+    lv_obj_align(s_game_badge, LV_ALIGN_CENTER, 56, y);
+}
+
+// Paused music keeps its controls; with no media session at all the game block takes the whole face.
+static void game_render_media(void)
+{
+    if (!s_game) return;
+    int music = *s_track || s_playing;
+    lv_label_set_text(s_game_title, *s_track ? s_track : "Unknown track");
+    lv_label_set_text(s_game_artist, s_artist_str);
+    lv_label_set_text(s_game_play_lbl, s_playing ? LV_SYMBOL_PAUSE : LV_SYMBOL_PLAY);
+    if (music == s_game_music) return;
+    s_game_music = music;
+    lv_obj_t *media[] = {s_game_low, s_game_media, s_game_btn[0], s_game_btn[1], s_game_btn[2]};
+    for (size_t i = 0; i < sizeof(media) / sizeof(media[0]); i++) {
+        if (music) lv_obj_remove_flag(media[i], LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_add_flag(media[i], LV_OBJ_FLAG_HIDDEN);
+    }
+    int dy = music ? 0 : 66, bw = music ? 124 : 150, step = music ? 18 : 22;
+    lv_obj_align(s_game_fps_row, LV_ALIGN_TOP_MID, 0, 64 + dy);
+    for (int i = 0; i < GAME_BARS; i++) {
+        lv_obj_set_pos(s_game_row[i], 62 - (bw - 124) / 2, 119 + dy + i * step);
+        lv_obj_set_width(s_game_row[i], bw + 138);
+        lv_obj_set_width(s_game_bar[i], bw);
+        lv_obj_set_x(s_game_val[i], bw + 44);
+    }
+    game_badge_render();
+}
+
+static void game_render(void)
+{
+    bool live = s_game_linked;
+    int f = s_game_fps_val;
+    if (live) lv_label_set_text_fmt(s_game_fps, "%d", f);
+    else lv_label_set_text(s_game_fps, "--");
+    lv_obj_set_style_text_color(s_game_fps, !live ? C_DIM : f >= 60 ? C_GREEN : f >= 30 ? C_AMBER : C_RED, 0);
+    lv_label_set_text(s_game_ms, live ? s_game_ms_str : "no link");
+    lv_label_set_text(s_game_name, s_game_name_str);
+    for (int i = 0; i < GAME_BARS; i++) {
+        int v = s_game_load[i];
+        lv_bar_set_value(s_game_bar[i], live && v > 0 ? v : 0, LV_ANIM_OFF);
+        if (!live || v < 0) lv_label_set_text(s_game_val[i], "--");
+        else if (i == 1 && s_game_temp > 0) lv_label_set_text_fmt(s_game_val[i], "%d%% · %d°C", v, s_game_temp);
+        else lv_label_set_text_fmt(s_game_val[i], "%d%%", v);
+    }
+    if (live) lv_label_set_text_fmt(s_game_band_lbl, LV_SYMBOL_UP " GAME %d", f);
+    else lv_label_set_text(s_game_band_lbl, LV_SYMBOL_UP " GAME --");
+}
+
+static void game_orbit(int dx, int dy)
+{
+    for (uint32_t i = 0; i < lv_obj_get_child_count(s_game); i++) {
+        lv_obj_t *c = lv_obj_get_child(s_game, i);
+        if (c == s_game_low) continue;   // a shifted background would show a seam
+        lv_obj_set_style_translate_x(c, dx, 0);
+        lv_obj_set_style_translate_y(c, dy, 0);
+    }
+}
+
+static void game_relight(void)
+{
+    if (!s_game_dimmed) return;
+    s_game_dimmed = false;
+    game_orbit(0, 0);
+    bright_ramp(s_game_saved_bright, 350);
+}
+
+static void game_hidden_cb(lv_anim_t *a)
+{
+    if (!s_game_up) lv_obj_add_flag(s_game, LV_OBJ_FLAG_HIDDEN);
+}
+
+static void game_open(void)
+{
+    if (s_game_up) return;
+    s_game_up = true;
+    lv_anim_delete(s_game, anim_y_cb);
+    int from = lv_obj_has_flag(s_game, LV_OBJ_FLAG_HIDDEN) ? LCD_V_RES : lv_obj_get_y(s_game);
+    game_badge_render();
+    lv_obj_set_y(s_game, from);
+    lv_obj_remove_flag(s_game, LV_OBJ_FLAG_HIDDEN);
+    anim_run(s_game, anim_y_cb, from, 0, 260, NULL, NULL);
+}
+
+static void game_drop(void)
+{
+    if (!s_game_up) return;
+    s_game_up = false;
+    game_relight();
+    lv_anim_delete(s_game, anim_y_cb);
+    anim_run(s_game, anim_y_cb, lv_obj_get_y(s_game), LCD_V_RES, 260, NULL, game_hidden_cb);
+}
+
+static void game_chrome(bool on)
+{
+    if (on) {
+        lv_obj_remove_flag(s_game_band, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(s_game_handle, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        lv_obj_add_flag(s_game_band, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(s_game_handle, LV_OBJ_FLAG_HIDDEN);
+    }
+    lv_obj_align(s_dot_bar, LV_ALIGN_BOTTOM_MID, 0, on ? -24 : -16);   // make room for the band
+    // The Claude page's usage footer sits just above the dots: it moves up with them.
+    lv_obj_align(s_usage_lbl, LV_ALIGN_BOTTOM_MID, 0, on ? -40 : -34);
+    lv_obj_set_height(s_claude_list, on ? 234 : 240);
+    lv_obj_align(s_claude_list, LV_ALIGN_CENTER, 0, on ? -15 : -12);
+    render_dots();
+}
+
+static void game_card_hide_cb(lv_timer_t *t)
+{
+    lv_timer_pause(t);
+    lv_obj_add_flag(s_game_card, LV_OBJ_FLAG_HIDDEN);
+}
+
+// "name · 2h 14m" on one line: only the name is shortened, the duration always stays whole.
+static void game_card_set(const char *name, const char *dur)
+{
+    const lv_font_t *f = &kp_font_14;
+    lv_point_t n, d;
+    lv_label_set_text_fmt(s_game_card_dur, "%s%.12s", *dur ? " · " : "", dur);
+    lv_text_get_size(&d, lv_label_get_text(s_game_card_dur), f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    lv_text_get_size(&n, name, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    lv_obj_set_size(s_game_card_name, LV_MIN(n.x, 216 - d.x), lv_font_get_line_height(f));
+    lv_label_set_text(s_game_card_name, name);
+}
+
+// The curtain goes, Home comes back. `name` + `dur` show a 3 s card; name NULL = silent.
+static void game_end(const char *name, const char *dur)
+{
+    s_game_on = false;
+    go_page(PG_HOME, false);
+    game_drop();
+    game_chrome(false);
+    lv_display_trigger_activity(NULL);   // the idle countdown starts from here
+    if (!name) return;
+    game_card_set(name, dur);
+    lv_obj_remove_flag(s_game_card, LV_OBJ_FLAG_HIDDEN);
+    lv_timer_reset(s_game_card_timer);
+    lv_timer_resume(s_game_card_timer);
+}
+
+// {"t":"game","on":1,"name","fps","ms","cpu","gpu","ram","temp"} every second; {"on":0,"name","dur"} once.
+static void on_game(const cJSON *m)
+{
+    if (!json_int(m, "on", 0)) {
+        if (!s_game_on) return;
+        game_end(json_str(m, "name", s_game_name_str), json_str(m, "dur", ""));
+        return;
+    }
+    snprintf(s_game_name_str, sizeof(s_game_name_str), "%s", json_str(m, "name", "game"));
+    snprintf(s_game_ms_str, sizeof(s_game_ms_str), "%s", json_str(m, "ms", ""));
+    s_game_fps_val = LV_CLAMP(0, json_int(m, "fps", 0), 999);
+    static const char *keys[GAME_BARS] = {"cpu", "gpu", "ram"};
+    for (int i = 0; i < GAME_BARS; i++) s_game_load[i] = LV_CLAMP(-1, json_int(m, keys[i], -1), 100);
+    s_game_temp = LV_CLAMP(-1, json_int(m, "temp", -1), 199);
+    s_game_linked = true;
+    game_render();
+    if (s_game_on) return;
+    s_game_on = true;
+    idle_wake();
+    lv_obj_add_flag(s_game_card, LV_OBJ_FLAG_HIDDEN);
+    game_chrome(true);
+    game_render_media();
+    game_render_volume();
+    game_open();
+}
+
+static void game_tick_cb(lv_timer_t *t)
+{
+    static uint32_t lost_at, last_orbit;
+    static int step;
+    if (!s_game_on) return;
+    bool alive = proto_host_alive();
+    if (alive != s_game_linked) {
+        s_game_linked = alive;
+        lost_at = lv_tick_get();
+        game_render();
+    }
+    if (!alive && lv_tick_elaps(lost_at) > GAME_HOST_GONE_MS) {
+        game_end(NULL, NULL);
+        return;
+    }
+    uint32_t quiet = lv_display_get_inactive_time(NULL);
+    if (!s_game_up) {
+        if (!s_ask_count && quiet > GAME_RETURN_MS) game_open();
+        return;
+    }
+    game_badge_render();
+    if (quiet <= GAME_DIM_MS || s_ask_count) {
+        game_relight();
+        return;
+    }
+    if (!s_game_dimmed) {
+        s_game_dimmed = true;
+        s_game_saved_bright = display_get_brightness();
+        bright_ramp(s_game_saved_bright * 40 / 100, 2000);
+        last_orbit = lv_tick_get();
+    } else if (lv_tick_elaps(last_orbit) >= ORBIT_STEP_MS) {
+        last_orbit = lv_tick_get();
+        step = (step + 1) % 4;
+        game_orbit(step == 1 || step == 2 ? ORBIT_PX : 0, step >= 2 ? ORBIT_PX : 0);
+    }
+}
+
+static void game_swipe_cb(lv_event_t *e)
+{
+    if (lv_indev_get_gesture_dir(lv_indev_active()) != LV_DIR_BOTTOM) return;
+    lv_indev_wait_release(lv_indev_active());   // no click after a swipe
+    haptic_play(HAPTIC_TICK);
+    go_page(PG_HOME, false);
+    game_drop();
+}
+
+// Band at the bottom edge: a pull up (or a tap) brings the curtain back; swipes elsewhere stay with
+// the pages and lists.
+static void game_handle_cb(lv_event_t *e)
+{
+    static int32_t from_y;
+    lv_event_code_t code = lv_event_get_code(e);
+    lv_point_t p;
+    lv_indev_get_point(lv_indev_active(), &p);
+    if (code == LV_EVENT_PRESSED) {
+        from_y = p.y;
+    } else if (code == LV_EVENT_CLICKED || (code == LV_EVENT_PRESSING && from_y - p.y > 24)) {
+        if (code == LV_EVENT_PRESSING) lv_indev_wait_release(lv_indev_active());
+        haptic_play(HAPTIC_TICK);
+        game_open();
+    }
+}
+
+static void game_queue_cb(lv_event_t *e)
+{
+    haptic_play(HAPTIC_CLICK);
+    go_page(PG_HOME, true);
+    game_drop();
+}
+
+static void game_badge_cb(lv_event_t *e)
+{
+    haptic_play(HAPTIC_CLICK);
+    go_page(PG_INBOX, false);
+    game_drop();
+}
+
+static void game_media_cb(lv_event_t *e)
+{
+    haptic_play(HAPTIC_CLICK);
+    send_btn("home", (const char *)lv_event_get_user_data(e));
+}
+
+static void build_game(void)
+{
+    // Band + pull zone live under the curtain, over the pages.
+    s_game_band = ring(lv_layer_top(), 360, 20, C_GAME, 62, 118);
+    lv_obj_set_style_arc_color(s_game_band, C_GAME, LV_PART_MAIN);
+    s_game_handle = plain(lv_layer_top(), 190, 44);
+    lv_obj_align(s_game_handle, LV_ALIGN_BOTTOM_MID, 0, 0);
+    lv_obj_add_flag(s_game_handle, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_remove_flag(s_game_handle, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(s_game_handle, game_handle_cb, LV_EVENT_PRESSED, NULL);
+    lv_obj_add_event_cb(s_game_handle, game_handle_cb, LV_EVENT_PRESSING, NULL);
+    lv_obj_add_event_cb(s_game_handle, game_handle_cb, LV_EVENT_CLICKED, NULL);
+    s_game_band_lbl = label(s_game_handle, &kp_font_14, C_BG, "");
+    lv_obj_align(s_game_band_lbl, LV_ALIGN_BOTTOM_MID, 0, -5);
+    lv_obj_add_flag(s_game_band, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(s_game_handle, LV_OBJ_FLAG_HIDDEN);
+
+    s_game = plain(lv_layer_top(), LCD_H_RES, LCD_V_RES);
+    lv_obj_set_style_bg_color(s_game, lv_color_mix(C_GAME, C_BG, 14), 0);
+    lv_obj_set_style_bg_opa(s_game, LV_OPA_COVER, 0);
+    lv_obj_add_flag(s_game, LV_OBJ_FLAG_CLICKABLE);   // nothing reaches the pages underneath
+    lv_obj_remove_flag(s_game, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(s_game, game_swipe_cb, LV_EVENT_GESTURE, NULL);
+    lv_obj_add_flag(s_game, LV_OBJ_FLAG_HIDDEN);
+
+    s_game_low = plain(s_game, LCD_H_RES, LCD_V_RES - 182);
+    lv_obj_set_pos(s_game_low, 0, 182);
+    lv_obj_set_style_bg_color(s_game_low, C_SURF, 0);
+    lv_obj_set_style_bg_opa(s_game_low, LV_OPA_COVER, 0);
+
+    s_game_arc = ring(s_game, 340, 10, C_AMBER, 20, 160);
+    lv_arc_set_mode(s_game_arc, LV_ARC_MODE_REVERSE);   // fills from the left end
+
+    lv_obj_t *hint = label(s_game, &kp_font_14, C_DIM, LV_SYMBOL_DOWN " pages");
+    lv_obj_align(hint, LV_ALIGN_CENTER, 0, -154);
+
+    s_game_name = one_line(s_game, &kp_font_14, C_GAME, 116);
+    s_game_badge = lv_button_create(s_game);
+    lv_obj_set_size(s_game_badge, 56, 28);
+    lv_obj_set_style_radius(s_game_badge, 14, 0);
+    lv_obj_set_style_bg_color(s_game_badge, C_BLUE, 0);
+    lv_obj_set_style_shadow_width(s_game_badge, 0, 0);
+    lv_obj_set_style_pad_all(s_game_badge, 0, 0);
+    lv_obj_set_ext_click_area(s_game_badge, 10);
+    lv_obj_add_event_cb(s_game_badge, game_badge_cb, LV_EVENT_CLICKED, NULL);
+    s_game_badge_lbl = label(s_game_badge, &kp_font_14, C_BG, "");
+    lv_obj_center(s_game_badge_lbl);
+
+    // FPS number with the unit and frame time stacked right next to it.
+    s_game_fps_row = plain(s_game, LV_SIZE_CONTENT, 52);
+    lv_obj_set_flex_flow(s_game_fps_row, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(s_game_fps_row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(s_game_fps_row, 6, 0);
+    s_game_fps = label(s_game_fps_row, &lv_font_montserrat_48, C_GREEN, "--");
+    s_game_unit = plain(s_game_fps_row, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(s_game_unit, LV_FLEX_FLOW_COLUMN);
+    label(s_game_unit, &kp_font_16, C_DIM, "FPS");
+    s_game_ms = label(s_game_unit, &kp_font_14, C_DIM, "");
+
+    static const char *names[GAME_BARS] = {"CPU", "GPU", "RAM"};
+    lv_color_t cols[GAME_BARS] = {C_TEAL, C_BLUE, lv_color_mix(C_TEXT, C_DIM, 160)};   // RAM neutral: amber = volume
+    for (int i = 0; i < GAME_BARS; i++) {
+        s_game_row[i] = plain(s_game, 262, 17);
+        lv_obj_t *n = label(s_game_row[i], &kp_font_14, C_DIM, names[i]);
+        lv_obj_set_pos(n, 0, 0);
+        s_game_bar[i] = lv_bar_create(s_game_row[i]);
+        lv_obj_set_size(s_game_bar[i], 124, 8);
+        lv_obj_set_pos(s_game_bar[i], 36, 5);
+        lv_obj_set_style_bg_color(s_game_bar[i], C_TRACK, LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(s_game_bar[i], LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_set_style_bg_color(s_game_bar[i], cols[i], LV_PART_INDICATOR);
+        lv_obj_set_style_radius(s_game_bar[i], 4, LV_PART_MAIN);
+        lv_obj_set_style_radius(s_game_bar[i], 4, LV_PART_INDICATOR);
+        s_game_val[i] = label(s_game_row[i], &kp_font_14, C_TEXT, "--");
+    }
+
+    // Track + artist: one big tap target that opens the queue.
+    s_game_media = lv_button_create(s_game);
+    lv_obj_set_size(s_game_media, 240, 48);
+    lv_obj_align(s_game_media, LV_ALIGN_CENTER, 0, 36);
+    lv_obj_set_style_bg_opa(s_game_media, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_bg_opa(s_game_media, LV_OPA_COVER, LV_STATE_PRESSED);
+    lv_obj_set_style_bg_color(s_game_media, C_SURF2, LV_STATE_PRESSED);
+    lv_obj_set_style_radius(s_game_media, 16, 0);
+    lv_obj_set_style_shadow_width(s_game_media, 0, 0);
+    lv_obj_set_style_pad_all(s_game_media, 0, 0);
+    lv_obj_add_event_cb(s_game_media, game_queue_cb, LV_EVENT_CLICKED, NULL);
+    s_game_title = one_line(s_game_media, &kp_font_16, C_TEXT, 180);
+    lv_obj_align(s_game_title, LV_ALIGN_CENTER, -14, -12);
+    lv_obj_t *list = label(s_game_media, &kp_font_20, C_DIM, LV_SYMBOL_LIST);
+    lv_obj_align(list, LV_ALIGN_CENTER, 98, -12);
+    s_game_artist = one_line(s_game_media, &kp_font_14, C_DIM, 190);
+    lv_obj_align(s_game_artist, LV_ALIGN_CENTER, 0, 12);
+
+    static const struct { const char *sym; const char *id; } media[] = {
+        {LV_SYMBOL_PREV, "prev"}, {LV_SYMBOL_PLAY, "playpause"}, {LV_SYMBOL_NEXT, "next"},
+    };
+    for (int i = 0; i < 3; i++) {
+        s_game_btn[i] = round_btn(s_game, 62, i == 1 ? C_BG : C_SURF2, media[i].sym, &kp_font_20);
+        lv_obj_set_ext_click_area(s_game_btn[i], 5);
+        lv_obj_align(s_game_btn[i], LV_ALIGN_CENTER, (i - 1) * 72, 96);
+        lv_obj_add_event_cb(s_game_btn[i], game_media_cb, LV_EVENT_CLICKED, (void *)media[i].id);
+    }
+    s_game_play_lbl = lv_obj_get_child(s_game_btn[1], 0);
+
+    s_game_vol = label(s_game, &kp_font_14, C_DIM, "");
+    lv_obj_align(s_game_vol, LV_ALIGN_CENTER, 0, 144);
+
+    s_game_card = plain(lv_layer_top(), 240, 62);
+    lv_obj_align(s_game_card, LV_ALIGN_CENTER, 0, 24);
+    lv_obj_set_style_bg_color(s_game_card, C_SURF2, 0);
+    lv_obj_set_style_bg_opa(s_game_card, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(s_game_card, 16, 0);
+    lv_obj_t *ct = label(s_game_card, &kp_font_16, C_TEXT, "Game closed");
+    lv_obj_align(ct, LV_ALIGN_TOP_MID, 0, 9);
+    lv_obj_t *sub = plain(s_game_card, LV_SIZE_CONTENT, lv_font_get_line_height(&kp_font_14));
+    lv_obj_set_flex_flow(sub, LV_FLEX_FLOW_ROW);
+    lv_obj_align(sub, LV_ALIGN_BOTTOM_MID, 0, -9);
+    s_game_card_name = label(sub, &kp_font_14, C_DIM, "");
+    lv_label_set_long_mode(s_game_card_name, LV_LABEL_LONG_DOT);
+    lv_obj_set_style_text_align(s_game_card_name, LV_TEXT_ALIGN_RIGHT, 0);   // dots hug the duration
+    s_game_card_dur = label(sub, &kp_font_14, C_DIM, "");
+    lv_obj_add_flag(s_game_card, LV_OBJ_FLAG_HIDDEN);
+
+    s_game_card_timer = lv_timer_create(game_card_hide_cb, 3000, NULL);
+    lv_timer_pause(s_game_card_timer);
+    s_game_vol_timer = lv_timer_create(game_vol_off_cb, 1500, NULL);
+    lv_timer_pause(s_game_vol_timer);
+    lv_timer_create(game_tick_cb, 500, NULL);
+}
+
 // ---------- chrome ----------
 static void render_dots(void)
 {
     for (int i = 0; i < PAGE_COUNT; i++) {
         lv_obj_set_width(s_dots[i], i == s_page ? 18 : 6);
-        lv_obj_set_style_bg_color(s_dots[i], i == s_page ? C_TEXT : C_DIM, 0);
+        lv_color_t on = s_game_on ? C_GAME : C_TEXT;
+        lv_color_t off = s_game_on ? lv_color_mix(C_GAME, C_BG, 100) : C_DIM;
+        lv_obj_set_style_bg_color(s_dots[i], i == s_page ? on : off, 0);
     }
 }
 
@@ -1659,6 +2140,7 @@ static void link_timer_cb(lv_timer_t *t)
 static void build_chrome(void)
 {
     lv_obj_t *bar = lv_obj_create(lv_layer_top());
+    s_dot_bar = bar;
     lv_obj_remove_style_all(bar);
     lv_obj_set_size(bar, 80, 10);
     lv_obj_align(bar, LV_ALIGN_BOTTOM_MID, 0, -16);
@@ -1741,6 +2223,7 @@ void ui_init(lv_display_t *disp)
     build_queue(s_queue_tile);
     build_idle();
     build_chrome();
+    build_game();
     build_toast();
     build_overlay();
     sleep_gesture_init();
@@ -1753,6 +2236,16 @@ void ui_init(lv_display_t *disp)
 }
 
 // ---------- input: knob ----------
+// Optimistic local update, the host applies it and echoes the real value.
+static void knob_volume(int steps)
+{
+    s_muted = false;
+    s_vol = LV_CLAMP(0, s_vol + steps * 2, 100);
+    s_vol_local_until = esp_timer_get_time() + 400000;
+    home_render_volume();
+    proto_sendf("enc", "\"page\":\"home\",\"d\":%d,\"vol\":%d", steps, s_vol);
+}
+
 void ui_on_knob(int steps)
 {
     if (!s_ui_ready) return;
@@ -1763,10 +2256,24 @@ void ui_on_knob(int steps)
         return;
     }
     lv_display_trigger_activity(NULL);
+    game_relight();
+    if (!steps) {   // debug "wake only": must not touch the volume or brightness
+        lvgl_port_unlock();
+        return;
+    }
     if (s_ov && !lv_obj_has_flag(s_ov, LV_OBJ_FLAG_HIDDEN)) {
         if (ASK_FOCUS) { lvgl_port_unlock(); return; }
         s_choice = ((s_choice + steps) % 3 + 3) % 3;
         ov_render_choice();
+        haptic_play(HAPTIC_TICK);
+        lvgl_port_unlock();
+        return;
+    }
+    if (s_game_up) {   // game face: always the volume
+        s_game_turning = true;
+        lv_timer_reset(s_game_vol_timer);
+        lv_timer_resume(s_game_vol_timer);
+        knob_volume(steps);
         haptic_play(HAPTIC_TICK);
         lvgl_port_unlock();
         return;
@@ -1778,16 +2285,9 @@ void ui_on_knob(int steps)
         return;
     }
     switch (s_page) {
-    case 0: {   // volume: optimistic local update, host applies and echoes the real value
-        s_muted = false;
-        s_vol += steps * 2;
-        if (s_vol < 0) s_vol = 0;
-        if (s_vol > 100) s_vol = 100;
-        s_vol_local_until = esp_timer_get_time() + 400000;
-        home_render_volume();
-        proto_sendf("enc", "\"page\":\"home\",\"d\":%d,\"vol\":%d", steps, s_vol);
+    case 0:
+        knob_volume(steps);
         break;
-    }
     case 1: {
         display_set_brightness(display_get_brightness() + steps * 5);
         lv_label_set_text_fmt(s_bright_lbl, LV_SYMBOL_EYE_OPEN "  %d%%", display_get_brightness());
@@ -1836,6 +2336,8 @@ static void on_state(const cJSON *m)
     if (json_has(m, "artist")) lv_label_set_text(s_artist_lbl, json_str(m, "artist", ""));
     if (json_has(m, "playing"))
         lv_label_set_text(s_play_btn_lbl, cJSON_IsTrue(cJSON_GetObjectItem(m, "playing")) ? LV_SYMBOL_PAUSE : LV_SYMBOL_PLAY);
+    if (json_has(m, "playing")) s_playing = cJSON_IsTrue(cJSON_GetObjectItem(m, "playing"));
+    game_render_media();
 }
 
 static void on_stats(const cJSON *m)
@@ -2121,11 +2623,12 @@ static void on_app_msg(const cJSON *m)
     lv_obj_t *row = feed_add(s_inbox_list, &s_inbox_empty, head, body, c);
     // Host id (Notification Center record / D-Bus id) lets "msg_gone" remove it when cleared on the computer.
     lv_obj_set_user_data(row, (void *)(intptr_t)json_int(m, "id", 0));
-    if (s_page != PG_INBOX || s_idle_on) s_unread++;
+    bool unseen = s_page != PG_INBOX || s_idle_on || s_game_up;
+    if (unseen) s_unread++;
     if (json_has(m, "silent")) return;
     haptic_play(HAPTIC_NOTIFY);
     // Looking at the Inbox already: the new row at the top is the notification, no toast on top of it.
-    if (s_page != PG_INBOX || s_idle_on) toast_show(head, body, c);
+    if (unseen) toast_show(head, body, c);
 }
 
 void ui_on_host_msg(const cJSON *m)
@@ -2148,22 +2651,20 @@ void ui_on_host_msg(const cJSON *m)
     if (strcmp(t, "knob") == 0) { ui_on_knob(json_int(m, "d", 1)); return; }   // debug: simulate rotation
     if (strcmp(t, "goto") == 0) {                                                // debug: switch page
         const char *name = json_str(m, "page", "");
-        if (strcmp(name, "queue") == 0) {
-            lvgl_port_lock(0);
-            lv_tileview_set_tile(s_tv, s_queue_tile, LV_ANIM_ON);
-            s_in_queue = true;
-            lvgl_port_unlock();
-            return;
-        }
-        for (int i = 0; i < PAGE_COUNT; i++) {
-            if (strcmp(name, PAGE_NAMES[i]) == 0) {
-                lvgl_port_lock(0);
-                lv_tileview_set_tile_by_index(s_tv, i, 0, LV_ANIM_ON);
-                s_page = i;
-                render_dots();
-                lvgl_port_unlock();
+        lvgl_port_lock(0);
+        if (strcmp(name, "game") == 0) {
+            if (s_game_on) game_open();
+        } else if (strcmp(name, "queue") == 0) {
+            go_page(PG_HOME, true);
+            game_drop();
+        } else {
+            for (int i = 0; i < PAGE_COUNT; i++) {
+                if (strcmp(name, PAGE_NAMES[i]) != 0) continue;
+                go_page(i, false);
+                game_drop();
             }
         }
+        lvgl_port_unlock();
         return;
     }
     if (strcmp(t, "boot") == 0) {                                                // debug: replay boot animation n
@@ -2180,6 +2681,7 @@ void ui_on_host_msg(const cJSON *m)
     lvgl_port_lock(0);
     if (strcmp(t, "state") == 0) on_state(m);
     else if (strcmp(t, "stats") == 0) on_stats(m);
+    else if (strcmp(t, "game") == 0) on_game(m);
     else if (strcmp(t, "keys") == 0) on_keys(m);
     else if (strcmp(t, "ask") == 0) on_ask(m);
     else if (strcmp(t, "dismiss") == 0) on_dismiss(m);

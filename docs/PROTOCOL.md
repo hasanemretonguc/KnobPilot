@@ -11,6 +11,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `ping` | | knob replies `pong` with `bat_mv` |
 | `state` | `vol` 0-100, `muted`, `time` "HH:MM", `title`, `artist`, `playing` | Home page |
 | `stats` | `gauges`: `[{"l":"CPU","v":23}, …]` (3), `net` string, `fps`? | System page. `fps` > 0 (a game is running, from MangoHud) replaces the cat with a big FPS number; absent/0 brings the cat back |
+| `game` | `on` 1: `name` (≤18), `fps`, `ms` string, `cpu`, `gpu`, `ram` % (-1 unknown), `temp` GPU °C (-1 unknown), every second. `on` 0 (once): `name`, `dur` | Game mode. A curtain (FPS, load bars, music, knob = volume) opens when the game starts; swipe down for the pages, pull up from the purple bottom band to return (automatic after 30 s untouched). No idle face meanwhile; after 10 min the game face dims to 40 %. `on` 0 goes Home with a 3 s "Game closed" card. Host silent for 2 min also leaves game mode |
 | `keys` | `items`: `[{"id","icon","label"}]` (max 8) | Keys page ring. Icons: see `sym_from_name()` in `firmware/main/ui.c` |
 | `ask` | `id`, `tool`, `detail`, `project`, `timeout` s, optional `focus`=1 (question: single FOCUS button) | Approval overlay, queued |
 | `dismiss` | `id`, `reason` | Remove a queued approval |
@@ -23,7 +24,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `usage` | `h5`?, `d7`? (% of the 5-hour / 7-day plan limits), `r5`?, `r7`? (time until that window resets, e.g. `2h13`, `3d4h`) | Claude page outer ring + idle face |
 | `brightness` | `v` 0-100 | Backlight |
 | `haptic` | `e` 1-123 | DRV2605 library effect |
-| `theme` | `name`, `c`: `{"bg":"1a1b26","surf",…}` hex rgb; keys: bg surf surf2 track text dim accent claude amber blue teal green red (missing = default) | Saved in NVS; knob restarts once if it changed |
+| `theme` | `name`, `c`: `{"bg":"1a1b26","surf",…}` hex rgb; keys: bg surf surf2 track text dim accent claude amber blue teal green red game (missing = default). `amber` = volume and music, `game` (purple) only ever means a game is running | Saved in NVS; knob restarts once if it changed |
 | `art_begin` / `art` / `art_end` | `id`, `w`/`h` 360 · `o` offset, `d` base64 RGB565 LE · `id` | Album cover (cross-fades on track change) |
 | `art_clear` | | Remove the cover |
 | `queue` | `items`: `[{"u","t","a","c"?}]` (max 20; last 5 played, then the playing track with `c`=1, then upcoming; `t` title ≤40, `a` artist ≤30) | Queue tile below Home (swipe up). Tapping a row sends `btn` page `home` id `q:<u>` |
@@ -38,7 +39,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `enc` | `page`, `d` (+cw / −ccw steps), `vol` (home) | knob turned |
 | `btn` | `page`, `id` | button tapped |
 | `answer` | `id`, `decision` allow/deny/terminal | approval answered |
-| `page` | `name` home/system/keys/inbox/claude/bt | page swiped |
+| `page` | `name` home/system/keys/inbox/claude/bt | page changed |
 | `bat` / `pong` | `mv` / `bat_mv` | battery |
 | `log` | `m` | firmware log line |
 | `art_retry` | `id` | cover arrived incomplete; host resends |
