@@ -9,6 +9,7 @@
 #include "esp_lcd_st77916.h"
 #include "esp_log.h"
 #include "esp_lvgl_port.h"
+#include "esp_heap_caps.h"
 #include "esp_timer.h"
 
 static const char *TAG = "display";
@@ -21,7 +22,7 @@ static const char *TAG = "display";
 #ifndef LCD_PCLK_HZ
 #define LCD_PCLK_HZ (80 * 1000 * 1000)   // vendor default 40 MHz; halves the time to push a frame
 #endif
-#define DRAW_BUF_LINES   16   // SPI transaction size: PSRAM frame is bounced through internal RAM in 16-line chunks
+#define DRAW_BUF_LINES   16   // SPI transaction size: the PSRAM frame goes out in 16-line DMA chunks
 
 static int s_brightness = 80;
 
@@ -78,7 +79,9 @@ static void flush_guard_cb(void *arg)
     int64_t since = s_wait_since;
     if (since && esp_timer_get_time() - since > 500 * 1000) {
         s_wait_since = 0;
-        ESP_LOGW(TAG, "flush lost, frame dropped");
+        ESP_LOGW(TAG, "flush lost, frame dropped (internal DMA free %u, largest %u)",
+                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL),
+                 (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
         lv_display_flush_ready(s_disp);
     }
 }
@@ -106,6 +109,12 @@ esp_err_t display_init(lv_display_t **out_disp)
     esp_lcd_panel_io_handle_t io = NULL;
     esp_lcd_panel_io_spi_config_t io_cfg = ST77916_PANEL_IO_QSPI_CONFIG(PIN_LCD_CS, NULL, NULL);
     io_cfg.pclk_hz = LCD_PCLK_HZ;
+    // DMA reads the PSRAM frame directly. Without this every 11.5 KB chunk is copied into a bounce
+    // buffer malloc'd from internal DMA RAM (up to 10 queued = ~115 KB, every frame). Once the UI's
+    // small LVGL allocations (internal RAM, SPIRAM_MALLOC_ALWAYSINTERNAL) fragment that heap the malloc
+    // fails, the frame is lost and the flush watchdog stalls the UI 0.5 s each time (#8). The frame
+    // buffer is 64-byte aligned (LV_DRAW_BUF_ALIGN) and the chunks are multiples of 64 bytes.
+    io_cfg.flags.psram_dma_direct = 1;
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)LCD_HOST, &io_cfg, &io));
 
     st77916_vendor_config_t vendor = {

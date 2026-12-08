@@ -1,4 +1,5 @@
 // KnobPilot firmware entry point.
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -48,5 +49,8 @@ void app_main(void)
 
     haptic_play(HAPTIC_CLICK);
     proto_sendf("hello", "\"fw\":\"%s\",\"bat_mv\":%d,\"page\":\"home\"", KNOBPILOT_FW_VERSION, battery_mv());
-    ESP_LOGI(TAG, "ready");
+    ESP_LOGI(TAG, "ready (internal free %u, largest %u; DMA free %u)",
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
 }
