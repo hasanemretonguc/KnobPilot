@@ -11,7 +11,7 @@ Desk control knob for the Mac on a **Waveshare ESP32-S3-Knob-Touch-LCD-1.8** (ro
 ```
 firmware/   ESP-IDF 5.5 + LVGL 9 firmware
 host/       Python daemon for macOS (serial link, actions, stats, Claude Code hooks)
-docs/       PROTOCOL.md
+docs/       PROTOCOL.md, OMARCHY-TEST.md, LEGACYMULTIMEDIA-ENTEGRASYON.md
 ```
 
 ## Hardware notes

@@ -210,9 +210,23 @@ Hem `KnobPilot` (ESP32-S3) hem `esp32/gauge` (ESP32-C6) native USB-Serial-JTAG k
 - `LegacyMultimedia` üzerindeki `lm_vol_osd.py`, `pactl subscribe` + `wpctl get-volume @DEFAULT_AUDIO_SINK@` dinlediği için, KnobPilot'tan `wpctl` ile ses değiştirildiğinde Waydroid / YouTube / `lmmusic` açıkken bile **7" ana ekranda ses çubuğu otomatik görünür**.
 - **Dikkat:** `linux.py` içindeki `omarchy-osd` çağrısı Pi'de kaldırılmalı/profile bağlanmalı. Ayrıca Hudiy içi ses çubuğunun `wpctl` değişikliklerini anlık izleyip izlemediği Pi'de doğrulanmalı (izlemiyorsa `DISPATCH_ACTION output_volume_up/down` veya `wpctl` + Hudiy senkronu seçilir).
 
-### 5.4 Wayland Pencere Yönetimi (`wlrctl`)
+### 5.4 Wayland Pencere Yönetimi (`wlrctl`) ve Uygulamaya Göre Döner Gezinti (Mazda Commander)
 
 `LegacyMultimedia` fake-fullscreen yapısında (`labwc`, dış uygulamalar `1024×510 @ 0,0`, Hudiy alt çubuğu `y >= 510` hep görünür) `hudiy_kbd_bridge.py` açık pencereler arasında `wlrctl toplevel focus/minimize` ile ~82 ms'de geçiş yapar. KnobPilot'taki bir "Uygulamalar" veya "Pencere Geçişi" eylemi doğrudan bu akışı tetikleyebilir (ör. `hudiy_kbd_bridge` özel eylemleri üzerinden `DISPATCH_ACTION` çağırarak — `wlrctl` mantığını iki yerde kopyalamadan!).
+
+**Aktif pencereye göre döner gezinti (Commander) yönlendirmesi:**
+Pi tarafındaki köprü `wlrctl` ile hangi pencerenin önde olduğunu bilerek KnobPilot'tan gelen `Gezinti (iDrive / Commander)` olaylarını bağlama uygun hedefe yönlendirebilir:
+
+| Açık Olan Ekran | Döner Gezinti Desteği | Yönlendirme Mekanizması |
+|---|---|---|
+| **Hudiy Ana Arayüzü** | **Tam destek** | Hudiy TCP API `MSG_KEY_EVENT (36)` → `SCROLL_LEFT/RIGHT (5/6)`, `ENTER (7)`, `BACK (8)`, `HOME (9)`, `UP/DOWN/LEFT/RIGHT (1..4)`, `VOICE_COMMAND (21)` |
+| **Android Auto** | **Tam destek (native rotary)** | Hudiy aynı `MSG_KEY_EVENT (36)` olaylarını Android Auto'nun yerleşik döner düğme protokolüne iletir |
+| **`lmmusic` / `lmvideo` (QML)** | **Tam destek (özel IPC)** | Mevcut `/run/user/<uid>/legacymm-cmd` IPC'sine `nav_next` / `nav_prev` / `nav_enter` / `nav_back` komutları eklenerek QML odak zinciri doğrudan sürülür |
+| **Waydroid (YouTube, Spotify, Netflix…)** | **Kısmi–İyi destek** | Köprü `waydroid shell input keyevent DPAD_UP/DOWN/LEFT/RIGHT/CENTER/BACK` ile Android odak gezintisi sağlar (medya listelerinde/YouTube'da iyi çalışır; harita gibi tamamen dokunmatik odaklı uygulamalarda sınırlıdır) |
+
+**Mazda Commander Çift-Düğme Ergonomisi (Gezinti + Ses):**
+- **Tek KnobPilot ile:** Varsayılan sayfalar arasında hızlı geçiş (ör. **çift dokunuşla `Gezinti ↔ Medya/Ses` anlık geçişi**) + ayrı `Ses / EQ` sayfası (Hudiy API 1.6 varsa `SET_EQUALIZER_PRESET (44)` / `SET_BASS_TREBLE_BOOST (53)`, API 1.3 kalıyorsa doğrudan PipeWire 15 bantlı `hudiy_equalizer_sink` LADSPA parametreleri).
+- **Birebir Mazda İkilisi:** Direksiyon tuşları (`i85` SWC) veya 2DIN paneldeki küçük EC11 her an anlık **ses +/- ve mute** görevini üstlenirken, orta konsoldaki KnobPilot sürekli **Commander gezinti + kısayollar + EQ + çağrı** kontrolcüsü olarak kalır.
 
 ---
 
