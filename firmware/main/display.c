@@ -22,7 +22,7 @@ static const char *TAG = "display";
 #ifndef LCD_PCLK_HZ
 #define LCD_PCLK_HZ (80 * 1000 * 1000)   // vendor default 40 MHz; halves the time to push a frame
 #endif
-#define DRAW_BUF_LINES   16   // SPI transaction size: the PSRAM frame goes out in 16-line DMA chunks
+#define DRAW_BUF_LINES   16   // SPI transaction size: PSRAM frame is bounced through internal RAM in 16-line chunks
 
 static int s_brightness = 80;
 
@@ -109,12 +109,12 @@ esp_err_t display_init(lv_display_t **out_disp)
     esp_lcd_panel_io_handle_t io = NULL;
     esp_lcd_panel_io_spi_config_t io_cfg = ST77916_PANEL_IO_QSPI_CONFIG(PIN_LCD_CS, NULL, NULL);
     io_cfg.pclk_hz = LCD_PCLK_HZ;
-    // DMA reads the PSRAM frame directly. Without this every 11.5 KB chunk is copied into a bounce
-    // buffer malloc'd from internal DMA RAM (up to 10 queued = ~115 KB, every frame). Once the UI's
-    // small LVGL allocations (internal RAM, SPIRAM_MALLOC_ALWAYSINTERNAL) fragment that heap the malloc
-    // fails, the frame is lost and the flush watchdog stalls the UI 0.5 s each time (#8). The frame
-    // buffer is 64-byte aligned (LV_DRAW_BUF_ALIGN) and the chunks are multiples of 64 bytes.
-    io_cfg.flags.psram_dma_direct = 1;
+    // The PSRAM frame is bounced through internal DMA RAM, one 11.5 KB buffer per queued chunk. The
+    // vendor default queues 10 (~115 KB held every frame); once the UI's small LVGL allocations
+    // (internal RAM, SPIRAM_MALLOC_ALWAYSINTERNAL) leave no room, the malloc fails, the frame is lost
+    // and the flush watchdog stalls the UI 0.5 s per frame (#8). Three in flight keep the bus busy.
+    // (psram_dma_direct is no way out: at 80 MHz QSPI the DMA underflows reading PSRAM.)
+    io_cfg.trans_queue_depth = 3;
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)LCD_HOST, &io_cfg, &io));
 
     st77916_vendor_config_t vendor = {
