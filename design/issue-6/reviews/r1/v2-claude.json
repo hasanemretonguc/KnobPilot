@@ -1,0 +1,161 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 3,
+   "not": "75 büyük ve okunuyor ama beyaz, yani renk bir şey söylemiyor. Kırmızı yalnız 30'un altında var. Monitörün 144 Hz olduğu ya da bir hedef FPS ekranda yazmıyor. 144 Hz'de 75 iyi mi kötü mü, bir bakışta anlaşılmıyor. 30-60 arası için de uyarı rengi çizilmemiş."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Düğmeyi çevirmek sesi değiştiriyor; '♫ 40%' sarıya dönüyor ve yay kısalıyor. Bakmadan yapılabiliyor. Yalnız normal durumdaki '♫ 62%' yazısı küçük ve soluk, göz ucuyla okunmuyor. Bir çevirme adımının yüzde kaç olduğu ekranda belli değil."
+  },
+  {
+   "gorev": "T3",
+   "puan": 5,
+   "not": "⏭ oyun ekranının alt yarısında büyük bir yuvarlak düğme. Tek dokunuş yetiyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "Yol 5 tık: parmak aşağı, 3 kez sola, parmak yukarı. Tabloyla uyuşuyor. Oyun ekranında Inbox'ta 2 yeni mesaj olduğu hiçbir yerde görünmüyor, oraya gidilmesi gerektiği fark edilmiyor. Inbox'ta 'parmak yukarı = oyuna dön' diye bir ipucu yok, yalnız alttaki sarı yay var."
+  },
+  {
+   "gorev": "T5",
+   "puan": 2,
+   "not": "Kuyruğa girmek için Home'da şarkı adına dokunmak gerekiyor ve bunun dokunulabilir olduğunu gösteren bir işaret yok. Oyun yokken Home'da parmak yukarı kuyruğu açıyor; oyun varken aynı hareket oyun ekranına götürüyor. Alışkanlık, kullanıcıyı yanlış yere götürür. Kuyrukta 'Wait' çalan şarkının üstünde duruyor, sıradaki mi yoksa geçmiş mi belli değil. Outro'ya dokununca ne olduğu çizilmemiş: çalıyor mu, ekranda kalıyor mu?"
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "10 dakika dokunulmayınca oyun ekranı açık kalıyor; ekranda bu yazıyla açıklanmış. Görselde ise %40 parlaklığa düşmüş hali görünmüyor, tam parlak duruyor. Oyun kapanınca Home açılıyor, 3 sn 'Game closed' kartı çıkıyor ve oyun göstergesi kalkıyor. Kart, ses değeri '62'nin altını ve 'volume' yazısını örtüyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Sarı renk aynı anda beş ayrı anlam taşıyor.",
+   "kanit": "Sarı şunlar için kullanılmış: oyun ekranındaki ses yayı, Home'daki büyük ses yayı, Home/Inbox/Queue'da altta 'oyun sürüyor' yayı, Inbox'ta Discord kartının çerçevesi, Queue'da çalan şarkı ve etkin sayfa noktası. 'Oyun yokken Home' ekranının açıklamasında 'Sarı yay yok' yazıyor ama soldaki büyük ses yayı hâlâ sarı.",
+   "oneri": "'Oyun sürüyor' göstergesine sese hiç kullanılmayan başka bir renk ver (ör. oyun ekranındaki yeşil). Seçim ve çerçeveyi nötr açık griye çek."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Aynı 'parmak yukarı' hareketi oyunun açık olup olmamasına göre başka yere gidiyor.",
+   "kanit": "Kuyruk ekranının altındaki notta 'Oyun yokken Home'da parmak yukarı yine kuyruğu açar' yazıyor. Oyun açıkken aynı hareket oyun ekranına götürüyor ('Parmak yukarı artık oyun ekranı').",
+   "oneri": "Kuyruğun her zaman tek bir yolu olsun: ya şarkı adına dokunmak ya da her durumda aynı hareket. Şarkı adının dokunulabilir olduğunu küçük bir '≡ queue' işaretiyle göster."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyun ekranından yeni mesaj fark edilmiyor.",
+   "kanit": "Oyun ekranında Inbox'a ait hiçbir işaret yok. Oysa Inbox'ta '2 new' ve raid mesajı ('Deniz: 5 dk sonra başlıyoruz') bekliyor.",
+   "oneri": "Oyun ekranının üst yarısına, bg3_dx11 satırının yanına okunmamış mesaj sayısını gösteren bir nokta ya da '✉ 2' rozeti koy."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Liste çok uzarsa dikey kaydırma, 'parmak yukarı = oyuna dön' hareketiyle çakışır.",
+   "kanit": "Kuyruk ekranının altında 'parmak aşağı Home'a döner; yukarı = oyun ekranı' yazıyor; Inbox'ta 'Her sayfada parmak yukarı = perde geri gelir' yazıyor. Kuyrukta 3, Inbox'ta 2 satır görünüyor. 30 satırlık bir liste kaydırılmak istendiğinde ekran oyuna geri dönecek.",
+   "oneri": "Oyuna dönüşü listenin kendi kaydırmasıyla karışmayacak bir harekete bağla: yalnız liste en üstteyken çalışan ya da ekranın kenarından başlayan bir kaydırma. Bunu çizimde göster."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Oyun verisi bayatlarsa (host bağlantısı koparsa) ekranın ne gösterdiği belli değil.",
+   "kanit": "Hiçbir ekranda son güncelleme zamanı ya da 'bağlantı yok' durumu çizilmemiş. Üstteki yeşil noktanın ne anlama geldiği de açıklanmamış.",
+   "oneri": "Veri gelmeyince FPS'i gri göster ve yanına 'stale' ya da '—' yaz. Yeşil noktanın anlamını bir yerde tanımla."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v2-oyun",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "FPS'in iyi mi kötü mü olduğu anlaşılmıyor.",
+     "kanit": "'75 FPS' beyaz yazılmış ve yanında 144 Hz ya da bir hedef yok. Renk yalnız 24'te kırmızıya dönüyor ('30'un altında kırmızı').",
+     "oneri": "En az üç renk eşiği koy: hedefe yakın yeşil, orta sarı/turuncu, düşük kırmızı. FPS'in altına '/144' gibi bir referans ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ses değeri normal durumda zor okunuyor.",
+     "kanit": "'♫ 62%' küçük, soluk ve alt kenarda, yayın üstünde duruyor.",
+     "oneri": "Normal durumda da yazıyı en az 15 px yap ve karşıtlığını artır."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Şarkı adı ayırt edici kısmından kesiliyor.",
+     "kanit": "'Midnight City (Live at the ...'",
+     "oneri": "Parantez içini ikinci satıra al ya da kaydırarak göster."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Oyun ekranında sola ya da sağa kaydırınca ne olduğu çizilmemiş.",
+     "kanit": "Gezinti ekranında yalnız parmak aşağı hareketi gösterilmiş.",
+     "oneri": "Yatay kaydırma bir işe yaramıyorsa yok say ya da Home sayfalarına götürsün; hangisi olduğunu çizimde belirt."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-gezinti",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Normal sayfalarda oyuna nasıl dönüleceği gösterilmiyor.",
+     "kanit": "Home ve Inbox'ta tek işaret alttaki sarı yay. Ok, etiket ya da 'swipe up' ipucu yok.",
+     "oneri": "Alttaki yayın ortasına küçük bir ▲ ya da oyun ikonu koy. Sayfaya ilk girildiğinde yayı kısa bir an titret."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Oyun sürüyor' yayı ses yayıyla karıştırılabilir.",
+     "kanit": "Home'da hem soldaki büyük ses yayı hem alttaki yay aynı sarı.",
+     "oneri": "Alttaki yayı başka renkte ya da kesik çizgili yap."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-kuyruk",
+   "puan": 2,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kuyruğa giriş yolu bulunmuyor.",
+     "kanit": "Home'da şarkı adı düz yazı olarak duruyor; dokunulabilir olduğunu gösteren bir şey yok. Bunu yalnız tasarım notu söylüyor ('Kuyruk için şarkı adına dokun').",
+     "oneri": "Şarkı adının yanına '≡' ya da '›' işareti koy."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kuyruktaki sıra anlaşılmıyor.",
+     "kanit": "Liste 'Wait', 'Midnight City' (vurgulu), 'Outro' sırasında. Wait çalan şarkının üstünde, yani zaten çalmış gibi görünüyor.",
+     "oneri": "Çalan şarkı en üstte ya da 'Now' diye etiketli dursun; sıradakiler 'Up next' başlığı altında listelensin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Bir satıra dokununca ne olduğu çizilmemiş.",
+     "kanit": "Outro seçildikten sonraki durum hiçbir ekranda yok.",
+     "oneri": "Dokununca çalmaya başladığını gösteren bir geri bildirim çiz ve ardından nereye dönüldüğünü belirt."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-kapali",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Game closed' kartı Home'un ana bilgisini örtüyor.",
+     "kanit": "Kart, '62' değerinin altını ve 'volume' yazısını kapatıyor.",
+     "oneri": "Kartı üstteki saat bölgesine ya da alt kenara küçük bir şerit olarak koy."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Ekranın kararıp kararmadığı görselde görünmüyor.",
+     "kanit": "'10 dk dokunulmadı' ekranı tam parlak çizilmiş; %40 parlaklık yalnız açıklama yazısında geçiyor.",
+     "oneri": "Karartılmış hali gerçek parlaklıkta çiz ki okunurluğu değerlendirilebilsin."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun gezinti: kuyruğa giriş görünmüyor ve 'parmak yukarı' oyun açıkken başka yere gidiyor; ayrıca sarı renk beş ayrı anlamda kullanılıyor. İlk iş, kuyruğa her durumda aynı ve görünür bir giriş vermek, 'oyun sürüyor' göstergesine ayrı bir renk ayırmak ve oyun ekranına okunmamış mesaj rozeti ile FPS hedef/renk eşiği eklemek."
+}

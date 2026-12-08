@@ -1,0 +1,215 @@
+{
+ "inceleyici": "agy",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 3,
+   "not": "75 FPS sayısı okunuyor ancak etrafındaki etiketsiz ~%62 sarı ses halkası FPS göstergesi sanılabiliyor ve 75 FPS'in 144 Hz'e göre iyi mi orta mı olduğunu belirten renk/eşik ipucu yok."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Düğmeyi çevirmek tek hareketle 40 volume ve halkayı anında güncelliyor; ancak çevirmeden önce mevcut sesin %62 olduğu sayısal gösterilmiyor ve halkanın ses olduğu etiketsiz."
+  },
+  {
+   "gorev": "T3",
+   "puan": 5,
+   "not": "Sonraki parça düğmesi (⏭) ana oyun ekranında doğrudan erişilebilir ve 1 dokunuşla çalışıyor; yalnızca müzik yokken ⏮/⏭ düğmelerinin devre dışı görünmemesi küçük bir tutarsızlık."
+  },
+  {
+   "gorev": "T4",
+   "puan": 2,
+   "not": "Oyun ekranındaki ▼ pages oku parmak yukarı hareketinin, Inbox'taki ▲ 75 FPS oku ise parmak aşağı hareketinin tersini gösteriyor; oyun ekranında yeni mesaj uyarısı yok, Home'dan Inbox'a gidip dönmek 5 adım sürüyor ve üstteki hap dokunmak için dar."
+  },
+  {
+   "gorev": "T5",
+   "puan": 2,
+   "not": "Home ekranında kuyruğa geçiş ipucu yok ve üstteki ▲ 75 FPS oku yukarı kaydırma yönüyle çelişiyor; kuyrukta çalan/sıradaki parça ayrımı belirsiz ve dönüş için 2 aşağı kaydırma ya da üst kenardaki dar hapa dokunma gerekiyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "10 dk sonunda ekran uyumadan açık kalıyor ve oyun kapanınca Home'a dönüp oyun göstergeleri kalkıyor; ancak %40 kararmış ekranda ikincil metinler zor okunuyor ve 3 sn'lik Game closed kartı volume etiketini kapatıp 62 sayısını tek başına bırakıyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Ekrandaki yön okları (▼ pages, ▲ 75 FPS) parmak kaydırma yönünün tam tersini gösteriyor.",
+   "kanit": "v1-oyun.png ve v1-gezinti.png'de alt ipucu '▼ pages' iken geçiş oku '↑ parmak yukarı'; v1-gezinti.png ve v1-kuyruk.png'de üst hap '▲ 75 FPS' iken dönüş oku '↓ parmak aşağı'.",
+   "oneri": "Üçgen yön oklarını kaldırıp kaydırma kenarında ince tutamak çubuğu kullan; üstteki 75 FPS hapında üçgen yerine geri dönüş veya oyun simgesi göster."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Sarı/kehribar rengi dört farklı kavramı (ses halkası, oyun modu hapı, Inbox seçili kartı, Kuyruk başlığı ve aktif şarkı) temsil ediyor.",
+   "kanit": "v1-oyun.png'de ses halkası ve '40 volume' sarı; v1-gezinti.png'de '▲ 75 FPS' hapı ve Discord kart çerçevesi sarı; v1-kuyruk.png'de '● Queue' noktası ve aktif şarkı adı sarı; Home'da sarı hap sarı halkaya yapışıyor.",
+   "oneri": "Oyun modu göstergesi için ses halkasından tamamen ayrı bir vurgu rengi tanımla ve her kavramı akış boyunca tek bir renkle eşleştir."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Her sayfada parmak aşağı hareketinin üst kata/oyun ekranına dönmesi, dikey kaydırılan listelerde (Inbox, Queue) ölçeklenme çakışması yaratıyor.",
+   "kanit": "v1-gezinti.png '6 sayfanın hepsinde parmak aşağı = oyun ekranı', v1-kuyruk.png ise Kuyruk'ta 'Parmak aşağı Home'a' diyor.",
+   "oneri": "Liste sayfalarında dikey aşağı kaydırmayı yalnızca liste en üstteyken (scroll=0) üst sayfaya/oyuna çıkış olarak tetikle veya dönüş için üstteki hapı büyütüp birincil eylem yap."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyun ekranında yeni Inbox bildirimi görünmüyor ve T4/T5 görevleri oyun içi hızlı kullanım için 4–5 hareket gerektiriyor.",
+   "kanit": "v1-oyun.png'de Inbox'taki 2 yeni mesaja dair gösterge yok; gorevler.md'de T4=5, T5=4 hareket; v1-gezinti.png Home'dan 3× sola geçişi atlayarak doğrudan Inbox'ı gösteriyor.",
+   "oneri": "Oyun ekranında şarkı adına dokunarak doğrudan Kuyruk açılmasını sağla; okunmamış Inbox mesajı varsa oyun ekranına küçük bir bildirim rozeti koyup dokununca doğrudan Inbox'a geç."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Oyun sürerken normal bir sayfada (örn. Inbox) 10 dk dokunulmazsa ekranın FPS'e dönmeden o sayfada kararmış kalıp kalmayacağı belirsiz.",
+   "kanit": "v1-gezinti.png dipnotu 'oyun sürerken hiçbir sayfa uykuya geçmez; 10 dk dokunulmazsa parlaklık %40'a iner' yazıyor; v1-kapali.png yalnızca oyun ekranının kararmış halini gösteriyor.",
+   "oneri": "Normal sayfada 30–60 sn etkileşim olmazsa otomatik oyun ekranına dönme seçeneğini netleştir veya normal sayfaların kararmış halini de çiz."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v1-oyun.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Dış sarı halkanın ses seviyesi olduğu anlaşılmıyor; ortadaki FPS sayısıyla çelişiyor ve mevcut ses değeri (%62) okunmuyor.",
+     "kanit": "Sol ve sağ dairelerde ~%62 dolu sarı halka varken ortada yalnızca '75 FPS · 13.3 ms' ve '24 FPS · 41.7 ms' yazıyor; hiçbir ses etiketi veya simgesi yok.",
+     "oneri": "Ses halkasını boşta daha ince ve nötr tutup ucuna küçük bir ses simgesi/yüzde ekle ya da halkayı yalnızca düğme çevrilirken belirginleştir."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "75 FPS'in 144 Hz monitöre göre iyi mi orta mı olduğu tek bakışta anlaşılmıyor.",
+     "kanit": "Sol dairede '75' düz beyaz, sağ dairede '24' kırmızı; alt yazı yalnızca 'FPS 30'un altında kırmızı' bilgisini veriyor.",
+     "oneri": "FPS sayısı için üç kademeli renk (örn. ≥60 yeşil, 30–59 kehribar, <30 kırmızı) veya hedef yenileme hızına göre küçük bir durum etiketi ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Saat 12 konumundaki yeşil bağlantı noktası kalın sarı ses halkasının üzerinde kayboluyor.",
+     "kanit": "Sol ve sağ dairelerde küçük yeşil nokta doğrudan sarı halka dolgusunun üstünde duruyor; orta dairede (%40 ses) ise koyu rayda kalıyor.",
+     "oneri": "Bağlantı noktasını halkanın iç tarafına, 'bg3_dx11' metninin soluna sabit konumda yerleştir."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Müzik çalmıyorken önceki/sonraki düğmeleri etkin düğmelerle aynı görünümde.",
+     "kanit": "Sağ dairede 'Nothing playing' yazmasına rağmen ⏮ ve ⏭ düğmeleri sol dairedeki çalan durumla aynı kontrast ve parlaklıkta çizilmiş.",
+     "oneri": "'Nothing playing' durumunda ⏮ ve ⏭ düğmelerini %30–35 opaklıkla devre dışı göster."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Teknik oyun adı monospace değil ve '▼ pages' ipucu yuvarlak kenara çok yakın ve küçük.",
+     "kanit": "Üstte 'bg3_dx11' sans-serif fontla yazılmış; en altta kenar kavisine yakın küçük gri '▼ pages' metni var.",
+     "oneri": "'bg3_dx11' adını monospace yap; alt ipucunu kenardan en az 12–16 px içeri çekip okunurluğunu artır."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-gezinti.png",
+   "puan": 2,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Üstteki '▲ 75 FPS' hapı dokunmatik hedef olarak dar ve yuvarlak ekranın en üst kenarına sıkışmış.",
+     "kanit": "Orta dairede (Inbox) '▲ 75 FPS' hapı 360×360 dairenin en üst kavisine yaslı ve yaklaşık 24 px yüksekliğinde; alt yazı 'Hapa dokunmak da döndürür' diyor.",
+     "oneri": "Hapın dokunma alanını en az 44 px yüksekliğe çıkar ve kavisli çerçeveden biraz daha aşağıda konumlandır."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "'▲ 75 FPS' hapındaki yukarı üçgeni hem aşağı kaydırma hareketiyle çelişiyor hem de FPS artışı gibi okunuyor.",
+     "kanit": "Inbox üstünde '▲ 75 FPS' yazarken hemen sağındaki geçiş oku '↓ parmak aşağı (her sayfada)' gösteriyor.",
+     "oneri": "'▲' işaretini kaldırıp oyun/dönüş ikonu koy ve hapı dokunulabilir düğme görünümüyle netleştir."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Görsel akış Home ara adımını ve 3 yatay kaydırmayı atlayarak T4'ün gerçek zorluğunu gizliyor.",
+     "kanit": "Oyun ekranından tek '↑ parmak yukarı' okuyla 6 noktanın 4.'sündeki 'Son bakılan sayfa (Inbox)' ekranına geçilmiş; görev bağlamında son bakılan sayfa Home.",
+     "oneri": "Akışta Home'a iniş ve Inbox'a yatay geçişi göster; ayrıca bildirim varken oyun ekranından Inbox'a doğrudan geçiş kısayolu ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox sayfasında host bağlantı durumunu gösteren yeşil nokta kayboluyor.",
+     "kanit": "Oyun ekranındaki yeşil nokta orta dairede yok; üstte yalnızca '▲ 75 FPS' hapı var.",
+     "oneri": "Bağlantı durum noktasını '▲ 75 FPS' hapının içine veya başlık satırına taşı."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Discord mesaj kartındaki sarı çerçeve üstteki oyun hapıyla aynı renkte ve anlamı belirsiz.",
+     "kanit": "Orta dairede '▲ 75 FPS' hapı sarı, Discord kart kenarlığı aynı sarı, alttaki Messages kartı kenarlıksız.",
+     "oneri": "Discord kart vurgusunu oyun modu renginden ayır (örn. mavi nokta rengiyle uyumlu ince kenarlık veya okunmamış etiketi kullan)."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-kuyruk.png",
+   "puan": 2,
+   "bulgular": [
+    {
+     "ciddiyet": "engel",
+     "sorun": "Home ekranında sarı '▲ 75 FPS' hapı aynı renkteki sarı ses halkasının üstüne binip halkayla birleşiyor.",
+     "kanit": "Sol dairede ('Home (oyun sürüyor)') saat 12 konumundaki sarı hap sarı dış ses halkasının tam üzerine oturmuş ve '21:47' saatine sıkışmış.",
+     "oneri": "Oyun açıkken Home'daki ses halkasına saat 11–1 arasında açık boşluk ver ve oyun hapını farklı renk ile koyu dış boşlukla halkadan ayır."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Home ekranında yukarı kaydırınca Kuyruk açılacağına dair hiçbir görsel ipucu yok.",
+     "kanit": "Sol dairenin altında yalnızca 6 yatay sayfa noktası var; kuyruk etiketi veya çekme göstergesi bulunmuyor.",
+     "oneri": "Home ekranının altına küçük bir 'Queue' ipucu ekle veya şarkı adına dokununca kuyruğun açılmasını sağla."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kuyruk listesinde çalan parça ile sıradaki parçaların sırası ve aktif durumu belirsiz.",
+     "kanit": "Orta dairede 'Wait' en üstte, 'Midnight City (Live at the Gr...' ortada yalnızca sarı metinle, 'Outro' en altta; çalıyor simgesi veya 'Up next' ayrımı yok.",
+     "oneri": "Çalan parçayı en üstte ▶/ekolayzer simgesiyle sabitle ve altında sıradaki parçaları ('Wait', 'Outro') açık bir 'Up next' ayrımıyla göster."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kuyruktan oyun ekranına kaydırarak dönmek 2 aşağı hareket istiyor ve uzun kuyrukta liste kaydırmasıyla çakışıyor.",
+     "kanit": "Orta ve sağ daire arasında '↓↓ 2 kez aşağı' oku var; alt yazı 'Parmak aşağı Home'a, Home'da bir kez daha aşağı oyun ekranına' diyor.",
+     "oneri": "Kuyruktan parça seçilince tek adımda oyun ekranına dönme kısayolu (büyütülmüş üst hap) sun ve liste kaydırması ile ekran çıkışını ayır."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uzun şarkı adı kesiliyor ve '● Queue' noktası oyun hapıyla aynı sarı renkte.",
+     "kanit": "Orta dairede 'Midnight City (Live at the Gr...' kesilmiş; '● Queue' yanındaki nokta ile üstteki '▲ 75 FPS' hapı aynı sarı.",
+     "oneri": "Aktif/seçili satırda başlığı iki satır veya kayan metinle tam göster; '● Queue' noktasını oyun modu renginden ayır."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-kapali.png",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "3 sn'lik 'Game closed' kartı 'volume' etiketini ve şarkıyı kapatıp '62' sayısını etiketsiz bırakıyor.",
+     "kanit": "Orta dairede koyu gri 'Game closed / bg3_dx11 · 2h 14m' kartının hemen üstünde etiketsiz beyaz '62' duruyor, şarkı başlığı kartın altında kalmış.",
+     "oneri": "'Game closed' bildirimini '62 volume' ve şarkı bilgisini örtmeyen üst/alt kompakt şerit olarak göster veya tüm merkezi kaplayan tam kart yap."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "10 dk dokunulmadığında %40 karartılmış oyun ekranında ikincil bilgiler düşük karşıtlık yüzünden zor okunuyor.",
+     "kanit": "Sol dairede ('10 dk dokunulmadı') 'bg3_dx11', 'FPS · 13.3 ms', 'M83 · Live at the Greek' ve '▼ pages' koyu zeminde çok soluk griye düşmüş.",
+     "oneri": "Karartma modunda dış halkayı ve düğme dolgularını daha fazla kısıp FPS sayısı ve 'FPS · ms' satırının okunurluk kontrastını koru."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyun yokken Home ekranında yeşil bağlantı noktası sarı ses halkasının tam üzerinde duruyor.",
+     "kanit": "Orta ve sağ dairelerde saat 12 konumundaki yeşil nokta kalın sarı halkanın ortasında, düşük karşıtlıkla görünüyor.",
+     "oneri": "Yeşil bağlantı noktasını halkanın içine, '21:47' saatinin yanına koyu zemin üzerinde sabitle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Game closed' kartındaki 'bg3_dx11 · 2h 14m' alt satırı düşük karşıtlıklı ve monospace değil.",
+     "kanit": "Orta dairedeki koyu gri kart üzerinde 'bg3_dx11 · 2h 14m' koyu gri sans-serif fontla yazılmış.",
+     "oneri": "Alt satırın rengini daha açık griye yükselt ve 'bg3_dx11' çalıştırılabilir adını monospace yap."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Oyun kapandığında kullanıcı Home dışında bir sayfadaysa (örn. Inbox) zorla Home'a mı atıldığı belirsiz.",
+     "kanit": "Orta daire alt yazısı 'Oyun ekranı kapanır, Home açılır; 3 sn bilgi kartı' diyor.",
+     "oneri": "Oyun kapandığında kullanıcı zaten normal bir sayfadaysa mevcut sayfada kalıp yalnızca üst hapı kaldır; yalnız oyun ekranındayken Home'a dön."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, dikey geçiş oklarının ('▼ pages', '▲ 75 FPS') parmak kaydırma yönünün tersini göstermesi ve sarı rengin ses halkası, oyun hapı ile liste vurguları arasında çakışarak Home'da hapı halkanın üstüne bindirmesidir. İlk yapılacak iş, yön üçgenlerini kaydırma hareketiyle tutarlı göstergelere çevirip oyun modu hapını ayrı renk, büyütülmüş dokunma alanı ve ses halkasında üst boşlukla ayırmaktır."
+}

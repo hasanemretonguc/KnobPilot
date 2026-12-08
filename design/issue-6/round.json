@@ -1,0 +1,301 @@
+{
+ "version": 1,
+ "issue": 6,
+ "title": "Game Modu",
+ "template": "standard",
+ "status": "choosing",
+ "round": 2,
+ "max_rounds": 2,
+ "reviewers": [
+  "claude",
+  "agy"
+ ],
+ "created_at": "2026-12-08T12:36:17Z",
+ "updated_at": "2026-12-08T13:10:39Z",
+ "stages": [
+  {
+   "key": "brief",
+   "label": "Görev & Rubrik",
+   "state": "done",
+   "detail": "T1-T6 · genel rubrik + cihaz bağlamı",
+   "at": "2026-12-08T12:43:09Z"
+  },
+  {
+   "key": "generate",
+   "label": "Varyant Üretimi",
+   "state": "done",
+   "detail": "4 varyant · 16 PNG",
+   "at": "2026-12-08T13:10:33Z"
+  },
+  {
+   "key": "review",
+   "label": "Kör İnceleme Tur 1",
+   "state": "done",
+   "detail": "7/8 inceleme · agy kota (v4-agy yok)",
+   "at": "2026-12-08T12:50:46Z"
+  },
+  {
+   "key": "revise",
+   "label": "Düzeltme & Tur 2",
+   "state": "warn",
+   "detail": "Tur 2 · claude, agy · 0 engel · 3 oturum başarısız",
+   "at": "2026-12-08T12:51:57Z"
+  },
+  {
+   "key": "decide",
+   "label": "Karar (Seçim)",
+   "state": "running",
+   "detail": "Öneri: v2 Perde",
+   "at": "2026-12-08T13:10:39Z"
+  }
+ ],
+ "variants": [
+  {
+   "id": "v1",
+   "reviews": [
+    {
+     "round": 1,
+     "reviewer": "claude",
+     "file": "design/issue-6/reviews/r1/v1-claude.json",
+     "state": "done",
+     "at": "2026-12-08T12:44:19Z",
+     "screens_sha": "a735c9880007b1d5377474a8c61e34737d068459101b106f0ff41799b9a8f358"
+    },
+    {
+     "round": 1,
+     "reviewer": "agy",
+     "file": "design/issue-6/reviews/r1/v1-agy.json",
+     "state": "done",
+     "at": "2026-12-08T12:45:41Z",
+     "screens_sha": "a735c9880007b1d5377474a8c61e34737d068459101b106f0ff41799b9a8f358"
+    },
+    {
+     "round": 2,
+     "reviewer": "claude",
+     "file": "design/issue-6/reviews/r2/v1-claude.json",
+     "state": "done",
+     "at": "2026-12-08T12:51:48Z",
+     "screens_sha": "e66e508bcda7dd85f6f95a1791b0570d41a0a240d94792234bb28bf498be38bb"
+    },
+    {
+     "round": 2,
+     "reviewer": "agy",
+     "file": "design/issue-6/reviews/r2/v1-agy.json",
+     "state": "failed",
+     "at": "2026-12-08T12:50:49Z",
+     "screens_sha": "e66e508bcda7dd85f6f95a1791b0570d41a0a240d94792234bb28bf498be38bb",
+     "error": "cevap JSON değil: AGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 105h2m52s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"f566842b-a1d5-46db-9bc4-cbdd4ca194b9-1\"}"
+    }
+   ],
+   "added_round": 1,
+   "name": "Üst kat",
+   "summary": "Oyun ekranı sayfaların üstünde; mor GAME hapı her sayfada dönüş; ✉ rozeti ve ≡ şarkı satırı kısayol; kuyruk yerinde.",
+   "screens": [
+    {
+     "name": "gezinti",
+     "png": "design/issue-6/png/v1-gezinti.png",
+     "sha": "ae145c18ee97456d4cf5be8a216551ae99cf8b401de54ff905e272a7c66decb8"
+    },
+    {
+     "name": "kapali",
+     "png": "design/issue-6/png/v1-kapali.png",
+     "sha": "49068795338047fc2fc5922f616f1e956fe2daec20f51b4b12ccda8589319f32"
+    },
+    {
+     "name": "kuyruk",
+     "png": "design/issue-6/png/v1-kuyruk.png",
+     "sha": "e1f07cd8761e5e2070cf151d1b4fd47c454cca243ca57abab6772577000eb7f7"
+    },
+    {
+     "name": "oyun",
+     "png": "design/issue-6/png/v1-oyun.png",
+     "sha": "6092e8f5d89f974cacb0f221fcc40bd140a662a987c9f478b79165755293cc15"
+    }
+   ],
+   "updated_at": "2026-12-08T12:50:41Z"
+  },
+  {
+   "id": "v2",
+   "reviews": [
+    {
+     "round": 1,
+     "reviewer": "claude",
+     "file": "design/issue-6/reviews/r1/v2-claude.json",
+     "state": "done",
+     "at": "2026-12-08T12:44:23Z",
+     "screens_sha": "7e4e4240b91b1fd0c5867ea50a8621cfe84af0d92adcbe7fa4dcc8e7e81f4eb7"
+    },
+    {
+     "round": 1,
+     "reviewer": "agy",
+     "file": "design/issue-6/reviews/r1/v2-agy.json",
+     "state": "done",
+     "at": "2026-12-08T12:46:21Z",
+     "screens_sha": "7e4e4240b91b1fd0c5867ea50a8621cfe84af0d92adcbe7fa4dcc8e7e81f4eb7"
+    },
+    {
+     "round": 2,
+     "reviewer": "claude",
+     "file": "design/issue-6/reviews/r2/v2-claude.json",
+     "state": "done",
+     "at": "2026-12-08T12:51:57Z",
+     "screens_sha": "7287fd91b40d4ad08bd84a53e83fb0da04523992160a09c6657ed58cb3da323b"
+    },
+    {
+     "round": 2,
+     "reviewer": "agy",
+     "file": "design/issue-6/reviews/r2/v2-agy.json",
+     "state": "failed",
+     "at": "2026-12-08T12:50:50Z",
+     "screens_sha": "7287fd91b40d4ad08bd84a53e83fb0da04523992160a09c6657ed58cb3da323b",
+     "error": "cevap JSON değil: AGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 105h2m52s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"fe1ab5ee-1933-4f6f-908e-1fbedfc3edd1-1\"}"
+    }
+   ],
+   "added_round": 1,
+   "name": "Perde",
+   "summary": "Bölünmüş yüz: üstte FPS ve CPU/GPU/RAM çubukları, altta müzik (çalan yoksa gizli, oyun bloğu ortalanır); aşağı çek Home, alt mor şeritten yukarı çek oyuna döner.",
+   "screens": [
+    {
+     "name": "gezinti",
+     "png": "design/issue-6/png/v2-gezinti.png",
+     "sha": "763835127fcaa699225a74e2f3e6d90ae98f94b4e0ab6f0dc5a153e45f9d8a63"
+    },
+    {
+     "name": "kapali",
+     "png": "design/issue-6/png/v2-kapali.png",
+     "sha": "f4601d6737e0680d48f87ecef409009ec8ec9b2eb8c6ed19618892c8b58a0c55"
+    },
+    {
+     "name": "kuyruk",
+     "png": "design/issue-6/png/v2-kuyruk.png",
+     "sha": "d2df2a0e434bacc312d657045be9970a7686f5f1c6afb3dfdeaab1faab6717cb"
+    },
+    {
+     "name": "oyun",
+     "png": "design/issue-6/png/v2-oyun.png",
+     "sha": "8b18e7bcc856c2c3110b8cec605f439b3560f1d3942bdb937f00f28765770780"
+    }
+   ],
+   "updated_at": "2026-12-08T13:10:39Z"
+  },
+  {
+   "id": "v3",
+   "reviews": [
+    {
+     "round": 1,
+     "reviewer": "claude",
+     "file": "design/issue-6/reviews/r1/v3-claude.json",
+     "state": "done",
+     "at": "2026-12-08T12:45:22Z",
+     "screens_sha": "c972c25774ca3f425338093c852b87076bc1d5b0bebd344593af3468728a683d"
+    },
+    {
+     "round": 1,
+     "reviewer": "agy",
+     "file": "design/issue-6/reviews/r1/v3-agy.json",
+     "state": "done",
+     "at": "2026-12-08T12:47:22Z",
+     "screens_sha": "c972c25774ca3f425338093c852b87076bc1d5b0bebd344593af3468728a683d"
+    },
+    {
+     "round": 2,
+     "reviewer": "claude",
+     "file": "design/issue-6/reviews/r2/v3-claude.json",
+     "state": "done",
+     "at": "2026-12-08T12:51:50Z",
+     "screens_sha": "dc1312cfa29b2cabfab81dced2c3cadbfcb878fe0a169090afeb297e2f07df03"
+    },
+    {
+     "round": 2,
+     "reviewer": "agy",
+     "file": "design/issue-6/reviews/r2/v3-agy.json",
+     "state": "failed",
+     "at": "2026-12-08T12:50:53Z",
+     "screens_sha": "dc1312cfa29b2cabfab81dced2c3cadbfcb878fe0a169090afeb297e2f07df03",
+     "error": "cevap JSON değil: AGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 105h2m49s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"8d84b8bf-2135-45e2-b826-279cf62ff0cf-1\"}"
+    }
+   ],
+   "added_round": 1,
+   "name": "Sayfa çarkı",
+   "summary": "FPS halkası; aşağı çekiş 6 sayfalık çark, ortası oyuna döner; kuyrukta seçim yapınca oyuna kendiliğinden dönülür.",
+   "screens": [
+    {
+     "name": "gezinti",
+     "png": "design/issue-6/png/v3-gezinti.png",
+     "sha": "940bb7d17387e1b3af3bd51a7a5ec49bec34b19e4bfe8e5c7ff0358fa91ec3ba"
+    },
+    {
+     "name": "kapali",
+     "png": "design/issue-6/png/v3-kapali.png",
+     "sha": "f39e835b8009a33c305143631820492449af5b391581b10d677174e8c21807a7"
+    },
+    {
+     "name": "kuyruk",
+     "png": "design/issue-6/png/v3-kuyruk.png",
+     "sha": "9470950c0e0f2d06a1cfe36168d32bd1e59c2e8c6a364c68b94f78fe04d6919e"
+    },
+    {
+     "name": "oyun",
+     "png": "design/issue-6/png/v3-oyun.png",
+     "sha": "2ba6901a0fbe62b3055ea5be086f0a0fb04c1a2f187ce2d6b8e4bec9fb479fd8"
+    }
+   ],
+   "updated_at": "2026-12-08T12:50:41Z"
+  },
+  {
+   "id": "v4",
+   "reviews": [
+    {
+     "round": 1,
+     "reviewer": "claude",
+     "file": "design/issue-6/reviews/r1/v4-claude.json",
+     "state": "done",
+     "at": "2026-12-08T12:46:34Z",
+     "screens_sha": "9299b2f2abd0d9b6d7bcc48acae3d73ba40e685ec6acfbc9cae601d03de12135"
+    },
+    {
+     "round": 1,
+     "reviewer": "agy",
+     "file": "design/issue-6/reviews/r1/v4-agy.json",
+     "state": "failed",
+     "at": "2026-12-08T12:45:46Z",
+     "screens_sha": "9299b2f2abd0d9b6d7bcc48acae3d73ba40e685ec6acfbc9cae601d03de12135",
+     "error": "cevap JSON değil: AGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 105h7m56s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"c6485b92-d5ef-4a29-9009-c879a38bc02c-1\"}"
+    }
+   ],
+   "added_round": 1,
+   "name": "Düğme modu",
+   "summary": "Dev FPS ve ses/parça arası geçen düğme çipi; sayfalarda canlı FPS balonu, balona dokununca oyuna döner.",
+   "screens": [
+    {
+     "name": "gezinti",
+     "png": "design/issue-6/png/v4-gezinti.png",
+     "sha": "57a28844be4914e1db0649f85eb136af38e3838b5b67b7fcd0fbcea719b5fe23"
+    },
+    {
+     "name": "kapali",
+     "png": "design/issue-6/png/v4-kapali.png",
+     "sha": "f9756f27a66c38a0d18d838e7a8542edfd93e1166c00d6ec5b94c0809c212e44"
+    },
+    {
+     "name": "kuyruk",
+     "png": "design/issue-6/png/v4-kuyruk.png",
+     "sha": "a6491a8aef1eff3494a233592ee8224004d25ee6aba1fa51049600a8946c2b8e"
+    },
+    {
+     "name": "oyun",
+     "png": "design/issue-6/png/v4-oyun.png",
+     "sha": "f667e5e9f8a60d260e63ec60554e776f02274b1a44a933552807c092c81f5323"
+    }
+   ],
+   "updated_at": "2026-12-08T12:41:37Z"
+  }
+ ],
+ "live": null,
+ "agent": "claude",
+ "machine": "office-mac",
+ "tasks": "design/issue-6/gorevler.md",
+ "recommended": "v2",
+ "recommendation": "Kullanıcı Perde'yi seçti: yük çubukları, yakın FPS birimi, müzik yokken müzik yarısı gizli",
+ "summary_file": "design/issue-6/OZET.md"
+}

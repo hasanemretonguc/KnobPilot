@@ -1,0 +1,161 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 3,
+   "not": "Tık gerekmiyor, 75 büyük ve ortada. Ama 75 beyaz yazılmış ve ekranda 144 Hz ile karşılaştıracak bir şey yok. Yalnız 30'un altı kırmızı oluyor, yani 31–143 arasındaki her değer aynı görünüyor. 144 Hz monitörde 75 FPS'in iyi mi kötü mü olduğu bir bakışta anlaşılmıyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 5,
+   "not": "Düğme çevrilince (11 tık) sayı 1,5 sn turuncu '40 volume' olarak FPS'in yerine geçiyor, halka da hemen güncelleniyor. Tık sayısı ölçümle uyuşuyor. Tek eksik: çevirmeden önce halkanın ses olduğunu söyleyen bir yazı yok."
+  },
+  {
+   "gorev": "T3",
+   "puan": 5,
+   "not": "⏭ ortadaki oynat düğmesinin yanında, oyun ekranında 1 dokunma. Hedef yaklaşık 57 cihaz px, yeterince büyük."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "5 tık uyuşuyor: yukarı, 3× sola, aşağı ya da hap. Takılınan yerler: alttaki '▼ pages' oku aşağıyı gösteriyor ama gereken hareket parmak yukarı. Inbox'un 3 sayfa solda olduğu ancak küçük noktalardan seçiliyor. Dönüş hapı çerçeve kenarında ve 28 px'ten küçük. İniş son bakılan sayfa olduğu için yukarı kaydırınca hangi sayfaya düşüleceği her seferinde değişiyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "4 tık uyuşuyor: yukarı, yukarı, Outro, hap. Ama dönüşte kural tutarsız: kuyrukta parmak aşağı oyun ekranına değil Home'a götürüyor ('2 kez aşağı'). Bu, 'her sayfada aşağı = oyun ekranı' kuralını bozuyor. İniş Home değilse kuyruğa ulaşmak için önce Home'u bulmak gerekiyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "10 dk sonra ekran %40 kısılıyor ve açık kalıyor. Oyun kapanınca 'Game closed bg3_dx11 · 2h 14m' kartıyla Home açılıyor, hap kayboluyor. Kart yalnız 3 sn duruyor; göz ucuyla bakan kullanıcı kaçırabilir. Kısık ekranın neden kısık olduğu ekranda yazmıyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Dikey hareketin yönü ile ekrandaki ipucu çelişiyor.",
+   "kanit": "Oyun ekranında '▼ pages' yazıyor ama sayfalara geçmek için parmak yukarı kaydırılmalı; Inbox'taki hap ise '▲ 75 FPS'.",
+   "oneri": "İpucunu hareket yönünde yazın, örn. '⌃ swipe up · pages'. Haptaki ▲'yı FPS artışı sanılmayacak bir dönüş simgesiyle değiştirin ya da kaldırın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "'Parmak aşağı = oyun ekranı' kuralı kuyrukta geçerli değil.",
+   "kanit": "Kuyruk açıklaması: 'Parmak aşağı Home'a, Home'da bir kez daha aşağı oyun ekranına'. Gezinti açıklaması: '6 sayfanın hepsinde parmak aşağı = oyun ekranı'.",
+   "oneri": "Kuyrukta da tek aşağı kaydırma doğrudan oyun ekranına dönsün ya da kuyruğa da aynı hap konsun ve kural tek cümleye insin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Aynı turuncu birbirinden farklı dört şey için kullanılıyor.",
+   "kanit": "Turuncu hem ses halkası, hem sesin '40 volume' sayısı, hem '▲ 75 FPS' hapı, hem Inbox'taki seçili kartın kenarı, hem kuyrukta çalan parça.",
+   "oneri": "Oyun/FPS hapına sesten ayrı bir renk verin. Seçili/çalan öğe vurgusunu ses renginden ayırın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyun ekranı ile oyun sırasındaki Home neredeyse aynı görünüyor; büyük sayı yanlış okunabilir.",
+   "kanit": "İkisinde de aynı turuncu halka, aynı ⏮⏸⏭ ve büyük bir sayı var (75 ve 62). Farkı yalnız küçük gri 'FPS · 13.3 ms' ile 'volume' etiketleri ve üstteki hap gösteriyor.",
+   "oneri": "Oyun ekranına ayırt edici bir çerçeve ya da arka plan tonu verin. Sayının birimini büyük sayının yanına, daha büyük yazın."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Liste büyüyünce dikey kaydırma çakışabilir.",
+   "kanit": "Inbox ve Queue birer dikey liste (2–3 öğe çizilmiş). Aynı ekranlarda parmak aşağı, oyun ekranına ya da Home'a gitmek için kullanılıyor.",
+   "oneri": "Liste 10 kat uzayınca aşağı kaydırmanın listeyi mi kaydıracağını yoksa sayfadan mı çıkaracağını tanımlayın; örneğin yalnız liste en üstteyken sayfadan çıksın."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v1-oyun",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "FPS'in iyi olup olmadığı monitör yenileme hızına göre gösterilmiyor.",
+     "kanit": "75 beyaz, 24 kırmızı; arada bir ara durum ya da 144 Hz göstergesi yok.",
+     "oneri": "FPS'i yenileme hızına göre renklendirin (örn. ≥%90 yeşil, %50–90 sarı, <%50 kırmızı) ya da sayının altına '/ 144' yazın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Halkanın ses olduğu, düğme çevrilmeden anlaşılmıyor.",
+     "kanit": "İlk ekranda halkanın yanında bir yazı yok; 'volume' etiketi yalnız çevirirken çıkıyor.",
+     "oneri": "Halkanın ucuna küçük bir hoparlör simgesi ya da '62' ekleyin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Alt ipucu soluk ve küçük, göz ucuyla okunmuyor.",
+     "kanit": "'▼ pages' gri ve yaklaşık 13 px; kenar kırpılma bölgesine yakın.",
+     "oneri": "Karşıtlığı artırın ya da yazıyı kaldırıp yalnız bir tutamaç çizgisi kullanın."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-gezinti",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyun ekranına dönüş hapı küçük ve çerçeveye çok yakın.",
+     "kanit": "'▲ 75 FPS' hapı ekranın en üst kenarında, yaklaşık 20 px yüksekliğinde.",
+     "oneri": "Hapı en az 28–44 px dokunma alanıyla biraz içeri alın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Yukarı kaydırınca hangi sayfanın açılacağı önceden bilinmiyor.",
+     "kanit": "Dipnot: 'İniş: son bakılan normal sayfa'. Örnekte yukarı kaydırma Inbox'a iniyor.",
+     "oneri": "Oyun ekranındaki ipucunda iniş sayfasının adını gösterin, örn. '▲ Inbox'."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Sayfa noktaları küçük; Inbox'a kaç kaydırma kaldığı zor sayılıyor.",
+     "kanit": "Altta 6 küçük nokta var, etiketleri yok.",
+     "oneri": "Sayfa değişirken sayfa adını kısa süre gösterin."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-kuyruk",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kuyruktan oyun ekranına dönmek için iki aşağı kaydırma gerekiyor.",
+     "kanit": "Okun yanında '2 kez aşağı' yazıyor.",
+     "oneri": "Tek aşağı kaydırma oyun ekranına götürsün; Home'a dönüş ayrı bir hareket olsun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Çalan parçanın adı kesiliyor.",
+     "kanit": "'Midnight City (Live at the Gr…'",
+     "oneri": "Kayan yazı kullanın ya da '(Live…)' gibi ekleri kısaltın."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-kapali",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyun kapandı kartı kısa sürüyor ve ses sayısını örtüyor.",
+     "kanit": "'Game closed' kartı '62' sayısının alt yarısını kapatıyor; açıklamada '3 sn' yazıyor.",
+     "oneri": "Kartı 5 sn tutun ya da halkanın altına alın; ilk dokunuşta kapansın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kısık ekranın neden kısık olduğu yazmıyor; bozuk ya da donmuş sanılabilir.",
+     "kanit": "10 dk sonra ekran %40 parlaklıkta ama ekranda bunu açıklayan bir yazı yok.",
+     "oneri": "Kısıkken haptaki ya da başlıktaki yazıyı 'dimmed · game' gibi bir durum yazısıyla değiştirin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Oyun hiç kapanmazsa ekran süresiz açık kalıyor mu?",
+     "kanit": "'Uyku yüzü yok' yazıyor; bir üst süre gösterilmemiş.",
+     "oneri": "Oyun çalışıyor ama uzun süre hiçbir girdi yoksa uyumak için bir üst sınır belirleyin."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun dikey gezintinin tutarsız olması: '▼ pages' ipucu parmak yönüyle çelişiyor, kuyrukta aşağı kaydırma oyun ekranına değil Home'a gidiyor ve iniş sayfası her seferinde değişiyor. İlk iş, 'parmak aşağı = oyun ekranı' kuralını kuyruk dahil her sayfada geçerli kılmak ve ipucunu ile hapı hareket yönüne uygun, en az 28 px dokunma alanlı hale getirmek."
+}

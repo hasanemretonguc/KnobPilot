@@ -1,0 +1,173 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "0 tık, ölçümle uyuşuyor: 75 büyük ve yeşil, 24 kırmızı. Yine de iyi/kötü kararı yalnız renge bağlı. Yanında eşik ya da metin yok, sarı (30–59) hali hiç çizilmemiş ve 144 Hz monitöre göre bir oran gösterilmiyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "1 hareket (11 tık çevirme), ölçümle uyuşuyor. Çevirirken sarı yay ve 'vol 40%' iyi geri bildirim veriyor. Boşta ise 'vol 62%' küçük ve gri, yay da gri; göz ucuyla bakınca o anki ses okunmuyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 5,
+   "not": "1 dokunuş: ⏭ oyun ekranının alt yarısında, ortadaki ⏸'nin sağında ve yeterince büyük. Ölçümle uyuşuyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "2 hareket, ölçümle uyuşuyor: önce '✉ 2' hapına dokunuluyor, sonra alt kenardaki mor şeritten yukarı çekiliyor. Hap küçük (yaklaşık 26 px yüksek). Dönüşte parmak yuvarlak ekranın ince alt kenarından başlamalı. Ortadan başlarsa Home'da kuyruk açılıyor, Inbox'ta liste kayıyor. Göz oyundayken bu hassas bir hareket."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "3 hareket, ölçümle uyuşuyor: şarkı adı ≡, sonra Outro, sonra alt kenardan yukarı çekme. ≡ simgesi çok küçük ve gri; şarkı adının dokunulabilir olduğu ancak basılı halde belli oluyor. Kuyrukta Outro dokunulmadan önce beyaz çerçeveli; seçili mi odakta mı belli değil. Dönüş yine kenar şeridine bağlı."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "0 tık. Kapanınca Home açılıyor ve 'Game closed · bg3_dx11 · 2h 14m' kartı çıkıyor; mor şerit kalkıyor, gösterge kalmıyor. Ancak 10 dk sonraki hal (%40 parlaklık, 2 px kayma) yalnız dipnotta yazıyor, ekranı çizilmemiş. Kartın 3 sn boyunca şarkı satırını örtmesi o an çalan parçayı gizliyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyuna dönüş hareketi Home'un eski 'parmak yukarı = kuyruk' hareketiyle aynı yönde. İkisini yalnız başlangıç noktası ayırıyor: alt kenardaki dar şerit ya da ekranın ortası.",
+   "kanit": "v2-gezinti 3. ekranın notu: 'Mor şeritten başlayan yukarı çekiş = perde geri gelir. Ortadan yukarı kaydırma liste/kuyruk içindir.' Şerit yuvarlak ekranın altında ince bir yay.",
+   "oneri": "Şeridin dokunma bölgesini görünür yaydan bağımsız olarak alttan en az 44 px yap. Oyun sürerken Home'da ortadan yukarı kaydırma da oyuna dönsün; kuyruk yalnız ≡ ile açılsın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Mor şeridin üzerinde yazı ya da simge yok. Oyunun sürdüğünü ve dönüş yolunu yalnız renk anlatıyor.",
+   "kanit": "v2-gezinti orta ekran ve v2-kapali Inbox: altta yalnız mor bir yay var, üzerinde 'game' ya da ↑ işareti yok.",
+   "oneri": "Yayın ortasına küçük bir '↑ bg3_dx11 75' etiketi koy. Böylece hem dönüş yolu görünür hem de FPS Home'dan izlenebilir."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Normal sayfalarda oyun durumu görünmüyor. Kullanıcı Inbox ya da Home'dayken FPS'teki düşüşü fark edemiyor.",
+   "kanit": "v2-gezinti Home (oyun sürüyor) ve v2-kapali Inbox ekranlarında FPS ya da oyun adı yok.",
+   "oneri": "Mor şeride FPS sayısını yaz ve FPS rengini (yeşil/sarı/kırmızı) şeride de yansıt."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Oyun açıkken Inbox ya da kuyruktayken düğme çevrilirse ses mi değişir, liste mi kayar, belli değil.",
+   "kanit": "Çevirme davranışı yalnız oyun ekranı ve Home için çizilmiş.",
+   "oneri": "Her ekran için düğmenin ne yaptığını tek kurala bağla (örneğin her yerde ses) ve dipnotta yaz."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Renk kuralı ihlal ediliyor: 'sarı yalnız ses' denmiş, ama kuyruk başlığındaki nokta sarı/turuncu.",
+   "kanit": "v2-kuyruk orta ekran: 'Queue' yazısının solundaki turuncu nokta. Dipnot: 'sarı ses'.",
+   "oneri": "Kuyruk noktasını sarıdan ayrı bir renge (örneğin beyaz ya da gri) çevir."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v2-oyun",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kuyruğa açılan ≡ simgesi çok küçük ve soluk gri. Şarkı adının dokunulabilir olduğunu söyleyen başka bir ipucu da yok.",
+     "kanit": "Şarkı adının sağındaki ≡ yaklaşık 10 px ve gri.",
+     "oneri": "Şarkı satırını boşta da hafif çerçeveli bir hap olarak göster; ≡ simgesini en az 16 px ve beyaz yap."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Boştaki ses değeri küçük ve gri, göz ucuyla okunmuyor.",
+     "kanit": "'vol 62%' yaklaşık 13 px, gri; yay da gri.",
+     "oneri": "Ses yayını boşta da soluk sarı göster; sayıyı en az 15 px yap."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "FPS'in iyi ya da kötü olduğunu yalnız renk söylüyor; renk körü kullanıcı ayıramaz.",
+     "kanit": "75 yeşil, 24 kırmızı; yanında metin ya da simge yok.",
+     "oneri": "Düşük FPS'te sayının yanına '▼ low' gibi bir işaret ekle ya da '/144' referansını göster."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'✉ 2' hapı küçük bir dokunma hedefi, ayrıca 'pages' ipucu çok küçük ve gri.",
+     "kanit": "Hap yaklaşık 56×26 px. 'pages' yazısı yaklaşık 12 px, gri.",
+     "oneri": "Hapı en az 44 px yüksekliğe çıkar (dokunma alanı görünenden geniş olabilir); 'pages' ipucunu yalnız ilk açılışta göster."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Müzik yokken görünen tek ▶ düğmesinin neyi çalacağı belli değil.",
+     "kanit": "Üçüncü ekran: 'Nothing playing' yazısı ve altında tek ▶.",
+     "oneri": "Düğmenin altına çalınacak kaynağın adını yaz (örneğin 'Resume: Wait')."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-gezinti",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Dönüş, yuvarlak ekranın kenarından başlayan bir çekişe bağlı. Bakmadan yapılınca kuyruk açılma riski var.",
+     "kanit": "Okun yanındaki not: 'alt kenardan yukarı çek'. Home'da ortadan yukarı kaydırma kuyruğu açıyor.",
+     "oneri": "Akış bulgusundaki öneriyi uygula: oyun sürerken Home'da her yukarı kaydırma oyuna dönsün."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Sayfa noktaları da mor, şerit de mor; iki farklı anlam aynı renkte ve yan yana.",
+     "kanit": "Home (oyun sürüyor): mor noktalar ve hemen altında mor yay.",
+     "oneri": "Noktaları beyaz bırak; mor yalnız şeritte kalsın."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-kuyruk",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Liste uzayınca alttaki öğeler kenar şeridine yaklaşıyor. Aşağıdan başlayan bir liste kaydırması perdeyi geri getirebilir.",
+     "kanit": "Orta ekranda 'Outro' kartı ile mor yay arasında boşluk dar; 10 kat parça olunca liste şeride değecek.",
+     "oneri": "Liste alanını şeridin üstünde bitir ve aradaki boşluğu kaydırma için ölü bölge yap."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Dokunmadan önce 'Outro' beyaz çerçeveli. Seçili mi, şu an çalan mı, belli değil.",
+     "kanit": "Orta ekran: Outro beyaz çerçeveli; çalan parça ise ▶ ile işaretli.",
+     "oneri": "Çerçeveyi kaldır, ya da basılınca kısa süre görünen bir geri bildirim olarak çiz."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kuyruk ekranında oyun durumu yok; perde açıkken FPS izlenemiyor.",
+     "kanit": "Kuyrukta yalnız mor yay var.",
+     "oneri": "Şeride FPS sayısını ekle."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-kapali",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Inbox'ta 30 sn dokunulmayınca otomatik olarak oyuna dönülüyor. Uzun mesajı okurken ekran kullanıcının elinden kaçabilir.",
+     "kanit": "1. ekranın notu: 'Inbox'ta 30 sn dokunulmadı → perde kendiliğinden iner'.",
+     "oneri": "Dönmeden önce 3 sn geri sayım göster ya da süreyi mesaj uzunluğuna göre uzat."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyun ekranının 10 dk sonraki karartılmış hali çizilmemiş, yalnız dipnotta anlatılıyor.",
+     "kanit": "Dipnot: '10 dk dokunulmazsa %40 parlaklık ve 2 px kayma'. Bu hal için ekran yok.",
+     "oneri": "Karartılmış oyun ekranını çiz; FPS'in hâlâ okunabildiğini göster."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Game closed' kartı 3 sn boyunca o an çalan şarkının adını örtüyor.",
+     "kanit": "Orta ekran: kart, şarkı satırının yerinde duruyor.",
+     "oneri": "Kartı saat satırının yerine koy, şarkı satırını açık bırak."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun: oyuna dönüş, yuvarlak ekranın ince alt kenarından başlayan ve Home'daki kuyruk hareketiyle aynı yöndeki bir çekişe bağlı, üstelik mor şerit yazısız. Bu yüzden bakmadan yapılan dönüş kolayca kuyruğu açabilir. İlk yapılacak iş: oyun sürerken Home'da her yukarı kaydırmanın oyuna dönmesi ve şeride '↑ bg3_dx11 75' gibi bir etiket eklenmesi."
+}

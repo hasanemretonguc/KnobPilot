@@ -1,0 +1,173 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "75 büyük ve yeşil, dış halka da yeşil; 0 tıkla 'iyi' okunuyor. Yine de 'FPS / 144' yazısı 75'i 'hedefin yarısı, kötü' gibi okutabiliyor. Ekranda yalnız 30 altı için kırmızı gösteriliyor; 30-60 arasının rengi belli değil."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Düğmeyi çevirmek sesi değiştiriyor ve '♫ 40%' etiketi çıkıyor; tek hareket, ölçümle uyuşuyor. Ama oyun ekranında sesin o anki değeri yazmıyor, yalnız etiketsiz turuncu iç halka var. Kullanıcı başlangıçta %62 olduğunu göremiyor. Etiket de 'FPS / 144' ve GPU satırını örtüyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 5,
+   "not": "⏭ düğmesi oyun ekranında görünüyor ve büyük; 1 dokunuş, ölçümle uyuşuyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "Parmak aşağı, ardından Inbox'a dokunma, ardından parmak yukarı: 3 tık, makul. Ancak oyun ekranında yeni mesaj olduğuna dair hiçbir işaret yok. Çarkta '1 new' yazıyor, Inbox sayfasında '2 new'. '1 new' de Inbox'tan çok Keys'in yanında duruyor. Inbox'tan dönüşün parmak yukarı olduğu ekranda yazmıyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 2,
+   "not": "6 tık gerekiyor: aşağı, Home, şarkı adı, satır, aşağı, yukarı. Şarkı adına dokununca kuyruk açıldığını gösteren bir işaret yok. Oyun sürerken Home'da parmak yukarı kuyruk yerine oyun ekranına götürüyor; oyun yokken aynı hareket kuyruğu açıyor, yani aynı hareketin anlamı değişiyor. Dönüş için iki ayrı kaydırma gerekiyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "10 dakika sonra uyku yüzü gelmiyor, ekran %40 parlaklığa iniyor; oyun bilgisi kalıyor. Oyun kapanınca Home açılıyor, sarı çerçeve kalkıyor ve 3 sn 'Game closed · bg3_dx11 · 2h 14m' kartı çıkıyor. Kart bu 3 sn boyunca ses değerini (62) örtüyor. Kısık ekrandaki FPS'in hâlâ canlı olup olmadığı belirtilmemiş."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Kuyruğa ulaşmak ve oradan dönmek en pahalı iş; oyun modunda parmak yukarı hareketinin anlamı da değişiyor.",
+   "kanit": "v3-kuyruk: 'Sarı çerçeve. Parmak yukarı = oyun ekranı. Kuyruk için şarkı adına dokun'. Alt not: 'Oyun yokken Home'da parmak yukarı yine kuyruğu açar'. Ölçülen tık sayısı T5 = 6.",
+   "oneri": "Oyun ekranındaki şarkı adına dokununca kuyruk doğrudan açılsın; kuyrukta parmak yukarı doğrudan oyun ekranına dönsün. Home'da parmak yukarı her iki modda da kuyruğu açsın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyun ekranında okunmamış mesaj ya da bekleyen bir şey gösterilmiyor; raid mesajı ancak çark açılınca fark ediliyor.",
+   "kanit": "v3-oyun'un üç ekranında da Inbox işareti yok; '1 new' yalnız v3-gezinti'deki çarkta görünüyor.",
+   "oneri": "Oyun ekranının üst kenarına, bg3_dx11 yazısının yanına mavi bir nokta ve sayı ('✉ 2') koyun."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Turuncu/sarı renk üç ayrı kavram için kullanılıyor: oyun modu çerçevesi, ses halkası ve 'şu an çalan' vurgusu.",
+   "kanit": "v3-oyun: iç turuncu halka = ses. v3-gezinti/v3-kuyruk: sarı çerçeve = 'oyun sürüyor'. Kuyrukta çalan parça turuncu yazılmış. Çarkın ortasındaki '75 GAME' de turuncu.",
+   "oneri": "Oyun modu çerçevesine ayrı bir renk verin (ör. mor), ya da ses halkasını nötr bir renge çekin. Her renk tek bir kavramı göstersin."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Sayfalara ve geri dönüşe nasıl gidileceği ekranda görünmüyor.",
+   "kanit": "Oyun ekranında aşağı kaydırma için ipucu ya da sayfa noktası yok. Inbox'ta dönüşü yalnız ince sarı çerçeve ima ediyor.",
+   "oneri": "Oyun ekranının altına küçük bir '⌄' koyun; normal sayfalarda üstte '⌃ game' çentiği olsun."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Oyun ekranında parmak yukarı ne yapıyor, belli değil.",
+   "kanit": "v3-gezinti yalnız 'parmak aşağı: sayfa çarkı' diyor; ters yönden söz edilmiyor.",
+   "oneri": "Bu hareket ya hiçbir şey yapmasın ve bu belgelensin, ya da kuyruğu açsın (T5'i kısaltır)."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v3-oyun",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Ses etiketi FPS bilgisini örtüyor.",
+     "kanit": "'♫ 40%' hapı 'FPS / 144' ve 'GPU 69%…' satırının üstüne binmiş; 'GPU' ile '.3 ms' arası görünmüyor.",
+     "oneri": "Etiketi açıklamada yazdığı gibi altta, kontrollerin altına ya da iç halkanın ucuna koyun."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Sesin değeri görünmüyor; iç halkanın ses olduğu da yazmıyor.",
+     "kanit": "İlk ekranda yalnız etiketsiz turuncu ince bir halka var; '62' hiçbir yerde yok.",
+     "oneri": "Halkanın ucuna küçük bir '♫ 62' yazın ya da etiketi düğmeye ilk dokunuşta 1 sn gösterin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "'FPS / 144' ifadesi 75'i başarısız bir oran gibi okutuyor; renk eşikleri bilinmiyor.",
+     "kanit": "75 yeşil, 24 kırmızı; ara değerlerin rengi gösterilmemiş. '/144' monitör hızı ama ekranda 'Hz' yazmıyor.",
+     "oneri": "'144 Hz' diye yazın ya da tamamen kaldırın; sarı bant için örnek bir ekran ekleyin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Müzik yokken ⏮/⏭ düğmeleri etkin görünüyor.",
+     "kanit": "'Nothing playing' ekranında ⏮ ⏭ aynı kontrastla duruyor.",
+     "oneri": "Bu durumda düğmeleri sönük gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyun ekranında saat yok, ama Home'da var.",
+     "kanit": "Home'da 21:47 görünüyor, oyun ekranında görünmüyor.",
+     "oneri": "Saati bg3_dx11 satırının yanına küçük puntoyla ekleyin."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-gezinti",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Okunmamış sayısı tutarsız ve yanlış sayfanın yanında duruyor.",
+     "kanit": "Çarkta '1 new' Keys'in solunda, Inbox'ın sağ üstünde; Inbox sayfası '2 new' diyor.",
+     "oneri": "Sayıyı Inbox ikonunun üstüne rozet olarak koyun ve iki yerde aynı değeri gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Çarkın ortasındaki dairenin oyuna dönüş düğmesi olduğu anlaşılmıyor.",
+     "kanit": "Ortada yalnız '75 GAME' yazıyor; dönüş anlamı ancak alt açıklamadan öğreniliyor.",
+     "oneri": "Daireye '↩' ikonu ekleyin ya da metni 'Back to game' yapın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox sayfasında oyuna dönüş yolu gösterilmiyor.",
+     "kanit": "Inbox ekranında yalnız ince sarı çerçeve ve sayfa noktaları var.",
+     "oneri": "Üst kenara '⌃ game' çentiği ekleyin."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-kuyruk",
+   "puan": 2,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kuyruğun şarkı adına dokununca açıldığını gösteren bir işaret yok.",
+     "kanit": "Home'da şarkı adı düz metin; altında ya da yanında bir ikon yok.",
+     "oneri": "Şarkı adının yanına '≡' kuyruk ikonu koyun."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kuyruktan oyuna dönmek için iki ayrı kaydırma gerekiyor.",
+     "kanit": "'Parmak aşağı Home; Home'da yukarı oyun ekranı'. Açıklama: 'Kuyruktan oyuna 2 kaydırma'.",
+     "oneri": "Kuyrukta bir parçaya dokununca ya da tek kaydırmayla doğrudan oyun ekranına dönülsün."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kuyruk sırası durumla çelişiyor; çalan parça yalnız renkle ayrılıyor.",
+     "kanit": "'Wait' çalan parçanın üstünde, yani öncekiymiş gibi duruyor; oysa sıradaki parça. Çalan parça yalnız turuncu yazıyla ayrılmış.",
+     "oneri": "Çalan parçayı en üste koyup '▶' ile işaretleyin; ardından Wait ve Outro gelsin."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-kapali",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Game closed' kartı ses değerini örtüyor.",
+     "kanit": "Kart '62'nin alt yarısının üstüne binmiş.",
+     "oneri": "Kartı saatin altına, daha küçük bir bant olarak gösterin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "%40 parlaklıktaki ekranda FPS'in canlı mı yoksa donmuş mu olduğu belli değil.",
+     "kanit": "'10 dk dokunulmadı' ekranında güncelleme zamanı ya da canlılık işareti yok.",
+     "oneri": "FPS halkasının ucundaki noktayı canlı veri geldikçe yanıp sönen bir gösterge yapın."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun T5: kuyruğa ulaşıp dönmek 6 tık sürüyor ve oyun modunda Home'daki parmak yukarı hareketinin anlamı değişiyor. Ayrıca ses etiketi FPS bilgisini örtüyor. İlk yapılacak iş: oyun ekranındaki şarkı adına dokununca kuyruk doğrudan açılsın, kuyruktan tek hareketle oyuna dönülsün; ses etiketi FPS'in üstünden alınsın."
+}

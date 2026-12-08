@@ -1,0 +1,173 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "0 tık. Dev '75 FPS' ilk bakışta okunuyor. FPS 30'un altına düşünce rakam kırmızı oluyor, bu yüzden 'kötü' durumu anlaşılıyor. 75 FPS'in 144 Hz monitöre göre iyi mi orta mı olduğu ise anlaşılmıyor: 30 ile 144 arasındaki her değer aynı beyazla gösteriliyor ve ekranda hedef ya da Hz bilgisi yok."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "1 tık (düğmeyi 11 tık çevirmek). Çip 'KNOB: VOLUME 62%' gösteriyorsa iş kolay. Ancak çip en son parça modunda bırakıldıysa ve 8 sn henüz geçmediyse, aynı çevirme sesi değil parçayı değiştirir. Kullanıcı göz ucuyla bakarken bu farkı yalnız çipin rengi ve küçük yazısı anlatıyor. Ayrıca çevirme sırasında %40'ı gösteren yer yalnız çip: büyük rakam FPS olarak kalıyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "2 tık (çipe dokunmak, sonra 1 tık çevirmek). Ekranda ⏭ düğmesi yok; parçayı geçme yolu gizli bir mod değişimine bağlı ve bunu ilk kez gören kişi bulamaz. Düğmeyi fazla çevirmek birden çok parça atlatır. Görüntüde bir sonraki parça 'Outro' olarak gösteriliyor, oysa kuyrukta önce 'Wait' gelmeli. 'TRACK 4/12' ise üç satırlık kuyrukla çelişiyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "5 tık: parmak yukarı, 3 kez sola, ardından balona dokunmak ya da parmak aşağı. Oyun ekranında Inbox'ta 2 yeni mesaj olduğunu gösteren hiçbir işaret yok; Discord #raid mesajı fark edilmez. Oyun ekranında sayfa noktaları ya da 'yukarı kaydır' ipucu da yok. Geri dönüşü sağlayan '75 FPS' balonu ekranın kenarında ve küçük bir hedef."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "4 tık: parmak yukarı, yine yukarı, Outro satırı, balon. Kuyruk sırası (Wait, Midnight City, Outro) görevdeki 'önce Wait, sonra Outro' bilgisiyle uyuşmuyor. Outro'ya dokunduktan sonra dönülen oyun ekranı hâlâ 'Midnight City' gösteriyor; seçimin işe yarayıp yaramadığı anlaşılmıyor. Kuyrukta parmak aşağı Home'a götürüyor, yani oyuna tek hareketle dönmenin yolu yalnız küçük balon."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "0 tık. 10 dakika sonra ekran uykuya geçmiyor; %40 parlaklıkta kalıyor ve 2 px kayıyor. Oyun kapanınca balon kayboluyor, Home açılıyor ve 3 sn süren 'Game closed bg3_dx11 · 2h 14m' kartı çıkıyor. Kart 3 sn'de kaybolduğu için göz ucuyla bakan kişi onu kaçırabilir. Kart ayrıca 'volume' etiketinin ve 62 rakamının altını kapatıyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Düğmenin işi gizli bir moda bağlı. Aynı çevirme hareketi bazen sesi, bazen parçayı değiştiriyor ve kullanıcı yanlış olanı yapabiliyor.",
+   "kanit": "v4-oyun: 'KNOB: VOLUME 62%' çipi ve 'KNOB: TRACK 4/12' çipi aynı yerde duruyor, aradaki fark yalnız renk. Alt notta 'Çip 8 sn dokunulmazsa ses moduna geri döner' yazıyor.",
+   "oneri": "Düğme her zaman sesi kontrol etsin. Parça geçişi için oyun ekranına ⏮/⏭ dokunma hedefleri eklensin (en az 44 pt). Çip kalacaksa parça modunda halkanın tamamı mavi olsun ve kalan süre halkada geri sayılsın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyun ekranında yeni bildirim olduğu görünmüyor. Persona oyundayken önemli Discord mesajını kaçırır.",
+   "kanit": "v4-oyun: ekranlarda Inbox ya da '2 new' işareti yok. Bu bilgi yalnız v4-gezinti'deki Inbox sayfasında görünüyor.",
+   "oneri": "Oyun ekranında FPS'in altına, çipin üstüne küçük bir '● 2' Inbox rozeti konsun. Rozete dokunmak doğrudan Inbox'ı açsın, böylece T4 3 tıka iner."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyun ekranına dönmenin birincil yolu kenardaki küçük balon. Hedef küçük ve yuvarlak çerçeve tarafından kırpılma riski taşıyor.",
+   "kanit": "v4-gezinti ve v4-kuyruk: '75 FPS' balonu dairenin en üst kenarında, yaklaşık 24 px yüksekliğinde.",
+   "oneri": "Balonun dokunma alanı en az 44 pt olsun ve çerçeveden içeri alınsın. Ayrıca her normal sayfada parmak aşağı hareketi her zaman oyun ekranına götürsün; kuyruk da buna dahil."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Müzik durumu ekranlar arasında tutarsız. Kullanıcı yaptığı işlemin sonucuna güvenemez.",
+   "kanit": "v4-oyun parça modu '⏭ Outro · M83' ve 'TRACK 4/12' gösteriyor. v4-kuyruk listesinde yalnız 3 satır var (Wait, Midnight City, Outro). v4-kuyruk'ta balona dokunduktan sonra oyun ekranı hâlâ 'Midnight City' yazıyor.",
+   "oneri": "Parça modu kuyruktaki gerçek bir sonraki parçayı ve kuyrukla aynı sayıyı göstersin. Kuyrukta seçilen parça, oyun ekranına dönüldüğünde hemen yazsın."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Turuncu renk iki farklı kavram için kullanılıyor.",
+   "kanit": "Turuncu, v4-oyun'da ses halkası ve 'KNOB: VOLUME' çipi; v4-gezinti'de '75 FPS' balonu.",
+   "oneri": "FPS balonu ses renginden ayrı, nötr ya da FPS durumuna göre (iyi, orta, kötü) renklendirilsin."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v4-oyun",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "FPS'in iyi mi orta mı olduğu bağlamsız. Yalnız 30'un altı işaretleniyor.",
+     "kanit": "75 FPS beyaz renkte; ekranda 144 Hz ya da hedef değer görünmüyor. Alt not: 'FPS 30'un altında kırmızı'.",
+     "oneri": "Üç renk eşiği kullanılsın (örneğin ≥ 0.8×Hz yeşil, 30 ile 0.8×Hz arası sarı, < 30 kırmızı). 'FPS' etiketinin yanına '/144' eklensin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Parça geçişi için görünür bir kontrol yok; yalnız gizli bir çip modu var.",
+     "kanit": "Ortada yalnız ⏸/▶ düğmesi var; ⏮/⏭ düğmesi yok.",
+     "oneri": "⏸ düğmesinin iki yanına ⏮/⏭ eklensin; Home'daki düzen bunun için kullanılabilir."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyun ekranından sayfalara nasıl gidileceği belli değil.",
+     "kanit": "Oyun ekranında sayfa noktaları ya da yön ipucu yok; Home'da 6 nokta var.",
+     "oneri": "Alt kenara küçük bir '⌃' ipucu ya da tek nokta eklensin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ses değişirken yeni değer yalnız küçük çipte görünüyor.",
+     "kanit": "'KNOB: VOLUME 62%' çipindeki yazı yaklaşık 13 px; büyük rakam FPS olarak kalıyor.",
+     "oneri": "Düğme çevrilirken 1–2 sn boyunca büyük rakamın yerinde ses yüzdesi gösterilsin."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-gezinti",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Geri dönüş hedefi küçük ve kenarda.",
+     "kanit": "'75 FPS' balonu dairenin üst kenarına yapışık duruyor.",
+     "oneri": "Balon içeri alınsın ve dokunma alanı 44 pt'ye büyütülsün."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Normal sayfada 30 sn sonra oyun ekranına otomatik dönüş, uzun mesajı okurken sayfayı elden alabilir.",
+     "kanit": "Alt not: 'normal sayfada 30 sn dokunulmazsa oyun ekranına dönülür'.",
+     "oneri": "Bir mesaj açıkken ya da kaydırılmışken bu süre uzatılsın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox'a ulaşmak 3 kez sola kaydırmak gerektiriyor; bakmadan yapılması zor.",
+     "kanit": "Okun yanında 'parmak sola 3 kez' yazıyor.",
+     "oneri": "Oyun ekranındaki Inbox rozetinden doğrudan Inbox'a geçilsin."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-kuyruk",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Outro seçildikten sonra oyun ekranı eski parçayı gösteriyor.",
+     "kanit": "Sağdaki oyun ekranında 'Midnight City (Live at th…' yazıyor.",
+     "oneri": "Seçilen parça hemen gösterilsin ve kısa bir '▶ Outro' geri bildirimi verilsin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kuyruk sırası, görevde verilen 'sıradaki' bilgisiyle çelişiyor.",
+     "kanit": "Liste Wait, Midnight City (vurgulu), Outro sırasında.",
+     "oneri": "Çalan parça en üstte dursun, sonraki parçalar altında 'Up next' başlığıyla sıralansın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kuyruktan oyuna dönmenin tek yolu küçük balon; parmak aşağı Home'a götürüyor.",
+     "kanit": "Altyazı: 'Balona dokun = doğrudan oyun ekranı'. Başka bir geri dönüş yolu gösterilmemiş.",
+     "oneri": "Kuyrukta parmak aşağı ya da geniş bir 'Back to game' hedefi eklensin."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-kapali",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Game closed' kartı 3 sn sonra kayboluyor; göz ucuyla bakan kişi kaçırabilir.",
+     "kanit": "Altyazı: '3 sn bilgi kartı'.",
+     "oneri": "Kart bir sonraki dokunuşa kadar ya da en az 8 sn ekranda kalsın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kart, ses değerinin altını ve 'volume' etiketini kapatıyor.",
+     "kanit": "Kart '62' rakamının alt yarısının üstüne biniyor.",
+     "oneri": "Kart, kontrollerin altına ya da ses etiketinin altına yerleştirilsin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "%40 parlaklıkta kısılmış FPS değerinin canlı mı yoksa donmuş mu olduğu anlaşılmıyor.",
+     "kanit": "'10 dk dokunulmadı' ekranında 75 soluk görünüyor ve canlılığa dair bir işaret yok.",
+     "oneri": "Kısılmış durumda da FPS değeri güncellensin ve canlı olduğunu gösteren bir işaret (örneğin yanıp sönen nokta) eklensin."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, parça geçişinin gizli bir çip moduna bağlı olması: aynı çevirme hareketi bazen sesi, bazen parçayı değiştiriyor; buna oyun ekranında bildirim ve görünür ⏭ düğmesi olmaması ekleniyor. İlk yapılacak iş, düğmeyi her zaman sese bağlamak ve oyun ekranına ⏮/⏭ ile bir Inbox rozeti eklemek."
+}

@@ -1,0 +1,149 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 4,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 5,
+   "not": "75 büyük ve yeşil, ekranın ortasında. 'FPS · 13.3 ms · 144 Hz' hemen altında. 24 FPS örneği kırmızı ve ayrımı net. Hareket gerekmiyor (0 tık, ölçümle uyuşuyor)."
+  },
+  {
+   "gorev": "T2",
+   "puan": 5,
+   "not": "Düğme çevrilince merkezdeki FPS sayısının yerine büyük sarı '40 volume' geliyor, halka da güncelleniyor. Bakmadan çevirip sonucu göz ucuyla doğrulamak mümkün. 1 hareket, ölçümle uyuşuyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 5,
+   "not": "⏭ düğmesi büyük (~60 px) ve oyun ekranında doğrudan görünüyor. 1 tık."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "Önce '✉ 2' rozetine dokunuluyor, sonra üstteki 'GAME · 75' hapına dokunuluyor ya da parmak aşağı kaydırılıyor (2 tık, ölçümle uyuşuyor). Rozet ve hap küçük (~26–28 px) ve yuvarlak kenara yakın. Oyun sırasında göz ucuyla vurmak zor. Mesaj okunduktan sonra rozetteki sayının azalıp azalmadığı görünmüyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "Şarkı adı satırı → Outro → parmak aşağı ya da hap (3 tık, ölçümle uyuşuyor). Kuyruğa giriş yalnız küçük '≡' simgesiyle belirtiliyor, satırın dokunulabilir olduğu belli değil. Kuyrukta Outro dokunulmadan önce de beyaz çerçeveyle vurgulu; 'seçili' ile 'çalıyor' ayırt edilemiyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "10 dk sonunda ekran uyumuyor; %40 parlaklıkta kalıyor ve oyun ekranı okunuyor. Oyun kapanınca Home geliyor, mor gösterge kayboluyor. 'Game closed · 2h 14m' kartı yalnız 3 sn duruyor; kullanıcı o an bakmıyorsa oyunun kapandığını yalnız düzenin değişmesinden anlayabilir."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyuna dönüş hareketi (parmak aşağı) listelerde yalnız liste en üstteyken çalışıyor. Uzun listede aşağı inmiş kullanıcı için aynı hareket listeyi kaydırıyor ve oyuna dönmüyor.",
+   "kanit": "Gezinti ekranı alt yazısı: 'Parmak aşağı = oyun (listede yalnız liste en üstteyken)'. Kuyruk ve Inbox'ta bu durumu belirten bir ipucu yok.",
+   "oneri": "Listelerde 'GAME' hapını tek güvenilir dönüş yolu olarak öne çıkar: dokunma alanını ≥44 px yap, liste kaydırılsa da sabit kalsın. Liste en üstte değilken bir parmak aşağı hareketi önce listeyi başa sarsın, ikinci hareket oyuna dönsün."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyun sırasında sık kullanılan iki dokunma hedefi ('✉ 2' rozeti ve 'GAME · 75' hapı) küçük ve yuvarlak ekranın üst kenarına yakın.",
+   "kanit": "v1-gezinti'de rozet ~56×28 px. GAME hapı ~100×26 px ve çerçevenin hemen altında, y≈130.",
+   "oneri": "Rozet ve hap yüksekliğini ≥44 px'e çıkar (görünmez dokunma alanı da olabilir). Hapı kenardan biraz içeri al."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Renk kuralı tutarsız: 'sarı = ses' denmiş ama kuyruk başlığındaki nokta da sarı. Aynı FPS değeri oyun ekranında yeşil, diğer sayfalarda beyaz.",
+   "kanit": "v1-kuyruk'ta 'Queue' başlığının yanında sarı nokta. v1-gezinti'nin 3. ekranında '75 FPS' beyaz, oyun ekranında yeşil. 'GAME · 75' hapında FPS kalite renksiz.",
+   "oneri": "Kuyruğa sarı dışında bir renk ver. FPS her yerde eşik rengiyle gösterilsin; hap içindeki sayı da yeşil/sarı/kırmızı olsun."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Bağlantı koparsa FPS'in griye dönüp yanına '—' yazacağı söyleniyor ama bu durum çizilmemiş. Eski FPS değerinin güncel gibi kalıp kalmayacağı doğrulanamıyor.",
+   "kanit": "v1-oyun alt notu: 'Bağlantı koparsa FPS griye döner ve yanına \"—\" yazar'. Bu durumu gösteren ekran yok.",
+   "oneri": "Bağlantı yok durumunu ve GAME hapının o andaki görünümünü ayrı ekran olarak çiz."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v1-oyun",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyun ekranında saat yok. Home'da 21:47 gösteriliyor ama oyun sırasında baş ekran bu oluyor.",
+     "kanit": "v1-oyun'un üç ekranında da saat görünmüyor. v1-kapali'daki Home ekranının üstünde '21:47' var.",
+     "oneri": "'bg3_dx11' satırının yerine ya da yanına küçük bir saat koy; oyun adı halka altına inebilir."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kuyruğa giriş yeri yalnız küçük '≡' simgesiyle gösteriliyor ve şarkı adı kesiliyor. Satırın dokunulabilir olduğu anlaşılmıyor.",
+     "kanit": "'Midnight City (Live at ...' metninin yanında ~10 px '≡' simgesi. Satırda bir arka plan ya da çerçeve yok.",
+     "oneri": "Şarkı satırına hafif bir hap arka planı ver (kuyruk ekranındaki basılı hâl gibi). '≡' simgesini büyüt."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'vol 62%' ve '^ pages' yazıları küçük ve alt kenara yakın, göz ucuyla okunması zor.",
+     "kanit": "Alt satırdaki iki yazı ~13 px ve yuvarlak çerçevenin alt kenarında.",
+     "oneri": "Ses yüzdesini ≥15 px yap ve biraz yukarı al. 'pages' ipucu ilk birkaç kullanımdan sonra gizlenebilir."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-gezinti",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyuna dönüş için tek görsel ipucu küçük 'GAME · 75' hapı. Inbox'ta parmak aşağı hareketinin oyuna döndüğünü söyleyen bir işaret ekranda yok.",
+     "kanit": "Inbox ekranının üstünde yalnız hap var. 'parmak aşağı' bilgisi yalnız tasarım notunda geçiyor.",
+     "oneri": "Hapın içine '↓' ya da '⌄' koy (örn. '⌄ GAME · 75'). Böylece hem dokunma hem kaydırma aynı yerde anlatılmış olur."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Discord mesajı okunduktan sonra '✉ 2' rozetinin ve '2 new' yazısının güncellenip güncellenmediği belli değil.",
+     "kanit": "Inbox ekranında Discord kartı vurgulu ama okundu durumu gösterilmemiş.",
+     "oneri": "Okunan kartın vurgusunu kaldır ve oyuna dönüldüğünde rozeti '✉ 1' olarak göster."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-kuyruk",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "'Outro' dokunulmadan önce beyaz çerçeveyle vurgulu. Seçim, çalma ve odak durumları birbirinden ayırt edilemiyor.",
+     "kanit": "Kuyruk ekranında Outro satırında beyaz çerçeve var. Çalan parça ise ▶ ile gösteriliyor.",
+     "oneri": "Dokunma göstergesini çerçeve yerine basılı hâlle ver. Dokunduktan sonra ▶ işaretini Outro'ya taşı."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Outro seçildikten sonra kuyrukta kalınıyor; oyuna dönmek için ayrıca bir hareket gerekiyor. Oysa oyun ekranının alt yazısı 'tek hareketle oyuna döner' diyor.",
+     "kanit": "Ölçülen tık sayısı 3. Alt yazı: 'Oyundan açılan kuyruk tek hareketle oyuna döner'.",
+     "oneri": "Oyundan açılan kuyrukta parça seçilince oyun ekranına kendiliğinden dön (2 tık)."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-kapali",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Game closed' kartı yalnız 3 sn duruyor ve bu sürede şarkı satırını örtüyor.",
+     "kanit": "Orta ekranda kart şarkı adı ve sanatçı satırlarının yerini almış.",
+     "oneri": "Kartı şarkı satırının yerine değil saatin altına koy, ya da Home'a ilk dokunmaya kadar ekranda tut."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "10 dk sonra %40 parlaklıkta FPS rengi sönükleşiyor. Değerin hâlâ canlı mı, donmuş mu olduğu ayırt edilemiyor.",
+     "kanit": "Sol ekranda '75' koyu yeşil, halka kahverengimsi.",
+     "oneri": "Kısık modda da sayının güncellendiğini göstermek için FPS rengini koru ve yalnız arka planı karart."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ses Home'da beyaz '62 volume' olarak, oyun ekranında sarı gösteriliyor; 'sarı = ses' kuralı tutarsız uygulanıyor.",
+     "kanit": "Home ekranında '62' beyaz. Oyun ekranında 'vol 62%' ve çevirme sırasında '40' sarı.",
+     "oneri": "Ses değerini her ekranda aynı renkte göster."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun oyuna dönüşün güvenilirliği: listelerde parmak aşağı hareketi yalnız liste en üstteyken çalışıyor, tek görünür alternatif de kenara yakın ve küçük 'GAME' hapı. İlk iş, GAME hapını ≥44 px'lik, '⌄' işaretli ve her zaman çalışan bir dönüş hedefi yapmak, kuyrukta parça seçilince de oyun ekranına kendiliğinden dönmek."
+}

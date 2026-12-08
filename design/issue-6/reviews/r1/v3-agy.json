@@ -1,0 +1,209 @@
+{
+ "inceleyici": "agy",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Büyük renkli FPS sayısı ve FPS / 144 etiketi tek bakışta okunur; ancak içteki etiketsiz sarı ses halkası düşük FPS durumunda kırmızı halkayı bastırıyor ve 24 FPS ekranında 13.3 ms yazarak çelişki yaratıyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Düğmeyi çevirmek tek hareketle sesi %40'a indirir; ancak çevirmeden önce mevcut %62 değeri sayısal olarak okunamıyor ve çevirme sırasında beliren ♫ 40% hapı FPS / 144 ile GPU/ms satırının üzerine biniyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 5,
+   "not": "Oyun ekranındaki sonraki parça düğmesi tek dokunuşla doğrudan erişilebilir; yalnızca müzik yokken aynı düğmelerin devre dışı durumu ayrışmıyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "3 adımda tamamlanabilse de oyun ekranında aşağı kaydırma ve okunmamış bildirim ipucu yok; çarkta 1 new sayısı Inbox'taki 2 new ile çelişiyor ve Keys etiketinin yanında duruyor; Inbox'ta yukarı kaydırarak dönüş göstergesi bulunmuyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 2,
+   "not": "6 adım sürüyor; oyun yokken kuyruğu açan Home'da yukarı kaydırma hareketi oyun sırasında oyuna dönmeye çevrilmiş, şarkı adının dokunulabilir olduğu görünmüyor ve kuyruktan oyuna dönmek için önce aşağı sonra yukarı iki zıt kaydırma gerekiyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "10 dk sonunda uykuya geçmeden %40 parlaklıkta kalması ve oyun kapanınca Home'a dönüp çerçeveyi kaldırması 0 tıkla işler; ancak karartılmış ekranda ve 3 sn'lik Game closed kartında alt metin karşıtlığı düşük, ayrıca Home'da oyun çerçevesi ses halkasıyla karışıyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Kuyruk akışı (T5) 6 adıma uzuyor ve mevcut Home yukarı kaydırma alışkanlığını kırıyor.",
+   "kanit": "v3-oyun.png ve v3-kuyruk.png akışında oyun ekranında parça adı yer aldığı hâlde kuyruğa buradan geçilemiyor; kullanıcı çark, Home, dokunulabilir görünmeyen parça adı, parça seçimi ve ardından aşağı-yukarı iki kaydırma yapıyor. v3-kuyruk.png alt notunda oyun yokken Home'da yukarı kaydırmanın kuyruğu açtığı, oyun varken aynı hareketin oyuna döndüğü belirtiliyor.",
+   "oneri": "Oyun ekranındaki parça adına küçük bir kuyruk simgesi ekleyerek doğrudan kuyruğu açmasını sağla; parça seçilince ya da tek yukarı kaydırmayla doğrudan oyun ekranına dön."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Dikey kaydırma kuralları ekranlar arasında tutarsız ve hiçbir ekranda görsel olarak gösterilmiyor.",
+   "kanit": "v3-gezinti.png'de oyun ekranında aşağı kaydırma çarkı açarken Inbox'ta yukarı kaydırma oyuna dönüyor; buna karşın v3-kuyruk.png'de aynı sarı oyun çerçevesini taşıyan Kuyruk ekranından oyuna dönmek için önce aşağı sonra yukarı kaydırmak gerekiyor. Üç ekranda da dikey hareketi gösteren ok veya tutamak yok.",
+   "oneri": "Oyun açıkken tüm normal sayfalardan ve kuyruktan oyuna tek tutarlı hareketle (veya üst kenardaki ortak bir dönüş hapıyla) dönülmesini sağla; kaydırılabilir ekranlarda kenar ipucu göster."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Aynı sarı renk dört farklı kavram için kullanılarak durum ayrımını zayıflatıyor.",
+   "kanit": "v3-oyun.png'de ses halkası ve ♫ 40% hapı sarı; v3-gezinti.png'de oyun çerçevesi, 75 GAME düğmesi, Home simgesi ve Inbox'taki Discord kart kenarlığı sarı; v3-kuyruk.png'de Home'daki kalın ses halkası ile ince oyun çerçevesi bitişik ve aynı sarı tonda.",
+   "oneri": "Oyun modu göstergesi için ses halkası ve kart vurgusundan ayrı tek bir renk/rozet belirle; Inbox mesaj kartı kenarlığını mavi veya nötr vurguya çek."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Ekranlar arasında sayı ve durum verileri birbiriyle çelişiyor.",
+   "kanit": "v3-gezinti.png orta dairede 1 new yazarken sağdaki Inbox ekranında 2 new ve 2 mesaj görünüyor; v3-oyun.png sağ dairede 24 FPS altında 13.3 ms (75 FPS karşılığı) yer alıyor; v3-kuyruk.png orta dairede Wait çalan parçanın üstünde duruyor.",
+   "oneri": "Tüm ekranlardaki sayaç, telemetri ve kuyruk sıralamasını tek ortak durumdan beslenecek şekilde eşitle; özellikle çarktaki okunmamış rozetini Inbox sayacıyla birebir bağla."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Sayfa çarkında düğmeyi çevirmenin işlevi ve oyun sırasında bakmadan kullanım akışı belirsiz.",
+   "kanit": "v3-gezinti.png orta dairede 360×360 yuvarlak ekranda 6 küçük hedef ve ortada 75 GAME var; hiçbir öğede odak halkası yok ve düğme çevrildiğinde sayfa mı seçildiği yoksa sesin mi değiştiği belirtilmemiş.",
+   "oneri": "Çark açıkken düğme çevirme davranışını netleştir (sayfa seçiyorsa belirgin odak halkası göster, ses değiştiriyorsa ses geri bildirimi ver) ve çarktaki dokunma hedeflerinin aralığını büyüt."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v3-oyun.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Ses değiştirme hapı telemetri satırlarının üzerine biniyor ve ses yerine nota simgesi kullanıyor.",
+     "kanit": "v3-oyun.png orta dairede ('Düğme çevrilirken') alt yazıda 'Altta ♫ 40% etiketi belirir' denmesine karşın sarı ♫ 40% hapı ekranın ortasında çıkıp FPS / 144 altını ve GPU 69% · 71°C · 13.3 ms satırının ortasını kapatıyor (yanlarda yalnızca GPU 6 ve .3 ms kalıyor).",
+     "oneri": "Ses hapını parça adı ile medya düğmeleri arasındaki alt boşluğa taşı, simgeyi hoparlör simgesiyle değiştir ve FPS/GPU metinleriyle çakışmasını engelle."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Düşük FPS durumunda FPS değeri ile kare süresi çelişiyor.",
+     "kanit": "v3-oyun.png sağ dairede ('Müzik yok · FPS düşük') kırmızı 24 FPS / 144 görünürken hemen altındaki satırda hâlâ 13.3 ms yazıyor.",
+     "oneri": "Kare süresini anlık FPS ile tutarlı hesaplayıp göster (24 FPS için ~41.7 ms); veri güncellenemiyorsa eski değeri canlı gibi göstermek yerine '-- ms' veya gecikme uyarısı kullan."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "İç içe iki halka etiketsiz; başlangıç ses yüzdesi okunamıyor ve düşük FPS'te ses halkası öne çıkıyor.",
+     "kanit": "v3-oyun.png sol ve sağ dairelerde dış FPS halkası ile iç sarı ses halkasında etiket/simge yok; sol dairede %62 ses sayısal olarak görünmüyor; sağ dairede kısa kırmızı FPS halkası sol altta kalırken uzun sarı ses halkası saat 1 yönüne kadar uzanıp çevreye hâkim oluyor.",
+     "oneri": "İç ses halkasını boşta düşük opaklıkta tut veya yalnızca düğme çevrilirken belirginleştir; sabit görünmesi gerekiyorsa uçta küçük bir hoparlör simgesi ve sayısal yüzde ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Müzik çalmıyorken medya kontrol düğmeleri etkin düğmelerle aynı görünümde.",
+     "kanit": "v3-oyun.png sağ dairede 'Nothing playing' yazmasına karşın önceki, oynat ve sonraki düğmeleri sol dairedeki etkin düğmelerle aynı parlak beyaz simge karşıtlığına sahip.",
+     "oneri": "Parça yokken önceki ve sonraki düğmelerini düşük opaklıkla (ör. %30) devre dışı göster; oynatma başlatılamıyorsa oynat düğmesini de aynı şekilde soluklaştır."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Teknik oyun süreç adı monospace değil ve parça satırında sanatçı bilgisi kayboluyor.",
+     "kanit": "v3-oyun.png tüm dairelerde üstteki bg3_dx11 orantılı yazı tipiyle yazılmış; parça adı 'Midnight City (Live at th...' biçiminde kesilmiş ve sanatçı adı görünmüyor.",
+     "oneri": "bg3_dx11 adını monospace yazı tipinde göster; parça satırında kesilen alt başlık yerine kısa ad ve sanatçıyı ('Midnight City · M83') sığdır."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-gezinti.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Sayfa çarkındaki okunmamış sayısı yanlış ve Inbox yerine Keys etiketinin yanında duruyor.",
+     "kanit": "v3-gezinti.png orta dairede ('Sayfa çarkı') mavi '1 new' yazısı Inbox simgesine tutturulmak yerine Keys yazısının hemen solunda aynı yatay hizada duruyor; ayrıca sağdaki Inbox ekranında '2 new' ve 2 mesaj varken burada '1 new' yazıyor.",
+     "oneri": "Okunmamış sayısını doğrudan Inbox dairesinin sağ üst köşesine küçük dairesel rozet ('2') olarak yerleştir ve Inbox sayacıyla eşitle."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyun ekranında sayfa çarkına geçiş, Inbox ekranında ise oyuna dönüş için görsel ipucu yok.",
+     "kanit": "v3-gezinti.png sol dairede aşağı kaydırmayı belirten hiçbir ok/tutamak yok; sağ dairedeki Inbox ekranında yalnızca ince sarı çerçeve ve altta yatay sayfa noktaları var, yukarı kaydırmanın oyuna döndüreceğini gösteren bir işaret bulunmuyor.",
+     "oneri": "Oyun ekranının kenarına küçük bir kaydırma çizgisi/oku, oyun sürerken açılan Inbox gibi sayfalarda üst kenara küçük bir '▲ 75' oyun dönüş göstergesi ekle."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyun ekranındayken bekleyen Inbox mesajları fark edilmiyor.",
+     "kanit": "v3-gezinti.png sağ dairede 2 okunmamış mesaj ('Deniz: 5 dk sonra başlıyoruz') olmasına karşın sol dairedeki oyun ekranında yeni ileti olduğunu gösteren hiçbir nokta veya sayaç yok.",
+     "oneri": "Oyun ekranında okunmamış ileti varken üst veya alt kenarda dikkat dağıtmayan ama görünür küçük mavi bir bildirim rozeti ('• 2') göster."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox ekranında seçili mesaj kenarlığı ile oyun modu çerçevesi aynı sarı renkte.",
+     "kanit": "v3-gezinti.png sağ dairede dış çemberdeki 'oyun sürüyor' çerçevesi ile içerideki Discord #raid mesaj kartının çerçevesi aynı sarı renkte çizilmiş.",
+     "oneri": "Mesaj kartının vurgu kenarlığını Inbox'ın kendi mavi rengine veya nötr açık griye çevirerek oyun modu çerçevesinden ayır."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Sayfa çarkından yukarı kaydırma ya da düğme çevirme davranışları tanımlı değil.",
+     "kanit": "v3-gezinti.png orta dairede yalnızca ortadaki sarı dairenin oyuna döndüğü yazıyor; çarkta yukarı kaydırmanın çarkı kapatıp kapatmadığı ve düğme çevirmenin sayfa seçip seçmediği ekranda görünmüyor.",
+     "oneri": "Çarkta yukarı kaydırmayı oyuna dönüş (iptal) olarak bağla ve düğme çevirme işlevini odak göstergesiyle açık hâle getir."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-kuyruk.png",
+   "puan": 2,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Home ekranında şarkı adının kuyruğu açan dokunulabilir bir hedef olduğu hiç anlaşılmıyor ve mevcut yukarı kaydırma alışkanlığı bozuluyor.",
+     "kanit": "v3-kuyruk.png sol dairede ('Home (oyun sürüyor)') 'Midnight City (Live at the...' düz metin olarak duruyor (simge, ok veya çerçeve yok); alt notta ise oyun yokken kuyruğu açan yukarı kaydırmanın oyun varken oyuna dönmeye çevrildiği yazıyor.",
+     "oneri": "Parça adının sağına kuyruk/liste simgesi ile hafif bir dokunma kapsayıcısı ekle ve kuyruğu doğrudan oyun ekranından da aynı etkileşimle açılabilir yap."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kuyruk ekranı aynı sarı oyun çerçevesini taşımasına karşın yukarı kaydırmayla oyuna dönmüyor ve çıkış hareketini göstermiyor.",
+     "kanit": "v3-kuyruk.png orta dairede ('Kuyruk') Home ve Inbox ile aynı sarı çerçeve var; ancak sağındaki ok '↓ ↑ aşağı, sonra yukarı' gösteriyor ve ekranda aşağı kaydırarak Home'a dönüleceğine dair hiçbir ipucu bulunmuyor.",
+     "oneri": "Kuyruktan oyuna tek hareketle dönüş sağla (ör. üstte belirgin '▲ Game' düğmesi veya tutarlı yukarı kaydırma) ve kuyruk üstünde geri dönüş ipucu göster."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kuyruk 10 kat uzadığında dikey liste kaydırma ile aşağı kaydırarak çıkış hareketi çakışır.",
+     "kanit": "v3-kuyruk.png orta dairede 3 parça dikey liste hâlinde dizili, kaydırma çubuğu yok ve Home'a dönüş hareketi 'parmak aşağı' olarak tanımlanmış.",
+     "oneri": "Uzun listelerde yanlışlıkla çıkış yapmayı önlemek için liste gezinmesini düğme çevirme veya kaydırma çubuğuyla destekle; çıkış için dikey sürükleme yerine üstte açık bir geri/kapat düğmesi koy."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Home ekranında oyun modu dış çerçevesi ile ses halkası aynı sarı renkte yan yana bindiği için ayırt edilmiyor.",
+     "kanit": "v3-kuyruk.png sol dairede ince sarı dış çerçeve, hemen içindeki kalın sarı %62 ses halkasıyla aynı tonda ve bitişik görünüyor.",
+     "oneri": "Oyun sürerken Home ekranında dış sarı çizgi yerine saat yanında veya üst kenarda farklı renkte belirgin bir 'GAME' rozeti göster."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kuyrukta 'Wait' parçası çalan parçanın üstünde listelenerek sırayı karıştırıyor.",
+     "kanit": "v3-kuyruk.png orta dairede sarı renkli çalan parça 'Midnight City (Live at the Gr...' ortada, 'Wait' üstte, 'Outro' altta duruyor; bu dizilim 'Wait'i sıradaki parça yerine önceki parça gibi gösteriyor.",
+     "oneri": "Çalan parçayı en üstte küçük bir 'Now playing' göstergesiyle sabitleyip sıradaki parçaları ('Wait', 'Outro') hemen altında sırayla listele."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-kapali.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyun kapandı bildirim kartındaki ikincil metnin karşıtlığı 3 saniyelik görünüm için çok düşük.",
+     "kanit": "v3-kapali.png orta dairede ('Oyun kapandı') koyu gri 'Game closed' kartındaki 'bg3_dx11 · 2h 14m' satırı koyu zemin üzerinde çok silik gri tonla yazılmış ve kart parça bilgisinin üstünü kapatıyor.",
+     "oneri": "Alt metnin parlaklığını yüksek karşıtlıklı açık griye çıkar, bg3_dx11 adını monospace yap ve kartı parça adını tamamen örtmeyecek şekilde üst/alt alana hizala."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "10 dakika dokunulmadığında %40 karartma ikincil bilgileri ve medya düğmelerini zor okunur hâle getiriyor.",
+     "kanit": "v3-kapali.png sol dairede ('10 dk dokunulmadı') bg3_dx11, FPS / 144 ve alttaki üç medya düğmesinin dairesel sınırları koyu arka planla neredeyse bütünleşecek kadar sönükleşmiş.",
+     "oneri": "Karartma durumunda tüm katmanları eşit kısmak yerine FPS sayısı ve temel metinlerin karşıtlığını koruyup yalnızca halka ve dolgu parlaklığını düşür."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyun kapandıktan sonraki normal Home ile oyun sürerkenki Home arasındaki fark tek bakışta net değil.",
+     "kanit": "v3-kapali.png sağ daire ('Oyun yokken Home') ile v3-kuyruk.png sol daire ('Home (oyun sürüyor)') arasındaki tek fark kalın sarı ses halkasının dışındaki ince sarı çizgi; 3 sn'lik kart kaybolduktan sonra oyun göstergesinin kalktığı zor fark ediliyor.",
+     "oneri": "Oyun açıkken Home'da ses halkasından ayrı renkte belirgin bir oyun rozeti kullan; oyun kapandığında bu rozetin kaybolması durum değişimini anında görünür kılsın."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Oyun sürerken normal bir sayfada 10 dk dokunulmazsa ekranın oyun ekranına dönmemesi riskli olabilir.",
+     "kanit": "v3-kapali.png yalnızca oyun ekranında 10 dk bekleme hâlini gösteriyor; v3-gezinti.png alt notunda ise 'oyun sürerken hiçbir sayfa uyumaz; 10 dk sonra %40 parlaklık' yazdığı için Inbox veya Home'da kalındığında FPS ekranına otomatik dönülmüyor.",
+     "oneri": "Oyun sürerken normal sayfalarda belirli bir hareketsizlik süresi (ör. 60 sn) sonunda oyun ekranına otomatik dönüş eklenip eklenmeyeceğini netleştir."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, dikey kaydırma kurallarının ekranlar arasında çelişmesi (özellikle Home'daki kuyruk alışkanlığının bozulup T5'in 6 adıma uzaması) ile oyun ekranı ve sayfa çarkındaki görsel/veri hatalarıdır. İlk olarak v3-oyun'daki ♫ 40% çakışmasını, 24 FPS / 13.3 ms çelişkisini ve çarktaki yanlış konumlu 1 new rozetini düzeltip, kuyruğa doğrudan oyun ekranından açılıp tek hareketle dönülen tutarlı bir dikey gezinme modeli kurun."
+}

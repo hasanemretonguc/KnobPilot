@@ -1,0 +1,155 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 4,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Dokunmadan yapılıyor. Büyük yeşil '75' ile kırmızı '24' bir bakışta ayrılıyor. Yalnız dış halka 144 Hz'e göre yarıya kadar dolu, rakam ise 'iyi' anlamında yeşil. Yarım halka 'orta' gibi okunuyor, renk 'iyi' diyor; göz ucuyla bakınca bu ikisi çelişiyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Düğmeyi çevirmek yetiyor; iç halka sarıya dönüyor, altta 'vol 40%' hapı çıkıyor. Ama boştayken ses yalnız alt kenardaki küçük, gri 'vol 62% · pages' yazısında görünüyor. İç halka gri ve dış halkayla iç içe olduğundan çevirmeden önce şu anki ses okunmuyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 5,
+   "not": "Tek dokunuş: sağdaki ⏭. Düğme büyük, eksik bir şey yok."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "'✉ 2' rozetine dokununca doğrudan Inbox açılıyor (1). Geri dönmek için iki adım var: üst kenardan aşağı çekip çarkı açmak, sonra ortadaki mor '75 GAME' dairesine dokunmak. Toplam 3 tık, ölçümle uyuşuyor. Ancak Inbox ekranında dönüşü gösteren hiçbir yazı ya da ok yok, yalnız mor çerçeve var. 'Üst kenardan çek' hareketini bilmeyen kişi burada takılır."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "Şarkı adı ≡ ile Queue açılıyor, Outro'ya dokununca çalıp oyuna kendiliğinden dönüyor: 2 tık, ölçümle uyuşuyor. Kuyrukta seçim yapmadan çıkmanın yolu görünmüyor. Outro kartı dokunmadan önce de beyaz çerçeveli; 'seçili mi, çalıyor mu' karışıyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "10 dk sonra ekran uyumuyor, %40 parlaklığa iniyor. Oyun kapanınca Home açılıyor, 'Game closed bg3_dx11 · 2h 14m' kartı çıkıyor, mor gösterge kalkıyor. Ama kart 3 sn sonra kayboluyor ve göz ucuyla bakan kişi onu kaçırabilir. Kısılmış ekrandaki '75'in canlı mı yoksa donmuş mu olduğu da anlaşılmıyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyuna dönüş gizli bir harekete bağlı ve iki adım sürüyor. Bunun ipucu sayfalarda yok.",
+   "kanit": "v3-gezinti Inbox ekranında yalnız mor çerçeve ve sayfa noktaları var; 'üst kenardan aşağı çek' hareketi yalnız tasarımcının alt yazısında geçiyor.",
+   "oneri": "Oyun sürerken her sayfanın üst kenarına küçük bir mor '75 ▾ GAME' hapı koyun. Hapa tek dokunuş doğrudan oyuna dönsün. Böylece T4 2 tıka iner ve hareketi bilmek gerekmez."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Düğmenin işi ekrana göre değişiyor ve bu ekranda yazmıyor.",
+   "kanit": "Oyun ekranında 'Düğme = ses' yazıyor; çarkta 'Düğme çevirmek seçimi gezdirir'. Inbox ve Queue'da beyaz çerçeveli kartlar düğmeyle seçim yapılıyormuş gibi görünüyor.",
+   "oneri": "Düğmenin ses dışı bir şey yaptığı her ekranda alt kenara kısa bir ipucu koyun (ör. 'knob: select'). Ya da oyun sürerken düğme her sayfada ses olarak kalsın."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "'⌄ pages' ipucu hangi kaydırma yönünü kastediyor, belli değil.",
+   "kanit": "Oyun ekranının alt kenarında 'vol 62% · ⌄ pages' var. Ok aşağıyı gösteriyor ama yazı alt kenarda; bu, 'alttan yukarı çek' diye de okunabilir.",
+   "oneri": "İpucunu üst kenara taşıyın ('▾ pages', 'buradan aşağı çek' anlamında) ya da çekilecek kenarda bir tutamaç çizgisi gösterin."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Sayfa başlıklarının üstündeki yeşil nokta neyi anlatıyor?",
+   "kanit": "v3-gezinti Inbox ve v3-kuyruk Queue ekranlarının en üstünde küçük yeşil nokta var. Yeşil, FPS 'iyi' rengiyle aynı.",
+   "oneri": "Bu nokta oyun ya da FPS göstergesiyse yanına sayıyı yazın ('75'). Değilse rengini değiştirin; yeşil yalnız FPS için kullanılsın."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Çark büyürse sığmaz.",
+   "kanit": "Çarkta 6 sayfa ve ortada bir daire var; etiketler halkaya yakın.",
+   "oneri": "Sayfa sayısı 8'i geçerse çarkı düğmeyle dönen tek sıralı bir şeride çevirin."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v3-oyun",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "FPS halkasının doluluğu ile rengi farklı şey söylüyor.",
+     "kanit": "75 FPS'te halka yarı dolu ama yeşil; 24 FPS'te halka kısa ve kırmızı.",
+     "oneri": "Halkayı 60 FPS'te dolu sayın (144 Hz yerine 'iyi' eşiği). Ya da halkadaki eşikleri 30/60 çentikleriyle gösterin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Boştayken ses neredeyse görünmüyor.",
+     "kanit": "İç ses halkası gri ve FPS halkasıyla iç içe. 'vol 62%' alt kenarda küçük ve gri, yuvarlak çerçevenin kırpma bölgesine yakın.",
+     "oneri": "Ses halkası boştayken de soluk sarı kalsın. 'vol 62%' yazısını büyütün ve biraz yukarı alın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "İkincil satır yoğun ve küçük.",
+     "kanit": "'FPS · 144 Hz' ve 'GPU 69% · 71°C · 13.3 ms' ~13 px'lik iki satır, göz ucuyla okunmuyor.",
+     "oneri": "'144 Hz'i kaldırın ya da halkaya çentik olarak verin; tek ikincil satır bırakın."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-gezinti",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Inbox'tan oyuna dönüş ekranda görünmüyor.",
+     "kanit": "Inbox ekranında dönüş için bir düğme ya da ipucu yok; yalnız mor çerçeve var.",
+     "oneri": "Üst kenara dokunulabilir mor 'GAME 75' hapı ekleyin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Çarkın ortasındaki dönüş hedefi, dönüş eylemi gibi okunmayabilir.",
+     "kanit": "Ortadaki daire '75 GAME' yazıyor; bu yalnız bir durum göstergesi gibi de duruyor.",
+     "oneri": "Ortadaki daireye '↩' ya da 'Back to game' ekleyin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Mor çerçeve oyunun sürdüğünü söylüyor ama FPS sayfada görünmüyor.",
+     "kanit": "Inbox'ta FPS ya da oyun adı yok.",
+     "oneri": "Üst haptaki FPS değeri, sayfadayken de oyun durumunu göstersin."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-kuyruk",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kuyruktan seçim yapmadan çıkılamıyor gibi görünüyor.",
+     "kanit": "Queue ekranında kapat, geri ya da 'GAME' öğesi yok.",
+     "oneri": "Inbox'takiyle aynı üst kenar hapını buraya da koyun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Dokunulmamış öğe seçili gibi duruyor.",
+     "kanit": "Outro kartı, dokunuş öncesi çizimde beyaz çerçeveli.",
+     "oneri": "Düğme odağını çalan şarkı için kullanılan ▶ simgesinden farklı ve daha zayıf bir işaretle gösterin."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-kapali",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kısılmış ekrandaki veri canlı mı, donmuş mu, ayırt edilemiyor.",
+     "kanit": "'10 dk dokunulmadı' ekranı, soluk renklerle aynı 75 FPS değerini gösteriyor.",
+     "oneri": "Kısık modda da sayılar güncellensin ve bunu belli edin (ör. FPS sayısı canlı kalsın, yalnız çevre kısılsın). Veri gelmiyorsa 'stale' yazın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Game closed' kartı kısa sürüyor ve şarkı satırını örtüyor.",
+     "kanit": "Alt yazı: '3 sn kart yalnız şarkı satırını örter'. Kart şarkı adının yerinde duruyor.",
+     "oneri": "Kart, bir sonraki dokunuşa ya da 10 sn'ye kadar kalsın. Şarkıyı örtmek yerine saatin altına yerleştirin."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, Inbox ve Queue gibi sayfalardan oyuna dönüşün görünmeyen bir harekete (üst kenardan çekiş) ve iki adıma bağlı olması. İlk iş, oyun sürerken her sayfanın üstüne tek dokunuşla oyuna döndüren mor 'GAME 75' hapı eklemek."
+}
