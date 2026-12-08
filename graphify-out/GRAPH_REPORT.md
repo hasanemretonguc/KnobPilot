@@ -1,7 +1,7 @@
 # Graph Report - KnobPilot  (2026-12-08)
 
 ## Corpus Check
-- 57 files · ~38,928 words
+- 57 files · ~39,174 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `872d9954`
+- Built from commit: `ba807cbe`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -346,24 +346,24 @@ Cohesion: 0.50
 Nodes (3): gauges, net, t
 
 ## Knowledge Gaps
-- **202 isolated node(s):** `PreToolUse`, `SessionStart`, `Stop`, `SubagentStop`, `esp_err_t` (+197 more)
+- **202 isolated node(s):** `Hardware notes`, `Firmware`, `Host daemon (macOS)`, `Claude usage on the knob`, `Claude Code hooks` (+197 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Daemon` connect `Community 2` to `Community 8`, `Community 56`, `Community 31`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Why does `Daemon` connect `Community 48` to `Community 38`, `Community 11`, `Community 51`, `Community 53`, `Community 54`, `Community 58`, `Community 61`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
-- **Why does `Device` connect `Community 53` to `Community 11`, `Community 48`, `Community 51`, `Community 58`, `Community 28`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Why does `Daemon` connect `Community 2` to `Community 8`, `Community 56`, `Community 31`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Why does `NotificationReader` connect `Community 61` to `Community 11`, `Community 48`, `Community 51`, `Community 54`, `Community 58`, `Community 28`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Daemon` (e.g. with `str` and `Device`) actually correct?**
   _`Daemon` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 6 inferred relationships involving `ui_on_host_msg()` (e.g. with `on_host_msg()` and `battery_mv()`) actually correct?**
   _`ui_on_host_msg()` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 6 inferred relationships involving `ui_on_host_msg()` (e.g. with `on_host_msg()` and `battery_mv()`) actually correct?**
   _`ui_on_host_msg()` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `PreToolUse`, `SessionStart`, `Stop` to the rest of the system?**
+- **What connects `Hardware notes`, `Firmware`, `Host daemon (macOS)` to the rest of the system?**
   _323 weakly-connected nodes found - possible documentation gaps or missing edges._
