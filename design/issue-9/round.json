@@ -11,7 +11,7 @@
   "agy"
  ],
  "created_at": "2026-12-09T10:38:45Z",
- "updated_at": "2026-12-09T11:17:01Z",
+ "updated_at": "2026-12-09T11:17:07Z",
  "stages": [
   {
    "key": "brief",
@@ -23,7 +23,7 @@
   {
    "key": "generate",
    "label": "Varyant Üretimi",
-   "state": "running",
+   "state": "done",
    "detail": "6 varyant · 24 PNG",
    "at": "2026-12-09T11:17:01Z"
   },
@@ -46,7 +46,7 @@
    "label": "Karar (Seçim)",
    "state": "running",
    "detail": "Öneri: v3 Manşet",
-   "at": "2026-12-09T11:01:20Z"
+   "at": "2026-12-09T11:17:07Z"
   }
  ],
  "variants": [
@@ -353,11 +353,11 @@
    "updated_at": "2026-12-09T10:56:23Z"
   }
  ],
- "live": "24 ekran render edildi",
+ "live": null,
  "agent": "claude",
  "machine": "office-mac",
  "tasks": "design/issue-9/gorevler.md",
  "recommended": "v3",
- "recommendation": "Tur 2 en yüksek (4 · 4.33), engel yok. Kullanıcı hepsini istediği için ilk uygulanacak stil; diğerleri sırayla Style listesine.",
+ "recommendation": "Tur 2 en yüksek (4 · 4.33), engel yok; sığma düzeltmesinden sonra 24 ekranın hepsi 0 sorun. Kullanıcı hepsini istediği için ilk uygulanacak stil; diğerleri sırayla Style listesine.",
  "summary_file": "design/issue-9/OZET.md"
 }
