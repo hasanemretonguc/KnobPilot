@@ -88,7 +88,7 @@ static void hl_home_render(void)
 
 // ---------- System ----------
 static lv_obj_t *hl_sys_head, *hl_row[GAUGE_MAX], *hl_row_l[GAUGE_MAX], *hl_row_v[GAUGE_MAX], *hl_row_bar[GAUGE_MAX],
-    *hl_net;
+    *hl_net, *hl_row_rule[GAUGE_MAX], *hl_top_rule;
 
 static void hl_system(lv_obj_t *page)
 {
@@ -96,15 +96,16 @@ static void hl_system(lv_obj_t *page)
     lv_obj_set_width(hl_sys_head, 220);
     lv_label_set_long_mode(hl_sys_head, LV_LABEL_LONG_DOT);
     st_rule(page, 66, 0, 360);
+    hl_top_rule = st_rule(page, 66, 0, 360);   // sits on the first row's top edge when fewer than 3 rows
     for (int k = 0; k < GAUGE_MAX; k++) {
-        hl_row[k] = plain(page, 360, 56);
+        hl_row[k] = plain(page, 360, 64);
         hl_row_l[k] = st_lbl(hl_row[k], HL_LBL, C_DIM, 40, 10, 150, LV_TEXT_ALIGN_LEFT);
         lv_obj_set_style_text_letter_space(hl_row_l[k], 2, 0);
         hl_row_v[k] = st_lbl(hl_row[k], &st_hl_num_60, C_TEXT, 204, 4, 116, LV_TEXT_ALIGN_RIGHT);
         hl_row_bar[k] = st_bar(hl_row[k], 40, 34, 150, 6, C_TRACK, C_TEXT, 0);
-        st_rule(hl_row[k], 54, 0, 360);
+        hl_row_rule[k] = st_rule(hl_row[k], 54, 0, 360);
     }
-    hl_net = st_lblc(page, HL_SUB, C_DIM, 0, 304, 210);
+    hl_net = st_lblc(page, HL_SUB, C_DIM, 0, 298, 210);
     build_bright_chip(page, 70);
 }
 
@@ -112,12 +113,21 @@ static void hl_system_render(void)
 {
     if (!hl_net) return;
     int n = s_gauge_n ? s_gauge_n : 3;
-    // Fewer rows sit in the middle; four rows close up so their corners stay off the bezel.
-    int pitch = n == GAUGE_MAX ? 52 : 56, y0 = n == GAUGE_MAX ? 76 : 72 + (GAUGE_MAX - n) * 28;
+    // Rows tile the space under the header rule edge to edge (equal height, a rule under each), so the
+    // block never floats. 3 rows: 64 px each from the header rule; fewer rows centre; four close up so
+    // their corners stay off the bezel.
+    int pitch = n >= GAUGE_MAX ? 52 : 64;
+    int y0 = n >= 3 ? (n == 3 ? 68 : 76) : 68 + (3 - n) * 32;
+    if (lv_obj_get_y(hl_top_rule) != y0 - 2) lv_obj_set_y(hl_top_rule, y0 - 2);
     for (int k = 0; k < GAUGE_MAX; k++) {
         st_hide(hl_row[k], k >= n);
         if (k >= n) continue;
         if (lv_obj_get_y(hl_row[k]) != y0 + k * pitch) lv_obj_set_y(hl_row[k], y0 + k * pitch);
+        lv_obj_set_height(hl_row[k], pitch);
+        lv_obj_set_y(hl_row_rule[k], pitch - 2);
+        lv_obj_set_y(hl_row_v[k], (pitch - 43) / 2);
+        lv_obj_set_y(hl_row_l[k], pitch / 2 - 22);
+        lv_obj_set_y(hl_row_bar[k], pitch / 2 + 6);
         char up[16];
         st_upper(up, sizeof(up), s_gauge_n ? s_gauge_l[k] : (k == 0 ? "cpu" : k == 1 ? "ram" : "disk"));
         if (k == 1 && s_fps > 0 && s_game_temp > 0) st_textf(hl_row_l[k], "%s · %d°C", up, s_game_temp);
