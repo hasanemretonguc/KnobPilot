@@ -1,16 +1,16 @@
 # Graph Report - KnobPilot  (2026-12-09)
 
 ## Corpus Check
-- 104 files · ~339,418 words
+- 104 files · ~339,419 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2146 nodes · 4474 edges · 130 communities (112 shown, 18 thin omitted)
+- 2146 nodes · 4474 edges · 129 communities (110 shown, 19 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 119 edges (avg confidence: 0.75)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cca985b7`
+- Built from commit: `95155d8d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -106,6 +106,7 @@
 - [[_COMMUNITY_Community 90|Community 90]]
 - [[_COMMUNITY_Community 91|Community 91]]
 - [[_COMMUNITY_Community 92|Community 92]]
+- [[_COMMUNITY_Community 93|Community 93]]
 - [[_COMMUNITY_Community 94|Community 94]]
 - [[_COMMUNITY_Community 95|Community 95]]
 - [[_COMMUNITY_Community 96|Community 96]]
@@ -126,8 +127,6 @@
 - [[_COMMUNITY_Community 111|Community 111]]
 - [[_COMMUNITY_Community 112|Community 112]]
 - [[_COMMUNITY_Community 113|Community 113]]
-- [[_COMMUNITY_Community 114|Community 114]]
-- [[_COMMUNITY_Community 115|Community 115]]
 - [[_COMMUNITY_Community 117|Community 117]]
 - [[_COMMUNITY_Community 118|Community 118]]
 - [[_COMMUNITY_Community 119|Community 119]]
@@ -159,8 +158,8 @@
   design/issue-6/OZET.md → firmware/main/proto.c
 - `on_knob()` --calls--> `ui_on_knob()`  [INFERRED]
   firmware/main/main.c → firmware/main/ui.c
-- `test_firmware_table_is_current()` --calls--> `Path`  [INFERRED]
-  host/tests/test_theme.py → host/knobpilot/theme.py
+- `app_main()` --calls--> `battery_init()`  [INFERRED]
+  firmware/main/main.c → firmware/main/battery.c
 - `app_main()` --calls--> `battery_mv()`  [INFERRED]
   firmware/main/main.c → firmware/main/battery.c
 - `ui_on_host_msg()` --calls--> `battery_mv()`  [INFERRED]
@@ -169,7 +168,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (130 total, 18 thin omitted)
+## Communities (129 total, 19 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.09
@@ -184,8 +183,8 @@ Cohesion: 0.15
 Nodes (30): proto_sendf(), auto_desc(), builtin_find(), current_desc(), entry_name(), game_strip(), on_theme(), page_switched() (+22 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.06
-Nodes (49): battery_devices(), focus_pid(), get_volume(), hypr_clients(), key_combo(), media_key(), now_playing(), open_app() (+41 more)
+Cohesion: 0.07
+Nodes (47): glob, battery_devices(), focus_pid(), get_volume(), hypr_clients(), key_combo(), media_key(), now_playing() (+39 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.05
@@ -196,24 +195,24 @@ Cohesion: 0.05
 Nodes (39): abort_warning, confirm, cwd, danger, effects, estimate, group, holds (+31 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.11
-Nodes (19): appkit, _applescript_now_playing(), battery_devices(), get_volume(), _installed(), key_combo(), _mc_get(), now_playing() (+11 more)
+Cohesion: 0.06
+Nodes (42): fetch(), _music_art(), bytes, str, Album art for the Home page background: fetch, crop, blur, darken, encode as…, MPRIS mpris:artUrl: file:// (browsers, local players) or http(s) (Spotify)., _spotify_art(), to_rgb565() (+34 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.08
-Nodes (36): str, bool, float, int, str, build_launcher_app(), cmd_hook(), cmd_install_hooks() (+28 more)
+Cohesion: 0.05
+Nodes (72): argparse, build_launcher_app(), cmd_hook(), cmd_install_hooks(), cmd_install_service(), cmd_install_statusline(), cmd_run(), cmd_send() (+64 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.15
-Nodes (30): arc_path(), bezel_bottom(), bezel_full(), btn(), bubble(), card(), cell(), dots() (+22 more)
+Nodes (31): arc_path(), bezel_bottom(), bezel_full(), btn(), bubble(), card(), cell(), dots() (+23 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.12
-Nodes (41): float, hashlib, bool, float, int, Path, str, int (+33 more)
+Cohesion: 0.08
+Nodes (44): float, hashlib, bool, float, int, Path, str, int (+36 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.16
-Nodes (29): argparse, cmd_hook(), cmd_install_hooks(), cmd_install_statusline(), cmd_run(), cmd_send(), cmd_snap(), cmd_status() (+21 more)
+Cohesion: 0.24
+Nodes (8): adc_cali, adc_cali_scheme, adc_oneshot, battery_init(), esp_err_t, battery_init(), battery_mv(), battery_task()
 
 ### Community 12 - "Community 12"
 Cohesion: 0.09
@@ -232,12 +231,12 @@ Cohesion: 0.50
 Nodes (3): PATH, graphify-bootstrap.sh script, graphify-bootstrap.sh script
 
 ### Community 16 - "Community 16"
-Cohesion: 0.14
-Nodes (8): adc_cali, adc_cali_scheme, adc_oneshot, esp_err, i2c_master, lvgl, stdbool, stdint
+Cohesion: 0.19
+Nodes (5): esp_err, i2c_master, lvgl, stdbool, stdint
 
 ### Community 17 - "Community 17"
-Cohesion: 0.15
-Nodes (18): Uygulamada yapılacak cila (Tur 2 bulgularından), battery_mv(), battery_task(), cJSON, log_vprintf(), proto_host_alive(), proto_send(), proto_sendf() (+10 more)
+Cohesion: 0.19
+Nodes (14): cJSON, log_vprintf(), proto_send(), proto_sendf(), tx_raw(), log_vprintf(), proto_send(), tx_raw() (+6 more)
 
 ### Community 19 - "Community 19"
 Cohesion: 0.14
@@ -249,39 +248,39 @@ Nodes (19): 1. Install, 2. Theme, 3. Home page (playerctl / wpctl), 4. System pa
 
 ### Community 22 - "Community 22"
 Cohesion: 0.08
-Nodes (33): dataclasses, ago(), _agy_file_reset(), agy_usage(), claude_meta(), context_percent(), context_window(), focus() (+25 more)
+Nodes (32): dataclasses, ago(), _agy_file_reset(), agy_usage(), claude_meta(), context_percent(), focus(), _host_app() (+24 more)
 
 ### Community 23 - "Community 23"
-Cohesion: 0.09
-Nodes (59): esp_random, boot_anim_start(), lv_event_t, lv_font_t, lv_obj_t, lv_timer_t, cl(), cyber_build() (+51 more)
+Cohesion: 0.07
+Nodes (64): esp_random, boot_anim_start(), lv_event_t, lv_font_t, lv_obj_t, lv_timer_t, cl(), cyber_build() (+56 more)
 
 ### Community 24 - "Community 24"
 Cohesion: 0.15
 Nodes (12): resources, cwd, desc, estimate, group, id, kind, name (+4 more)
 
 ### Community 25 - "Community 25"
-Cohesion: 0.14
-Nodes (31): arc_path(), badge(), bezel_game_bottom(), bezel_game_full(), btn(), card(), cell(), dots() (+23 more)
+Cohesion: 0.13
+Nodes (32): arc_path(), badge(), bezel_game_bottom(), bezel_game_full(), btn(), card(), cell(), dots() (+24 more)
 
 ### Community 26 - "Community 26"
 Cohesion: 0.08
 Nodes (44): base64, esp_heap_caps, esp_system, lv_anim_t, anim_arc_cb(), anim_bright_cb(), anim_img_opa_cb(), anim_opa_cb() (+36 more)
 
 ### Community 28 - "Community 28"
-Cohesion: 0.13
-Nodes (20): asyncio, Serial link to the knob: newline-delimited JSON over the ESP32-S3 USB-Serial-…, match_app(), parse_notify(), parse_record(), Mirror macOS Notification Center entries (Discord, WhatsApp, …) to the knob.…, apps keys are lowercase names (\"discord\", \"vesktop\", \"telegram\");…, body = Notify(app_name, replaces_id, app_icon, summary, body, actions, hints,… (+12 more)
+Cohesion: 0.10
+Nodes (23): Serial link to the knob: newline-delimited JSON over the ESP32-S3 USB-Serial-…, DbusNotificationReader, match_app(), parse_notify(), parse_record(), Mirror macOS Notification Center entries (Discord, WhatsApp, …) to the knob.…, apps keys are lowercase names (\"discord\", \"vesktop\", \"telegram\");…, body = Notify(app_name, replaces_id, app_icon, summary, body, actions, hints,… (+15 more)
 
 ### Community 29 - "Community 29"
-Cohesion: 0.33
-Nodes (10): bytes, str, fetch(), _music_art(), Album art for the Home page background: fetch, crop, blur, darken, encode as RGB, MPRIS mpris:artUrl: file:// (browsers, local players) or http(s) (Spotify)., _spotify_art(), to_rgb565() (+2 more)
+Cohesion: 0.24
+Nodes (6): str, device_kind(), Icon on the knob: kb / mouse / hs (headset) / bt (anything else). The name beats, Peripheral batteries every 60 s (and at once after the knob (re)boots: sig reset, Idle-face label: drop a leading vendor word, keep it under ~8 chars ("Logitech G, short_device_name()
 
 ### Community 30 - "Community 30"
 Cohesion: 0.22
 Nodes (16): esp_err_t, i2c_master_bus_handle_t, haptic_effect(), haptic_init(), haptic_play(), haptic_task(), play_seq(), rd() (+8 more)
 
 ### Community 31 - "Community 31"
-Cohesion: 0.09
-Nodes (16): bool, str, Daemon, device_kind(), Icon on the knob: kb / mouse / hs (headset) / bt (anything else). The name beats, Peripheral batteries every 60 s (and at once after the knob (re)boots: sig reset, Idle-face label: drop a leading vendor word, keep it under ~8 chars ("Logitech G, Hook sessions whose terminal is gone (killed, SessionEnd never fired) must not l (+8 more)
+Cohesion: 0.18
+Nodes (3): cmd_run(), Daemon, True when an alert (toast + haptic) fired moments ago: a burst of notifications
 
 ### Community 32 - "Community 32"
 Cohesion: 0.06
@@ -300,24 +299,24 @@ Cohesion: 0.33
 Nodes (24): cJSON, cJSON, art_begin(), art_chunk(), art_end(), ask_find(), bt_set(), home_art_colors() (+16 more)
 
 ### Community 38 - "Community 38"
-Cohesion: 0.29
-Nodes (6): Issue #6 — Game Modu · tasarım özeti, Kullanıcı geri bildirimi (Tur 2 sonrası), Puanlar (akış puanı · görev ortalaması, 1–5), Uygulama notları, Yönler, Öneri: v1 Üst kat
+Cohesion: 0.18
+Nodes (10): Issue #6 — Game Modu · tasarım özeti, Kullanıcı geri bildirimi (Tur 2 sonrası), Puanlar (akış puanı · görev ortalaması, 1–5), Uygulama notları, Uygulamada yapılacak cila (Tur 2 bulgularından), Yönler, Öneri: v1 Üst kat, battery_mv() (+2 more)
 
 ### Community 39 - "Community 39"
-Cohesion: 0.27
-Nodes (8): build_launcher_app(), cmd_install_service(), _install_systemd(), Runs the daemon at login and keeps it alive (launchd agent on macOS, systemd…, Builds /Applications/KnobPilot.app around host/macos/launcher.c so macOS…, load(), User config at ~/.knobpilot/config.json (created with defaults on first run)., ensure_home()
+Cohesion: 0.36
+Nodes (3): Hook sessions whose terminal is gone (killed, SessionEnd never fired) must not l, StreamReader, StreamWriter
 
 ### Community 40 - "Community 40"
-Cohesion: 0.14
-Nodes (10): Connection, NotificationReader, bytes, int, Returns new notifications from allowed apps since the previous poll., Notifications on the knob that were cleared on the Mac (their record left the…, NotificationReader, parse_record() (+2 more)
+Cohesion: 0.32
+Nodes (4): Connection, NotificationReader, Returns new notifications from allowed apps since the previous poll., Notifications on the knob that were cleared on the Mac (their record left the…
 
 ### Community 41 - "Community 41"
 Cohesion: 0.83
 Nodes (3): inject(), ui-fit-snap.sh script, ui-fit-snap.sh script
 
 ### Community 43 - "Community 43"
-Cohesion: 0.21
-Nodes (9): esp_log, cJSON, on_host_msg(), battery_mv(), battery_task(), on_host_msg(), on_knob(), nvs_flash (+1 more)
+Cohesion: 0.27
+Nodes (7): esp_log, cJSON, on_host_msg(), on_host_msg(), on_knob(), nvs_flash, task
 
 ### Community 44 - "Community 44"
 Cohesion: 0.15
@@ -332,20 +331,20 @@ Cohesion: 0.24
 Nodes (4): _agy_log(), Antigravity quota from CLI logs, MangoHud FPS from its CSV log, ring track colou, test_agy_quota_reached_then_reset(), test_agy_without_quota_error_reports_nothing()
 
 ### Community 47 - "Community 47"
-Cohesion: 0.25
-Nodes (5): signal, spawn, stdio, unistd, wait
+Cohesion: 0.32
+Nodes (5): bytes, NotificationReader, parse_record(), Returns new notifications from allowed apps since the previous poll., Notifications on the knob that were cleared on the Mac (their record left the DB
 
 ### Community 48 - "Community 48"
 Cohesion: 0.08
-Nodes (61): arc_path(), badge(), btn(), card(), cell(), dots(), face(), home() (+53 more)
+Nodes (61): arc(), arc_path(), badge(), box(), btn(), card(), cell(), cssvars() (+53 more)
 
 ### Community 49 - "Community 49"
 Cohesion: 0.09
-Nodes (54): arc_path(), btn(), card(), cell(), dots(), face(), home(), inbox() (+46 more)
+Nodes (54): arc(), arc_path(), badge(), box(), btn(), card(), cell(), cssvars() (+46 more)
 
 ### Community 50 - "Community 50"
 Cohesion: 0.11
-Nodes (39): glob, bool, float, int, str, battery_devices(), get_volume(), key_combo() (+31 more)
+Nodes (41): bool, float, int, str, battery_devices(), focus_pid(), get_volume(), hypr_clients() (+33 more)
 
 ### Community 52 - "Community 52"
 Cohesion: 0.13
@@ -353,7 +352,7 @@ Nodes (42): lv_event_t, haptic_play(), ask_remove(), btn_event_cb(), focus_mark(
 
 ### Community 53 - "Community 53"
 Cohesion: 0.11
-Nodes (36): bool, float, int, str, focus_pid(), hypr_clients(), ago(), _agy_file_reset() (+28 more)
+Nodes (38): asyncio, bool, float, int, str, KnobPilot daemon: bridges the knob (serial), macOS (actions, stats) and Claude C, ago(), _agy_file_reset() (+30 more)
 
 ### Community 54 - "Community 54"
 Cohesion: 0.33
@@ -369,11 +368,11 @@ Nodes (29): arc_path(), btn(), card(), cell(), dots(), face(), home(), inbox() (
 
 ### Community 57 - "Community 57"
 Cohesion: 0.11
-Nodes (28): bool, float, int, str, _applescript_now_playing(), battery_devices(), get_volume(), _installed() (+20 more)
+Nodes (29): appkit, bool, float, int, str, _applescript_now_playing(), battery_devices(), get_volume() (+21 more)
 
 ### Community 58 - "Community 58"
-Cohesion: 0.10
-Nodes (8): str, session_env(), match_app(), parse_notify(), apps keys are lowercase names (\"discord\", \"vesktop\", \"telegram\"); substrin, body = Notify(app_name, replaces_id, app_icon, summary, body, actions, hints, ex, Off-Linux tests for the Omarchy backend parsers (run: python -m pytest host/test, test_notify_parse()
+Cohesion: 0.12
+Nodes (7): str, match_app(), parse_notify(), apps keys are lowercase names (\"discord\", \"vesktop\", \"telegram\"); substrin, body = Notify(app_name, replaces_id, app_icon, summary, body, actions, hints, ex, Off-Linux tests for the Omarchy backend parsers (run: python -m pytest host/test, test_notify_parse()
 
 ### Community 59 - "Community 59"
 Cohesion: 0.09
@@ -384,16 +383,16 @@ Cohesion: 0.09
 Nodes (22): agent, created_at, decision, at, comment_url, variant, issue, machine (+14 more)
 
 ### Community 61 - "Community 61"
-Cohesion: 0.13
-Nodes (17): write(), write(), duration(), _newest_live(), In-game performance (FPS, frame time, GPU load) from MangoHud's live CSV log.…, (running game or None, {"name","dur"} on the tick the game is considered…, {"game", "fps", "frametime_ms", "gpu_load", "gpu_temp", "vram_gb", "started"}…, Turns the per-second samples into "running" and a single "closed" event. (+9 more)
+Cohesion: 0.12
+Nodes (15): duration(), _newest_live(), In-game performance (FPS, frame time, GPU load) from MangoHud's live CSV log.…, (running game or None, {"name","dur"} on the tick the game is considered…, {"game", "fps", "frametime_ms", "gpu_load", "gpu_temp", "vram_gb", "started"}…, Turns the per-second samples into "running" and a single "closed" event., _read_header_and_tail(), sample() (+7 more)
 
 ### Community 62 - "Community 62"
 Cohesion: 0.22
-Nodes (6): float, str, _rate(), System stats for the System page., Platform backend: macos.py on a Mac, linux.py elsewhere (Omarchy / Hyprland)., sys
+Nodes (5): bool, float, str, _rate(), Stats
 
 ### Community 70 - "Community 70"
-Cohesion: 0.16
-Nodes (20): battery_init(), esp_err_t, esp_err_t, knob_init(), app_main(), esp_err_t, proto_init(), esp_err_t (+12 more)
+Cohesion: 0.19
+Nodes (17): esp_err_t, knob_init(), app_main(), esp_err_t, proto_init(), esp_err_t, i2c_master_bus_handle_t, lv_display_t (+9 more)
 
 ### Community 74 - "Community 74"
 Cohesion: 0.12
@@ -453,15 +452,15 @@ Nodes (12): float, str, duration(), _newest_live(), In-game performance (FPS, fr
 
 ### Community 88 - "Community 88"
 Cohesion: 0.33
-Nodes (8): fetch(), _music_art(), Album art for the Home page background: fetch, crop, blur, darken, encode as…, MPRIS mpris:artUrl: file:// (browsers, local players) or http(s) (Spotify)., _spotify_art(), to_rgb565(), _url_art(), io
+Nodes (3): int, DbusNotificationReader, Same interface as NotificationReader: poll() returns new items, .error says why
 
 ### Community 89 - "Community 89"
-Cohesion: 0.33
-Nodes (6): Image, pil, frame_a8(), main(), Path, Generates firmware/main/cat_frames.c from RunCat Neo's cat frames (A8 alpha).  S
+Cohesion: 0.29
+Nodes (6): akis_bulgulari, akis_puani, ekranlar, gorev_puanlari, inceleyici, ozet
 
 ### Community 90 - "Community 90"
-Cohesion: 0.18
-Nodes (3): Omarchy's stock themes as knob palettes (before `theme.semantic`), embedded in t, Theme palettes: meaning colours, contrast, stock table shared with the firmware., test_firmware_table_is_current()
+Cohesion: 0.29
+Nodes (6): akis_bulgulari, akis_puani, ekranlar, gorev_puanlari, inceleyici, ozet
 
 ### Community 91 - "Community 91"
 Cohesion: 0.20
@@ -470,6 +469,10 @@ Nodes (9): Bugün ne var (tasarımın üstüne kurulduğu şey), Cihaz bağlamı
 ### Community 92 - "Community 92"
 Cohesion: 0.20
 Nodes (9): cpu, fps, gpu, ms, name, on, ram, t (+1 more)
+
+### Community 93 - "Community 93"
+Cohesion: 0.29
+Nodes (6): akis_bulgulari, akis_puani, ekranlar, gorev_puanlari, inceleyici, ozet
 
 ### Community 94 - "Community 94"
 Cohesion: 0.25
@@ -547,18 +550,6 @@ Nodes (6): akis_bulgulari, akis_puani, ekranlar, gorev_puanlari, inceleyici, oze
 Cohesion: 0.29
 Nodes (6): akis_bulgulari, akis_puani, ekranlar, gorev_puanlari, inceleyici, ozet
 
-### Community 113 - "Community 113"
-Cohesion: 0.29
-Nodes (6): akis_bulgulari, akis_puani, ekranlar, gorev_puanlari, inceleyici, ozet
-
-### Community 114 - "Community 114"
-Cohesion: 0.29
-Nodes (6): akis_bulgulari, akis_puani, ekranlar, gorev_puanlari, inceleyici, ozet
-
-### Community 115 - "Community 115"
-Cohesion: 0.29
-Nodes (6): akis_bulgulari, akis_puani, ekranlar, gorev_puanlari, inceleyici, ozet
-
 ### Community 117 - "Community 117"
 Cohesion: 0.29
 Nodes (6): Cihaz bağlamı (persona'ya ek), Görevler, Issue #6 — Game Modu · görev listesi, İstek (issue), Ortak sahte durum, Ölçülmüş tık sayısı (Tur 2 — v1, v2, v3 düzeltildi; v4 Tur 1'de elendi)
@@ -604,24 +595,24 @@ Cohesion: 0.50
 Nodes (3): gauges, net, t
 
 ## Knowledge Gaps
-- **632 isolated node(s):** `PreToolUse`, `SessionStart`, `Stop`, `SubagentStop`, `at` (+627 more)
+- **632 isolated node(s):** `Tur 3'te v1'de değişenler (Tur 2 bulgularından)`, `Yönler`, `Öneri: v1 Kartela`, `Uygulamada yapılacak cila (Tur 3 bulgularından)`, `Uygulama notları` (+627 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Daemon` connect `Community 31` to `Community 8`, `Community 40`, `Community 53`, `Community 86`, `Community 28`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
-- **Why does `Device` connect `Community 86` to `Community 28`, `Community 31`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Why does `Daemon` connect `Community 31` to `Community 39`, `Community 8`, `Community 47`, `Community 53`, `Community 86`, `Community 88`, `Community 29`, `Community 62`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `haptic_play()` connect `Community 52` to `Community 0`, `Community 2`, `Community 37`, `Community 70`, `Community 30`?**
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+- **Why does `NotificationReader` connect `Community 47` to `Community 39`, `Community 53`, `Community 58`, `Community 28`, `Community 29`, `Community 62`, `Community 31`?**
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `ui_on_host_msg()` (e.g. with `on_host_msg()` and `battery_mv()`) actually correct?**
   _`ui_on_host_msg()` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 6 inferred relationships involving `Daemon` (e.g. with `str` and `Device`) actually correct?**
   _`Daemon` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `PreToolUse`, `SessionStart`, `Stop` to the rest of the system?**
+- **What connects `Tur 3'te v1'de değişenler (Tur 2 bulgularından)`, `Yönler`, `Öneri: v1 Kartela` to the rest of the system?**
   _780 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.08710801393728224 - nodes in this community are weakly interconnected._
-- **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.14942528735632185 - nodes in this community are weakly interconnected._
