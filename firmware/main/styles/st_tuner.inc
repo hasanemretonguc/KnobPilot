@@ -203,7 +203,7 @@ static void tn_home(lv_obj_t *page)
     tn_mail = label(tn_mail_pill, TN14, C_TEXT, "");
     dc_text(tn_mail, c_onmail);
     lv_obj_center(tn_mail);
-    tn_time = tn_c(page, TN14, C_DIM, 112, 86, 0);
+    tn_time = tn_c(page, TN14, C_DIM, 94, 112, 0);
     tn_title = tn_c(page, TN16, C_TEXT, 180, 216, 210);
     tn_sub = tn_c(page, TN14, C_DIM, 180, 238, 220);
     tn_key(page, 122, 274, false, LV_SYMBOL_PREV, "prev");

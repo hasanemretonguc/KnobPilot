@@ -208,6 +208,10 @@ static void ob_inbox(lv_obj_t *page)
     lv_obj_set_size(s_inbox_list, 250, 196);
     lv_obj_align(s_inbox_list, LV_ALIGN_TOP_MID, 0, 98);
     lv_obj_set_style_pad_row(s_inbox_list, 8, 0);
+    if (s_inbox_empty) {
+        lv_obj_set_width(s_inbox_empty, lv_pct(100));
+        lv_obj_set_style_text_align(s_inbox_empty, LV_TEXT_ALIGN_CENTER, 0);
+    }
 }
 
 static lv_obj_t *ob_feed_item(lv_obj_t *list, const char *title, const char *body, lv_color_t accent)
