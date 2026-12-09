@@ -1,0 +1,215 @@
+{
+ "inceleyici": "agy",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 3,
+   "not": "Home ekranında Theme sayfasının varlığı yalnızca alt noktaların solundaki küçük boş halkayla (○) gösterildiği için arayüzü bilmeyen kullanıcı girişte takılır; Theme sayfasında Apply basılmadan önce Auto modunun kapanacağı da açıkça yazmaz."
+  },
+  {
+   "gorev": "T2",
+   "puan": 2,
+   "not": "Önizleme ~110 px'lik küçük bir daireye sıkıştığı için Home ve Game metin/kontrast okunurluğu değerlendirilemez, Cancel düğmesi yoktur ve sol kenardaki < oku sağdaki Home yönüyle çelişir; ayrıca ölçülen 3 tık Home'dan girişi atladığı için gerçek adım sayısı 4'tür."
+  },
+  {
+   "gorev": "T3",
+   "puan": 4,
+   "not": "Auto'dayken 0 tıkla ≈2 sn içinde geçiş yapar ve 3 sn kart gösterir; ancak karttaki 'from Omarchy' ikincil satırı düşük karşıtlıklıdır ve elle seçimdeki 'ignored' kartında hızlı Auto'ya dönüş eylemi yoktur, 3 sn sonra da Home'da kalıcı iz bırakmaz."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "Home'dan giriş yine gizlidir; Follow system seçildiğinde ekranda hangi sistem temasının (Omarchy · Gruvbox) uygulanacağı metin olarak yazmaz (altyazıyla çelişir) ve listenin sonundan en başa çevirmek gerekir."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "Uyku yüzündeki 'vol 62% · ✉ 2' satırı çok küçük ve soluktur, mesaj sayısı oyun ekranındaki gibi belirgin bir rozet değildir; Inbox'ta ise odak dışı ikinci kartın açık zeminle sınır ayrımı zayıftır."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "Matte Black'te 75 FPS yeşil, 24 FPS kırmızı, oyun mor ve aktif ses sarı olarak ayrışır; ancak durgun haldeki 'vol 62%' yayı/yazısı çok soluktur, 'v pages' ve '≡' hedefleri çok küçüktür ve açık tema ile 30–59 sarı FPS durumu görselde yer almadığı için doğrulanamaz."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Home ekranından Theme sayfasına giriş gizli kalıyor.",
+   "kanit": "v1-secim.png (sol) ve v1-acik.png (sol) Home ekranlarında Theme sayfasına işaret eden tek öğe alt sayfa noktalarının en solundaki küçük boş halka (○); tema simgesi veya etiket yok.",
+   "oneri": "Alt çubuktaki boş halkayı tanınabilir küçük bir palet/renk simgesiyle değiştir ve ilk bakışta solda tema sayfası olduğunu gösteren kısa bir kenar ipucu ekle."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Theme sayfasındaki önizleme dairesi okunamayacak kadar küçük ve dış arayüz seçili temayı yansıtmıyor.",
+   "kanit": "v1-secim.png (orta) ve v1-omarchy.png (sağ) ekranlarında ortadaki önizleme ~110 px çapında; içindeki bg3_dx11, CPU/GPU/RAM ve şarkı adı ~4–6 px boyutunda seçilemiyor. v1-omarchy.png (sağ) ekranında Gruvbox seçiliyken dış zemin ve Apply düğmesi hâlâ Catppuccin renginde.",
+   "oneri": "Küçük önizleme dairesini kaldır; düğme çevrildikçe seçili paleti 1:1 tam ekrana canlı uygula, üstteki renk yayını ve alttaki eylem düğmelerini ince yüzer katman olarak tut."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Vazgeçme (Cancel) eylemi açık değil ve sol kenardaki '<' oku sayfa yönüyle çelişiyor.",
+   "kanit": "v1-secim.png (orta) ve v1-omarchy.png (sağ) ekranlarında Cancel düğmesi yok; sol kenarda tek başına '<' işareti var. Oysa Theme sayfası Home'un solunda yer alıyor ve Home'a dönüş sağdan gelen sayfaya (parmak sola) gidilerek yapılıyor.",
+   "oneri": "Sol kenardaki '<' işaretini kaldır; altta Apply yanına açık etiketli bir Cancel düğmesi ekle veya sağ kenarda Home yönünü gösteren 'Home ›' çıkış ipucu kullan."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "T2 tık ölçümü başlangıç ekranıyla tutarsız ve 13 öğelik listede Auto'ya dönüş ölçeklenmiyor.",
+   "kanit": "gorevler.md başlangıcı Home olarak verirken T2 için 3 tık ('çevir, Game hapına dokun, parmak sola') sayıyor ve Home'dan Theme'e geçişi atlıyor (gerçek: 4 tık). v1-secim.png (orta) üst yayda 13 öğeden yalnız 7 etiketsiz daire görünüyor, konum/toplam bilgisi yok.",
+   "oneri": "T2 ölçümünü Home'dan başlayarak 4 tık olarak düzelt; üst yayda konum göstergesi ('4/13') ile devam okları göster ve Theme sayfasına çevirme gerektirmeyen 1 dokunuşluk 'Auto' düğmesi ekle."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Okunmamış mesaj sayısı ekranlar arasında tutarsız biçimde ve uyku yüzünde aşırı küçük sunuluyor.",
+   "kanit": "v1-oyun.png ekranında mesaj sayısı yüksek karşıtlıklı dolgulu mavi hap ('✉ 2') iken v1-acik.png (sağ) uyku yüzünde ~10–11 px boyutunda dolgusuz küçük simge ('vol 62% · ✉ 2') olarak üst kenarda kayboluyor.",
+   "oneri": "Uyku yüzündeki mesaj bilgisini oyun ekranındakiyle tutarlı dolgulu mavi rozet hapına taşı ve üst özet satırını en az 13 px boyutuna büyüt."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v1-secim.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Home ekranında Theme sayfasının varlığı ilk bakışta anlaşılmıyor.",
+     "kanit": "Sol dairede ('Home · Tokyo Night (Auto)') alt nokta dizisinin sol ucunda yalnızca küçük boş bir halka (○) görünüyor; ne simge ne metin var.",
+     "oneri": "Boş halkayı belirgin bir palet simgesine çevirerek soldaki sayfanın tema seçimi olduğunu görünür kıl."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Orta ekrandaki Game önizlemesi metin ve kontrast kontrolü için çok küçük.",
+     "kanit": "Orta dairedeki ('Theme sayfası') mini daire ~110 px çapında; içindeki 'bg3_dx11', 'CPU/GPU/RAM' ve şarkı adı ~4–6 px düzeyinde okunamıyor.",
+     "oneri": "Mini önizleme yerine seçili temayı tam 360 px ekrana 1:1 uygula ve kontrol öğelerini üst/alt şerit olarak konumlandır."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Vazgeçme yolu ekranda belirtilmiyor ve sol kenardaki '<' işareti yön karmaşası yaratıyor.",
+     "kanit": "Orta dairede Cancel düğmesi yok; sol kenarda etiketsiz '<' oku duruyor, oysa Home sağ tarafta ve alt not 'parmak sola ya da sağa = vazgeç' diyor.",
+     "oneri": "Sol kenardaki '<' okunu kaldır; Apply düğmesinin yanına açık bir 'Cancel' düğmesi koy."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Elle tema uygulandığında Auto'nun kapanacağı Apply öncesinde açıkça belirtilmiyor.",
+     "kanit": "Orta dairede yalnızca 'now: Auto · Tokyo Night' ve 'Apply' yazıyor; 'Auto off · system ignored' bilgisi ancak sağ dairede uygulama sonrası 3 sn'lik kartta çıkıyor.",
+     "oneri": "Elle bir tema seçiliyken düğmeyi 'Apply · Auto off' olarak etiketle veya düğmenin hemen üstüne 'Stops following system' alt satırı ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Üst yaydaki gizli tema sayısı belirsiz ve Home/Game haplarının dokunma alanı dar.",
+     "kanit": "Üst yayda 7 etiketsiz renk dairesi var (12 tema + Auto olduğu anlaşılmıyor); sağ kenardaki 'Home' ve 'Game' hapları yuvarlak çerçeveye yakın ve 44 pt dokunma hedefinin altında.",
+     "oneri": "Üst yayın yanına sayaç ('4/13') ekle; iki küçük hap yerine en az 44 pt yüksekliğinde tek bir 'Home / Game' geçiş düğmesi kullan."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-omarchy.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Follow system seçiliyken hangi sistem temasının uygulanacağı metin olarak görünmüyor ve altyazıyla çelişiyor.",
+     "kanit": "Sağ dairenin altındaki açıklama 'altında \"Omarchy: Gruvbox\" önizlemesi' diyor, fakat ekranda yalnızca 'Follow system' ve 'now: Catppuccin · Auto off' yazıyor; Omarchy veya Gruvbox adı hiçbir yerde yok.",
+     "oneri": "'Follow system' başlığının hemen altına hedef kaynak ve tema adını ('Omarchy · Gruvbox' veya 'macOS · Dark') açıkça yaz."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Elle seçimdeyken çıkan 'ignored' bildirim kartında hızlı eylem yok ve 3 sn sonra kalıcı iz bırakmıyor.",
+     "kanit": "Orta dairedeki 'Omarchy → Gruvbox / ignored · Catppuccin is pinned' kartı salt bilgilendirme metni; 3 sn sonra kapandığında Home ekranında Auto'nun kapalı olduğunu gösteren hiçbir işaret kalmıyor.",
+     "oneri": "Kartı dokunulduğunda 'Follow system' moduna geçecek (veya Theme sayfasını Auto odaklı açacak) biçimde etkileşimli yap ve Home'a küçük bir kalıcı 'pinned' göstergesi ekle."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Follow system önizlemesinde dış arayüz Catppuccin renginde kalıyor ve önizleme çok küçük.",
+     "kanit": "Sağ dairede yalnızca ortadaki ~110 px daire Gruvbox tonunda; dış zemin ve Apply düğmesi Catppuccin renklerinde ve mini önizlemedeki saat/şarkı metni ~4–6 px boyutunda.",
+     "oneri": "Follow system odaklandığında hedef sistem temasının (Gruvbox) paletini tam ekranda 1:1 canlı göster."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Bildirim kartlarındaki ikinci satır metinlerinin karşıtlığı düşük.",
+     "kanit": "Sol dairedeki 'from Omarchy' ve orta dairedeki 'ignored · Catppuccin is pinned' satırları kart zeminine yakın soluk tonda yazılmış.",
+     "oneri": "Kartların ikinci satırında metin karşıtlığını en az WCAG AA düzeyine yükselt."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Auto'ya dönmek için tüm tema listesini başa kadar çevirmek gerekiyor ve '<' işareti yönle çelişiyor.",
+     "kanit": "Sağ dairede Follow system yayın en başında (sol yarısı boş) yer alıyor ve 1 tıkla Auto'ya geçiş düğmesi yok; sol kenardaki '<' oku ise sağdaki Home yönüne ters.",
+     "oneri": "Theme sayfasına doğrudan 1 tıkla Auto'ya dönen sabit bir 'Follow system' düğmesi ekle ve sol kenardaki '<' işaretini kaldır."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-acik.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Uyku yüzündeki ses değeri ve mesaj rozeti çok küçük ve düşük karşıtlıklı.",
+     "kanit": "Sağ dairenin ('Uyku yüzü') üst kenarındaki 'vol 62% · ✉ 2' satırı ~10–11 px boyutunda; 'vol 62%' koyu zeminde çok soluk gri, '✉ 2' ise küçük dolgusuz simge olarak kolayca gözden kaçıyor.",
+     "oneri": "Uyku yüzünde ses özetini en az 13–14 px ve yüksek karşıtlıklı yap; mesaj sayısını oyun ekranındakiyle aynı dolgulu mavi hap ('✉ 2') olarak göster."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Inbox ekranında odak dışı mesaj kartının zeminle sınır ayrımı çok zayıf.",
+     "kanit": "Orta dairede ('Inbox') ikinci kart ('Messages · Annem') açık gri zemin üstünde çok yakın tonda açık gri dolguyla duruyor; odak çerçevesi olmadığı için kartın sınırları zor seçiliyor.",
+     "oneri": "Açık temada tüm Inbox kartlarına beyaz (#ffffff) yüzey veya görünür 1 px kenarlık vererek zeminle kontrastı belirginleştir."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox ikincil metinleri soluk kalıyor ve 2'den fazla mesaj için kaydırma/taşma göstergesi yok.",
+     "kanit": "Orta dairede '• Discord · #raid', 'Act 3 boss, herkes hazır mı?' ve 'Akşam yemeğe geliyor musun?' açık gri zeminde düşük kontrastlı; iki kart ekran yüksekliğini neredeyse dolduruyor ve liste kaydırma ipucu görünmüyor.",
+     "oneri": "Açık temada ikincil metin rengini koyulaştır ve fazla mesaj olduğunda kenar kaydırma göstergesi veya '+N more' etiketi ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uyku yüzündeki sanatçı satırı soluk ve şarkı adı yuvarlak kenara çok yakın kesiliyor.",
+     "kanit": "Sağ dairenin altındaki 'M83 · Live at the Greek' koyu lacivert üstünde çok sönük; 'Midnight City (Live at the...' satırı çerçevenin kıvrımına bitişik bitiyor.",
+     "oneri": "Sanatçı satırının metin parlaklığını artır ve alt satırların maksimum genişliğini yuvarlak kenardan güvenli iç boşluk kalacak şekilde kısalt."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Kapaksız Home ekranının açık temadaki görünümü ve kontrastı gösterilmiyor.",
+     "kanit": "v1-acik.png yalnızca albüm kapağıyla karartılmış Home ve koyuya dönmüş uyku yüzünü gösteriyor; kapak yokken açık zeminde ses yayının ve medya düğmelerinin nasıl okunduğu görselde yok.",
+     "oneri": "Kapaksız Home durumunu Catppuccin Latte açık zemini üzerinde de örnekleyip ses yayı ve düğme kontrastını doğrula."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-oyun.png",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Durgun haldeki ses değeri yazısı ve yayı koyu zeminde çok soluk kalıyor.",
+     "kanit": "Sol ('Tokyo Night · 75 FPS') ve orta ('Matte Black · 75 FPS') dairelerin altındaki 'vol 62%' yazısı soluk gri, sol-alt ses yayı ise çok koyu kahverengi-sarı; düğmeyi çevirmeden mevcut ses seviyesi tek bakışta seçilmiyor.",
+     "oneri": "Durgun haldeki 'vol 62%' metnini ve ses yayını aktif sarının en az %60–70 parlaklığına çekerek çevirmeden de rahatça okunur yap."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Yardımcı etiketler 13 px sınırının altında ve müzik kuyruğu simgesi dokunmak için çok küçük.",
+     "kanit": "Üstteki 'v pages', FPS yanındaki '13.3 ms'/'41.7 ms' ve 'CPU/GPU/RAM' etiketleri ~10–11 px ve soluk; şarkı adının sağındaki '≡' simgesi yuvarlak kenara çok yakın ve 44 pt dokunma hedefinin çok altında.",
+     "oneri": "Yardımcı metinleri en az 12–13 px ve daha yüksek karşıtlığa yükselt; '≡' simgesini kenardan içeri çekip çevresine en az 44×44 pt dokunma alanı ata."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Matte Black teması oyun ekranında Tokyo Night'tan neredeyse ayırt edilemiyor.",
+     "kanit": "Sol ('Tokyo Night · 75 FPS') ve orta ('Matte Black · 75 FPS') daireler yan yana bakıldığında tüm anlam renkleri sabitlenip çubuklar nötr gri yapıldığı için yalnızca çok hafif bir koyu zemin tonu farkı gösteriyor.",
+     "oneri": "Anlam renklerini korurken alt müzik yüzeyi, medya düğmeleri ve yük çubuğu izinde temanın kendi yüzey/kenarlık kontrastını biraz daha belirgin yansıt."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Açık tema (Catppuccin Latte) için oyun ekranı görselde gösterilmemiş.",
+     "kanit": "Başlık 'Oyun ekranı her temada' ve alt not 'açık temada koyulaştırılır' demesine rağmen 3 dairenin tümü koyu temalarda; açık zeminde mor oyun adı, FPS renkleri ve alt müzik alanının okunurluğu doğrulanamıyor.",
+     "oneri": "Catppuccin Latte üzerinde bir oyun ekranı karesi ekleyip koyulaştırılmış anlam renklerinin ve nötr çubukların açık zemindeki kontrastını doğrula."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Orta FPS (30–59, sarı) ile sarı ses yayının aynı ekranda karışıp karışmadığı gösterilmemiş.",
+     "kanit": "Görselde yalnızca 75 FPS (yeşil) ve 24 FPS (kırmızı) yer alıyor; sarı 30–59 FPS değerinin sağ dairedeki parlak sarı 'vol 40%' ve ses yayıyla görsel ayrımı görülemiyor.",
+     "oneri": "45 FPS (sarı) ve aktif ses çevirme anını birlikte gösteren bir kare ekleyip iki sarı tonunun karışmadığını doğrula."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorunlar, Home'dan Theme sayfasına girişin yalnızca küçük boş bir halkayla gizlenmesi, ~110 px'lik önizleme dairesinin okunamayacak kadar küçük kalması ve Cancel düğmesi olmadan sol kenardaki '<' okunun sayfa yönüyle çelişmesidir. İlk yapılacak iş, Home'da tema sayfasını tanınabilir bir simgeyle görünür kılıp Theme sayfasında seçili paleti 1:1 tam ekranda canlı önizleyecek, Follow system altında kaynak tema adını ('Omarchy · Gruvbox') yazacak ve altta açık bir Cancel düğmesi sunacak biçimde güncellemektir."
+}

@@ -1,0 +1,191 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 2,
+   "not": "Görev 'düğmeden' istiyor ama düğmede tema seçici yok. Seçim ekranında tema yalnız bilgisayarda değişiyor (Omarchy menu › KnobPilot › Theme › Catppuccin, 3 adım). Düğme yalnız 3 sn'lik 'Theme · Catppuccin' kartını gösteriyor. Kullanıcı bilgisayarın başında değilse görevi yapamaz. Bilgisayarda yapılınca kolay."
+  },
+  {
+   "gorev": "T2",
+   "puan": 3,
+   "not": "Alt notta 'menüde satırlar arasında gezmek düğmede canlı dener; Esc = eski tema' yazıyor. Ölçüm tablosunda ise 'düğmede önizleme yok' yazıyor; iki kaynak birbirini tutmuyor. Önizleme yalnız düğmede o an açık olan sayfada görülüyor; oyun ekranında nasıl duracağını görmenin yolu gösterilmemiş. Vazgeçmek (Esc) bilgisayarda; düğmede geri alma görünmüyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 4,
+   "not": "0,6 sn'lik renk dalgası geçişi var, kart yok, uyku yüzüne Gruvbox duvar kâğıdı geliyor. Hızlı ve sessiz. Ama düğmede hangi temaya geçildiği hiçbir yerde yazmıyor; kullanıcı yalnız renk değişimini görüyor. Bugünkü ~3 sn yeniden başlama yerine 0,6 sn denmiş; yeniden başlamanın kalkıp kalkmadığı ekranda belirtilmemiş."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "1 tık yolu yalnız kart ekrandayken (3 sn) var. Karttaki 'Follow system' satırı düğme gibi değil, alt başlık gibi görünüyor; o anki durumu anlatıyor sanılabilir. 2 tık yolunda System sayfasındaki 'Theme · Pinned' hapına dokunuluyor. Ancak hap neye dokunulacağını söylemiyor ve 'Pinned' sözcüğü menüdeki 'Follow system theme' karşıtı olarak sezgisel değil."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "Home kapak üstünde: beyaz yazı karartılmış kapakta okunuyor, turuncu ses yayı belirgin. Inbox: başlıklar okunuyor ama gri alt satırlar ('Act 3 boss…', 'Akşam yemeğe…', 'Discord · #raid') açık zeminde düşük karşıtlıkta. Uyku yüzü: beyaz 'Wed 9 Dec' açık gri duvar kâğıdında yalnız gölgeyle seçiliyor. Mesaj rozeti ('2 new', mavi) ses (turuncu) ile karışmıyor, ama Messages yeşil noktası sayfa göstergesi yeşil noktasıyla aynı renkte."
+  },
+  {
+   "gorev": "T6",
+   "puan": 2,
+   "not": "Tokyo Night'ta FPS yeşil, oyun mor, rozet mavi; ayrışıyor. Matte Black'te 75 FPS sarı (SMOOTH sözcüğü kurtarıyor), oyun adı kırmızı (mor 'oyun sürüyor' anlamı kayboluyor), rozet turuncu; sarı, turuncu ve kırmızı yan yana. 24 FPS'de FPS kırmızı ve ses yayı da kırmızı ('vol 40%'). Ses çevirmek alarm gibi görünüyor, kötü FPS ile aynı renk. Bir bakışta iyi/kötü ayrımı yalnız küçük SMOOTH/LOW sözcüğüne kalıyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "engel",
+   "sorun": "Düğmede tema seçilecek yer yok; T1 'düğmeden' yapılamıyor, bilgisayarsız kullanıcı temayı değiştiremez.",
+   "kanit": "v4-secim başlığı: 'seçim bilgisayarda; düğme yalnız sonucu gösterir'; alt not: 'düğmenin kendi tema seçicisi yok'.",
+   "oneri": "System sayfasındaki Theme hapına dokununca açılan, çevirmeyle gezilen en az bir hazır tema listesi ekleyin (Follow system en üstte). Bilgisayar menüsü ek yol olarak kalsın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Aynı kavram dört ayrı adla geçiyor: 'Follow system theme', 'Follow system', 'Pinned', 'Auto'.",
+   "kanit": "Menü satırı 'Follow system theme', düğme kartı 'Follow system', System hapı 'Theme · Pinned', v4-omarchy etiketi 'Auto · Tokyo Night'.",
+   "oneri": "Tek çift seçin. Hapta 'Theme · Catppuccin (manual)' / 'Theme · System' yazsın; kart ve menü aynı sözcükleri kullansın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Önizleme ve vazgeçme davranışı belgelerde çelişkili, ekranda gösterilmemiş.",
+   "kanit": "v4-secim alt notu 'düğmede canlı dener; Esc = eski tema'. Görev tablosu 'düğmede önizleme yok'. Önizleme sırasındaki düğme ekranı çizilmemiş.",
+   "oneri": "Önizleme sürerken düğmede 'Previewing · Catppuccin' şeridi ve geri al ipucu gösteren bir ekran çizin; oyun ekranında da önizleme durumu gösterilsin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Sistem renklerini birebir yansıtma kuralı anlam renklerini bozuyor: ses kırmızı, oyun kırmızı, kötü FPS kırmızı aynı ekranda.",
+   "kanit": "v4-oyun Matte Black · 24: '24' kırmızı, 'bg3_dx11' kırmızı, ses yayı ve 'vol 40%' kırmızı.",
+   "oneri": "FPS durumu, ses ve oyun için anlam renklerini tema renginden bağımsız sabitleyin. Ya da tema renkleri birbirine yakınsa (ton farkı eşiği altında) otomatik yedek renge düşün."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Tema değişince düğmede hangi temanın etkin olduğu hiçbir kalıcı yerde görünmüyor (T3'te kart da yok).",
+   "kanit": "v4-omarchy 'Geçiş (0,6 sn)': 'Kart yok'. Home'da tema adı yok.",
+   "oneri": "Sistemden gelen değişiklikte de 2 sn'lik 'Theme · Gruvbox · System' kartı gösterin."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v4-secim",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Karttaki 'Follow system' dokunulabilir bir düğme gibi görünmüyor; alt başlık / durum metni gibi okunuyor.",
+     "kanit": "Kartta 'Theme · Catppuccin' altında soluk gri 'Follow system'; çerçeve, ikon ya da ayrı hedef yok.",
+     "oneri": "Kartın sağına ayrı, ≥44 pt '↻ System' düğmesi koyun; metni eylem olarak yazın ('Back to system')."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kart yalnız 3 sn kalıyor ve müzik kontrollerinin üstüne biniyor; geri dönüş yolu bu sürede kaçabiliyor.",
+     "kanit": "Kart Home'da önceki/sonraki düğmelerinin hemen üstünde. Açıklama: '3 sn kart'.",
+     "oneri": "Kartı kontrollerle çakışmayan üst bölgeye taşıyın; süreyi 5–6 sn yapın ya da dokunulana kadar küçülterek tutun."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "'Theme · Pinned' hapı ne yapacağını söylemiyor; 'Pinned' sözcüğü belirsiz.",
+     "kanit": "System sayfasında sarı noktalı 'Theme · Pinned' hapı; tema adı yok, eylem ipucu yok.",
+     "oneri": "Hapa tema adını ve durumu yazın ('Catppuccin · manual'), dokununca 'Follow system?' onayı gelsin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Menüde Catppuccin ve Catppuccin Latte gibi açık/koyu ayrımı yalnız renk karelerinden anlaşılıyor.",
+     "kanit": "Menü satırları: 'Catppuccin', 'Catppuccin Latte'; açık/koyu etiketi yok.",
+     "oneri": "Açık temalara '(light)' etiketi ekleyin."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-omarchy",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Geçişte yeni temanın adı görünmüyor; kullanıcı neyin değiştiğini yalnız renkten çıkarıyor.",
+     "kanit": "'Geçiş (0,6 sn)' açıklaması: 'Kart yok'.",
+     "oneri": "Dalga bitince kısa 'Gruvbox · System' etiketi gösterin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Palet değişimi bugün düğmeyi yeniden başlatıyor (~3 sn); 0,6 sn'lik geçişin yeniden başlatmayı kaldırıp kaldırmadığı belli değil.",
+     "kanit": "Ekranda yalnız '0,6 sn' ve 'sayfa yeni paletle yeniden kurulur' yazıyor.",
+     "oneri": "Yeniden başlama gerekiyorsa gerçek süreyi ve açılış ekranını gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Gruvbox duvar kâğıdının açık turuncu alt kısmında beyaz şarkı adının karşıtlığı zayıf.",
+     "kanit": "Uyku yüzü · Gruvbox: 'Midnight City (Live at the …' turuncu-bej geçişin üstünde.",
+     "oneri": "Yazının arkasındaki karartmayı alt yarıya da uzatın."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-oyun",
+   "puan": 2,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Matte Black'te ses yayı kötü FPS ile aynı kırmızıda; ses çevirmek hata gibi görünüyor.",
+     "kanit": "Matte Black · 24: '24 LOW' kırmızı, ses yayı ve 'vol 40%' kırmızı.",
+     "oneri": "Ses yayını tema renginden bağımsız sabit bir sarıya bağlayın ya da kırmızıya yakınsa yedek renge düşürün."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Mor 'oyun sürüyor' rengi Matte Black'te kırmızı oluyor; oyun adı uyarı gibi okunuyor.",
+     "kanit": "Matte Black ekranlarında 'bg3_dx11' kırmızı; Tokyo Night'ta mor.",
+     "oneri": "Oyun rengi için tema içinde mora en yakın rengi seçin; yoksa varsayılan moru kullanın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "İyi/kötü FPS ayrımı küçük SMOOTH/LOW sözcüğüne kalıyor; 75 sarı, rozet turuncu, oyun adı kırmızı aynı sıcak tonlarda.",
+     "kanit": "Matte Black · 75: sarı '75', turuncu '✉ 2', kırmızı 'bg3_dx11' üst yarıda yan yana.",
+     "oneri": "SMOOTH/LOW'u büyütün (≥15 px) ya da ikon ekleyin (✓ / !). FPS rengini sabit yeşil/sarı/kırmızıda tutun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Yük çubuğu etiketleri ve 'pages' ipucu 13 px altında görünüyor.",
+     "kanit": "'CPU/GPU/RAM', '34%', 'FPS · 13.3 ms', '⌄ pages' metinleri gövde yazısından belirgin küçük.",
+     "oneri": "Etiketleri en az 13 px yapın; 'pages' ipucunu daha belirgin yapın ya da kaldırın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ses yayının rengi aynı temada değişiyor: 75'te gri, 24'te kırmızı.",
+     "kanit": "Matte Black · 75 ses yayı gri 'vol 62%'; Matte Black · 24 kırmızı 'vol 40%'.",
+     "oneri": "Ses yayı her durumda tek renk olsun; değişim yalnız çevirme sırasında vurgulansın ve bu belirtilsin."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-acik",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Uyku yüzünde beyaz tarih ve saat açık gri duvar kâğıdında yalnız gölgeye dayanıyor.",
+     "kanit": "'Wed 9 Dec' beyaz, arka plan üstte açık gri.",
+     "oneri": "Açık temada saati koyu yazıyla verin ya da merkez karartmayı güçlendirin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Inbox'ta ikincil satırlar açık zeminde düşük karşıtlıkta.",
+     "kanit": "'Act 3 boss, herkes hazır mı?', 'Akşam yemeğe geliyor musun?', 'Discord · #raid' açık gri üstünde soluk gri.",
+     "oneri": "İkincil metni Latte'nin 'subtext' tonuna koyulaştırın (en az 4.5:1)."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Messages kaynak noktası, sayfa üstündeki durum noktasıyla aynı yeşilde; anlamları farklı.",
+     "kanit": "Inbox üstündeki yeşil nokta ve 'Messages' yanındaki yeşil nokta.",
+     "oneri": "Kaynak noktalarını durum renklerinden ayırın ya da kaynak ikonları kullanın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Açık temada Home kapak üstünde koyu kalıyor; tema açık olsa da Home'da bunun bir izi yok.",
+     "kanit": "Home · kapak: koyu mor kapak, beyaz yazı; ayrımı yalnız turuncu yay ve sayfa noktaları gösteriyor.",
+     "oneri": "Kontrol düğmelerinin zeminini Latte yüzey rengine bağlayın ki tema Home'da da tanınsın."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun: düğmede tema seçici yok (T1 düğmeden yapılamıyor). Ayrıca birebir renk yansıtma Matte Black'te sesi, oyunu ve kötü FPS'yi aynı kırmızıya boyuyor. İlk iş: System sayfasındaki Theme hapından açılan, çevirmeyle gezilen bir tema listesi ve tema ne olursa olsun FPS/ses/oyun için sabit anlam renkleri eklemek."
+}

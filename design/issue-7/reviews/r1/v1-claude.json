@@ -1,0 +1,179 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Home'da parmak sağa → Theme sayfası, çevir → Catppuccin, ortaya dokun = 3 tık; ölçümle uyuşuyor, 'tap to apply' yazıyor. Takılma: Theme sayfasının Home'un solunda olduğunu Home'daki hiçbir şey söylemiyor (yalnız 7 nokta). Halkadaki 13 nokta yalnız renk, ad yalnız odaktaki için yazıyor. Catppuccin'i bulmak için çevirip adları tek tek okumak gerekiyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 2,
+   "not": "Çevirince ortadaki küçük Home değişiyor, ama yaklaşık 135 px'lik önizlemede yazılar okunmuyor, yalnız renk seçiliyor. Görev 'oyun ekranında nasıl duracağını gör' diyor, Theme sayfasında oyun ekranı önizlemesi yok. Vazgeçme hareketi (parmak sola) ekranda yazmıyor, yalnız 'tap to apply' var. Önizlerken ortaya yanlışlıkla dokunan temayı hemen uygular."
+  },
+  {
+   "gorev": "T3",
+   "puan": 4,
+   "not": "0 tık, yaklaşık 2 sn; 'Theme · Gruvbox / from Omarchy' kartı ne olduğunu ve kaynağını söylüyor. Kart 3 sn boyunca parça adını ve sanatçı satırını kapatıyor. Gruvbox'ta saat ve 'volume' etiketi düşük karşıtlıkta."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "Parmak sağa, çevir en başa, dokun = 3 tık. 'Follow system / Omarchy · Gruvbox' neyin uygulanacağını söylüyor. Sorun: 3 sn'lik karttan sonra Home'da elle seçimde olunduğunu gösteren kalıcı bir iz yok. Notta sözü geçen sarı 'elle' işareti hiçbir ekranda çizilmemiş, bu yüzden kullanıcı Auto'ya dönmesi gerektiğini fark etmeyebilir."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "Home'da kapak üstündeki beyaz yazılar ve turuncu ses yayı okunuyor. Inbox'ta ikinci kartın önizleme satırı (açık gri zemin üstünde açık gri yazı) zor okunuyor. Uyku yüzündeki 'M83 · Live at the Greek' satırı soluk. Uyku yüzünde müzik çalarken ▶ gösteriliyor, bu 'duraklatıldı' diye okunabilir. Home'da mesaj rozeti çizilmemiş; ses ile rozetin ayırt edilip edilmediği Home'da sınanamıyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "75 yeşil, 24 kırmızı; FPS bir bakışta okunuyor, mor bg3_dx11 FPS renkleriyle karışmıyor. Ama Matte Black'te mesaj rozeti (✉ 2) ve GPU çubuğu da turuncu-sarı. Ses yayı çevrilince aynı sarıya dönüyor, böylece 'sarı = ses' kuralı bozuluyor. %69'luk turuncu GPU çubuğu da uyarı gibi okunuyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "T2'nin yarısı yapılamıyor: tema önizlemesinde oyun ekranı yok.",
+   "kanit": "v1-secim Theme sayfasında ortada yalnız küçük Home önizlemesi var; oyun ekranına geçiş ya da ikinci önizleme görünmüyor.",
+   "oneri": "Theme sayfasında ekrana dokunmadan yukarı kaydırınca ortadaki önizleme oyun ekranının küçük hâline geçsin; altına 'swipe up: game' ipucu yazılsın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Elle seçim kalıcı olarak görünmüyor; kullanıcı sistem temasının neden izlenmediğini sonradan anlayamaz.",
+   "kanit": "v1-secim 'Uygulandı' ekranında yalnız 3 sn'lik 'system theme ignored' kartı var. Hiçbir ekranda sözü geçen sarı 'elle' işareti çizilmemiş.",
+   "oneri": "Theme sayfasında Follow system noktasının altına 'off · manual' yazılsın; Omarchy değiştiğinde elle moddaysa 'Omarchy → Gruvbox (ignored)' kartı gösterilsin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Sayfa noktaları ekranlar arasında tutarsız; yeni Theme sayfasının yeri belirsiz.",
+   "kanit": "v1-secim'de Home 7 noktanın 2.'si. v1-omarchy ve v1-acik Home'da ilk nokta etkin. v1-acik Inbox'ta 6 nokta var ve 4.'sü etkin.",
+   "oneri": "Her ekranda 7 nokta, Home 2. sırada çizilsin; Theme noktası farklı biçimde (halka) gösterilsin, sola kaydırınca neye gidileceği belli olsun."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Temadan gelen turuncu/sarı, ses için ayrılmış sarıyla çakışıyor.",
+   "kanit": "v1-oyun Matte Black ekranlarında ✉ 2 rozeti, GPU çubuğu ve çevrilen ses yayı aynı turuncu-sarı tonda.",
+   "oneri": "Rozet ve yük çubukları da 'anlam taşıyan renkler' kuralına alınsın: rozet sabit mavi, çubuklar nötr gri (eşik aşılırsa kırmızı); sarı yalnız ses yayında kalsın."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Önizlerken ortaya yanlışlıkla dokunmak temayı hemen uyguluyor; vazgeçme hareketi ekranda yazmıyor.",
+   "kanit": "v1-secim Theme sayfasında 'tap to apply' ve '↺ turn' yazıyor, 'swipe = cancel' gibi bir ipucu yok.",
+   "oneri": "'tap to apply · swipe ← cancel' yazılsın; uygulanınca gösterilen kartta 5 sn 'Undo' dokunma hedefi olsun."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v1-secim",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Halkadaki 13 noktadan yalnız odaktakinin adı var; hangi temanın şu an etkin olduğu işaretli değil.",
+     "kanit": "Theme sayfasında noktalar adsız; tepede odaktaki nokta Catppuccin, ama etkin Tokyo Night (Auto) için bir işaret görünmüyor.",
+     "oneri": "Etkin temanın noktasına küçük bir ✓ ya da dış halka konsun; odağın altına 'current: Tokyo Night (Auto)' satırı eklensin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Önizleme çok küçük; yazı ve karşıtlık sınanamıyor.",
+     "kanit": "Ortadaki Home önizlemesi yaklaşık 135 px; parça adı ve tuşlar okunmuyor.",
+     "oneri": "Çevirmeyi bırakınca 0,5 sn sonra önizleme tam ekrana büyüsün, dokunursa uygulansın, kaydırırsa küçülsün."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kenardaki noktalar yuvarlak çerçeveye çok yakın ve dokunma hedefi gibi görünüyor, ama dokunulabilir mi belli değil.",
+     "kanit": "Noktalar yaklaşık 20 px, ekranın kenarında dizili.",
+     "oneri": "Noktalar ya dokunulabilir yapılsın (≥ 44 pt hedef) ya da daha küçük ve soluk çizilerek yalnız gösterge oldukları belli edilsin."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-omarchy",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Tema kartı 3 sn boyunca parça adını kapatıyor.",
+     "kanit": "Auto · Gruvbox ekranında 'Theme · Gruvbox / from Omarchy' kartı 'Midnight City' satırının üstünde duruyor.",
+     "oneri": "Kart üst bölgeye (saatin yerine) ince bir şerit olarak konsun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Gruvbox'ta saat ve 'volume' etiketi düşük karşıtlıkta.",
+     "kanit": "Orta ekranda '21:47' ve 'volume' koyu zemin üstünde soluk kahverengi.",
+     "oneri": "Etiketler için temanın dim rengine en düşük karşıtlık eşiği (4.5:1) konsun, altında kalırsa text rengine çekilsin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Elle seçimdeyken Omarchy değişirse kullanıcının ne gördüğü çizilmemiş.",
+     "kanit": "Alt notta 'elle seçimdeyken düğme değişmez' yazıyor; buna ait bir ekran yok.",
+     "oneri": "Bu durum için bir ekran çizilsin (ör. 'Omarchy: Gruvbox · ignored' kartı)."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-acik",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Inbox'ta ikinci kartın önizleme satırı okunmuyor.",
+     "kanit": "'Akşam yemeğe geliyor musun?' açık gri kart üstünde açık gri yazıyla yazılmış.",
+     "oneri": "Açık temada önizleme satırında text rengi %75 opaklıkla kullanılsın; kart zemini sayfa zemininden belirgin koyulaştırılsın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Uyku yüzünde müzik çalarken ▶ simgesi var; durum yanlış okunuyor.",
+     "kanit": "Uyku yüzünde büyük ▶ görünüyor, ama sahte durumda müzik çalıyor.",
+     "oneri": "Çalarken ses dalgası ya da '♪ playing' gösterilsin; ▶ yalnız duraklatılmışken kullanılsın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Gece saatinde açık uyku yüzü bütün ekranı beyaz yapıyor.",
+     "kanit": "Uyku yüzü 21:47'de tamamen açık zeminde.",
+     "oneri": "Uyku yüzü açık temada da koyu zemine geçsin ya da arka ışık %30'a indirilsin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox'ta renkli noktaların anlamı karışık.",
+     "kanit": "Discord kartı mavi, Messages kartı yeşil nokta taşıyor; üstteki bağlantı noktası da yeşil.",
+     "oneri": "Okunmamış işareti her kaynakta aynı renk olsun; kaynak adı yalnız yazıyla ayrılsın."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "T5'in istediği 'ses ve mesaj rozeti ayırt ediliyor mu' sorusu Home'da sınanamıyor.",
+     "kanit": "Açık tema Home'da mesaj rozeti çizilmemiş.",
+     "oneri": "Home kapak ekranına ✉ 2 rozeti eklenerek ses yayıyla yan yana gösterilsin."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-oyun",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Mesaj rozeti ve GPU çubuğu temanın turuncusunu alıyor, ses sarısıyla ve uyarı anlamıyla karışıyor.",
+     "kanit": "Matte Black ekranlarında ✉ 2 ve GPU çubuğu turuncu; 24 FPS ekranında ses yayı da aynı tonda.",
+     "oneri": "Rozet ve çubuklar sabit nötr ya da mavi olsun; sarı yalnız ses yayında kalsın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "CPU/GPU/RAM etiketleri ve 'pages' ipucu çok küçük.",
+     "kanit": "Etiketler ekran ölçeğinde yaklaşık 11 px, 13 px'in altında.",
+     "oneri": "Etiketler en az 13 px'e büyütülsün; 'pages' ipucu yalnız ilk açılışta gösterilsin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Matte Black'te alt yarıda düşük karşıtlık var.",
+     "kanit": "Siyah zemin üstünde gri 'Midnight City' ve siyah duraklat düğmesi.",
+     "oneri": "Duraklat düğmesine surf2 zemin verilsin; başlık text rengine çekilsin."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, temanın oyun ekranındaki görünümünün önizlenememesi ve elle seçimin kalıcı olarak görünmemesi. İlk iş, Theme sayfasına oyun ekranı önizlemesi ve etkin tema / Auto kapalı göstergesi eklemek, rozet ve çubuk renklerini de 'anlam taşıyan renkler' kuralına almak."
+}

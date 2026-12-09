@@ -1,0 +1,179 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 4,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Home'da parmak sağa, Catppuccin'e kadar çevir, Apply: 3 tık, ölçümle uyuşuyor. Takıldığı yer Theme sayfasını bulmak. Sayfanın tek ipucu, sayfa noktalarının başındaki küçük halka. Swatch'ların altında ad yok, ne olduğu yalnız ortadaki başlıktan okunuyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 3,
+   "not": "Game hapına dokununca önizleme oyun ekranına geçiyor. Ama önizleme yaklaşık 140 px'lik bir daire: yük çubukları, şarkı adı ve 'vol 62%' 4–6 px boyunda, okunmuyor. FPS rengi dışında oyun ekranının nasıl duracağı anlaşılmıyor. Vazgeçmenin yolu (parmak sola/sağa) ekranda yazmıyor; görünen tek ipucu soldaki küçük '<'."
+  },
+  {
+   "gorev": "T3",
+   "puan": 4,
+   "not": "0 tık. 0,4 sn kararma ve 3 sn 'Theme · Gruvbox / from Omarchy' kartı neyin değiştiğini ve nedenini söylüyor. Kart 3 sn sonra kayboluyor; o an ekrana bakmayan kişi değişikliği yalnız renklerden çıkarabiliyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "Parmak sağa, en başa çevir, Apply: 3 tık. Aynı kavram dört ayrı adla geçiyor: 'Auto', 'Follow system', 'pinned', 'system ignored'. Kişi 'Auto'yu ararken 'Follow system'u görüyor. Follow system seçilince hangi temaya düşeceği ('Omarchy: Gruvbox') ekranda yazmıyor; ekranda yalnız 'now: Catppuccin · Auto off' var."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "Kapak üstündeki Home ve açık zeminli Inbox okunuyor; mavi '2 new' ve mavi sol şerit belli. Uyku yüzünün üst satırındaki 'vol 62% · ✉ 2' yaklaşık 12 px ve soluk; ses ile rozet yalnız gri/mavi farkıyla ayrılıyor. Uyku yüzü koyuya geçince açık tema seçmiş kişi bunu hata sanabilir."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "Matte Black'te 75 FPS yeşil, 24 FPS kırmızı; oyun adı mor, rozet mavi, ses yayı turuncu-sarı, birbirine karışmıyor. Dururken ses yayı koyu zeminde kahverengimsi ve soluk duruyor, Tokyo Night'taki sarıdan farklı görünüyor; aynı 'ses' rengi iki ayrı tonda okunuyor. Oyun ekranında temadan kalan neredeyse yalnız zemin rengi."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "'Sistemi izle' kavramı her ekranda başka adla geçiyor.",
+   "kanit": "secim: 'now: Auto · Tokyo Night', 'Auto off · system ignored'; omarchy: 'Follow system', 'Catppuccin is pinned', 'Auto off'.",
+   "oneri": "Tek ad seç (ör. 'Auto'). Swatch başlığı 'Auto (Omarchy)', durum satırı 'Auto' ya da 'Manual: Catppuccin' olsun; 'pinned' ve 'system ignored' kalksın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Vazgeçme yolu görünmüyor. Kişi Theme sayfasından kaydırarak çıkınca seçiminin uygulanıp uygulanmadığından emin olamaz.",
+   "kanit": "secim orta ekranında Cancel yok, yalnız solda küçük '<' var; vazgeçme kuralı yalnız alt notta yazıyor.",
+   "oneri": "Apply'ın yanına ya da altına ikincil bir 'Cancel' koy. Seçim değiştiyse ve uygulanmadan çıkılırsa 1,5 sn 'Not applied' kartı göster."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Önizleme T2'nin asıl sorusuna cevap vermiyor: okunurluk, mini daireden değerlendirilemiyor.",
+   "kanit": "secim ortasındaki önizlemede 'CPU/GPU/RAM', şarkı adı ve 'vol 62%' birkaç piksel boyunda.",
+   "oneri": "Game/Home hapına dokununca önizleme tam ekrana açılsın (üstte küçük 'Preview · Catppuccin' etiketi, altta Apply/Cancel)."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Elle seçimdeyken Omarchy değişikliğinin tek izi 3 sn'lik kart; kart geçtikten sonra hiçbir yerde görünmüyor.",
+   "kanit": "omarchy orta ekran: 'Omarchy → Gruvbox / ignored · Catppuccin is pinned' kartı; sonrasında Home'da hiçbir işaret yok.",
+   "oneri": "Theme sayfasındaki durum satırına 'System: Gruvbox' ekle; kişi Auto'ya dönerken neye döneceğini görsün."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Oyun perdesi açıkken Omarchy değişirse 0,4 sn kararma ve 3 sn kart ne yapıyor, belli değil.",
+   "kanit": "omarchy ekranlarının hepsi Home üstünde çizilmiş, oyun ekranı için örnek yok.",
+   "oneri": "Oyun ekranında kartın nerede ve nasıl çıktığını bir karede göster ya da oyun sürerken kartı küçük bir şerit yap."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v1-secim",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Önizleme okunamayacak kadar küçük.",
+     "kanit": "Ortadaki yaklaşık 140 px'lik dairede 4–6 px yazılar.",
+     "oneri": "Hapa dokununca tam ekran önizleme aç."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Cancel düğmesi yok; vazgeçme yolu gizli.",
+     "kanit": "Ekranda yalnız Apply ve soldaki küçük '<' var.",
+     "oneri": "Apply'ın altına ikincil, metin biçiminde 'Cancel' ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Home/Game hapları dokunma hedefi için sınırda.",
+     "kanit": "Haplar yaklaşık 56×26 px.",
+     "oneri": "Hapları en az 44 px yüksekliğe çıkar ya da önizlemeyi kaydırmayı tek yol yap."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Durum satırı soluk ve küçük; etkin tema ile seçili tema kolayca karışıyor.",
+     "kanit": "'now: Auto · Tokyo Night' yaklaşık 12 px, gri renkte, 'Catppuccin' başlığının hemen altında.",
+     "oneri": "Satırı 13 px'in üstüne çıkar, karşıtlığını artır; 'Current:' gibi daha açık bir etiket kullan."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Swatch'ların adı yok; 12 temadan yalnız 7'si görünüyor ve hangisinin hangisi olduğu anlaşılmıyor.",
+     "kanit": "Kenardaki yuvarlak swatch'lar etiketsiz, yaklaşık 20 px.",
+     "oneri": "Odaktaki swatch'ın iki komşusunun adını küçük yaz ya da '3/13' gibi bir sıra göstergesi ekle."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-omarchy",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Aynı ayar için 'Follow system', 'Auto off' ve 'pinned' birlikte kullanılıyor.",
+     "kanit": "Sağ ekranda başlık 'Follow system', durum 'Auto off'; ortadaki kartta 'Catppuccin is pinned'.",
+     "oneri": "Tek terime indir."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Follow system seçiliyken hangi temaya geçileceği yazmıyor.",
+     "kanit": "Sağ ekranda önizleme Gruvbox renklerinde ama 'Gruvbox' kelimesi ekranda yok.",
+     "oneri": "Başlığın altına 'Omarchy: Gruvbox' satırını ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kart metni koyu zeminde düşük karşıtlıkta.",
+     "kanit": "Sol ekranda 'from Omarchy', ortada 'ignored · Catppuccin is pinned' soluk gri.",
+     "oneri": "İkinci satırın karşıtlığını artır."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-acik",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uyku yüzündeki ses/mesaj özeti küçük ve soluk.",
+     "kanit": "Üstteki 'vol 62% · ✉ 2' yaklaşık 12 px; ses kısmı gri.",
+     "oneri": "Özeti 15 px'e çıkar; sesi sarı ikonla göster."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Açık tema seçen kişi uyku yüzünün koyuya geçmesini hata sanabilir.",
+     "kanit": "Latte seçiliyken uyku yüzü koyu lacivert.",
+     "oneri": "Theme sayfasında açık temalara 'sleep: dark' notu ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox'ta okunmamışı gösteren mavi şerit ile odağı gösteren çerçeve yan yana; hangisinin ne anlama geldiği ilk bakışta belli değil.",
+     "kanit": "Discord kartında hem mavi sol şerit hem koyu çerçeve var.",
+     "oneri": "Odak çerçevesini daha kalın yap ya da kartın zeminini değiştir."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-oyun",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ses yayı dururken koyu zeminde kahverengi görünüyor, 'sarı = ses' kuralından kopuyor.",
+     "kanit": "Matte Black 75 FPS ekranında yay soluk kahve, 'vol 62%' gri.",
+     "oneri": "Dururken ses rengini düşük doygunlukta sarı tut; etiketi de sarı yap."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyun adı küçük ve morun karşıtlığı düşük.",
+     "kanit": "'bg3_dx11' yaklaşık 13 px, koyu zeminde mor.",
+     "oneri": "Daha açık bir mor ya da 15 px kullan."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Temanın oyun ekranında neredeyse hiç izi yok; isteğe göre her ekran temaya uymalı.",
+     "kanit": "Matte Black ile Tokyo Night oyun ekranları arasında yalnız zemin tonu farklı.",
+     "oneri": "Yük çubuklarında ya da zemindeki ayırıcıda temanın aksan rengini kullan."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun T2 ve T4'te: önizleme okunamayacak kadar küçük, vazgeçme yolu görünmüyor ve 'Auto/Follow system/pinned' adları birbirine karışıyor. İlk iş, tam ekran önizleme ile görünür bir Cancel eklemek ve sistemi izleme ayarını tek ada indirip ekranda hangi temaya döneceğini ('Omarchy: Gruvbox') yazmak."
+}

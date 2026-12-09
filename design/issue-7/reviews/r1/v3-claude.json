@@ -1,0 +1,167 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 2,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 2,
+   "not": "Önce 1 sn basılı tutmak gerekiyor ama ekranda bunu söyleyen bir ipucu yok. Galeride çevirerek Halo'ya geliniyor. Üstteki renk şeridinde 6 adsız nokta var; hangisinin Catppuccin olduğu yazmıyor ve 12 temanın gerisi görünmüyor. Noktalar küçük (yaklaşık 15–25 px), 28 px hedefin altında. Görev listesinde 'Omarchy dünyası' deniyor, ekranda 'HALO' yazıyor; ad uyuşmuyor. Ölçülen 4 tık görüntüyle tutarlı ama renk seçmek tahmine kalıyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 2,
+   "not": "Galeride 'swipe down = cancel' yazıyor, vazgeçmek kolay. Ancak önizleme yaklaşık 180 px'lik minyatür bir Home, içindeki yazılar okunamayacak kadar küçük. Oyun ekranının önizlemesi hiç yok. Şeritte bir renge dokunmanın yalnız önizleme mi olduğu, yoksa hemen uygulayıp uygulamadığı görüntüde belli değil."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "Halo'da Auto açıkken 'Halo · Gruvbox / from Omarchy' kartı çıkıyor, değişikliğin kaynağı anlaşılıyor. Fakat başka bir dünya giyiliyken sistem teması değişse de hiçbir şey olmuyor ve ekranda bunu bildiren bir işaret yok. Kullanıcı 'Auto çalışmıyor' diye düşünür."
+  },
+  {
+   "gorev": "T4",
+   "puan": 2,
+   "not": "Auto, şeridin en solundaki adsız gökkuşağı daire. Neye yaradığını anlatan bir yazı yok. Hangi rengin seçili olduğu yalnız çerçeveden anlaşılıyor; Auto'nun seçili olup olmadığı okunmuyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "Kapak üstünde Home okunuyor; açık renk yazılar ve turuncu ses yayı karanlık kapakta seçiliyor. Inbox'ta koyu yazı ve mavi '2 new' okunuyor ama ikincil satırlar ve sayfa noktaları çok soluk gri. Uyku yüzü çizilmemiş, değerlendirilemedi. Ses Inbox'ta görünmediği için rozetle karışmıyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "Matte Black'te 75 FPS yeşil ve iyi olduğu anlaşılıyor; oyun adı mor. Ancak Matte Black için 24 FPS çizilmemiş, yalnız Medallion'da var (kırmızı yay). Ses yayı sarı değil gri; mesaj rozeti turuncu, GPU çubuğu da turuncu. 'Sarı = ses' kuralı bozuluyor, rozetle uyarı rengi birbirine karışıyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Temayı değiştirmek, hiçbir yerde gösterilmeyen 1 sn basılı tutma hareketine bağlı.",
+   "kanit": "v3-secim: Home ekranında galeriye götüren hiçbir işaret yok; yalnız tasarım notu 'boş bir yerine 1 sn basılı tut' diyor.",
+   "oneri": "System sayfasına 'Theme' satırı ekleyin, satır galeriyi açsın. Basılı tutma kısayol olarak kalabilir."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Tema iki katmanlı (dünya + renk) ve renk seçimi yalnız Halo'da var. Kullanıcı Catppuccin'i bulmak için önce Halo'ya gitmesi gerektiğini bilmeli.",
+   "kanit": "v3-secim alt not: 'Elle renk seçimi yalnız Halo'da var'. Galeri ekranında renk şeridi Neon'da görünmüyor.",
+   "oneri": "Galerinin ilk sırasına renk temalarını adlarıyla koyun, dünyaları ayrı bir sıra yapın. Ya da her dünyada 'colors' satırı gösterin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Aynı kavramın rengi dünyadan dünyaya değişiyor: mesaj rozeti camgöbeği, mavi ya da turuncu; ses yayı sarı, gri ya da hiç yok.",
+   "kanit": "v3-oyun: Neon'da rozet camgöbeği, Medallion'da mavi, Halo'da turuncu; Halo Matte Black'te ses yayı gri.",
+   "oneri": "Rozet, ses ve FPS sinyal renklerini dünyadan bağımsız sabit tutun; dünya yalnız yüzeyleri ve yazı tipini değiştirsin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Auto açıkken başka bir dünyaya geçilirse sistem temasına uyum sessizce kayboluyor.",
+   "kanit": "v3-omarchy: 'Medallion giyiliyken: Omarchy değişse de hiçbir şey olmaz'.",
+   "oneri": "Dünya seçilince 'Auto kapandı' bilgisini galeride gösterin; Omarchy değişince bir kez 'Halo'ya dönülsün mü?' kartı çıkarın."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Tasarımda 'Halo' deniyor, görev akışında 'Omarchy dünyası'.",
+   "kanit": "Galeride 'HALO', görev tablosunda 'çevir Omarchy dünyasına'.",
+   "oneri": "Tek bir ad seçin, örneğin 'Halo (system colors)'."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v3-secim",
+   "puan": 2,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Galerideki önizleme çok küçük; içindeki yazılar okunmuyor.",
+     "kanit": "Ortadaki ekranda yaklaşık 180 px'lik minyatür; şarkı adı birkaç piksel boyunda.",
+     "oneri": "Önizlemeyi tam ekran gösterin, dünya adını ve ipucunu yarı saydam bir şerit olarak üstüne koyun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'tap to wear · swipe down = cancel' satırı yuvarlak kenara yakın ve küçük; kırpılma riski var.",
+     "kanit": "Yazı, yuvarlak ekranın alt kenarına dayanıyor.",
+     "oneri": "Satırı daha yukarı alın ya da iki kısa satıra bölün."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Üstteki sayfa noktaları ile sayfa göstergesi aynı biçimde; galerideyken hangi listenin noktaları olduğu belli değil.",
+     "kanit": "Galeride üstte 4 nokta, minyatürün altında 6 nokta var.",
+     "oneri": "Galeri noktalarının yanına dünya sayısı ya da adlarını yazın."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-omarchy",
+   "puan": 2,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Renk şeridi adsız; Auto ve Catppuccin ayırt edilemiyor.",
+     "kanit": "Sol ekranda 6 nokta ve gökkuşağı daire var, hiçbirinde etiket yok.",
+     "oneri": "Seçili ya da odaktaki noktanın adını altına yazın; düğme çevrildiğinde odak noktadan noktaya geçsin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Dokunma hedefleri 28 px'in altında.",
+     "kanit": "Şeritteki noktalar yaklaşık 15–25 px.",
+     "oneri": "Noktaları en az 36 px yapın, ya da seçimi düğmeyi çevirerek yapın."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Gruvbox kartı 3 sn kalıyor; kart müzik kontrollerinin üstüne biniyor mu, kart açıkken dokunma ne yapıyor?",
+     "kanit": "Orta ekranda kart, şarkı adının yerini kaplıyor.",
+     "oneri": "Kartı üst kenara küçük bir şerit olarak taşıyın."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-oyun",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Görev T6'nın istediği Matte Black'te 24 FPS durumu çizilmemiş.",
+     "kanit": "Halo · Matte Black yalnız 75 FPS ile var; 24 FPS yalnız Medallion'da.",
+     "oneri": "Matte Black'te 24 FPS'i çizin; kırmızıyı rozet ve GPU renginden ayrı tutun."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Neon'da GPU %69 kırmızı/pembe çubukla gösteriliyor; kötü durum gibi okunuyor.",
+     "kanit": "Neon ekranında GPU çubuğu pembe-kırmızı.",
+     "oneri": "Yük çubuklarında kırmızıyı yalnız gerçek eşik aşıldığında kullanın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Medallion'da 24 FPS'in kötü olduğunu yalnız sol alttaki ince kırmızı yay ve rakam rengi gösteriyor; toprak tonu altın yazıya yakın.",
+     "kanit": "'24' rakamı ile 'FPS · 41.7 ms' satırı benzer sıcak tonlarda.",
+     "oneri": "Daha doygun kırmızı kullanın, ya da 'LOW' gibi bir sözcük ekleyin."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-acik",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Uyku yüzü açık temada çizilmemiş; T5 tam değerlendirilemiyor.",
+     "kanit": "Ekranlar yalnız kapak, Inbox ve Tabletop Home.",
+     "oneri": "Latte uyku yüzünü ekleyin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox'taki ikincil satırlar ve sayfa noktaları açık zeminde çok soluk.",
+     "kanit": "'Akşam yemeğe geliyor musun?' ve alttaki noktalar açık gri üstünde açık gri.",
+     "oneri": "Dim rengini koyulaştırın; karşıtlık oranı en az 4.5:1 olsun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Medallion'da saat Roma rakamıyla yazılıyor ve bir bakışta okunmuyor.",
+     "kanit": "v3-omarchy'deki Medallion'da 'XXI · XLVII'.",
+     "oneri": "Ana saat Arap rakamıyla kalsın; Roma rakamları yalnız süs olsun."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, renk temasının gizli bir basılı tutmaya, adsız ve küçük renk noktalarına ve yalnız Halo dünyasına bağlı olması; Auto ve Catppuccin bulunamıyor. İlk iş, şerit noktalarını etiketleyip büyütmek ve galeriyi System sayfasındaki görünür bir 'Theme' satırından da açılır yapmak."
+}

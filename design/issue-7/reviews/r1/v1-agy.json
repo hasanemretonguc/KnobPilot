@@ -1,0 +1,197 @@
+{
+ "inceleyici": "agy",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 3,
+   "not": "Home'da Theme sayfasına dair görsel ipucu olmadığı için kullanıcı önce başka sayfalarda arayabilir; koyu tema noktaları birbirine benzediğinden tek tek çevirip ad okumak gerekiyor ve görseldeki adım sayısı altyazıdaki 4 tıkla çelişiyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 2,
+   "not": "Theme sayfasında yalnızca küçük bir Home önizlemesi var, oyun ekranı önizlemesi hiç bulunmuyor; ayrıca sola kaydırmanın vazgeçme olduğu ekranda gösterilmiyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 4,
+   "not": "0 tıkla ~2 sn içinde 0,4 sn geçiş ve 'Theme · Gruvbox / from Omarchy' bildirimiyle tamamlanıyor; ancak bildirim alt yazısının karşıtlığı düşük ve alttaki sayfa göstergesi 6 nokta çizilerek Theme sayfasıyla çelişiyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "Follow system odağına gelindiğinde 'tap to apply' satırı kaybolduğu ve etkin elle tema halkada işaretlenmediği için kullanıcı dokunmadan çıkıp Catppuccin'de kalma hatası yapabilir."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "Home kapak üstü metinleri ve ana başlıklar seçilebiliyor; ancak Inbox'taki kanal ve mesaj önizleme metinleri ile uyku yüzündeki sanatçı adı açık zeminde düşük karşıtlıklı, Inbox'ta mavi/yeşil nokta anlamı karışıyor ve kapaklı uyku yüzü gösterilmemiş."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "75 FPS yeşil, 24 FPS kırmızı ve oyun başlığı mor kalıyor; ancak Matte Black'te mesaj rozeti [✉ 2] ile GPU çubuğu parlak sarıya dönerek 'sarı = ses' ve orta FPS sarısıyla çakışıyor, ayrıca ses yayı çevrilmezken griye/mora düşüyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "engel",
+   "sorun": "Tema uygulamadan önce oyun ekranının seçilen temada nasıl görüneceği önizlenemiyor; T2 görevinin oyun ekranı bölümü yapılamıyor.",
+   "kanit": "v1-secim.png orta ekran ('Theme sayfası') ve v1-omarchy.png sağ ekranında ortadaki önizleme dairesi yalnızca küçük Home ekranını gösteriyor; oyun ekranı önizlemesine geçiş düğmesi ya da sekmesi bulunmuyor.",
+   "oneri": "Theme sayfasında önizleme dairesinin üstüne veya altına tek dokunuşla 'Home / Game' önizlemesi değiştiren bir geçiş kontrolü ekle; uygulama eylemini ayrı bir alt 'Apply' düğmesine taşı."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Home'dan Theme sayfasına geçiş ipucu yok ve sayfa noktaları ekranlar arasında tutarsız.",
+   "kanit": "v1-secim.png sol ve sağ Home ekranlarında altta 7 nokta (en solda Theme noktası) görünürken v1-acik.png (Home, Inbox) ve v1-omarchy.png (Tokyo Night, Gruvbox Home) ekranlarında yalnızca 6 nokta var; Theme sayfasında hiç sayfa noktası yok.",
+   "oneri": "Tüm sayfalarda 7 noktalı göstergeyi tutarlı biçimde çiz, en soldaki Theme noktasını küçük bir renk halkası ikonuyla ayır ve Theme sayfasının altına da en solda etkin gösterge ekleyerek sola kaydırmayla Home'a dönüldüğünü görünür kıl."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Etkin/elle seçili tema işareti halkada görünmüyor ve Follow system odağında uygulama eylemi belirsizleşiyor.",
+   "kanit": "v1-secim.png sağ alt metninde 'Seçili noktanın yanında sarı elle işareti kalır' yazmasına karşın v1-omarchy.png sağ ekranında hiçbir noktanın yanında sarı işaret yok; ayrıca v1-secim.png ortasında bulunan 'tap to apply' satırı v1-omarchy.png sağ ekranında Follow system altında eksik.",
+   "oneri": "Etkin tema noktasına kalıcı bir dış halka ve elle seçimde belirgin bir rozet yerleştir; odak etkin temadan farklıyken (Follow system dâhil) her zaman 'Tap to apply', etkin temadayken 'Active' göster."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Çevresel nokta halkasında koyu temalar birbirinden ayırt edilemiyor ve tema sayısı artınca düzen ölçeklenmiyor.",
+   "kanit": "v1-secim.png orta ve v1-omarchy.png sağ ekranlarında 13 nokta çerçeveye yakın dizili; koyu zeminli temaların noktaları birbirine çok benziyor ve yalnızca en üstteki tek temanın adı okunuyor.",
+   "oneri": "Tüm temaları tek çembere sıkıştırmak yerine üst yayda 5-7 görünür öğeli kayan bir yay şeridi kullan ve her noktayı 2-3 renkli mini kartela dilimiyle ayırt edilir kıl."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Açık temada oyun ekranı ile host bağlantı/senkronizasyon hatası durumları görsellerde yer almıyor.",
+   "kanit": "v1-oyun.png yalnızca koyu temaları (Tokyo Night, Matte Black) gösteriyor; v1-omarchy.png yalnızca başarılı senkronizasyonu gösteriyor, host erişilemezken veya colors.toml bozukken ne gösterildiği belirtilmemiş.",
+   "oneri": "Catppuccin Latte üzerinde oyun ekranı (75/45/24 FPS) ve host bağlantısı yokken Follow system altında 'Omarchy unreachable' / son güncelleme bilgisini gösteren durumları ekle."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v1-secim.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "engel",
+     "sorun": "Theme sayfasında oyun ekranı önizlemesi bulunmuyor.",
+     "kanit": "Orta ekranda ('Theme sayfası') ortadaki önizleme yalnızca Home ekranını çiziyor; oyun modunu önizlemek için herhangi bir kontrol yok.",
+     "oneri": "Önizleme alanına Home ve Game görünümü arasında geçiş yapan bir sekme veya dokunma düğmesi ekle."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Vazgeçme ve sayfadan çıkma hareketi ekranda gösterilmiyor.",
+     "kanit": "Orta ekranda yalnızca 'Theme', 'Catppuccin', 'tap to apply' ve '↺ turn' yazılı; sola kaydırmanın iptal olduğuna dair sayfa noktası, ok veya metin ipucu yok.",
+     "oneri": "Alt kenara en soldaki noktası etkin 7'li sayfa göstergesi ve sağ kenara ince bir '›' geri/iptal işareti ekle."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Merkezdeki Home önizlemesinin yazıları okunamayacak kadar küçük ve ortak durumdaki albüm kapağını yansıtmıyor.",
+     "kanit": "Orta ekrandaki önizleme dairesi ekran çapının yaklaşık üçte biri büyüklüğünde; içindeki parça adı okunaksız ve sol/sağ Home ekranlarında v1-acik.png'de bulunan albüm kapağı yok.",
+     "oneri": "Küçültülmüş tam ekran yerine zemin, kart, metin ve ses yayını okunur boyutta (≥13 px etiketle) gösteren sadeleştirilmiş bir tema önizleme kartı kullan ve albüm kapaklı Home durumunu tutarlı biçimde yansıt."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Catppuccin'e ulaşmak için gereken çevirme adımı açıklamayla çelişiyor ve anlatılan sarı 'elle' işareti ekranda yok.",
+     "kanit": "Altyazı '4 tık' ve 'sarı elle işareti' belirtirken orta ekranda saat 9'daki gökkuşağı Follow system noktasından saat 12'deki Catppuccin'e saat yönünde 3 adım var; sağ ekranda da sarı işaret görünmüyor.",
+     "oneri": "Halka dizilimini listedeki gerçek sıra ve tık sayısıyla eşitle; elle mod işaretini Theme sayfasında görünür biçimde çiz."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-omarchy.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Follow system odağında 'tap to apply' eylemi eksik olduğundan kullanıcı dokunmadan çıkabilir.",
+     "kanit": "Sağ ekranda ('T4 — Elle Catppuccin seçiliyken') 'Follow system' altında yalnızca 'Omarchy · Gruvbox' ve '↺ turn' görünüyor; v1-secim.png ortasındaki 'tap to apply' metni burada yok.",
+     "oneri": "'Omarchy · Gruvbox' satırının altına belirgin bir 'Tap to apply' eylem etiketi/düğmesi ekle; yalnızca Follow system zaten etkinken 'Active' yaz."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Hâlihazırda etkin olan elle seçilmiş Catppuccin teması halkada işaretli değil.",
+     "kanit": "Sağ ekrandaki 12 odak dışı noktanın tümü aynı görünüyor; Catppuccin'in aktif olduğunu veya elle seçimin sürdüğünü gösteren sarı işaret ya da halka bulunmuyor.",
+     "oneri": "Aktif tema noktasının etrafına kalıcı bir durum halkası ve elle modda küçük bir manuel rozeti çiz."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Sol ve orta Home ekranlarında 7. sayfa (Theme) noktası çizilmemiş.",
+     "kanit": "Sol ('Auto · Tokyo Night') ve orta ('Auto · Gruvbox') ekranlarının altında 6 nokta (— • • • • •) bulunuyor; aktif çizginin solunda Theme noktası yok.",
+     "oneri": "Tüm Home ekranlarında en solda Theme noktası bulunan 7'li sayfa göstergesini (• — • • • • •) tutarlı biçimde kullan."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Gruvbox geçiş bildirim kartındaki 'from Omarchy' alt yazısı düşük karşıtlıklı ve kart şarkı adını örtüyor.",
+     "kanit": "Orta ekranda ('Auto · Gruvbox') 'from Omarchy' metni kahverengi kart üstünde koyu gri-kahverengi tonda ve 'Midnight City' satırının tam üstünü kapatıyor.",
+     "oneri": "Alt yazı karşıtlığını en az 4.5:1 olacak şekilde aç ve bildirim kartını parça adını örtmeyecek biçimde üst saat altına ince bir bant olarak yerleştir."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-acik.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Açık temada Inbox kartlarının ikincil metinleri ve uyku yüzündeki sanatçı adı düşük karşıtlıklı.",
+     "kanit": "Orta ekranda ('Inbox') 'Discord · #raid', 'Act 3 boss, herkes hazır mı?', 'Messages', 'Akşam yemeğe geliyor musun?' ve sağ ekranda ('Uyku yüzü') 'M83 · Live at the Greek' açık zemin üzerinde soluk gri renkte.",
+     "oneri": "Açık temalarda ikincil metin (dim) rengini en az 4.5:1 karşıtlık sağlayacak koyu arduvaz tonuna çek ve kart yüzeyini arka plandan belirgin kenarlıkla ayır."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Inbox'ta okunmamış rozet rengi ile kaynak uygulama rengi birbirine karışıyor.",
+     "kanit": "Orta ekranda '• Inbox', '2 new' ve '• Discord · #raid' mavi noktayla gösterilirken ikinci yeni mesaj olan '• Messages' yeşil nokta taşıyor ve yalnızca üst kartta çerçeve var.",
+     "oneri": "Tüm okunmamış mesajlarda aynı renk ve biçimde bir okunmamış işareti (ör. mavi nokta veya sol kenar şeridi) kullan; uygulama ayrımını renksiz küçük ikonla ver."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Home ve Inbox ekranlarında 7. sayfa (Theme) noktası eksik.",
+     "kanit": "Sol ('Home · kapak') ekranında '— • • • • •' ve orta ('Inbox') ekranında '• • • — • •' olmak üzere 6 nokta görünüyor.",
+     "oneri": "Açık tema ekranlarının tamamında en solda Theme sayfasını içeren 7 noktalı göstergeyi uygula."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Home ekranında üstteki yeşil bağlantı noktası sarı ses yayının üstüne biniyor.",
+     "kanit": "Sol ekranda ('Home · kapak') saat 12 konumundaki yeşil nokta, turuncu-sarı ses yayının doğrudan içinde kalıyor.",
+     "oneri": "Bağlantı noktasını ses yayının iç boşluğuna (saat '21:47' satırının hemen üstüne veya yanına) taşıyarak çakışmayı gider."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Ortak durumdaki kapaklı uyku yüzü ve uyku yüzünde bekleyen bildirim/ses özeti görselde yer almıyor.",
+     "kanit": "Sağ ekran 'Uyku yüzü (kapak yokken)' olarak çizilmiş ve yalnızca oynat üçgeni, saat ile parça adını gösteriyor; 2 yeni mesaj rozeti veya kapaklı uyku yüzü görünmüyor.",
+     "oneri": "Kapaklı uyku yüzü örneğini ekle, açık temada 10 dk boyunca parlak beyaz ekranı yumuşatmak için koyulaştırılmış uyku yüzeyi kullan ve okunmamış mesaj rozetini saat altına ekle."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-oyun.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Matte Black temasında mesaj rozeti ve GPU yük çubuğu sarı-turuncuya dönerek ses yayı ve orta FPS sarısıyla çakışıyor.",
+     "kanit": "Orta ('Matte Black · 75 FPS') ve sağ ('Matte Black · 24 FPS, ses çevriliyor') ekranlarda '[✉ 2]' rozeti ve 'GPU 69% · 71°C' çubuğu parlak amber-sarı renkte; sağ ekrandaki sarı 'vol 40%' ses yayıyla aynı renk ailesinde.",
+     "oneri": "Sabit sinyal rengi korumasını mesaj rozeti ve donanım çubuklarına da genişlet; Matte Black'te mesaj rozeti ve GPU çubuğu nötr mavi/gri tonda kalsın, sarı yalnızca ses ve 30-59 FPS için ayrılsın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Ses çevrilmezken oyun ekranındaki ses yayı sarı görünmediği için 'sarı = ses' tutarlılığı bozuluyor.",
+     "kanit": "Sol ('Tokyo Night · 75 FPS') ekranında alt sol yay morumsu-mavi, orta ('Matte Black · 75 FPS') ekranında gri çizilmiş; yalnızca sağ ekranda ('ses çevriliyor') sarıya dönüyor.",
+     "oneri": "Oyun ekranında durağan durumdaki ses yayını düşük opaklıklı sabit sarı tonda tut, düğme çevrildiğinde tam parlaklığa çıkar."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Üstteki '⌄ pages' ipucu ile 'CPU/GPU/RAM', çerçeve süresi ve 'vol 62%' yazıları çok küçük ve düşük karşıtlıklı.",
+     "kanit": "Her üç ekranda en üstteki '⌄ pages', FPS yanındaki '13.3 ms' / '41.7 ms', sol sütundaki 'CPU / GPU / RAM' ve alttaki 'vol 62%' yazıları soluk gri renkte ve çerçeve kenarına yakın.",
+     "oneri": "Bu etiketlerin karşıtlığını artır, yazı boyutunu ≥12-13 px düzeyine çıkar ve '⌄ pages' metnini üst çerçeve eğrisinden içeri çek."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "30-59 (sarı) FPS durumu ve açık temada oyun ekranı görsellerde gösterilmemiş.",
+     "kanit": "Görselde yalnızca 75 FPS (yeşil) ve 24 FPS (kırmızı) ile iki koyu tema (Tokyo Night, Matte Black) yer alıyor; sarı FPS ve açık tema örneği yok.",
+     "oneri": "Matte Black'te 45 FPS + ses çevirme durumunu ve Catppuccin Latte'de oyun ekranını ekleyerek sarı ayrımını ve açık zemin karşıtlığını doğrula."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorunlar T2 için oyun ekranı önizlemesinin hiç olmaması, T4'te Follow system odağında 'tap to apply' eyleminin kaybolması ve Matte Black oyun ekranında mesaj rozeti ile GPU çubuğunun ses sarısıyla çakışmasıdır. İlk olarak Theme sayfasına Home/Oyun önizleme geçişi, kalıcı etkin-tema işareti ve her odak değişiminde görünen 'Tap to apply' eylemi eklenmeli; ardından tüm ekranlardaki 7'li sayfa göstergesi ile Matte Black renk ayrımı düzeltilmelidir."
+}

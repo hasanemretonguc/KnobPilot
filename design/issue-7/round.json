@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "issue": 7,
+  "title": "Temalar",
+  "template": "standard",
+  "status": "approved",
+  "round": 3,
+  "max_rounds": 2,
+  "reviewers": [
+    "claude",
+    "agy"
+  ],
+  "created_at": "2026-12-08T21:20:06Z",
+  "updated_at": "2026-12-08T21:53:41Z",
+  "stages": [
+    {
+      "key": "brief",
+      "label": "Görev & Rubrik",
+      "state": "done",
+      "detail": "T1-T6 · Hangar genel rubrik (ux/ yok)",
+      "at": "2026-12-08T21:24:32Z"
+    },
+    {
+      "key": "generate",
+      "label": "Varyant Üretimi",
+      "state": "done",
+      "detail": "4 varyant · 16 PNG",
+      "at": "2026-12-08T21:49:27Z"
+    },
+    {
+      "key": "review",
+      "label": "Kör İnceleme Tur 1",
+      "state": "done",
+      "detail": "6/8 inceleme; agy v3/v4 kota (429)",
+      "at": "2026-12-08T21:49:41Z"
+    },
+    {
+      "key": "revise",
+      "label": "Düzeltme & Tur 2",
+      "state": "warn",
+      "detail": "Tur 3 · claude, agy · 0 engel · 1 oturum başarısız",
+      "at": "2026-12-08T21:51:20Z"
+    },
+    {
+      "key": "decide",
+      "label": "Karar (Seçim)",
+      "state": "done",
+      "detail": "Onaylandı: Kartela",
+      "at": "2026-12-08T21:53:41Z"
+    }
+  ],
+  "recommended": "v1",
+  "recommendation": "Kartela, Tur 3'te claude 4 · 3.83 aldı (Tur 2: 3.67), engel yok; agy kota. Tek ad (Auto/manual), tam ekran önizleme, görünür Cancel ve Use Auto kartı eklendi. Kalan cila: önizleme otomatik açılmasın, Preview çerçevesi, Use Auto kartı pause tuşundan uzağa.",
+  "variants": [
+    {
+      "id": "v1",
+      "name": "Kartela",
+      "summary": "Tema = yalnız palet; Home'un solunda Theme sayfası, kenarda dönen renk noktaları, ortada canlı önizleme; anlam renkleri sabit.",
+      "screens": [
+        {
+          "name": "acik",
+          "png": "design/issue-7/png/v1-acik.png",
+          "sha": "2cdd423b52138669ebfbbfabfc438cfed7bc71f1f0d949a8ef9469469ee0a4c0"
+        },
+        {
+          "name": "omarchy",
+          "png": "design/issue-7/png/v1-omarchy.png",
+          "sha": "c43d24fda681954cd84fdb07c7e88159d64e3d04827789d06366b59509289929"
+        },
+        {
+          "name": "oyun",
+          "png": "design/issue-7/png/v1-oyun.png",
+          "sha": "4970daecd4a7d16d026c76a5988b2b78200ced56bd7c0f52c551497100287177"
+        },
+        {
+          "name": "secim",
+          "png": "design/issue-7/png/v1-secim.png",
+          "sha": "34ce2ddbda58986865c8d653807d3484bfa589cd72fe3d561226ab09aa0b2630"
+        }
+      ],
+      "added_round": 1,
+      "reviews": [
+        {
+          "round": 1,
+          "reviewer": "claude",
+          "file": "design/issue-7/reviews/r1/v1-claude.json",
+          "state": "done",
+          "at": "2026-12-08T21:31:35Z",
+          "screens_sha": "d419a5f2dec8e8372f5e311b19634eaa5ca5afb3712ee781caa756a34bdac498"
+        },
+        {
+          "round": 1,
+          "reviewer": "agy",
+          "file": "design/issue-7/reviews/r1/v1-agy.json",
+          "state": "done",
+          "at": "2026-12-08T21:33:04Z",
+          "screens_sha": "d419a5f2dec8e8372f5e311b19634eaa5ca5afb3712ee781caa756a34bdac498"
+        },
+        {
+          "round": 2,
+          "reviewer": "claude",
+          "file": "design/issue-7/reviews/r2/v1-claude.json",
+          "state": "done",
+          "at": "2026-12-08T21:38:42Z",
+          "screens_sha": "3f94717efe09c0a07714f0006ecc48f2502174fd1e5bc3678291fda5eebbfea5"
+        },
+        {
+          "round": 2,
+          "reviewer": "agy",
+          "file": "design/issue-7/reviews/r2/v1-agy.json",
+          "state": "done",
+          "at": "2026-12-08T21:40:19Z",
+          "screens_sha": "3f94717efe09c0a07714f0006ecc48f2502174fd1e5bc3678291fda5eebbfea5"
+        },
+        {
+          "round": 3,
+          "reviewer": "claude",
+          "file": "design/issue-7/reviews/r3/v1-claude.json",
+          "state": "done",
+          "at": "2026-12-08T21:51:20Z",
+          "screens_sha": "f9a31f602ec7e0b41af388a669aff7e06658a7288a047aaaf9217f8ad7203bb3"
+        },
+        {
+          "round": 3,
+          "reviewer": "agy",
+          "file": "design/issue-7/reviews/r3/v1-agy.json",
+          "state": "failed",
+          "at": "2026-12-08T21:49:44Z",
+          "screens_sha": "f9a31f602ec7e0b41af388a669aff7e06658a7288a047aaaf9217f8ad7203bb3",
+          "error": "cevap JSON değil: \nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 96h3m57s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"d5d937fe-e3bf-404b-849f-6856aba1df7b-1\"}"
+        }
+      ],
+      "updated_at": "2026-12-08T21:28:05Z"
+    },
+    {
+      "id": "v2",
+      "name": "Stil + renk",
+      "summary": "Stil (Halo/Gauge/Term) ve renk ayrı seçilir; her sayfada üstten çekilen hızlı panel, altta canlı önizleme.",
+      "screens": [
+        {
+          "name": "acik",
+          "png": "design/issue-7/png/v2-acik.png",
+          "sha": "4d6174c854018154f8c038e020e4a86d18623283800055709a0d9f66f3499265"
+        },
+        {
+          "name": "omarchy",
+          "png": "design/issue-7/png/v2-omarchy.png",
+          "sha": "dd8823b1c252a957d94b8dae5ca8c0fb976bf802a66f16b53d99cdbc8d30d00a"
+        },
+        {
+          "name": "oyun",
+          "png": "design/issue-7/png/v2-oyun.png",
+          "sha": "9ff62799bb823d57572254b3b75c9a153f81e6314a9fa19299a803a459051534"
+        },
+        {
+          "name": "secim",
+          "png": "design/issue-7/png/v2-secim.png",
+          "sha": "cc24e5eaed21684e91e45f9b0db0f892a51a2b9d9865a9294e234971c96c2c0e"
+        }
+      ],
+      "added_round": 1,
+      "reviews": [
+        {
+          "round": 1,
+          "reviewer": "claude",
+          "file": "design/issue-7/reviews/r1/v2-claude.json",
+          "state": "done",
+          "at": "2026-12-08T21:31:31Z",
+          "screens_sha": "ed53c7488b0c6ccdb6587d0a8a30e5ee3a0361ad115962001b8727d4dcabb5be"
+        },
+        {
+          "round": 1,
+          "reviewer": "agy",
+          "file": "design/issue-7/reviews/r1/v2-agy.json",
+          "state": "done",
+          "at": "2026-12-08T21:33:24Z",
+          "screens_sha": "ed53c7488b0c6ccdb6587d0a8a30e5ee3a0361ad115962001b8727d4dcabb5be"
+        },
+        {
+          "round": 2,
+          "reviewer": "claude",
+          "file": "design/issue-7/reviews/r2/v2-claude.json",
+          "state": "done",
+          "at": "2026-12-08T21:38:55Z",
+          "screens_sha": "353077b67490be51e4eeff3f7cbdacdbef86935d6c4ed385aa072327125156f3"
+        },
+        {
+          "round": 2,
+          "reviewer": "agy",
+          "file": "design/issue-7/reviews/r2/v2-agy.json",
+          "state": "failed",
+          "at": "2026-12-08T21:37:22Z",
+          "screens_sha": "353077b67490be51e4eeff3f7cbdacdbef86935d6c4ed385aa072327125156f3",
+          "error": "cevap JSON değil: AGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 96h16m20s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"5de6b76b-78df-455d-a7bf-a64f60979d9b-1\"}"
+        }
+      ],
+      "updated_at": "2026-12-08T21:28:05Z"
+    },
+    {
+      "id": "v3",
+      "name": "Dünyalar",
+      "summary": "Tema = bütün bir dünya (Neon, Medallion, Tabletop, Halo); basılı tutunca galeri; yalnız Halo Omarchy'yi izler.",
+      "screens": [
+        {
+          "name": "acik",
+          "png": "design/issue-7/png/v3-acik.png",
+          "sha": "b57084a2fc28ebdba73dc3be61539936977fe9328ab2bca7fb705a4b6efca89d"
+        },
+        {
+          "name": "omarchy",
+          "png": "design/issue-7/png/v3-omarchy.png",
+          "sha": "a221065a6bf2a3e41bcaa4e22c866f1abc53f1382964a2a5648e43ebce17e52f"
+        },
+        {
+          "name": "oyun",
+          "png": "design/issue-7/png/v3-oyun.png",
+          "sha": "1f32faa39167583e8253f17913d8a7d3ae6b6bf310a0bf676c336b76a0c66197"
+        },
+        {
+          "name": "secim",
+          "png": "design/issue-7/png/v3-secim.png",
+          "sha": "6c13e70f9475a8324e148e5933cf95b25002083ceedf0ef878a8d17c5268a2b5"
+        }
+      ],
+      "added_round": 1,
+      "reviews": [
+        {
+          "round": 1,
+          "reviewer": "claude",
+          "file": "design/issue-7/reviews/r1/v3-claude.json",
+          "state": "done",
+          "at": "2026-12-08T21:32:29Z",
+          "screens_sha": "9b0cb8d2f2ed7c74b7e7612f70314421d0c11a857d33a2aa516a26b36889b35a"
+        },
+        {
+          "round": 1,
+          "reviewer": "agy",
+          "file": "design/issue-7/reviews/r1/v3-agy.json",
+          "state": "failed",
+          "at": "2026-12-08T21:31:38Z",
+          "screens_sha": "9b0cb8d2f2ed7c74b7e7612f70314421d0c11a857d33a2aa516a26b36889b35a",
+          "error": "cevap JSON değil: \nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 96h22m4s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"dccc1637-8e7c-438f-9b61-ea3a6673ee3f-1\"}"
+        }
+      ],
+      "updated_at": "2026-12-08T21:28:05Z"
+    },
+    {
+      "id": "v4",
+      "name": "Sistem aynası",
+      "summary": "Düğmede seçici yok; Omarchy renkleri, açık/koyu ve duvar kâğıdı birebir yansıtılır, seçim Omarchy menüsünden.",
+      "screens": [
+        {
+          "name": "acik",
+          "png": "design/issue-7/png/v4-acik.png",
+          "sha": "8599c91f583a0cb7782420221765c64f02187ebf14129e4fd8844075c62b2f18"
+        },
+        {
+          "name": "omarchy",
+          "png": "design/issue-7/png/v4-omarchy.png",
+          "sha": "42340c4d8b237b108935cdb90c7553ac1b9d1ab0708a2916bdde2ce8a7601d2d"
+        },
+        {
+          "name": "oyun",
+          "png": "design/issue-7/png/v4-oyun.png",
+          "sha": "522e75556e223a7203af91c2f6f7ac5279c4baa36b8927b20d24d1f3cd43f537"
+        },
+        {
+          "name": "secim",
+          "png": "design/issue-7/png/v4-secim.png",
+          "sha": "f9813efb3ea889bd8a77dbf485c0b5dc31fc29a925a7a73595176577654148e5"
+        }
+      ],
+      "added_round": 1,
+      "reviews": [
+        {
+          "round": 1,
+          "reviewer": "claude",
+          "file": "design/issue-7/reviews/r1/v4-claude.json",
+          "state": "done",
+          "at": "2026-12-08T21:32:55Z",
+          "screens_sha": "20599ddb7380f9f59eab63ff098be0e8122907e181764defc9257dfff5273ef2"
+        },
+        {
+          "round": 1,
+          "reviewer": "agy",
+          "file": "design/issue-7/reviews/r1/v4-agy.json",
+          "state": "failed",
+          "at": "2026-12-08T21:32:32Z",
+          "screens_sha": "20599ddb7380f9f59eab63ff098be0e8122907e181764defc9257dfff5273ef2",
+          "error": "cevap JSON değil: AGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 96h21m10s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"e530d8ea-42ff-4057-aa24-0afaf25da261-1\"}"
+        }
+      ],
+      "updated_at": "2026-12-08T21:28:05Z"
+    }
+  ],
+  "decision": {
+    "variant": "v1",
+    "at": "2026-12-08T21:53:41Z",
+    "comment_url": "https://github.com/hasanemretonguc/KnobPilot/issues/7#issuecomment-7532436169"
+  },
+  "tasks": "design/issue-7/gorevler.md",
+  "summary_file": "design/issue-7/OZET.md",
+  "agent": "claude",
+  "machine": "office-mac"
+}

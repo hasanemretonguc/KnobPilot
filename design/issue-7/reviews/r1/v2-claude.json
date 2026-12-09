@@ -1,0 +1,209 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 3,
+   "not": "4 tık yetiyor: üst kenardan aşağı çek, Colors'a dokun, çevir, Done. Ancak Home'da üst kenardan çekilen bir panel olduğunu gösteren hiçbir işaret yok; persona bu hareketi kendi başına bulamaz. Ayrıca v2-secim'de panelde Style 'Gauge' görünüyor ve sonuç ekranı 'Gauge · Catppuccin'. Görev yalnız rengi değiştirmekti, başlangıç ise Halo'ydu. Ya stil de yanlışlıkla değişmiş ya da ölçülen 4 tık görüntüyle uyuşmuyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 2,
+   "not": "Önizleme yalnız panelin altında kalan alt yarıda görünüyor (kapak, saat ve ses yayı panelin altında kalıyor). Oyun ekranında nasıl duracağını görmenin yolu hiç çizilmemiş. Vazgeçmek için 'panelin dışına dokun' gerekiyor ama panelin dışı tam olarak |<, ‖, >| düğmeleri. Vazgeçmeye çalışırken şarkı geçilebilir ya da durdurulabilir. Görünür bir Cancel yok."
+  },
+  {
+   "gorev": "T3",
+   "puan": 4,
+   "not": "Kullanıcı hiçbir şey yapmıyor; renkler değişiyor, stil Term olarak kalıyor. Kart çıkmıyor, bu yüzden değişimin bilgisayardan geldiği ancak panel açılınca 'Omarchy: gruvbox' yazısından anlaşılıyor. Süre tutarsız: okun yanında '≈2 sn', açıklamada '0,4 sn', v2-secim dipnotunda '≈0,3 sn' yazıyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "4 tık. Auto listenin başında, panelde altta 'Omarchy: <tema>' ipucu var. Takılmadan yapılır, ama yine ilk adımdaki gizli aşağı çekme hareketine bağlı. 'Omarchy: gruvbox' yazısı küçük ve soluk."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "Kapak üstünde Halo okunuyor (kapak karartılmış). Inbox'ta en önemli mesaj kesiliyor ('Deniz: 5 dk sonra başlı…'), alt satırlar açık zemin üstünde soluk gri. Uyku yüzünde müzik çaldığı halde büyük bir ▶ (oynat) simgesi var; durum 'duraklatılmış' gibi okunuyor. Mesaj rozeti açık temada Home ya da uyku yüzünde hiç çizilmemiş, bu yüzden ses ile rozetin ayırt edilip edilmediği sınanamıyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "75 yeşil, 24 kırmızı; ikisi de bir bakışta anlaşılıyor. Mor yalnız oyun adında ve çerçevede kullanılmış. Ancak Gauge'de ✉2 rozeti ses/duraklatma ile aynı amber renkte. Term'de GPU çubuğu amber, yani sarı ses rengi ile karışıyor. Gauge kadranındaki sarı bölge (30-59 FPS) de sesle aynı renk. Gauge ve Term'de 'sarı ses yayı' hiç yok: ses yalnız küçük 'vol 62%' yazısı. Halo'daki ses yayı ise sarı değil gri-lila. 75 ve 24 aynı stilde gösterilmediği için karşılaştırılamıyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Temanın tek giriş noktası olan üst kenardan aşağı çekme hareketi hiçbir ekranda işaretlenmemiş.",
+   "kanit": "v2-secim Home·Halo: üst kenarda tutamak ya da şerit yok, yalnız çizime eklenmiş el simgesi var. Yuvarlak ekranda üst kenar dar bir yay.",
+   "oneri": "Üst kenarda kalıcı küçük bir tutamak (ör. 24 px çizgi) göster. İlk açılışta bir kez 'Pull down: Style · Colors' ipucu ver."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyun ekranında üst ve alt kenar hareketleri stiller arasında tutarsız ve hızlı panelle çakışıyor.",
+   "kanit": "v2-oyun Halo'da en üstte '⌄ pages', Term'de en altta '^ pages' yazıyor. Hızlı panel de 'her sayfada üst kenardan aşağı çek'.",
+   "oneri": "Perdeyi kaldırma yönünü her stilde aynı yap (ör. alttan yukarı). Üst kenarı yalnız hızlı panele ayır."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Sarı/amber hem ses rengi hem uyarı ve rozet rengi olarak kullanılıyor; 'sarı = ses' kuralı bozuluyor.",
+   "kanit": "v2-oyun Gauge'de ✉2 rozeti amber, kadranın 30-59 bölgesi sarı. Term'de GPU çubuğu amber. Halo Tokyo Night'ta ses yayı gri-lila.",
+   "oneri": "Rozeti nötr ya da mavi yap, GPU çubuğunu metin rengine al. Ses yayını her stilde ve temada sarıya sabitle, düzeltme kuralına 'ses' sinyalini de ekle."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Tema değişim süresi üç yerde üç farklı değer.",
+   "kanit": "v2-omarchy'de ok '≈2 sn', açıklama 'Renkler 0,4 sn içinde geçer'. v2-secim dipnotu '≈0,3 sn'.",
+   "oneri": "Tek bir değer ölç ve yalnız onu yaz."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Panelin oyun ekranının üstünde açılıp açılmadığı ve orada canlı önizleme olup olmadığı belli değil.",
+   "kanit": "Hiçbir ekranda hızlı panel oyun perdesinin üstünde çizilmemiş.",
+   "oneri": "Oyun perdesi açıkken hızlı panel ekranını çiz. T2'nin 'oyun ekranında nasıl duracak' kısmı buna bağlı."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v2-secim",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Vazgeçme hareketi medya düğmelerinin üstüne düşüyor.",
+     "kanit": "Hızlı panel ekranında panelin hemen altında |<, ‖, >| var. Açıklama: 'beğenmezsen panelin dışına dokun'.",
+     "oneri": "Panele açık bir 'Cancel' düğmesi koy. Panel açıkken alttaki sayfanın dokunmaları kapalı olsun."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Önizleme ekranın yarısını gösteriyor.",
+     "kanit": "Panel üst yarıyı kaplıyor; altta yalnız 'M83 · Live at the Greek' kırpık satırı ve kontroller görünüyor.",
+     "oneri": "Satır odaktayken panel tek satıra küçülsün, sayfanın tamamı görünsün."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Panelde Style 'Gauge' ve sonuç Gauge; yalnız renk değiştirme görevinde stil de değişmiş görünüyor.",
+     "kanit": "Başlangıç 'Home · Halo', panel 'Style ‹ Gauge ›', sonuç 'Gauge · Catppuccin'.",
+     "oneri": "Panel o anki stili göstersin. Stilin değiştiği her durumda bunu ayrıca belirt."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Panelin alt satırı küçük ve soluk.",
+     "kanit": "'Omarchy: tokyo-night' yaklaşık 12 px, düşük karşıtlıklı gri.",
+     "oneri": "≥13 px yap, karşıtlığı artır."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Colors değerinin listede nerede olduğu belli değil (Auto + 12 tema).",
+     "kanit": "'‹ Catppuccin ›' yalnız tek değer gösteriyor.",
+     "oneri": "Değerin yanına '3/13' gibi bir konum ya da nokta dizisi ekle."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-omarchy",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Sistemden gelen tema değişikliği ekranda bildirilmiyor; renkler 'kendiliğinden' değişmiş gibi görünüyor.",
+     "kanit": "Gruvbox ekranının açıklaması 'Kart çıkmaz'. Sayfada tema adı yok.",
+     "oneri": "1-2 sn 'Theme · Gruvbox (system)' kısa bilgisi göster."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Tokyo Night ile Gruvbox arasındaki fark çok az; değişim fark edilmeyebilir.",
+     "kanit": "İki ekran aynı düzende; yalnız metin rengi maviden sarımsıya kayıyor.",
+     "oneri": "Kısa bilgi kartı bu belirsizliği de giderir."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Sayfa göstergesi küçük ve soluk.",
+     "kanit": "'[1]2 3 4 5 6' yaklaşık 11 px, gri.",
+     "oneri": "≥13 px ve etkin sayfa daha karşıt."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Panelde Auto seçiliyken o an hangi temanın kullanıldığı küçük ve soluk.",
+     "kanit": "T4 panelinde 'Omarchy: gruvbox' Done'ın yanında soluk.",
+     "oneri": "Auto değerinin altında 'gruvbox' olarak, okunur boyda göster."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-oyun",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Mesaj rozeti ses ve duraklatma ile aynı amber renkte.",
+     "kanit": "Gauge·Matte Black'te '✉2' amber hap, hemen üstündeki ‖ simgesi de amber.",
+     "oneri": "Rozeti nötr ya da mavi yap; amberi yalnız sese bırak."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyun ekranında ses durumu stile göre kayboluyor.",
+     "kanit": "Halo'da gri-lila yay var; Gauge'de yalnız 'vol 62%' yazısı; Term'de alt satırda yaklaşık 11 px '· vol 62% ·'.",
+     "oneri": "Her stilde sarı bir ses göstergesi kullan (yay ya da çubuk)."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Term'de GPU çubuğu amber; ses rengiyle karışıyor.",
+     "kanit": "Term·Matte Black: 'gpu' çubuğu amber, ‖ tuşunun çerçevesi de amber.",
+     "oneri": "Yük çubuklarını tek nötr renkle ya da yük eşiğine göre çiz."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kenara yakın metinler kırpılma riski taşıyor.",
+     "kanit": "Halo'da ses yayının içinde 'vol 62%'. Gauge'de 'Midnight City (Live at the …' kartın kenarına dayanıyor.",
+     "oneri": "Bu metinleri merkeze çek."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Aynı stilde 75 ve 24 FPS yan yana yok; renk ayrımı stilden bağımsız mı belli değil.",
+     "kanit": "75 yalnız Gauge'de, 24 yalnız Term'de çizilmiş.",
+     "oneri": "Matte Black'te her stil için 75 ve 24 çiftini çiz."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-acik",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Inbox'ta en önemli mesaj kesiliyor.",
+     "kanit": "'Deniz: 5 dk sonra başlı…' ve 'Act 3 boss, herkes hazır m…'.",
+     "oneri": "Seçili kartta metni iki satıra sar ya da yazı tipini küçült."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Müzik çalarken uyku yüzünde 'oynat' simgesi var; durum ters okunuyor.",
+     "kanit": "Gauge uyku yüzünde büyük ▶; ortak durum 'çalıyor'.",
+     "oneri": "Çalarken ‖ ya da dalga simgesi göster, ▶ yalnız duraklatılmışken."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Açık zeminde ikincil metinler düşük karşıtlıkta.",
+     "kanit": "Inbox'ta 'Act 3 boss…' ve 'Akşam yemeğe…' açık gri; uyku yüzünde 'M83 · Live at the Greek' soluk lila.",
+     "oneri": "Latte'de dim rengi en az 4.5:1 karşıtlığa koyulaştır."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Açık temada mesaj rozeti hiç çizilmemiş; ses değeriyle ayırt edilip edilmediği sınanamıyor.",
+     "kanit": "Home·Halo ve uyku yüzünde rozet yok; Inbox'ta yalnız mavi '2 new'.",
+     "oneri": "Latte Home'da rozetli hâli çiz."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Anlamı açıklanmayan yeşil nokta.",
+     "kanit": "Halo ve Inbox'ta üst kenarda küçük yeşil nokta var.",
+     "oneri": "Anlamı varsa etiketle, yoksa kaldır."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun: tema seçmenin tek yolu olan üst kenardan çekilen panel görünmüyor, ve vazgeçme hareketi ('dışına dokun') medya düğmelerinin üstüne düşüyor. İlk yapılacak iş: üst kenara kalıcı bir tutamak ekle, panele açık bir Cancel düğmesi koy ve panel açıkken alttaki sayfanın dokunmalarını kapat."
+}

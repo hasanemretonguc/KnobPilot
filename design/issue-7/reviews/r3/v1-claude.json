@@ -1,0 +1,179 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 4,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Ölçüm doğru: 3 tık (Home'da parmak sağa, çevir, Apply). Kişi ne yapacağını bilirse takılmaz. Ama Theme sayfasına giden tek ipucu sayfa noktalarının başındaki küçük palet diski. Arayüzü bilmeyen biri sayfanın orada olduğunu tesadüfen öğrenir. Çevirip durunca 0,6 sn sonra tam ekran önizleme açılıyor. Apply'a o süre içinde dokunulmazsa düğme önizlemede de var, yani görev yine biter. Yalnız ekran beklenmedik biçimde değişir."
+  },
+  {
+   "gorev": "T2",
+   "puan": 3,
+   "not": "4 tık. Önizleme gerçek boyutta ve Cancel eski temayı bırakıyor. Sorunlar şunlar: önizleme sıradan Home/Game ekranından neredeyse ayırt edilemiyor, farkı yalnız üstteki küçük 'Catppuccin ↕ Home' çipi. Çipteki 'Home' yazısı Game ekranındayken duruyor; bulunulan yeri mi, gidilecek yeri mi gösteriyor, belli değil. 'Parmak yukarı' önizlemede Game demek, gerçek Home'da ise müzik kuyruğu; aynı hareket iki ayrı anlama geliyor. Home önizlemesinin tam ekran hâli çizilmemiş, yalnız Theme sayfasındaki minik kopya var."
+  },
+  {
+   "gorev": "T3",
+   "puan": 4,
+   "not": "0 tık. ≈2 sn sonra karartma ve 3 sn 'Theme · Gruvbox / Auto · from Omarchy' kartı çıkıyor, renkler değişiyor, yeniden başlama yok. Kullanıcı sonucu ayrıca bir yere bakmadan görüyor. Kart 3 sn şarkı adının üstünü örtüyor; o anda ekrana bakmayan kişi değişikliğin nedenini yalnız renklerden çıkarabilir."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "Kart açıkken 1 tık ('Use Auto'). Kart gittikten sonra 3 tık: parmak sağa, en başa çevir, Apply. Auto 1/13 satırında 'Auto uses Omarchy: Gruvbox' yazması hedefi açıkça söylüyor. Yalnız 'Use Auto' düğmesi play/pause tuşunun tam üstüne biniyor; pause'a basmak isteyen kişi temayı yanlışlıkla Auto'ya çevirebilir."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "Home'da kapak karartılmış, yazılar beyaz, okunuyor. Inbox açık zeminde koyu yazıyla okunuyor; mavi şerit okunmamışı, kalın çerçeve odağı gösteriyor. Uyku yüzü koyuya geçiyor; sarı 'vol 62%' ile mavi '✉ 2' rozeti ayrışıyor. Inbox'taki gri üst satırlar ('Discord · #raid', 'Messages') açık zeminde soluk. Latte seçen biri Home'da temayı neredeyse hiç görmüyor; yalnız turuncu ses yayı değişiyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "Matte Black'te 75 FPS yeşil, 24 FPS kırmızı ve büyük; bir bakışta ayrışıyor. Oyun adı mor, rozet mavi, ses yayı turuncu-sarı; birbirine karışmıyor. Ama iki yarıyı ayıran turuncu tema çizgisi ses yayıyla aynı tonda, sesle ilgili bir öğe gibi okunabilir. 24 FPS'teki kırmızı ile hemen alttaki sıcak ton ses yayı aynı sıcak ailede."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Theme sayfası Home'un hemen yanında. Ses açmak için alışkanlıkla düğmeyi çeviren ve yanlışlıkla bu sayfaya geçmiş biri tema kartelasını döndürür. 0,6 sn sonra tam ekran önizleme açılır.",
+   "kanit": "secim: 'parmak sağa' ile Theme sayfası açılıyor; 'düğme durunca' tam ekran önizleme geliyor.",
+   "oneri": "Theme sayfasında ilk çevirme yalnız odağı kaydırsın; önizleme ancak dokunarak açılsın. Ya da Theme sayfasına Home'dan değil, uzun basmayla girilsin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Aynı durum için farklı kelimeler kullanılıyor: elle seçilmiş tema bir yerde 'manual', bir yerde 'Auto off' diye geçiyor; Auto bir yerde 'from Omarchy', bir yerde 'uses Omarchy'.",
+   "kanit": "omarchy: 'Catppuccin is manual'; secim alt notu: Apply sonrası 'Catppuccin · Auto off' kartı; omarchy: 'Auto · from Omarchy' ve 'Auto uses Omarchy: Gruvbox'.",
+   "oneri": "Tek bir terim seçin ('Manual' ya da 'Auto off') ve tüm kartlarda, Theme sayfasında, 'Now:' satırında aynısını kullanın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Önizleme gerçek ekrandan ayırt edilmiyor. Kullanıcı önizlemede olduğunu unutursa yeni temanın uygulandığını sanabilir.",
+   "kanit": "secim T2: önizleme tıpkı oyun ekranı; tek fark üstteki küçük 'Catppuccin ↕ Home' çipi ve alttaki Cancel/Apply.",
+   "oneri": "Önizlemeyi çepeçevre ince kesik bir çerçeveyle işaretleyin ve çipte 'Preview' yazsın, ör. 'Preview · Catppuccin'."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Parmak yukarı hareketi önizlemede Home ile Game arasında geçiş yapıyor, gerçek Home'da ise müzik kuyruğunu açıyor.",
+   "kanit": "secim alt notu: 'Parmak yukarı/aşağı = Home ↔ Game'; görev listesi: Home'da parmak yukarı = müzik kuyruğu.",
+   "oneri": "Önizlemede Home ile Game arasında, ekranın altına konacak iki hapla dokunarak geçilsin."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Host bağlı değilken ya da Omarchy teması gömülü 12 tema arasında yokken Auto'nun ne gösterdiği çizilmemiş.",
+   "kanit": "omarchy T4: 'Auto uses Omarchy: Gruvbox' yalnız bilinen bir tema için gösterilmiş.",
+   "oneri": "'Auto · host offline, last: Gruvbox' gibi bir durum satırı ekleyin; listede olmayan tema için de bir satır çizin."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v1-secim",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Theme sayfasının varlığı yalnız sayfa noktalarının başındaki küçük palet diskinden anlaşılıyor.",
+     "kanit": "Home · Tokyo Night: noktaların solundaki ≈10 px'lik dört renkli disk.",
+     "oneri": "Theme sayfasına ilk kez gelindiğinde ya da Home'da ilk sağa kaydırma denemesinde kısa bir 'Themes' etiketi gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Theme sayfasındaki mini Home önizlemesindeki yazılar okunamayacak kadar küçük.",
+     "kanit": "Theme sayfası · çevirirken: ortadaki mini ekranda şarkı adı ve saat birkaç px boyunda.",
+     "oneri": "Mini önizlemede yalnız renk alanları ve büyük ses sayısı kalsın; yazılar kaldırılsın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Önizlemede Cancel/Apply düğmeleri ses etiketinin ve transport tuşlarının üstüne biniyor. Temanın ses yayında nasıl göründüğü önizlenemiyor.",
+     "kanit": "Tam ekran önizleme · Game: Cancel ve Apply transport tuşlarının alt yarısını örtüyor.",
+     "oneri": "Cancel/Apply düğmelerini en alta, yayın içine inen ince bir hap satırına taşıyın; ya da 2 sn sonra soluklaştırın."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Önizleme açıkken düğmeyi çevirmenin ne yaptığı belli değil: sonraki temaya mı geçer, ses mi açar?",
+     "kanit": "secim: önizlemede çevirme davranışı yazılmamış.",
+     "oneri": "Önizlemede çevirme sonraki temaya geçsin ve çipteki ad değişsin."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-omarchy",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "'Use Auto' düğmesi play/pause tuşunun tam üstünde. Kartın açık olduğu 6 sn içinde pause'a basmak isteyen kişi temayı değiştirir.",
+     "kanit": "Manual Catppuccin'deyken: 'Use Auto' hapı, altta yarısı görünen pause tuşunun hemen üstünde.",
+     "oneri": "Kartı ekranın üst yarısına, saat ile ses sayısının arasına taşıyın; transport tuşları serbest kalsın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "3 sn'lik kart şarkı adını ve sanatçıyı örtüyor.",
+     "kanit": "Auto · Gruvbox: 'Theme · Gruvbox' kartı şarkı adı satırının yerinde.",
+     "oneri": "Kartı saatin altına, ses sayısının üstüne alın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Theme sayfasında hangi temanın etkin olduğunu gösteren yeşil işaret küçük ve kenara yakın.",
+     "kanit": "T4 ekranı: sağ kenardaki küçük yeşil ✓ dairesi.",
+     "oneri": "Etkin temayı başlıkta da yazın, ör. 'Now: Catppuccin · manual'; bu satır secim ekranında var, T4 ekranında yok."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-oyun",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Matte Black'te turuncu ayırıcı çizgi ses yayının tonuna yakın; sesle ilgili bir öğe gibi okunabilir.",
+     "kanit": "Matte Black · 75 FPS: yarıları ayıran turuncu çizgi ve altındaki turuncu-sarı ses yayı.",
+     "oneri": "Tema rengi anlam renklerinden birine (sarı, mor, mavi, yeşil, kırmızı) yakınsa ayırıcı çizgi nötr griye düşsün."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Yük çubuklarının etiketleri ve değerleri 13 px'in altında görünüyor.",
+     "kanit": "CPU/GPU/RAM satırları ve '69% · 71°C' yazısı FPS sayısının yanında çok küçük.",
+     "oneri": "Satırları 13 px'e çıkarın; yer gerekiyorsa ms satırını kaldırın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ses yayı dururken soluk kahverengi-turuncu, çevrilirken parlak sarı. 'Sarı = ses' kuralı dururken zayıf okunuyor.",
+     "kanit": "75 FPS'te 'vol 62%' yayı soluk, 24 FPS'te 'vol 40%' yayı parlak sarı.",
+     "oneri": "Dururken de aynı sarı tonu kullanın; parlaklık farkını yalnız kalınlıkla verin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Tema değişiminde gösterilen 'Theme · Gruvbox' şeridi kenara yakın; yuvarlak ekranda kırpılabilir.",
+     "kanit": "Oyun sürerken Omarchy değişirse: şerit ekranın en üst kenarında.",
+     "oneri": "Şeridi biraz aşağı ve içeri alın, metni 'Gruvbox' ile kısaltın."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-acik",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox'taki gri kaynak satırları açık zeminde düşük karşıtlıkta.",
+     "kanit": "Inbox: 'Discord · #raid' ve 'Messages' satırları beyaz kart üstünde açık gri.",
+     "oneri": "Bu satırları temanın 'dim' rengiyle değil, koyulaştırılmış hâliyle çizin; karşıtlık ≥ 4.5:1 olsun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Açık tema Home'da hemen hemen görünmüyor; kullanıcı Latte'yi seçtiğini Home'dan anlayamıyor.",
+     "kanit": "Home · kapak: yalnız ses yayı turuncu, gerisi koyu kapak.",
+     "oneri": "Transport tuşlarının zeminini ya da sayfa noktalarını temanın açık yüzey rengiyle çizin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Açık temada uyku yüzünün koyuya geçmesi, kullanıcının seçtiği temayla çelişiyor gibi görünebilir.",
+     "kanit": "Uyku yüzü: Latte seçiliyken koyu Catppuccin zemin.",
+     "oneri": "Apply kartında söylenen 'sleep face dark' bilgisini Theme sayfasındaki Latte satırına da yazın."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, Theme sayfasının Home'un hemen yanında durması: yanlışlıkla bu sayfaya geçen kişi düğmeyi çevirince gerçek ekrana benzeyen bir önizleme açılıyor, 'Use Auto' düğmesi de pause tuşunun üstünde. İlk iş, önizlemeyi çevirmeyle değil dokunmayla açmak, önizlemeyi 'Preview' çerçevesiyle ayırmak ve manual/Auto off terimlerini teke indirmek."
+}

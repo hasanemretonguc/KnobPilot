@@ -1,0 +1,197 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Tutamaktan aşağı çek, düğmeyi Catppuccin'e (3/13) çevir, Done: ölçülen 3 tık görüntüyle uyuşuyor. Panel son kullanılan sekmede açıldığı için son seçim Style ise Colors'a geçmek için bir dokunuş daha gerekir (4 tık). Çevirince Auto yeşil dolgudan yeşil çerçeveye dönüyor. Auto'nun kapandığı anlaşılmıyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 3,
+   "not": "Home altta canlı değişiyor ve Cancel belli. Ancak panel ekranın üst %45'ini kapladığı için saat ve ses değeri önizlemede görünmüyor. Oyun önizlemesi yalnız oyun açıkken o ekranda panel açılarak yapılabiliyor. Panel orada da FPS'in olduğu üst yarıyı kapatıyor. Asıl bakılacak renk (FPS) önizlemede görünmüyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 4,
+   "not": "0 tık. Yaklaşık 2 sn sonra renkler değişiyor, stil Term kalıyor ve 'Theme · Gruvbox / from Omarchy' kartı çıkıyor. Kart oynatma tuşlarının üstüne biniyor. Bağlamdaki ~3 sn'lik yeniden başlamanın olup olmadığı hiçbir ekranda yazmıyor. Düğme elle seçimdeyken ne olacağı da görünmüyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "Aşağı çek, Auto: 2 tık. Ancak Auto dokunuşla hemen kalıcı oluyor, tema seçimi ise Done istiyor. İki farklı kalıcılaştırma modeli var. Auto'nun açık/kapalı hali (dolu yeşil / yeşil çerçeve) ilk bakışta okunmuyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "Kapak üstündeki yazılar açık renk ve okunuyor. Inbox'ta okunmamış kartlar mavi şeritli, '2 new' mavi. Uyku yüzü koyu. Uyku yüzündeki 'vol 62% · ✉ 2' satırı çok küçük ve ayrımı yalnız renge (gri ve mavi) dayanıyor. Inbox'ta ikincil mono yazı açık gri zeminde soluk duruyor ve kesiliyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "Matte Black'te 75 yeşil, 24 kırmızı, oyun adı mor, rozet mavi; bir bakışta ayrılıyor. Ancak Gauge kadrandaki 30–59 bölgesi de ses çubuğuyla aynı sarı-turuncu. 'Sarı = ses' kuralı ekranın içinde çiğneniyor. Term'deki mor çerçeve tüm kutuyu sardığından mor ekranın en baskın rengi."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Auto'nun açık/kapalı durumu üç farklı görünümle çiziliyor ve bu görünümlerden durum okunamıyor.",
+   "kanit": "v2-omarchy orta: Auto dolu yeşil. v2-secim orta: Catppuccin seçiliyken Auto yeşil çerçeveli. v2-omarchy sağ: elle Catppuccin'deyken yine yeşil çerçeveli.",
+   "oneri": "Auto'yu tek bir anahtar gibi çiz: açıkken dolu yeşil ve 'Auto ✓', kapalıyken nötr çerçeve. Elle seçime geçildiği anda Auto görsel olarak sönsün."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Panelde iki farklı onay mantığı var: tema için Done gerekiyor, Auto ise anında kalıcı oluyor.",
+   "kanit": "v2-omarchy sağ alt yazı: 'Auto'ya dokun = 2 ... Done gerekmez'. v2-secim: 'çevir, Done = 3'.",
+   "oneri": "Auto da önizleme gibi davransın ve Done ile kalıcı olsun. Ya da hiçbir şey Done istemesin, Cancel 'geri al' olarak kalsın. Tek bir model seç."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Panel üst %45'i kapladığı için önizleme tam en önemli bölgeyi (Home'da saat/ses, oyunda FPS) gizliyor.",
+   "kanit": "v2-secim orta: '62 volume' ve saat panelin altında kalmış. Oyun ekranında FPS üst yarıda.",
+   "oneri": "Düğme çevrilirken paneli tek satıra (tema adı + n/13) daraltın. Ya da 1 sn hareketsizlikte paneli yukarı çekip tam önizleme gösterin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Panel son kullanılan sekmede açılıyor; bu yüzden aynı görevin tık sayısı önceki duruma göre değişiyor (3 ya da 4).",
+   "kanit": "v2-secim orta not: 'Panel son kullanılan sekmede açılır (Colors)'. v2-omarchy orta: Style sekmesi açık.",
+   "oneri": "Panel her zaman Colors'ta açılsın, ya da Style'ı daha seyrek bir yere taşıyın (ör. basılı tutma)."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Palet değişince düğmenin yeniden başlayıp başlamadığı (~3 sn açılış) hiçbir ekranda gösterilmiyor. Notlar 0,4 sn geçiş diyor.",
+   "kanit": "v2-omarchy sol alt yazı: '≈2 sn sonra renkler 0,4 sn'de geçer'. Yeniden başlama geçmiyor.",
+   "oneri": "Yeniden başlama kalıyorsa Done ve Omarchy değişikliği için 'Applying…' durumunu çizin. Kalkıyorsa bunu açıkça belirtin."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v2-secim",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Panel düğmeleri (Cancel / Auto / Done) dokunmatik için küçük ve sıkışık; Cancel ile Done yan yana.",
+     "kanit": "Üç hap yaklaşık 30 px yüksekliğinde, aralarında birkaç px boşluk var.",
+     "oneri": "Hap yüksekliğini en az 44 px yapın. Cancel'ı sola, Done'ı sağa ayırın ve araya Auto'yu ayrı bir satırda koyun."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Tutamak yuvarlak ekranın en üst kenarında küçük bir çizgi. Kenara yakın olduğu için bulunması ve tutturulması zor.",
+     "kanit": "Sol ekranda tutamak çerçeveye bitişik ince bir çubuk. Halo yayının uç noktasıyla da çakışıyor.",
+     "oneri": "Çekme bölgesini görünür çizgiden bağımsız olarak üstteki ~40 px'lik yay şeridi yapın. İlk kullanımda bir kez ipucu gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Omarchy: Tokyo Night' satırı çok küçük ve soluk. Auto açıksa sistem temasının ne olduğu, kapalıysa neyin göz ardı edildiği okunmuyor.",
+     "kanit": "Panel altında yaklaşık 11 px gri yazı.",
+     "oneri": "En az 13 px yapın ve Auto kapalıyken 'System: Tokyo Night (not following)' yazın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Seçicide ‹ › okları dokunulabilir gibi görünüyor ama görev akışı yalnız çevirmeyi anlatıyor.",
+     "kanit": "Catppuccin kutusunun iki yanında ‹ ve › var.",
+     "oneri": "Oklar dokunulabilir olacaksa hedefi büyütün; değilse oklar yerine bir çevirme simgesi koyun."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-omarchy",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Style sekmesinde Auto dolu yeşil görünüyor. Auto yalnız renkle ilgili olduğu halde stile uygulanıyormuş gibi okunuyor.",
+     "kanit": "Orta ekran: Style sekmesi açık, Gauge 2/3, Auto dolu yeşil, altta 'colors: Auto · Gruvbox'.",
+     "oneri": "Style sekmesinde Auto'yu gizleyin. Ya da 'Colors: Auto' durumunu yalnız bir bilgi etiketi olarak gösterin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "'Theme · Gruvbox' kartı sayfa içeriğinin ve oynatma tuşlarının üstüne biniyor. 2 sn boyunca medya tuşları erişilemez.",
+     "kanit": "Sol ekranda kart, Term kutusundaki oynatma satırını kapatıyor.",
+     "oneri": "Kartı ekranın altındaki sayfa göstergesinin yerinde ince bir şerit olarak gösterin ya da dokununca kapansın."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Gauge stilinde Home'da ses değeri sayı olarak görünmüyor. Yalnız 0/100 etiketleri ve tik çizgileri var.",
+     "kanit": "Orta ekranda panel altında '0' ve '100' görülüyor, 62 değeri yok.",
+     "oneri": "Gauge Home'da ibrenin yanında büyük sayısal ses değeri olduğunu panel kapalı bir ekranda gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Term stilinde sayfa göstergesi '[1]2 3 4 5 6' sayfaların adını vermiyor. Diğer stillerde ise nokta kullanılıyor; tutarsız.",
+     "kanit": "Sol ekranın alt kısmı.",
+     "oneri": "Term'de de kısa adlar kullanın (ör. '[home] sys keys…') ya da diğer stillerdeki noktaya eşleyin."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-oyun",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Sayfalara dönüş hareketi stile göre değişiyor: Halo'da tutamağın hemen altından, Term'de ekranın ortasından. Halo'da panel çekme ile sayfa çekme birbirine bitişik.",
+     "kanit": "Sol alt yazı: 'tutamağın altından parmak aşağı (⌄ pages); tutamaktan çekiş = hızlı panel'. Sağ alt yazı: 'ekranın ortasından parmak aşağı (tutamaktan değil)'.",
+     "oneri": "Her stilde tek bir hareket kullanın: tutamak = panel, ekranın ortasından aşağı = sayfalar. '⌄ pages' etiketini tüm stillerde aynı yere koyun."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Gauge kadrandaki 30–59 bölgesi, ses çubuğuyla aynı sarı-turuncu. 'Sarı = ses' kuralı aynı ekranda çiğneniyor.",
+     "kanit": "Orta ekran: sol üst yay turuncu-sarı, alttaki 'vol 62%' çubuğu da aynı ton.",
+     "oneri": "Kadranda yalnız geçerli bölgeyi renkli, diğerlerini nötr gri çizin. Ya da ses için sarıdan ayrışan ayrı bir ton kullanın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Gauge'da '⌄ pages' etiketi kadran yayının altında kalıp kesiliyor. İbre konumu da 75 değerini sezdirmiyor.",
+     "kanit": "Orta ekran sol üst: 'pages' yazısı turuncu yayın üstünde. İbre yayın tepesinde, ortaya yakın.",
+     "oneri": "Etiketi yayın iç tarafına alın. Kadran ölçeğini (ör. 0–120) ve ibre konumunu değere göre düzeltin ya da ölçek etiketlerini gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Halo · Tokyo Night'ta ses yayı soluk kahverengi. 'Sarı ses' olarak tanınmıyor ve koyu zeminde zayıf kalıyor.",
+     "kanit": "Sol ekranın alt yayı kahverengi-bej, 'vol 62%' gri.",
+     "oneri": "Ses yayına diğer stillerdeki doygunlukta sarıyı verin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Term · Matte Black'te mor çerçeve tüm kutuyu sardığı için ekranın en baskın rengi; kırmızı 24'ün dikkatini bölüyor.",
+     "kanit": "Sağ ekranda kalın mor yuvarlak çerçeve.",
+     "oneri": "Moru yalnız '~/game bg3_dx11' başlığına bırakın, çerçeveyi nötr gri yapın."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-acik",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Uyku yüzünde ses ve mesaj özeti çok küçük ve soluk. Bu satırdaki tek ayrım rengin kendisi.",
+     "kanit": "Sağ ekranın üstünde yaklaşık 12 px 'vol 62% · ✉ 2'; vol gri, ✉ 2 mavi.",
+     "oneri": "Satırı en az 15 px yapın. Mesaj rozetini dolu mavi hap içinde, sesi ayrı bir ikonla gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox'ta ikincil mono satırlar açık gri zeminde düşük kontrastlı ve kesik.",
+     "kanit": "Orta ekran: 'Act 3 boss, herkes hazır m…' ve 'Deniz: 5 dk sonra başl…' üç noktayla bitiyor.",
+     "oneri": "İkincil yazıyı koyulaştırın. Odaktaki kart için mesajı iki satıra sarın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Açık tema yalnız Inbox'ta görünüyor. Home koyu kapakta, uyku yüzü koyu. Kullanıcı açık temayı seçtiğini çoğu ekranda doğrulayamıyor.",
+     "kanit": "Üç ekrandan yalnız ortadaki açık zeminli.",
+     "oneri": "Home'da kapak yokken açık zemini gösteren bir durum çizin. Uyku yüzünün koyuya geçtiğini panelde tek satırla belirtin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Halo kapakta turuncu ses yayı ile kapağın turuncu-pembe tonları karışabilir.",
+     "kanit": "Sol ekranda turuncu yayın altındaki kapakta turuncu-pembe lekeler.",
+     "oneri": "Yayın arkasına koyu bir iz (track) çizin. Böylece yay her kapakta ayrılır."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun hızlı paneldeki durum ve onay belirsizliği: Auto'nun açık/kapalı hali okunmuyor, tema Done isterken Auto anında kalıcı oluyor ve panel önizlenecek üst yarıyı kapatıyor. İlk iş, Auto'yu tek görünümlü bir anahtara çevirmek ve onay modelini tekleştirmek; ardından çevirme sırasında paneli daraltarak tam önizleme göstermek."
+}

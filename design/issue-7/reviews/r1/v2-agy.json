@@ -1,0 +1,215 @@
+{
+ "inceleyici": "agy",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 3,
+   "not": "Başlangıç Home ekranında üst kenardan çekme hareketine dair hiçbir görsel ipucu yok; 4 tık sürüyor, 13 tema arasında liste ya da konum göstergesi olmadan tek satırda çevirme gerektiriyor ve manuel Catppuccin seçiliyken Omarchy: tokyo-night satırı aynı biçimde kaldığı için sistem izlemenin kapandığı belirsiz kalıyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 2,
+   "not": "Hızlı panel ekranın üst ~%65'ini kapladığından Home'un ses/kadran/şarkı adı bölümünü ve oyun ekranının tüm FPS/yük üst yarısını kapatıyor; Halo oyun ekranında üst kenardan çekme v pages ile çakışıyor ve panel dışına dokunarak vazgeçme alanı doğrudan medya tuşlarının üstüne denk geliyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 4,
+   "not": "0 tıkla ≈2 sn içinde 0,4 sn renk geçişi yapıyor ancak ekranda kısa bir onay kartı/bildirimi çıkmadığı ve bağlantı/senkron hatası durumu görünmediği için Tokyo Night ile Gruvbox gibi yakın koyu temalar arasındaki geçişin gerçekleştiği paneli açmadan ilk bakışta doğrulanamıyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "Gizli üst kenar çekişiyle birlikte 4 tık sürüyor; panelde Omarchy: gruvbox satırı zaten görünmesine karşın doğrudan tek tık Auto anahtarı yerine Colors içinde yön ve konum bilgisi olmadan en başa kadar çevirmek gerekiyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "Term Inbox'ta ikincil metinlerin karşıtlığı düşük, metinler çerçeveye dayanarak kırpılıyor ve iki yeni mesajdan yalnız biri çerçeveli görünüyor; Home ve uyku yüzünde mesaj rozeti yok, uyku yüzü müzik çalarken ▶ simgesi gösteriyor ve açık zemin üstünde kapaksız Home ses yayı karşıtlığı gösterilmemiş."
+  },
+  {
+   "gorev": "T6",
+   "puan": 2,
+   "not": "Renk düzeltmesi 75 yeşil / 24 kırmızı FPS ve mor oyun rengini ayırsa da sarı = ses kuralı üç stilde de bozuluyor (Halo'da ses yayı mavi-gri, Gauge ve Term'de ses yayı yokken [✉ 2] rozeti, GPU çubuğu ve || tuşu sarı); ayrıca pages geçişi Halo'da üstte, Term'de altta, Gauge'da hiç yok."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "engel",
+   "sorun": "Üst kenardan aşağı çekilen hızlı panel, Halo oyun ekranındaki pages hareketiyle çakışıyor ve önizlenecek içeriğin üst ~%65'ini kapatıyor.",
+   "kanit": "v2-secim.png orta ekranda panel ekranın üst %65'ini kaplayarak kadranı ve şarkı adını gizliyor; v2-oyun.png sol ekranda (Halo · Tokyo Night · 75) üst kenarda v pages yer alıyor ve tüm FPS/yük verileri üst yarıda duruyor.",
+   "oneri": "Oyun perdesinden sayfalara geçişi tüm stillerde alt kenara (^ pages) sabitleyin ve hızlı paneli önizleme sırasında ekranın alt veya üst üçte birine sığan kompakt bir şeride daraltın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Stil seçimi (Halo, Gauge, Term) yalnız görsel dili değil, bilgi mimarisini, gösterilen metrikleri ve gezinme yönünü de tutarsız biçimde değiştiriyor.",
+   "kanit": "v2-oyun.png'de pages ipucu Halo'da üstte (v pages), Term'de altta (^ pages), Gauge'da yok; Gauge RAM ve yük çubuklarını, Term GPU sıcaklığını (71°C) ve sanatçıyı düşürüyor; v2-secim.png ile v2-omarchy.png'de saat ve 62 ses değeri her stilde farklı konum ve ağırlıkta.",
+   "oneri": "Üç stil için ortak bir zorunlu veri ve hareket sözleşmesi tanımlayın (aynı metrikler, aynı sayfa geçiş yönü, aynı birincil bilgi hiyerarşisi); stil farkını yalnız tipografi ve grafik stiliyle sınırlayın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Sarı = ses renk eşlemesi akış genelinde bozuluyor; sarı/kehribar rengi mesaj rozetine, GPU yük çubuğuna ve duraklatma tuşuna dağılıyor.",
+   "kanit": "v2-oyun.png'de Halo alt ses yayı mavi-gri, Gauge Matte Black'te ses yayı yokken [✉ 2] rozeti ve || tuşu sarı, Term Matte Black'te ses çubuğu yokken GPU %69 çubuğu ve || tuşu sarı/turuncu (alt notta || tuşuna 'ses || tuşu sarı' yazılmış).",
+   "oneri": "Sarı rengi tüm stillerde yalnız ses yayına/çubuğuna ayırın; [✉ 2] rozetini sabit mavi/nötr, || tuşunu nötr, GPU çubuğunu ise FPS sinyal renklerinden ayrı sabit bir renkte tutun."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Panelin dışına dokunarak vazgeçme kuralı alttaki medya tuşlarıyla çakışıyor ve iptal eylemi görsel olarak belirtilmiyor.",
+   "kanit": "v2-secim.png orta ekranda panelin altında kalan alanın neredeyse tamamında |<, ||, >| medya tuşları var; panelde yalnız Done düğmesi ve alt tutamak bulunuyor, Cancel düğmesi yok.",
+   "oneri": "Panelde Done yanına açık etiketli Cancel düğmesi ekleyin ve panel açıkken alttaki sayfanın dokunma hedeflerini kilitleyip karartın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Tema seçme ve Auto'ya dönme 4 tık gerektiriyor; 13 seçenek arasında konum/liste bilgisi olmadan kör çevirme yaptırıyor.",
+   "kanit": "v2-secim.png orta ve v2-omarchy.png sağ ekranlarında Colors tek satır (< Catppuccin >, < Auto >) olarak görünüyor; sıra göstergesi, renk örneği ya da doğrudan Auto anahtarı yok.",
+   "oneri": "Alttaki Omarchy: ... satırını dokunulabilir bir Auto aç/kapa anahtarına çevirin ve Colors satırına konum göstergesi (ör. 4/13) ile 3'lü renk noktası ekleyin."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v2-secim.png",
+   "puan": 2,
+   "bulgular": [
+    {
+     "ciddiyet": "engel",
+     "sorun": "Hızlı panel ekranın üst ~%65'ini kapladığından canlı tema önizlemesinde Home'un ana içeriği görünmüyor.",
+     "kanit": "v2-secim.png orta ekranda (Hızlı panel) 62 VOL değeri, kadran ibresi ve şarkı adı panelin altında kalmış; M83 · Live at the Greek satırı yatay olarak ortadan kesilmiş.",
+     "oneri": "Style/Colors değiştirilirken paneli ekranın alt veya üst ~%35'ine daraltarak ortadaki kadran, ses değeri ve parça başlığını görünür bırakın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Başlangıç Home ekranında üst kenardan çekilebilen bir hızlı panel olduğuna dair görsel ipucu yok.",
+     "kanit": "v2-secim.png sol ekranda (Home · Halo · Tokyo Night (Auto)) üst kenarda yalnız sarı ses yayı ve 21:47 saati bulunuyor; tutamak ya da çekme göstergesi yok.",
+     "oneri": "Üst kenar ortasına ince bir çekme çubuğu (grabber) ekleyin ve tema erişimini System sayfasında da bir satır olarak sunun."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Vazgeçmek için panel dışına dokunma alanı doğrudan medya kontrol tuşlarının üzerine düşüyor ve geri alma davranışı öngörülemiyor.",
+     "kanit": "v2-secim.png orta ekranda panel dışında kalan alt alanda |<, ||, >| tuşları duruyor; panelde yalnız Done düğmesi var, Cancel düğmesi yok.",
+     "oneri": "Done düğmesinin soluna Cancel düğmesi yerleştirin; panel açıkken alt sayfanın medya tuşlarını geçici olarak devre dışı bırakın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Manuel Catppuccin seçiliyken Omarchy: tokyo-night satırı aynı biçimde kaldığından sistem temasının kapatıldığı ilk bakışta anlaşılmıyor.",
+     "kanit": "v2-secim.png orta ekranda Colors < Catppuccin > iken sol altta Omarchy: tokyo-night yazıyor; v2-omarchy.png sağ ekranda Colors < Auto > iken aynı konumda aynı biçimde Omarchy: gruvbox yazıyor.",
+     "oneri": "Manuel tema seçiliyken bu satırı soluklaştırıp Auto: off (tokyo-night) biçiminde gösterin; Auto etkinken etkin durum noktası ekleyin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Parlaklık kaydırıcısı yuvarlak 360×360 çerçevenin en üst kavisli kenarına çok yakın ve odaklanabilirliği belirsiz.",
+     "kanit": "v2-secim.png orta ekranda güneş simgesi ve parlaklık çubuğu üst çerçevenin kavisli sınırına dayanmış; Style ve Colors satırlarındaki odak çerçevesine sahip değil.",
+     "oneri": "Parlaklık çubuğunu üst kenardan en az 20 px aşağı alıp ≥28 px dokunma yüksekliği verin veya odaklanabilir üçüncü satır yapın."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-omarchy.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Omarchy teması değiştiğinde ekranda kısa bir onay bildirimi çıkmadığı için iki koyu tema arasındaki geçişin tamamlandığı kolayca doğrulanamıyor.",
+     "kanit": "v2-omarchy.png sol (Tokyo Night) ve orta (Gruvbox) ekranları arasında koyu zemin farkı düşük; alt notta 'Kart çıkmaz, panelde Omarchy: gruvbox yazar' belirtilmiş.",
+     "oneri": "Tema değişimi tamamlandığında 2 saniye boyunca ekranın üstünde veya altında dokunmayı engellemeyen küçük bir Theme · Gruvbox şeridi gösterin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Term stilinde birincil bilgi olan ses düzeyi (62) çok küçük ve parça satırları arasında hiyerarşisini kaybediyor.",
+     "kanit": "v2-omarchy.png sol ve orta ekranlarda 62 sayısı now, by, next satırlarıyla aynı küçük tek aralıklı yazı boyutunda ve sağda duruyor.",
+     "oneri": "Term Home ekranında 62 ses sayısını en az 24 px kalın puntoyla belirginleştirin ve vol çubuğunu hemen altına hizalayın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Manuel temadan Auto'ya dönmek için 13 seçeneklik listede yön ve mesafe bilgisi olmadan en başa çevirmek gerekiyor.",
+     "kanit": "v2-omarchy.png sağ ekranda (T4 Auto'ya dönmek) Colors satırında yalnız < Auto > görünüyor; alt notta 'çevir en başa Auto, Done = 4' yazıyor.",
+     "oneri": "Paneldeki Omarchy: gruvbox satırını tek dokunuşla Auto moduna dönen bir düğmeye/anahtara dönüştürün ve Colors satırına liste sırası (1/13) ekleyin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Omarchy host bağlantısı kesildiğinde ya da tema dosyası okunamadığında eski verinin güncel sanılmasını önleyen bir durum gösterimi yok.",
+     "kanit": "v2-omarchy.png ekranlarında yalnız başarılı geçiş ve Omarchy: gruvbox metni görünüyor; erişilememe, hata veya son güncelleme göstergesi yer almıyor.",
+     "oneri": "Auto etkinken host'a erişilemezse hızlı panelde Omarchy: unreachable uyarısı ve son geçerli tema adını birlikte gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Term Gruvbox görünümünde satır etiketleri ve alttaki sayfa göstergesi koyu zeminde düşük karşıtlıkta kalıyor.",
+     "kanit": "v2-omarchy.png orta ekranda vol, now, by, next etiketleri ve [1] 2 3 4 5 6 göstergesi koyu kahverengi zemin üstünde oldukça soluk görünüyor.",
+     "oneri": "Etiket ve sayfa numaralarının karşıtlığını en az 4.5:1 düzeyine çıkarın ve etkin [1] sayfasını vurgu rengiyle ayırt edin."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-acik.png",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Term Inbox ekranında ikincil metinlerin karşıtlığı düşük ve uzun satırlar sağ kart çerçevesine dayanarak kırpılıyor.",
+     "kanit": "v2-acik.png orta ekranda Discord · #raid, Act 3 boss, herkes hazır m..., Messages ve Akşam yemeğe geliyor musun? açık gri kartta soluk gri; Deniz: 5 dk sonra başlı... satırı sağ kenar çizgisine neredeyse sıfır boşlukla temas ediyor.",
+     "oneri": "Açık temada ikincil metin tonunu koyulaştırın (≥4.5:1) ve Inbox kartlarına sağ/sol en az 10 px iç boşluk verin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "İki yeni mesaj varken Inbox'ta yalnız ilk kart çerçeveli çizilmiş; Home ve uyku yüzünde okunmamış mesaj rozeti hiç görünmüyor.",
+     "kanit": "v2-acik.png orta ekranda 2 new yazmasına karşın yalnız Discord kartında koyu çerçeve var, Messages kartı çerçevesiz; sol (Halo · kapak) ve sağ (Gauge · uyku yüzü) ekranlarında mesaj rozeti bulunmuyor.",
+     "oneri": "Inbox'ta her okunmamış kartı aynı okunmamış işaretiyle (sol kenar çizgisi/nokta) belirtip seçim odağını ayrı stillendirin; Home ve uyku yüzüne okunmamış >0 iken belirgin [✉ 2] rozeti ekleyin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Uyku yüzü müzik çalıyor olmasına rağmen oynat simgesi (▶) gösteriyor ve sayfa özetinde ses ile mesaj bilgisi eksik.",
+     "kanit": "v2-acik.png sağ ekranda (Gauge · uyku yüzü) büyük ▶ üçgeni görünüyor; oysa ortak durumda müzik çalıyor (sol ekranda || var) ve uyku yüzünde ses (62) ya da 2 yeni mesaj bilgisi yer almıyor.",
+     "oneri": "Çalan parça göstergesi olarak ▶ yerine müzik notası (♪) veya çalma ikonu kullanın; saat altına kompakt vol 62% · ✉ 2 özet satırı ekleyin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Açık temada (Catppuccin Latte) kapaksız Home veya Gauge/Term Home görünümlerinde sarı ses yayının/çubuğunun karşıtlığı gösterilmemiş.",
+     "kanit": "v2-acik.png sol ekranda yalnız karartılmış kapak üstünde koyu görünümlü Halo · kapak yer alıyor; açık zemin üstünde ses yayı ya da ses çubuğu çizilmemiş.",
+     "oneri": "Catppuccin Latte için kapaksız Home (Halo, Gauge, Term) ekranlarını ekleyin ve sarı ses renginin açık zeminde ≥3:1 karşıtlık verdiğini doğrulayın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Halo ve Inbox ekranlarının en üstündeki etiketsiz minik yeşil noktanın anlamı belirsiz ve Messages rengiyle karışıyor.",
+     "kanit": "v2-acik.png sol ekranda 21:47 üstünde ve orta ekranda • Inbox üstünde küçük yeşil nokta var; aynı yeşil nokta • Messages satırında da kullanılmış.",
+     "oneri": "Bağlantı durumunu normalde gizleyip yalnız kopukluk/hata anında simgeyle gösterin ki kaynak renkleriyle karışmasın."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-oyun.png",
+   "puan": 2,
+   "bulgular": [
+    {
+     "ciddiyet": "engel",
+     "sorun": "Oyun perdesinden sayfalara geçiş (pages) yönü stiller arasında tersine dönüyor veya tamamen kayboluyor ve Halo'da üst hızlı panelle çakışıyor.",
+     "kanit": "v2-oyun.png sol ekranda (Halo) üstte v pages, sağ ekranda (Term) altta ^ pages yazıyor; orta ekranda (Gauge) pages ipucu hiç yok.",
+     "oneri": "Üç oyun stilinde de sayfalara geçişi aynı kenara ve aynı etikete sabitleyin (ör. alt kenarda ^ pages), böylece üst kenardaki hızlı panel çekişiyle çakışmayı kaldırın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Sarı = ses kuralı üç oyun stilinde de bozuluyor; Matte Black'te sarı renk [✉ 2] rozeti, GPU çubuğu ve || tuşuna karışıyor.",
+     "kanit": "v2-oyun.png Halo'da ses yayı mavi-gri; Gauge Matte Black'te ses yayı yokken [✉ 2] rozeti, || tuşu ve orta-FPS bölgesi aynı sarı/kehribar renkte; Term Matte Black'te ses çubuğu yokken gpu %69 çubuğu ve || tuşu sarı/turuncu.",
+     "oneri": "Tüm oyun stillerinde ses yayını/çubuğunu sarı renkte gösterin; [✉ 2] rozetini sabit mavi/nötr, || tuşunu nötr, GPU çubuğunu ise sarı/yeşil/kırmızıdan ayrı sabit bir renkte tutun."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Term oyun ekranında 2 yeni mesaj uyarısı alt kenarda küçük soluk metne indirgenmiş, dikkat önceliğini kaybediyor ve kırpılma riski taşıyor.",
+     "kanit": "v2-oyun.png sağ ekranda (Term · Matte Black · 24) [✉2] uyarısı mor kutunun dışında, en alt kavisli kenarda ^ pages · vol 62% · [✉2] içinde küçük soluk gri metin olarak yer alıyor.",
+     "oneri": "Term oyun ekranında [✉ 2] uyarısını üst başlık satırına (~/game bg3_dx11 yanına) yüksek karşıtlıklı ayrı bir rozet olarak taşıyın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Gauge ve Term oyun ekranları, Halo'da bulunan sistem ve müzik bilgilerinin bir kısmını düşürüyor.",
+     "kanit": "v2-oyun.png Halo'da CPU/GPU/RAM çubukları, 71°C ve ≡ kuyruk simgesi varken; Gauge'da RAM, yük çubukları, % birimleri ve ≡ yok; Term'de 71°C GPU sıcaklığı, sanatçı adı ve ≡ simgesi yok.",
+     "oneri": "Gauge'da RAM ve % birimlerini (CPU 34% · GPU 69% 71°C · RAM 58%), Term'de GPU satırına 71°C değerini ekleyerek metrik eşitliğini sağlayın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Gauge oyun kadranında sayısal eşik etiketleri olmadığı için 75 FPS'te ibrenin neden üst ortada durduğu anlaşılmıyor.",
+     "kanit": "v2-oyun.png orta ekranda (Gauge · Matte Black · 75) kırmızı/sarı/yeşil yayda 30, 60 veya üst sınır sayısı yazmıyor; ibre 75 FPS'te yeşil bölgenin hemen başında duruyor.",
+     "oneri": "Renk geçiş noktalarına küçük 30 ve 60, sağ uca üst ölçek (ör. 120+) etiketleri ekleyin."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, hızlı panelin üst ~%65'i kapatarak canlı önizlemeyi bozması ve üst kenar hareketinin Halo oyun ekranındaki v pages ile çakışırken stiller arasında renk (sarı) ve gezinme kurallarının tutarsızlaşmasıdır. İlk olarak hızlı paneli Cancel/Auto anahtarlı kompakt bir şeride daraltıp sayfalara geçişi (^ pages), zorunlu metrikleri ve sarı = ses renk kuralını üç stilde de sabitleyin."
+}
