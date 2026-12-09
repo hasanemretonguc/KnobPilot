@@ -100,7 +100,7 @@ static void hl_system(lv_obj_t *page)
         hl_row[k] = plain(page, 360, 56);
         hl_row_l[k] = st_lbl(hl_row[k], HL_LBL, C_DIM, 40, 10, 150, LV_TEXT_ALIGN_LEFT);
         lv_obj_set_style_text_letter_space(hl_row_l[k], 2, 0);
-        hl_row_v[k] = st_lbl(hl_row[k], &st_hl_num_60, C_TEXT, 196, -3, 116, LV_TEXT_ALIGN_RIGHT);
+        hl_row_v[k] = st_lbl(hl_row[k], &st_hl_num_60, C_TEXT, 204, 4, 116, LV_TEXT_ALIGN_RIGHT);
         hl_row_bar[k] = st_bar(hl_row[k], 40, 34, 150, 6, C_TRACK, C_TEXT, 0);
         st_rule(hl_row[k], 54, 0, 360);
     }
