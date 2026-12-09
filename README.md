@@ -71,6 +71,12 @@ host). Turn to browse (the page recolours live), tap the small preview for a ful
 Apply or Cancel. Colours change in place, no restart. `config.json` `"theme"` (what Auto follows): `auto` |
 `default` | a stock theme id (`gruvbox`) | path to a theme dir/colors.toml.
 
+**Styles:** the Theme page's **Style** tab switches the whole drawing language, not just colours: Halo
+(rings), Headline (huge condensed numbers and rules), Bento (colour tiles), Dot Matrix (dots and a halftone
+cover), Hi-Fi (seven-segment digits and push keys), Tuner (a scale turning under a fixed pointer) and Orbit
+(values as planets). Turn to browse, Apply; the knob restarts into the new style in about two seconds.
+Screens of every style: `tools/sim/pages.sh <id> <name>` renders them on the desktop (see `tools/sim`).
+
 **Game screen:** while MangoHud reports a game, a curtain covers the pages: FPS, CPU/GPU/RAM load, music
 and volume (knob). Swipe down for the pages; pull up the purple strip at the bottom to bring it back.
 

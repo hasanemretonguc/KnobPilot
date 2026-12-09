@@ -53,7 +53,7 @@ Claude Code ──PermissionRequest hook──▶ knobpilot hook ──unix sock
             ◀── {"decision":{"behavior":"allow"|"deny"}} or nothing (fall back to terminal prompt)
 ```
 
-Fail-open: daemon not running, knob unplugged, timeout or "Terminal" → the hook prints nothing and Claude Code shows its own prompt. The knob never approves by itself. Default choice on the overlay is **Deny**, so an accidental tap is safe.
+Fail-open: daemon not running, knob unplugged, timeout or "Terminal" → the hook prints nothing and Claude Code shows its own prompt. The knob never approves by itself. The overlay opens on **Terminal** (order Allow · Terminal · Deny, Allow and Deny each one detent away; knob turns in the first 300 ms are ignored), so an accidental tap decides nothing.
 
 ## Themes
 
@@ -64,3 +64,14 @@ until Auto is picked again. Turning the knob recolours the page; tapping the sma
 full-size Home / Game preview. Leaving the page without Apply keeps the theme in use. Light themes sleep on
 a dark face (Catppuccin Latte → Catppuccin, others swap background and text).
 Debug: `{"t":"goto","page":"theme"|"preview"}` (`"target":1` opens the preview on the Game face), `{"t":"theme_pick","i":N}` applies entry N (0 = Auto, 1.. = the stock themes in table order).
+
+## Display styles
+
+The Theme page has two tabs, **Colors** (above) and **Style**. A style is the drawing language of Home,
+System, Inbox, the approval screen, the game face and the sleep face; the palette stays independent.
+Styles, in id order: 0 Halo (rings, the original), 1 Headline, 2 Bento, 3 Dot Matrix, 4 Hi-Fi, 5 Tuner,
+6 Orbit. The choice lives in NVS (`knobpilot` / `style`, u8). Apply fades out and restarts the knob (about
+2 s); the host sees a fresh `hello` and sends everything again (the Inbox history on the knob is lost). A
+crash or watchdog reset right after boot falls back to Halo for that boot.
+Debug: `{"t":"style","i":N}` applies style N (restart), `{"t":"style","tab":1,"show":N}` opens the Style tab
+on style N. No host change is needed: styles only redraw the existing messages.

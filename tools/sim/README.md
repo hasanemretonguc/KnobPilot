@@ -1,0 +1,17 @@
+# Desktop renderer
+
+Compiles the real `firmware/main/ui.c` (and every style in `firmware/main/styles/`) with LVGL on the
+desktop. ESP-IDF calls are stubbed (`sim_main.c`, `stubs/`), so screenshots match the device pixel for pixel
+without flashing.
+
+Needs: a C compiler, ESP-IDF's LVGL in `firmware/managed_components` (one firmware build fetches it),
+`firmware/build/config/sdkconfig.h` (same), and `host/.venv` (Pillow) for the PNG step.
+
+- `./run.sh script.txt`: runs a script (lines: host JSON message, `knob <d>`, `wait <ms>`, `snap <f>.ppm`,
+  `snapnow <f>.ppm`, and a first-line `style <id>`), every snap becomes a round-masked PNG.
+- `./pages.sh <style id> <name> [worst|light]`: one style's Home, volume turning, System, Inbox, approval
+  screens, game face and sleep face into `out/<name>-*.png`. `worst` = longest texts and largest numbers,
+  `light` = Catppuccin Latte. `montage.py <name> <out.png>` puts them on one sheet.
+- `./thumbs.sh`: renders every style's Home and rewrites `firmware/main/assets/style_thumbs.c` (the Style
+  tab previews). Run it after changing a style's Home, then rebuild the firmware.
+- `art.py [image]`: album art lines for a script (a synthetic cover by default).
