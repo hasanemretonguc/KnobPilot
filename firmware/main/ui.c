@@ -846,8 +846,8 @@ static void build_keys(lv_obj_t *page)
 static lv_obj_t *feed_create(lv_obj_t *page, lv_obj_t **empty, const char *empty_text)
 {
     lv_obj_t *list = lv_obj_create(page);
-    lv_obj_set_size(list, 278, 214);
-    lv_obj_align(list, LV_ALIGN_CENTER, 0, 34);
+    lv_obj_set_size(list, 256, 190);   // bottom corners stay inside the round bezel
+    lv_obj_align(list, LV_ALIGN_CENTER, 0, 30);
     lv_obj_set_style_bg_opa(list, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(list, 0, 0);
     // Room for the knob focus outline (3 px pad + 3 px width) so it is not clipped by the list edges.
