@@ -97,6 +97,9 @@ static void dm_home(lv_obj_t *page)
     lv_obj_set_style_bg_opa(dm_band, LV_OPA_TRANSP, 0);
     dm_halftone(dm_band, 360, 140, 82);
     dm_time = dm_at(page, DM16, C_DIM, 150, 44, 0);
+    lv_obj_set_style_pad_hor(dm_time, 6, 0);   // over the cover it gets a backing (see dm_home_render)
+    lv_obj_set_style_radius(dm_time, 10, 0);
+    dc_bg(dm_time, c_bg);
     dm_mail_pill = dm_pill(page, 235, 43, 50, 26, &dm_mail);
     dm_vol = dm_at(page, &st_dm_num_84, C_TEXT, 122, 158, 0);
     dm_vol_cap = dm_at(page, DM16, C_DIM, 232, 140, 0);
@@ -119,7 +122,11 @@ static void dm_home_render(void)
     if (!dm_vol) return;
     bool turning = st_turning(), art = dm_has_art();
     st_text(dm_time, s_time_str);
-    st_tcol(dm_time, art ? C_ONART : C_DIM);
+    // Over the halftone the clock sits on a backing in the background colour: light text on a light
+    // palette's band (or dark text on a dark one) is unreadable without it.
+    st_tcol(dm_time, art ? C_TEXT : C_DIM);
+    lv_opa_t to = art ? LV_OPA_70 : LV_OPA_TRANSP;
+    if (lv_obj_get_style_bg_opa(dm_time, 0) != to) lv_obj_set_style_bg_opa(dm_time, to, 0);
     st_textf(dm_mail, LV_SYMBOL_ENVELOPE "%d", LV_MIN(s_unread, 99));
     st_hide(dm_mail_pill, !s_unread);
     st_textf(dm_vol, "%d", s_vol);
@@ -286,22 +293,23 @@ static void dm_game(void)
     lv_obj_t *rule = marks_new(s_game, 2, 180, 356, 3, 3, 3, 1, c_game, c_game);
     marks_grid(rule, 45, 1, 8, 0);
     marks_set(rule, 45);
-    dm_g_name = dm_at(s_game, DM14, C_TEXT, 140, 40, 150);
+    dm_g_name = dm_at(s_game, DM14, C_TEXT, 148, 40, 104);   // the top row is short: x 96..200 at y 35
     dc_text(dm_g_name, c_gamehi);
     dm_g_mail_pill = dm_pill(s_game, 238, 40, 48, 24, &dm_g_mail);
-    dm_g_fps = dm_at(s_game, &st_dm_num_84, C_GREEN, 124, 86, 0);
-    lv_obj_t *fl = st_lbl(s_game, DM14, C_DIM, 212, 66, 0, 0);
+    dm_g_fps = dm_at(s_game, &st_dm_num_84, C_GREEN, 134, 90, 0);   // "999" stays off the bezel and the FPS column
+    lv_obj_set_style_text_letter_space(dm_g_fps, -4, 0);
+    lv_obj_t *fl = st_lbl(s_game, DM14, C_DIM, 220, 66, 0, 0);
     lv_label_set_text(fl, "FPS");
-    dm_g_ms = st_lbl(s_game, DM14, C_DIM, 212, 86, 100, LV_TEXT_ALIGN_LEFT);
+    dm_g_ms = st_lbl(s_game, DM14, C_DIM, 220, 86, 88, LV_TEXT_ALIGN_LEFT);
     static const char *names[GAME_BARS] = {"CPU", "GPU", "RAM"};
     for (int k = 0; k < GAME_BARS; k++) {
-        int y = 128 + k * 17;
+        int y = 132 + k * 17;
         dm_g_load_l[k] = st_lbl(s_game, DM14, C_DIM, 74, y - 9, 86, LV_TEXT_ALIGN_LEFT);
         lv_label_set_text(dm_g_load_l[k], names[k]);
         dm_g_load[k] = marks_new(s_game, 166, y - 3, 98, 7, 6, 6, LV_RADIUS_CIRCLE, c_text, c_track);
         marks_grid(dm_g_load[k], 10, 1, 10, 0);
     }
-    dm_g_temp = st_lbl(s_game, DM14, C_DIM, 272, 128 + 17 - 9, 40, LV_TEXT_ALIGN_LEFT);
+    dm_g_temp = st_lbl(s_game, DM14, C_DIM, 272, 132 + 17 - 9, 40, LV_TEXT_ALIGN_LEFT);
     dm_g_title = dm_at(s_game, DM14, C_TEXT, 180, 204, 236);
     lv_obj_set_style_text_font(dm_g_title, DM16, 0);
     dm_g_artist = dm_at(s_game, DM14, C_DIM, 180, 226, 200);

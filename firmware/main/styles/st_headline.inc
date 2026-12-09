@@ -112,11 +112,12 @@ static void hl_system_render(void)
 {
     if (!hl_net) return;
     int n = s_gauge_n ? s_gauge_n : 3;
-    int y0 = 72 + (GAUGE_MAX - n) * 28;   // fewer rows sit in the middle
+    // Fewer rows sit in the middle; four rows close up so their corners stay off the bezel.
+    int pitch = n == GAUGE_MAX ? 52 : 56, y0 = n == GAUGE_MAX ? 76 : 72 + (GAUGE_MAX - n) * 28;
     for (int k = 0; k < GAUGE_MAX; k++) {
         st_hide(hl_row[k], k >= n);
         if (k >= n) continue;
-        if (lv_obj_get_y(hl_row[k]) != y0 + k * 56) lv_obj_set_y(hl_row[k], y0 + k * 56);
+        if (lv_obj_get_y(hl_row[k]) != y0 + k * pitch) lv_obj_set_y(hl_row[k], y0 + k * pitch);
         char up[16];
         st_upper(up, sizeof(up), s_gauge_n ? s_gauge_l[k] : (k == 0 ? "cpu" : k == 1 ? "ram" : "disk"));
         if (k == 1 && s_fps > 0 && s_game_temp > 0) st_textf(hl_row_l[k], "%s · %d°C", up, s_game_temp);
@@ -240,14 +241,15 @@ static void hl_game(void)
     hl_g_mail = st_lbl(s_game, HL_LBL, C_MAIL, 214, 40, 70, LV_TEXT_ALIGN_LEFT);
     hl_g_fps = st_lbl(s_game, &st_hl_num_96, C_GREEN, 58, 66, 0, 0);
     lv_obj_set_style_text_letter_space(hl_g_fps, -2, 0);
-    hl_g_word = st_lbl(s_game, HL_LBL, C_GREEN, 176, 68, 130, LV_TEXT_ALIGN_LEFT);
+    // The column starts right of a three-digit frame rate ("999" ends near x 180).
+    hl_g_word = st_lbl(s_game, HL_LBL, C_GREEN, 190, 68, 110, LV_TEXT_ALIGN_LEFT);
     lv_obj_set_style_text_letter_space(hl_g_word, 1, 0);
-    hl_g_ms = st_lbl(s_game, HL_SUB, C_DIM, 176, 86, 120, LV_TEXT_ALIGN_LEFT);
+    hl_g_ms = st_lbl(s_game, HL_SUB, C_DIM, 190, 86, 110, LV_TEXT_ALIGN_LEFT);
     static const char *names[GAME_BARS] = {"CPU", "GPU", "RAM"};
     for (int k = 0; k < GAME_BARS; k++) {
-        lv_obj_t *l = st_lbl(s_game, HL_LBL, C_DIM, 176, 112 + k * 20, 0, 0);
+        lv_obj_t *l = st_lbl(s_game, HL_LBL, C_DIM, 190, 112 + k * 20, 0, 0);
         lv_label_set_text(l, names[k]);
-        hl_g_val[k] = st_lbl(s_game, HL_LBL, C_TEXT, 216, 112 + k * 20, 96, LV_TEXT_ALIGN_LEFT);
+        hl_g_val[k] = st_lbl(s_game, HL_LBL, C_TEXT, 228, 112 + k * 20, 92, LV_TEXT_ALIGN_LEFT);
     }
     hl_g_title = st_lbl(s_game, HL_TXT, C_TEXT, 46, 192, 268, LV_TEXT_ALIGN_LEFT);
     hl_g_state = st_lbl(s_game, HL_LBL, C_GREEN, 46, 216, 240, LV_TEXT_ALIGN_LEFT);

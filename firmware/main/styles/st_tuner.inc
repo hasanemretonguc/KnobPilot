@@ -245,7 +245,7 @@ static void tn_home_render(void)
 
 // ---------- System ----------
 static lv_obj_t *tn_s_scale, *tn_s_pill, *tn_s_pill_l, *tn_s_notch, *tn_s_cell[GAUGE_MAX], *tn_s_l[GAUGE_MAX], *tn_s_v[GAUGE_MAX],
-    *tn_s_bar[GAUGE_MAX], *tn_net;
+    *tn_s_pct[GAUGE_MAX], *tn_s_bar[GAUGE_MAX], *tn_net;
 
 static void tn_system(lv_obj_t *page)
 {
@@ -256,7 +256,15 @@ static void tn_system(lv_obj_t *page)
     for (int k = 0; k < GAUGE_MAX; k++) {
         tn_s_cell[k] = plain(page, 100, 74);
         tn_s_l[k] = st_lbl(tn_s_cell[k], TN14, C_DIM, 0, 0, 100, LV_TEXT_ALIGN_LEFT);
-        tn_s_v[k] = st_lbl(tn_s_cell[k], &st_tn_num_44, C_TEXT, 0, 18, 0, 0);
+        // Number and a small "%" in a row ("100%" in the big font is wider than the cell).
+        lv_obj_t *row = plain(tn_s_cell[k], LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+        lv_obj_set_pos(row, 0, 18);
+        lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_END);
+        lv_obj_set_style_pad_column(row, 1, 0);
+        tn_s_v[k] = label(row, &st_tn_num_44, C_TEXT, "");
+        tn_s_pct[k] = label(row, TN16, C_DIM, "%");
+        lv_obj_set_style_pad_bottom(tn_s_pct[k], 7, 0);
         tn_s_bar[k] = st_bar(tn_s_cell[k], 0, 68, 76, 4, C_TRACK, C_TEXT, 0);
     }
     tn_net = tn_c(page, TN14, C_DIM, 180, 276, 200);
@@ -284,8 +292,9 @@ static void tn_system_render(void)
         if (fps) st_text(tn_s_l[k], "FPS");
         else if (s_fps > 0 && k == 1 && s_game_temp > 0) st_textf(tn_s_l[k], "%s · %d°", s_gauge_l[k], s_game_temp);
         else st_text(tn_s_l[k], s_gauge_n ? s_gauge_l[k] : (k == 0 ? "CPU" : k == 1 ? "RAM" : "DISK"));
-        if (s_gauge_n || fps) st_textf(tn_s_v[k], fps ? "%d" : "%d%%", v);
+        if (s_gauge_n || fps) st_textf(tn_s_v[k], "%d", v);
         else st_text(tn_s_v[k], "--");
+        st_hide(tn_s_pct[k], fps || !s_gauge_n);
         st_bar_set(tn_s_bar[k], fps ? LV_MIN(v * 100 / 144, 100) : v);
     }
     st_text(tn_net, *s_net_str ? s_net_str : LV_SYMBOL_DOWNLOAD " --   " LV_SYMBOL_UPLOAD " --");
@@ -372,7 +381,8 @@ static void tn_overlay(void)
     lv_obj_set_size(tn_ask_pill, 112, 30);
     lv_obj_align(tn_ask_pill, LV_ALIGN_TOP_MID, 0, 11);
     lv_obj_add_flag(pl, LV_OBJ_FLAG_HIDDEN);
-    s_ov_project = tn_c(s_ov, TN14, C_CLAUDE, 180, 72, 220);
+    // x 100..260 at y 76: clear of the option names curving down the top edge on both sides.
+    s_ov_project = tn_c(s_ov, TN14, C_CLAUDE, 180, 76, 160);
     st_ask_body(s_ov, 82, 90, 196, TN14, 4, C_TEXT);
     tn_act = st_box(s_ov, 106, 254, 148, 40, C_GREEN, 12);
     lv_obj_add_flag(tn_act, LV_OBJ_FLAG_CLICKABLE);

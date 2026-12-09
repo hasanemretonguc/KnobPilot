@@ -179,7 +179,7 @@ static void hf_home_render(void)
     bool turning = st_turning();
     st_text(hf_time, s_time_str);
     hf_unread(hf_mail);
-    lv_color_t vc = s_muted ? c_gtrack() : turning ? C_AMBER : c_gtext();
+    lv_color_t vc = s_muted ? c_gdim() : turning ? C_AMBER : c_gtext();   // muted: dim, not the ghost colour
     hf_seg_num(hf_seg, s_vol, 3, vc);
     st_text(hf_cap, s_muted ? "MUTED" : "VOLUME");
     st_tcol(hf_cap, turning ? C_AMBER : c_gtext());
@@ -194,7 +194,7 @@ static void hf_home_render(void)
     st_text(hf_artist, up);
     st_text(hf_play, s_playing ? "||" : ">");
     if (hf_in_new) {
-        if (s_unread) st_textf(hf_in_new, "%d NEW", s_unread);
+        if (s_unread) st_textf(hf_in_new, "%d NEW", LV_MIN(s_unread, 99));
         else st_text(hf_in_new, "");
     }
 }
@@ -248,10 +248,10 @@ static void hf_system_render(void)
 // ---------- Inbox ----------
 static void hf_inbox(lv_obj_t *page)
 {
-    lv_obj_t *h = hf_c(page, HF24, C_TEXT, 150, 42, 0);
+    lv_obj_t *h = hf_c(page, HF24, C_TEXT, 140, 42, 0);   // "INBOX" x 105..175, "99 NEW" from 186
     lv_label_set_text(h, "INBOX");
     lv_obj_set_style_text_letter_space(h, 3, 0);
-    hf_in_new = hf_c(page, HF24, C_MAIL, 222, 42, 80);
+    hf_in_new = st_lbl(page, HF24, C_MAIL, 186, 42 - lv_font_get_line_height(HF24) / 2, 76, LV_TEXT_ALIGN_LEFT);
     st_inbox_status(page, HF18, 60, 60, 240);
     s_inbox_list = feed_create(page, &s_inbox_empty, "NO MESSAGES YET");
     lv_obj_set_size(s_inbox_list, 292, 246);
@@ -292,17 +292,18 @@ static lv_obj_t *hf_opt[3], *hf_led[3];
 
 static void hf_overlay(void)
 {
-    s_ov_project = hf_c(s_ov, HF24, C_CLAUDE, 180, 40, 250);
-    lv_obj_set_style_text_letter_space(s_ov_project, 2, 0);
+    s_ov_project = hf_c(s_ov, HF18, C_CLAUDE, 180, 44, 176);   // x 92..268: the chord at the top of the text
+    lv_obj_set_style_text_letter_space(s_ov_project, 1, 0);
     hf_window(s_ov, 30, 58, 300, 176);
     st_ask_body(s_ov, 52, 70, 256, HF18, 4, C_TEXT);
     dc_text(s_ov_tool, c_gtext_);
     dc_text(s_ov_detail, c_gtext_);
     static const char *nm[3] = {"ALLOW", "TERM", "DENY"};
     for (int k = 0; k < 3; k++) {
-        hf_opt[k] = hf_key(s_ov, 46 + k * 92, 262, 84, 40, nm[k], false, NULL, false);
+        int x = 66 + k * 79;   // 72 px keys: the outer bottom corners stay 12 px off the bezel
+        hf_opt[k] = hf_key(s_ov, x, 262, 72, 40, nm[k], false, NULL, false);
         lv_obj_add_event_cb(hf_opt[k], st_choice_cb, LV_EVENT_CLICKED, (void *)(intptr_t)CHOICE_AT[k]);
-        hf_led[k] = st_box(s_ov, 46 + k * 92 + 38, 248, 8, 8, C_TRACK, 4);
+        hf_led[k] = st_box(s_ov, x + 32, 248, 8, 8, C_TRACK, 4);
     }
     lv_obj_t *hint = hf_c(s_ov, HF18, C_DIM, 180, 314, 0);
     lv_label_set_text(hint, "LED = CHOICE · TAP");
@@ -335,21 +336,23 @@ static lv_obj_t *hf_g_name, *hf_g_mail, *hf_g_seg, *hf_g_lad[GAME_BARS], *hf_g_i
 
 static void hf_game(void)
 {
-    hf_g_name = hf_c(s_game, HF24, C_TEXT, 140, 32, 160);
+    // The top of the circle is short: name and unread count share x 100..260 at y 40.
+    hf_g_name = hf_c(s_game, HF24, C_TEXT, 180, 40, 160);
+    lv_obj_align(hf_g_name, LV_ALIGN_TOP_LEFT, 100, 40 - lv_font_get_line_height(HF24) / 2);
     dc_text(hf_g_name, c_gamehi);
-    hf_g_mail = hf_c(s_game, HF24, C_MAIL, 244, 32, 0);
-    lv_obj_t *win = hf_window(s_game, 36, 50, 288, 140);
-    hf_g_seg = seg_new(win, 14, 18, 3, 34, 62, 9, c_gtrack);
+    hf_g_mail = hf_c(s_game, HF24, C_MAIL, 238, 40, 0);
+    lv_obj_t *win = hf_window(s_game, 36, 58, 288, 132);
+    hf_g_seg = seg_new(win, 14, 14, 3, 34, 62, 9, c_gtrack);
     static const char *names[GAME_BARS] = {"CPU", "GPU", "RAM"};
     for (int k = 0; k < GAME_BARS; k++) {
-        lv_obj_t *l = st_lbl(win, HF18, C_TEXT, 150, 16 + k * 20, 0, 0);
+        lv_obj_t *l = st_lbl(win, HF18, C_TEXT, 150, 12 + k * 20, 0, 0);
         dc_text(l, c_gdim);
         lv_label_set_text(l, names[k]);
-        hf_g_lad[k] = marks_new(win, 186, 20 + k * 20, 80, 12, 8, 12, 2, NULL, NULL);
+        hf_g_lad[k] = marks_new(win, 186, 16 + k * 20, 80, 12, 8, 12, 2, NULL, NULL);
         marks_grid(hf_g_lad[k], 7, 1, 11, 0);
         MK(hf_g_lad[k])->each = hf_glass_load;
     }
-    hf_g_info = st_lbl(win, HF18, C_TEXT, 18, 98, 250, LV_TEXT_ALIGN_LEFT);
+    hf_g_info = st_lbl(win, HF18, C_TEXT, 18, 94, 250, LV_TEXT_ALIGN_LEFT);
     dc_text(hf_g_info, c_gdim);
     hf_g_title = hf_c(s_game, HF18, C_TEXT, 180, 210, 270);
     hf_g_vlad = marks_new(s_game, 70, 232, 220, 12, 8, 9, 2, c_amber, c_track);
@@ -367,6 +370,8 @@ static void hf_game_render(void)
     st_upper(up, sizeof(up), s_game_name_str);
     st_text(hf_g_name, up);
     hf_unread(hf_g_mail);
+    int nw = s_unread ? 112 : 160;   // the name starts at x 100; with mail it ends at 212, the count follows
+    if (lv_obj_get_style_width(hf_g_name, 0) != nw) lv_obj_set_width(hf_g_name, nw);
     bool live = s_game_linked;
     int f = s_game_fps_val;
     if (live) hf_seg_num(hf_g_seg, LV_MIN(f, 999), 3, st_fps_col(f));

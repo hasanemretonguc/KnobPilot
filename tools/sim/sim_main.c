@@ -3,6 +3,7 @@
 //
 //   knobsim <script>     script lines:  {json}         host message (ui_on_host_msg)
 //                                       knob <d>       knob turn
+//                                       link <0|1>     host alive or silent (game face "no link")
 //                                       wait <ms>      advance the clock
 //                                       snapnow <f>    snap without the 800 ms settle
 //                                       snap <file>    write <file>.ppm (screen + top layer)
@@ -40,7 +41,8 @@ void haptic_effect(uint8_t e) { (void)e; }
 int battery_mv(void) { return 4100; }
 void proto_send(cJSON *m) { cJSON_Delete(m); }
 void proto_sendf(const char *t, const char *f, ...) { (void)t; (void)f; }
-bool proto_host_alive(void) { return true; }
+static bool s_alive = true;
+bool proto_host_alive(void) { return s_alive; }
 void boot_anim_start(int which, void (*done)(void)) { (void)which; if (done) done(); }
 
 // In-memory NVS: a few keys are enough.
@@ -157,6 +159,8 @@ int main(int argc, char **argv)
         } else if (strncmp(line, "knob ", 5) == 0) {
             ui_on_knob(atoi(line + 5));
             run(60);
+        } else if (strncmp(line, "link ", 5) == 0) {   // host alive (1) or silent (0)
+            s_alive = atoi(line + 5) != 0;
         } else if (strncmp(line, "wait ", 5) == 0) {
             run((uint32_t)atoi(line + 5));
         } else if (strncmp(line, "snap ", 5) == 0) {

@@ -33,7 +33,7 @@ static lv_obj_t *ob_planet_lbl(lv_obj_t *pl) { return lv_obj_get_child(pl, 0); }
 // Centre of a planet at `deg` (0 = right, clockwise) on radius r around (cx, cy).
 static void ob_place(lv_obj_t *pl, int deg, int r, int cx, int cy)
 {
-    int d = lv_obj_get_width(pl);
+    int d = lv_obj_get_style_width(pl, LV_PART_MAIN);   // the set size: get_width() is 0 until the first layout
     int x = cx + r * lv_trigo_cos((int16_t)deg) / LV_TRIGO_SIN_MAX - d / 2;
     int y = cy + r * lv_trigo_sin((int16_t)deg) / LV_TRIGO_SIN_MAX - d / 2;
     if (lv_obj_get_x(pl) != x || lv_obj_get_y(pl) != y) lv_obj_set_pos(pl, x, y);
@@ -54,10 +54,12 @@ static lv_obj_t *ob_orbit(lv_obj_t *p, int r)
     return o;
 }
 
-// Volume orbit: open at the bottom like Halo's ring, the lit part in amber.
+// Volume orbit: open at the bottom like Halo's ring, the lit part in amber. Its planet rides the
+// middle of the line (r 146) and stays 12 px off the bezel (44 px, 48 px while turning).
+#define OB_VOL_R 146
 static lv_obj_t *ob_vol_arc(lv_obj_t *p)
 {
-    lv_obj_t *a = ring(p, 304, 4, C_AMBER, 135, 405);
+    lv_obj_t *a = ring(p, 2 * OB_VOL_R + 4, 4, C_AMBER, 135, 405);
     lv_obj_set_style_arc_width(a, 2, LV_PART_MAIN);
     dc(a, LV_STYLE_ARC_COLOR, LV_PART_MAIN, c_line);
     return a;
@@ -68,8 +70,8 @@ static void ob_vol_render(lv_obj_t *arc, lv_obj_t *pl, bool turning)
     if (lv_arc_get_value(arc) != s_vol) lv_arc_set_value(arc, s_vol);
     lv_color_t vc = s_muted ? C_DIM : C_AMBER;
     if (!lv_color_eq(lv_obj_get_style_arc_color(arc, LV_PART_INDICATOR), vc)) lv_obj_set_style_arc_color(arc, vc, LV_PART_INDICATOR);
-    ob_size(pl, turning ? 52 : 44);
-    ob_place(pl, 135 + 270 * s_vol / 100, 152, 180, 180);
+    ob_size(pl, turning ? 48 : 44);
+    ob_place(pl, 135 + 270 * s_vol / 100, OB_VOL_R, 180, 180);
     st_bgcol(pl, vc);
     lv_obj_t *l = ob_planet_lbl(pl);
     st_tcol(l, on_col(vc));
@@ -95,15 +97,16 @@ static void ob_home(lv_obj_t *page)
     lv_obj_set_style_bg_opa(ob_turn, LV_OPA_60, 0);
     ob_turn_l = label(ob_turn, &lv_font_montserrat_48, C_AMBER, "");
     lv_obj_center(ob_turn_l);
-    ob_mail_pl = ob_planet(page, 36, C_MAIL, C_TEXT, OB14);
+    ob_mail_pl = ob_planet(page, 40, C_MAIL, C_TEXT, OB14);   // "✉9" needs ~26 px inside the border
     dc_text(ob_planet_lbl(ob_mail_pl), c_onmail);
-    ob_place(ob_mail_pl, -30, 72, 180, 140);
+    ob_place(ob_mail_pl, -30, 70, 180, 140);
     ob_vol_pl = ob_planet(page, 44, C_AMBER, C_TEXT, OB16);
     ob_title = ob_c(page, OB16, C_TEXT, 180, 230, 220);
     ob_sub = ob_c(page, OB14, C_DIM, 180, 251, 230);
-    ob_key(page, 124, 286, 42, false, LV_SYMBOL_PREV, "prev", false);
+    // Side keys 38 px at x 109..147 / 213..251: 8 px clear of the volume planet at 0 and 100.
+    ob_key(page, 128, 286, 38, false, LV_SYMBOL_PREV, "prev", false);
     ob_play = lv_obj_get_child(ob_key(page, 180, 286, 50, true, LV_SYMBOL_PAUSE, "playpause", false), 0);
-    ob_key(page, 236, 286, 42, false, LV_SYMBOL_NEXT, "next", false);
+    ob_key(page, 232, 286, 38, false, LV_SYMBOL_NEXT, "next", false);
     st_tap(page, 110, 70, 140, 140, "mute");
     build_bright_chip(page, 70);
 }
@@ -148,7 +151,9 @@ static void ob_system(lv_obj_t *page)
     }
     for (int k = 0; k < GAUGE_MAX; k++) {   // tags over every orbit line
         int r = 150 - k * 26;
-        ob_s_tag[k] = st_box(page, 146, 180 - r - 11, 72, 22, C_TEXT, 11);
+        ob_s_tag[k] = st_box(page, 0, 0, LV_SIZE_CONTENT, 22, C_TEXT, 11);   // as wide as "DISK 100"
+        lv_obj_set_style_pad_hor(ob_s_tag[k], 7, 0);
+        lv_obj_align(ob_s_tag[k], LV_ALIGN_TOP_MID, 0, 180 - r - 11);
         lv_obj_set_style_border_width(ob_s_tag[k], 3, 0);
         lv_obj_set_style_border_color(ob_s_tag[k], C_BG, 0);
         lv_obj_t *l = label(ob_s_tag[k], OB14, C_BG, "");
@@ -193,7 +198,7 @@ static void ob_inbox(lv_obj_t *page)
 {
     ob_orbit(page, 150);
     for (int i = 5; i >= 0; i--) {   // newest on top of the orbit, the rest trail clockwise
-        ob_in_pl[i] = ob_planet(page, i ? 26 : 40, i ? C_SURF2 : C_MAIL, C_TEXT, i ? NULL : OB14);
+        ob_in_pl[i] = ob_planet(page, i ? 26 : 36, i ? C_SURF2 : C_MAIL, C_TEXT, i ? NULL : OB14);   // r 150 + 18 = bezel margin
         ob_place(ob_in_pl[i], -90 + i * 26, 150, 180, 180);
     }
     dc_text(ob_planet_lbl(ob_in_pl[0]), c_onmail);
@@ -234,7 +239,7 @@ static lv_obj_t *ob_opt[3];
 static void ob_overlay(void)
 {
     ob_orbit(s_ov, 150);
-    s_ov_project = ob_c(s_ov, OB14, C_CLAUDE, 180, 48, 230);
+    s_ov_project = ob_c(s_ov, OB14, C_CLAUDE, 180, 48, 180);   // x 90..270: the chord at y 40
     st_ask_body(s_ov, 62, 64, 236, OB14, 3, C_TEXT);
     static const int ang[3] = {150, 90, 30};
     for (int k = 0; k < 3; k++) {
@@ -244,7 +249,7 @@ static void ob_overlay(void)
         lv_obj_add_event_cb(ob_opt[k], st_choice_cb, LV_EVENT_CLICKED, (void *)(intptr_t)CHOICE_AT[k]);
         ob_place(ob_opt[k], ang[k], 122, 180, 180);
     }
-    st_ask_queue(s_ov, OB14, 30);
+    st_ask_queue(s_ov, OB14, 204);   // under "swipe for more", between Allow and Deny (the top row is the header)
 }
 
 static void ob_overlay_render(void)
@@ -290,10 +295,10 @@ static void ob_game(void)
         dc(ob_g_load[k], LV_STYLE_BORDER_COLOR, 0, c_gametop);
         ob_place(ob_g_load[k], ang[k], 104, 180, 180);
     }
-    ob_g_mail = ob_planet(s_game, 34, C_MAIL, C_TEXT, OB14);
+    ob_g_mail = ob_planet(s_game, 38, C_MAIL, C_TEXT, OB14);
     dc(ob_g_mail, LV_STYLE_BORDER_COLOR, 0, c_gametop);
     dc_text(ob_planet_lbl(ob_g_mail), c_onmail);
-    ob_place(ob_g_mail, 0, 104, 180, 180);
+    ob_place(ob_g_mail, 0, 98, 180, 180);   // a little inside: the volume planet passes outside it
     ob_g_vol_pl = ob_planet(s_game, 44, C_AMBER, C_TEXT, OB16);
     dc(ob_g_vol_pl, LV_STYLE_BORDER_COLOR, 0, c_gametop);
     ob_g_title = ob_c(s_game, OB14, C_TEXT, 180, 252, 166);

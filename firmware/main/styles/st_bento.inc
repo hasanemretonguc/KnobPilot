@@ -23,6 +23,7 @@ static lv_obj_t *bt_state_row(lv_obj_t *p, int x, int y, int w, lv_obj_t **state
     *state = label(row, BT_LBL, C_GREEN, "");
     *artist = label(row, BT_LBL, C_DIM, "");
     lv_label_set_long_mode(*artist, LV_LABEL_LONG_DOT);
+    lv_obj_set_height(*artist, lv_font_get_line_height(BT_LBL));   // one line: "…" instead of wrapping away
     lv_obj_set_flex_grow(*artist, 1);
     return row;
 }
@@ -128,7 +129,7 @@ static void bt_system(lv_obj_t *page)
     lv_obj_t *nt = bt_tile(page, 90, 296, 180, 30, C_SURF, 12);
     bt_net = label(nt, BT_LBL, C_DIM, "");
     lv_label_set_long_mode(bt_net, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(bt_net, 168);
+    lv_obj_set_size(bt_net, 168, lv_font_get_line_height(BT_LBL));   // one line (game: "13.3 ms · 71°C · 9.1 GB")
     lv_obj_set_style_text_align(bt_net, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_center(bt_net);
     build_bright_chip(page, 70);
@@ -228,7 +229,7 @@ static void bt_overlay(void)
     s_ov_project = label(pill, BT_LBL, C_TEXT, "");
     dc_text(s_ov_project, c_onclaude);
     lv_label_set_long_mode(s_ov_project, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(s_ov_project, 196);
+    lv_obj_set_size(s_ov_project, 196, lv_font_get_line_height(BT_LBL));   // one line inside the pill
     lv_obj_set_style_text_align(s_ov_project, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_center(s_ov_project);
     bt_tile(s_ov, 22, 80, 316, 150, C_SURF, 18);
@@ -278,14 +279,14 @@ static lv_obj_t *bt_g_fps_tile, *bt_g_fps, *bt_g_ms, *bt_g_val[GAME_BARS], *bt_g
 
 static void bt_game(void)
 {
-    bt_g_fps_tile = bt_tile(s_game, 46, 52, 160, 116, C_GREEN, 18);
+    bt_g_fps_tile = bt_tile(s_game, 46, 52, 152, 116, C_GREEN, 18);   // "999" ends near x 185
     bt_g_fps = bt_at(bt_g_fps_tile, &st_bt_num_68, C_TEXT, 18, 8, 0);
-    bt_g_ms = bt_at(bt_g_fps_tile, BT_LBL, C_TEXT, 20, 86, 130);
+    bt_g_ms = bt_at(bt_g_fps_tile, BT_LBL, C_TEXT, 20, 86, 122);
     static const char *names[GAME_BARS] = {"CPU", "GPU", "RAM"};
     for (int k = 0; k < GAME_BARS; k++) {
-        lv_obj_t *t = bt_tile(s_game, 210, 58 + k * 38, 100, 34, C_SURF, 10);
+        lv_obj_t *t = bt_tile(s_game, 202, 58 + k * 38, 108, 34, C_SURF, 10);
         lv_label_set_text(bt_at(t, BT_LBL, C_DIM, 10, 8, 0), names[k]);
-        bt_g_val[k] = bt_at(t, BT_LBL, C_TEXT, 44, 8, 54);
+        bt_g_val[k] = bt_at(t, BT_LBL, C_TEXT, 46, 8, 60);   // "100·105°" fits
     }
     bt_g_strip = st_lblc(s_game, BT_LBL, C_TEXT, 0, 174, 260);
     dc_text(bt_g_strip, c_gamehi);
