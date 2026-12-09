@@ -10,6 +10,9 @@
 #include "esp_log.h"
 #include "esp_lvgl_port.h"
 #include "esp_heap_caps.h"
+#ifndef KP_PERF
+#define KP_PERF 0
+#endif
 #include "esp_timer.h"
 
 static const char *TAG = "display";
@@ -86,6 +89,32 @@ static void flush_guard_cb(void *arg)
     }
 }
 
+// Perf log (#9), build with -DKP_PERF=1: frames, render and flush-wait time per 5 s window, printed to the serial log.
+#if KP_PERF
+static int64_t s_r0, s_f0, s_win;
+static uint32_t s_frames, s_rsum, s_rmax, s_fsum, s_fmax;
+
+static void perf_cb(lv_event_t *e)
+{
+    lv_event_code_t c = lv_event_get_code(e);
+    int64_t now = esp_timer_get_time();
+    if (c == LV_EVENT_RENDER_START) { s_r0 = now; return; }
+    if (c == LV_EVENT_FLUSH_WAIT_START) { s_f0 = now; return; }
+    if (c == LV_EVENT_FLUSH_WAIT_FINISH) {
+        uint32_t d = (uint32_t)(now - s_f0); s_fsum += d; if (d > s_fmax) s_fmax = d; return;
+    }
+    uint32_t d = (uint32_t)(now - s_r0); s_frames++; s_rsum += d; if (d > s_rmax) s_rmax = d;
+    if (!s_win) s_win = now;
+    if (now - s_win >= 5000000) {
+        ESP_LOGW(TAG, "perf: %.1f fps, render avg %u max %u ms, flush wait avg %u max %u ms",
+                 s_frames * 1e6 / (double)(now - s_win), (unsigned)(s_rsum / s_frames / 1000),
+                 (unsigned)(s_rmax / 1000), (unsigned)(s_fsum / s_frames / 1000), (unsigned)(s_fmax / 1000));
+        s_win = now; s_frames = s_rsum = s_rmax = s_fsum = s_fmax = 0;
+    }
+}
+
+#endif
+
 // ST77916 needs flush areas aligned to even pixel boundaries.
 static void rounder_cb(lv_event_t *e)
 {
@@ -160,6 +189,12 @@ esp_err_t display_init(lv_display_t **out_disp)
     s_disp = disp;
     lv_display_add_event_cb(disp, flush_wait_cb, LV_EVENT_FLUSH_WAIT_START, NULL);
     lv_display_add_event_cb(disp, flush_wait_cb, LV_EVENT_FLUSH_WAIT_FINISH, NULL);
+#if KP_PERF
+    lv_display_add_event_cb(disp, perf_cb, LV_EVENT_RENDER_START, NULL);
+    lv_display_add_event_cb(disp, perf_cb, LV_EVENT_RENDER_READY, NULL);
+    lv_display_add_event_cb(disp, perf_cb, LV_EVENT_FLUSH_WAIT_START, NULL);
+    lv_display_add_event_cb(disp, perf_cb, LV_EVENT_FLUSH_WAIT_FINISH, NULL);
+#endif
     const esp_timer_create_args_t guard = {.callback = flush_guard_cb, .name = "flush_guard"};
     esp_timer_handle_t t;
     if (esp_timer_create(&guard, &t) == ESP_OK) esp_timer_start_periodic(t, 200 * 1000);
