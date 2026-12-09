@@ -11,7 +11,7 @@
   "agy"
  ],
  "created_at": "2026-12-09T10:38:45Z",
- "updated_at": "2026-12-09T11:01:20Z",
+ "updated_at": "2026-12-09T11:17:01Z",
  "stages": [
   {
    "key": "brief",
@@ -23,9 +23,9 @@
   {
    "key": "generate",
    "label": "Varyant Üretimi",
-   "state": "done",
+   "state": "running",
    "detail": "6 varyant · 24 PNG",
-   "at": "2026-12-09T10:57:35Z"
+   "at": "2026-12-09T11:17:01Z"
   },
   {
    "key": "review",
@@ -91,7 +91,7 @@
     {
      "name": "is",
      "png": "design/issue-9/png/v1-is.png",
-     "sha": "d9d010b62d65fc6dab068cd5f6731f8bbd54759fa6a0731314eb822432805012"
+     "sha": "a93eb1fe67658f46908ff7a754a8efb958180f68fd4468ca7f97bc4478972046"
     },
     {
      "name": "oyun",
@@ -101,7 +101,7 @@
     {
      "name": "secim",
      "png": "design/issue-9/png/v1-secim.png",
-     "sha": "90bcfe8e15759ab4da4f880d41d3d9fc62147b2ceda19e3ab21e279669a1371e"
+     "sha": "5ace215e8f3a360f86e3b89ed55356372a82deb9d0da87fb15e03cef780e1aa0"
     }
    ],
    "updated_at": "2026-12-09T10:47:11Z"
@@ -142,22 +142,22 @@
     {
      "name": "ana",
      "png": "design/issue-9/png/v2-ana.png",
-     "sha": "e5ae70c4d436cf621b7c0b80436e875fcc69c66241d4d2c765be949b18eaaa58"
+     "sha": "84eb99c373087ca5893c2428a5bcccf55d1dd6926ce95bba97a2055f1c7af4be"
     },
     {
      "name": "is",
      "png": "design/issue-9/png/v2-is.png",
-     "sha": "94bf3515dcd30315ca41f4eecb617740bf4cb235af3ed16b694ee0abd6275d2f"
+     "sha": "5075f278ea88eb951c1790ae8a4324bb06f7fc4defea8d6418613ab76b7515bd"
     },
     {
      "name": "oyun",
      "png": "design/issue-9/png/v2-oyun.png",
-     "sha": "6528a2dd17158826f82ab1094ea1b52f548f35bd0e43e839c4818520d758a0b6"
+     "sha": "1c17abac75f89a0cacbf9dbbf4300a8ed3fed8dd8cad0e1fc371d591cc981ad9"
     },
     {
      "name": "secim",
      "png": "design/issue-9/png/v2-secim.png",
-     "sha": "30191d66a59a9f995a81a1a78ec1327df3407f112583d68e4216d4b589ca3644"
+     "sha": "34962962de15426770084830619e7b48aa59073084e75ffaa53fbde8f91c7920"
     }
    ],
    "updated_at": "2026-12-09T10:47:11Z"
@@ -198,22 +198,22 @@
     {
      "name": "ana",
      "png": "design/issue-9/png/v3-ana.png",
-     "sha": "5a6935f574ff6e6500946c33548a3341c669af18722cdf41c28ccb1dd2f17af5"
+     "sha": "9e5624c99d2383ecb08993953ed0609c87f9c195d1ce2d4ac4d594f895c53b8a"
     },
     {
      "name": "is",
      "png": "design/issue-9/png/v3-is.png",
-     "sha": "ffe99958af91fc83b7045bc45483d55f6278f290d905a8401ab14c939a04e717"
+     "sha": "1867515f88bb453f228ba6f586d300fa3dcf931cb7576e701e820544e18f944e"
     },
     {
      "name": "oyun",
      "png": "design/issue-9/png/v3-oyun.png",
-     "sha": "cc5a975fe7d4ac3967ec67f8c1f3631b7591424de330876bfb61178582e71973"
+     "sha": "fa5d93726ac2d12c421bbbe97488bafe8e81428d8614be6b4ae3d8cbb07480ec"
     },
     {
      "name": "secim",
      "png": "design/issue-9/png/v3-secim.png",
-     "sha": "79d4006ceb4959d030e69ef901d010f6ddd56cf882aa0e6b8815d4ef51187045"
+     "sha": "d1be4ecd07cfaf2a1ad35a7cc51989df9213d7ef2fc15482e9619a191499f9dc"
     }
    ],
    "updated_at": "2026-12-09T10:47:11Z"
@@ -254,22 +254,22 @@
     {
      "name": "ana",
      "png": "design/issue-9/png/v4-ana.png",
-     "sha": "8dcbc78b6883c35981c40123097fdba56b7a3102ecaed1270fc0d51e8ee9423f"
+     "sha": "06869ef45193593748e1ce8b4a545283a7a03bbacbda219d039a2e931adc34f9"
     },
     {
      "name": "is",
      "png": "design/issue-9/png/v4-is.png",
-     "sha": "5d09dc1d7c9cf2265da2116b6cebfabce4cdf3ec6dd16f929897e4015e8753ea"
+     "sha": "7b0eaac4b2f47ec99c8dfed08c7992d35d63ba4ad4ba84c3fe6d3ba9679b65cb"
     },
     {
      "name": "oyun",
      "png": "design/issue-9/png/v4-oyun.png",
-     "sha": "d3b229f9d97848b624e460ed98022c9036e0f579e1397b1ef6e4895a69392105"
+     "sha": "e173a73c97361e9938f85e76c8ef0d5c29d2964fb9dce725e14ece0f1bda867f"
     },
     {
      "name": "secim",
      "png": "design/issue-9/png/v4-secim.png",
-     "sha": "2f059e6251b86ad779ba992e53148eb1984bac6916850141347e639fb601efdb"
+     "sha": "af3ff83334997df1f8991064d1308710d7c2d2f0000280608e5ecbcca5d54e95"
     }
    ],
    "updated_at": "2026-12-09T10:47:11Z"
@@ -298,7 +298,7 @@
     {
      "name": "is",
      "png": "design/issue-9/png/v5-is.png",
-     "sha": "59bcd86b3db4c25fe2ad78d1fd4ee36360bc7b20d107a97535cf6d59f6f4260a"
+     "sha": "f96d8b4146ebb680fcea5f012458d7925b2fd1c0be3c8d157c62ddedeb177b99"
     },
     {
      "name": "oyun",
@@ -308,7 +308,7 @@
     {
      "name": "secim",
      "png": "design/issue-9/png/v5-secim.png",
-     "sha": "cba7fa2c0e882c79c724e702f0477aa4c4d52cf5dc58012ef5c84e4a5a178d46"
+     "sha": "7f24483340243e7f8f25e5ce521cfdd037beca87a6ef6b4bc9b3a1f7867c5372"
     }
    ],
    "updated_at": "2026-12-09T10:56:23Z"
@@ -342,18 +342,18 @@
     {
      "name": "oyun",
      "png": "design/issue-9/png/v6-oyun.png",
-     "sha": "9c4f18a6948eb9a5c95d642eb26210b7257f6aa86cf1a8dab691d5029ac59a58"
+     "sha": "04cef6c756c78d420b25e16d6ca47be71114f080795a03e9e0b4b5a70cb04ab0"
     },
     {
      "name": "secim",
      "png": "design/issue-9/png/v6-secim.png",
-     "sha": "c6347ab6eda0c54b935a644907fbf201991eed1987173a731dd8d8e2401e1cd0"
+     "sha": "a71bced5c3c5f6cfb2b9f03b00be19076f29fe67855c07798a87e3b3349d146a"
     }
    ],
    "updated_at": "2026-12-09T10:56:23Z"
   }
  ],
- "live": null,
+ "live": "24 ekran render edildi",
  "agent": "claude",
  "machine": "office-mac",
  "tasks": "design/issue-9/gorevler.md",

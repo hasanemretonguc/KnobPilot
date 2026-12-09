@@ -39,6 +39,25 @@ Tur 2'nin en yüksek puanını aldı (4 · 4.33) ve engeli yok. Halo'dan en uzak
 6. **Tuner:** Ses dışındaki sayfalarda skala sayıları gizlensin, yalnız çentikler kalsın.
 7. **Orbit:** Her gezegenin yanında etiket ve değer olsun, dokunma hedefleri en az 44 px olsun.
 
+## Ekrana sığma düzeltmesi (Tur 2'den sonra)
+Kullanıcı "bazı arayüzler ekrana tam sığmıyor" dedi. Bunun üzerine `tools/fitcheck.py` yazıldı: her yüzü headless Chrome'da ölçer ve şunları raporlar:
+- **OUT:** yazı güvenli dairenin dışında (r = 174)
+- **TAP:** tuş ya da karo çerçeveye giriyor
+- **OVER:** iki yazı üst üste biniyor
+- **WRAP:** tek satır olması gereken yazı kırılıyor
+- **SPILL / TIGHT:** yazı içinde durduğu kutudan taşıyor ya da kenara 3 px'ten yakın
+- **CLIP:** yazı üç noktasız kesiliyor
+
+İlk ölçümde 84 sorun çıktı, gözle bakınca 2 kırılma daha bulundu. Hepsi düzeltildi; 24 ekranın hepsi **0 sorun**:
+- **Manşet:** PREV / PAUSE / NEXT satırı yukarı ve içe alındı. Oyundaki büyük FPS rakamı küçültüldü ve içe alındı. Onay satırları ve "CLAUDE ASKS" bandı tek satıra sığıyor; proje adı ayrı satırda.
+- **Bento:** Üst sıradaki karolar kenardan içe alındı. System karoları küçüldü. Onay karoları daraldı.
+- **Döner Skala:** İbre hapı çerçeveden aşağı indi ve kapsül oldu. Onaydaki kavisli seçenekler daha içteki bir yaya taşındı. Hapın yanındaki skala sayıları gizlendi.
+- **Hi-Fi, Nokta Matris, Döner Skala:** Alt ipucu satırları kısaldı ve yukarı alındı.
+- **Yörünge:** Oyunda mesaj gezegeni CPU/GPU/RAM gezegenlerinden ayrıldı.
+- **Bütün stiller:** "applied" şeridi güvenli alanda ve tek satır.
+
+Uygulamada her stil `ui-fit-reviewer` ile yine denetlenmeli. `fitcheck.py` maketler için; cihazdaki ölçüm `scripts/ui-fit-snap.sh` ile yapılır.
+
 ## Uygulama notları
 - **Altyapı:** NVS'te `style_id` tutulsun. Stil değişince ekran nesneleri silinsin, ardından `build_home/system/inbox/claude/game/idle` o stilin fonksiyon tablosundan yeniden çağrılsın; bu #7'deki yeniden başlatmasız palet geçişinin aynısı. `style_t` yapısı her sayfa için bir build fonksiyonu ve stilin yazı tiplerini tutsun. Halo bugünkü kod olarak kalsın.
 - **Yazı tipleri (flash):** Headline'ın Barlow Condensed rakamları ~120 KB. Bento'nun Nunito'su ~80 KB, Dot Matrix'in Doto ve Space Mono'su ~110 KB, Hi-Fi'ın VT323'ü ~60 KB, Tuner'ın Space Grotesk'i ~70 KB; Orbit Montserrat kullandığı için 0. Büyük rakam yazı tiplerinde yalnız `0-9 : %` glifleri olsun. Uzun yazılar için Latin Extended-A gerekiyor (Türkçe harfler). Hi-Fi'ın 7 segment rakamları yazı tipi değil, çizim (`lv_obj` dikdörtgenleri).

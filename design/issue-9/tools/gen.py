@@ -767,8 +767,8 @@ def ask_body(x, y, w, tool_size=13, body_size=13, lh=18, lines=3, body_cls="", c
 
 
 def toast(text, sub="", font_cls="", r=14):
-    return at(80, 22, 200, 40, flex(f'<span class="{font_cls}" style="font-size:15px;font-weight:700">&#10003; {text} applied</span>'),
-              f"border-radius:{r}px;background:var(--surf2);box-shadow:0 6px 20px rgba(0,0,0,.45)")
+    return ('<div class="ovl">' + at(80, 34, 200, 34, flex(f'<span class="{"smono" if font_cls == "doto" else font_cls}" style="font-size:{13 if font_cls == "doto" else 14}px;font-weight:700;white-space:nowrap">&#10003; {text} applied</span>'),
+              "border-radius:17px;background:var(--surf2);box-shadow:0 6px 20px rgba(0,0,0,.45)") + '</div>')
 
 
 # ---------- v1 Dot Matrix r2: new layout (cover band on top, horizontal dot meter, no ring)
@@ -835,8 +835,8 @@ def v1_ask(sel=0):
         x = 44 + k * 92
         on = k == sel
         st = (f"border-radius:22px;background:{c};color:{on_c}" if on else f"border-radius:22px;border:2.5px dotted {c};color:{c}")
-        s += at(x, 250, 88, 44, flex(f'<span class="doto" style="font-size:{16 if o != "TERMINAL" else 13}px">{o}</span>'), st)
-    s += lab("opens on TERMINAL · tap = confirm", 0, 134, 13, "var(--dim)", 400, cls="smono")
+        s += at(x, 240, 88, 44, flex(f'<span class="doto" style="font-size:{16 if o != "TERMINAL" else 13}px">{o}</span>'), st)
+    s += lab("tap = confirm", 0, 120, 13, "var(--dim)", 400, cls="smono")
     return s
 
 
@@ -873,7 +873,7 @@ def scale_band(value, lo=0, hi=100, k=2.4, label_every=10, tick_every=2, col="va
         x0, y0 = pt(a, r_out - (14 if major else 7)); x1, y1 = pt(a, r_out - 2)
         g += (f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" style="stroke:{col if u <= value else "var(--dim)"};'
               f'stroke-width:{2.4 if major else 1.4}"/>')
-        if major and 6 < abs(u - value) <= 30:
+        if major and 12 < abs(u - value) <= 30:
             tx, ty = pt(a, r_out - 28)
             g += (f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="middle" dominant-baseline="middle" class="grot" '
                   f'style="fill:var(--dim);font-size:13px;font-weight:600">{u}</text>')
@@ -881,13 +881,13 @@ def scale_band(value, lo=0, hi=100, k=2.4, label_every=10, tick_every=2, col="va
 
 
 def pointer(text, col="var(--vol)", on="var(--onvol)", w=92):
-    return at(180 - w / 2, 4, w, 32, flex(f'<span class="grot" style="font-size:17px;font-weight:700">{text}</span>', f"color:{on}"),
-              f"border-radius:0 0 14px 14px;background:{col}") + svg(f'<path d="M172,36 L188,36 L180,46 Z" style="fill:{col}"/>')
+    return at(180 - w / 2, 14, w, 30, flex(f'<span class="grot" style="font-size:16px;font-weight:700">{text}</span>', f"color:{on}"),
+              f"border-radius:15px;background:{col};box-shadow:0 0 0 3px var(--bg)") + svg(f'<path d="M173,44 L187,44 L180,52 Z" style="fill:{col}"/>')
 
 
 def v2_home(vol=62, turning=False):
     s = svg(scale_band(vol, show=50) + pages_arc(1))
-    s += pointer(f"VOL {vol}", w=104 if turning else 92)
+    s += pointer(f"VOL {vol}", w=96 if turning else 88)
     if turning:
         s += f'<div style="left:124px;top:80px;width:112px;height:112px;border-radius:50%;{ART};opacity:.3"></div>'
         s += lab(str(vol), 0, -50, 68, "var(--vol)", 700, cls="grot")
@@ -931,7 +931,7 @@ def v2_sleep():
 
 def v2_system():
     s = svg(scale_band(80, show=50, col="var(--text)") + pages_arc(2))
-    s += pointer("&#9788; LIGHT 80", col="var(--text)", on="var(--bg)", w=124)
+    s += pointer("&#9788; LIGHT 80", col="var(--text)", on="var(--bg)", w=118)
     rows = [("CPU", 34, ""), ("GPU", 69, " · 71&#176;"), ("RAM", 58, ""), ("DISK", 71, "")]
     for k, (l, v, ex) in enumerate(rows):
         x = 84 if k % 2 == 0 else 196
@@ -952,7 +952,7 @@ def v2_inbox():
         x0, y0 = pt(a, 162); x1, y1 = pt(a, 174)
         g += f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" style="stroke:{"var(--mail)" if k == 0 else "var(--dim)"};stroke-width:3"/>'
     g += pages_arc(4)
-    s = svg(g) + pointer("MSG 1/2", col="var(--mail)", on="var(--onmail)", w=100)
+    s = svg(g) + pointer("MSG 1/2", col="var(--mail)", on="var(--onmail)", w=90)
     s += lab("Inbox", -22, -106, 22, "var(--text)", 700, cls="grot") + lab("2 new", 46, -105, 13, "var(--mail)", 700, cls="grot")
 
     def item(y, src, who, body, focus):
@@ -968,26 +968,26 @@ def v2_inbox():
 
 
 def v2_ask(sel=0):
-    g = f'<circle cx="180" cy="180" r="150" style="fill:none;stroke:var(--line);stroke-width:1"/>'
+    g = f'<circle cx="180" cy="180" r="136" style="fill:none;stroke:var(--line);stroke-width:1"/>'
+    s = at(124, 14, 112, 30, "", "border-radius:15px;background:var(--good)")
     for k, (o, c, on_c) in enumerate(OPTS):
-        a = -90 + (k - sel) * 46
+        a = -90 + (k - sel) * 50
         on = k == sel
-        g += curved(o, 158, a, 16 if on else 13, on_c if on else c, "grot", True, 700, 2)
-    s = at(118, 2, 124, 36, "", "border-radius:0 0 18px 18px;background:var(--good)")
-    s += svg(g) + svg('<path d="M172,38 L188,38 L180,48 Z" style="fill:var(--good)"/>')
+        g += curved(o, 146, a, 15 if on else 13, on_c if on else c, "grot", True, 700, 2)
+    s += svg(g) + svg('<path d="M173,44 L187,44 L180,52 Z" style="fill:var(--good)"/>')
     s += lab("Claude asks · knobpilot", 0, -112, 14, "var(--claude)", 700, cls="grot")
-    s += ask_body(58, 82, 244, body_cls="grot")
-    s += at(110, 256, 140, 42, flex('<span class="grot" style="font-size:16px;font-weight:700">&#10003; tap to Allow</span>', "color:var(--ongood)"),
+    s += ask_body(82, 100, 196, body_cls="grot")
+    s += at(110, 252, 140, 40, flex('<span class="grot" style="font-size:16px;font-weight:700">&#10003; tap to Allow</span>', "color:var(--ongood)"),
             "border-radius:12px;background:var(--good)")
-    s += lab("opens on TERMINAL · turn to choose", 0, 136, 13, "var(--dim)", 600, cls="grot")
+    s += lab("turn to choose", 0, 128, 13, "var(--dim)", 600, cls="grot")
     return s
 
 
 def v2_game(fps=75, vol=62, turning=False):
     s = at(0, 0, 360, 360, "", "background:var(--gametop)")
     s += svg(scale_band(vol, show=50) + curved("bg3_dx11 · &#8595; PAGES", 162, 90, 13, "var(--gamehi)", "grot", False, 700, 2))
-    s += pointer(f"VOL {vol}", w=104 if turning else 92)
-    s += lab(str(fps), 0, -70, 80, fpsc(fps), 700, cls="grot")
+    s += pointer(f"VOL {vol}", w=96 if turning else 88)
+    s += lab(str(fps), 0, -66, 80, fpsc(fps), 700, cls="grot")
     s += lab(f"FPS · {1000 / fps:.1f} ms", 0, -20, 13, "var(--dim)", 700, cls="grot", extra="letter-spacing:1px")
     for k, (l, v) in enumerate((("CPU", "34"), ("GPU", "69 · 71&#176;"), ("RAM", "58"))):
         x = 74 + k * 74
@@ -1000,32 +1000,32 @@ def v2_game(fps=75, vol=62, turning=False):
 
 
 # ---------- v3 Headline r2: play state word, outline keys, FPS word, consistent VOL
-def v3_keys(y, h=40, x0=52, w=80, gap=88):
+def v3_keys(y, h=34, x0=74, w=66, gap=72):
     s = ""
     for k, w_ in enumerate(("PREV", "PAUSE", "NEXT")):
         x = x0 + k * gap
         s += at(x, y, w, h, flex(f'<span class="barlow" style="font-size:15px;font-weight:700;letter-spacing:2px">{w_}</span>'),
                 "box-shadow:inset 0 0 0 1.5px var(--line)")
-    return s
+    return s.replace("letter-spacing:2px\">", "letter-spacing:1px\">")
 
 
 def v3_home(vol=62, turning=False, art=True):
-    s = rule(66) + rule(236) + rule(290)
+    s = rule(66) + rule(228) + rule(278)
     s += at(74, 42, 120, 20, '<span class="s barlow" style="font-size:14px;font-weight:700;letter-spacing:2px">HOME</span>')
     s += at(150, 42, 60, 20, '<span class="s barlow" style="font-size:14px;font-weight:700;color:var(--mail)">&#9993; 2</span>')
     s += at(240, 42, 70, 20, '<span class="s barlow" style="font-size:14px;font-weight:600;color:var(--dim)">21:47</span>')
     if art and not turning:
         s += at(214, 78, 98, 98, "", ART)
-    s += at(46, 64, 180, 150, f'<span class="s cond" style="font-size:150px;letter-spacing:-4px;color:{"var(--vol)" if turning else "var(--text)"}">{vol}</span>')
-    s += at(48, 196, 160, 18, '<span class="s barlow" style="font-size:13px;font-weight:700;color:var(--dim);letter-spacing:2px">VOL %</span>')
-    s += at(214, 184, 110, 18, '<span class="s barlow" style="font-size:13px;font-weight:700;color:var(--good);letter-spacing:1px">&#9654; PLAYING</span>')
+    s += at(52, 70, 170, 136, f'<span class="s cond" style="font-size:138px;letter-spacing:-4px;color:{"var(--vol)" if turning else "var(--text)"}">{vol}</span>')
+    s += at(54, 190, 160, 18, '<span class="s barlow" style="font-size:13px;font-weight:700;color:var(--dim);letter-spacing:2px">VOL %</span>')
+    s += at(214, 186, 100, 18, '<span class="s barlow" style="font-size:13px;font-weight:700;color:var(--good);letter-spacing:1px">&#9654; PLAYING</span>')
     if turning:
         s += at(214, 96, 100, 80, '<span class="s barlow" style="font-size:15px;font-weight:600;color:var(--dim);line-height:1.3">turn to<br>set volume</span>')
-    s += at(20, 220, 320, 8 if not turning else 14, "", "background:var(--track)")
-    s += at(20, 220, 320 * vol / 100, 8 if not turning else 14, "", "background:var(--vol)")
-    s += at(46, 244, 268, 22, f'<span class="s barlow ell" style="display:block;width:268px;font-size:19px;font-weight:700">{TRACK}</span>')
-    s += at(46, 266, 240, 20, f'<span class="s barlow ell" style="display:block;width:240px;font-size:14px;font-weight:500;color:var(--dim)">{ARTIST}</span>')
-    s += v3_keys(296)
+    s += at(20, 212, 320, 8 if not turning else 12, "", "background:var(--track)")
+    s += at(20, 212, 320 * vol / 100, 8 if not turning else 12, "", "background:var(--vol)")
+    s += at(50, 234, 260, 22, f'<span class="s barlow ell" style="display:block;width:260px;font-size:18px;font-weight:700">{TRACK}</span>')
+    s += at(56, 255, 230, 20, f'<span class="s barlow ell" style="display:block;width:230px;font-size:14px;font-weight:500;color:var(--dim)">{ARTIST}</span>')
+    s += v3_keys(283)
     return s
 
 
@@ -1045,7 +1045,7 @@ def v3_system():
     for k, (l, v) in enumerate(rows):
         y = 72 + k * 56
         s += at(40, y + 8, 160, 40, f'<span class="s barlow" style="font-size:16px;font-weight:700;letter-spacing:2px;color:var(--dim)">{l}</span>')
-        s += at(196, y - 2, 124, 54, f'<span class="s cond" style="display:block;text-align:right;width:124px;font-size:54px">{v}</span>')
+        s += at(186, y - 2, 124, 54, f'<span class="s cond" style="display:block;text-align:right;width:124px;font-size:{50 if k == 0 else 54}px">{v}</span>')
         s += at(40, y + 34, 150 * v / 100, 6, "", "background:var(--text)") + at(40 + 150 * v / 100, y + 34, 150 - 150 * v / 100, 6, "", "background:var(--track)")
         s += rule(y + 54)
     s += at(80, 304, 200, 20, '<span class="s barlow" style="display:block;text-align:center;width:200px;font-size:14px;font-weight:600;color:var(--dim)">&#8595; 12.4 &#8593; 0.8 MB/s</span>')
@@ -1054,37 +1054,38 @@ def v3_system():
 
 def v3_ask(sel=0):
     s = at(0, 30, 360, 44, "", "background:var(--claude)")
-    s += at(60, 38, 240, 28, f'<span class="s barlow" style="display:block;text-align:center;width:240px;font-size:16px;font-weight:700;letter-spacing:3px;color:var(--onclaude)">CLAUDE ASKS · KNOBPILOT</span>')
-    s += ask_body(40, 82, 282, body_cls="barlow", body_size=14, lh=18)
+    s += at(60, 38, 240, 28, f'<span class="s barlow" style="display:block;text-align:center;width:240px;font-size:16px;font-weight:700;letter-spacing:3px;white-space:nowrap;color:var(--onclaude)">CLAUDE ASKS</span>')
+    s += at(46, 80, 268, 16, '<span class="s barlow" style="font-size:13px;font-weight:700;letter-spacing:2px;color:var(--dim)">PROJECT · KNOBPILOT</span>')
+    s += ask_body(40, 98, 282, body_cls="barlow", body_size=14, lh=17)
     for k, (o, c, on_c) in enumerate(OPTS):
-        y = 226 + k * 34
+        y = 220 + k * 32
         on = k == sel
         s += rule(y)
-        s += at(0, y + 1.5, 360, 32, "", f"background:{c}" if on else "")
-        s += at(70, y + 1.5, 220, 32, flex(f'<span class="barlow" style="font-size:16px;font-weight:700;letter-spacing:3px">{o}{"  · TAP" if on else ""}</span>',
+        s += at(0, y + 1.5, 360, 30, "", f"background:{c}" if on else "")
+        s += at(80, y + 1.5, 220, 30, flex(f'<span class="barlow" style="font-size:16px;font-weight:700;letter-spacing:3px">{o}{"  · TAP" if on else ""}</span>',
                                           f"color:{on_c if on else c};justify-content:flex-start"))
-    s += rule(328)
+    s += rule(316)
     return s
 
 
 def v3_game(fps=75, vol=62, turning=False):
     s = at(0, 0, 360, 182, "", "background:var(--gametop)") + at(0, 182, 360, 178, "", "background:var(--surf)")
     s += at(0, 181, 360, 3, "", "background:var(--game)")
-    s += at(70, 34, 220, 20, '<span class="s barlow" style="font-size:14px;font-weight:700;letter-spacing:2px;color:var(--gamehi)">BG3_DX11</span>'
-            '<span class="s barlow" style="position:absolute;left:156px;font-size:14px;font-weight:700;color:var(--mail)">&#9993; 2</span>')
-    s += at(40, 52, 160, 116, f'<span class="s cond" style="font-size:116px;letter-spacing:-3px;color:{fpsc(fps)}">{fps}</span>')
+    s += at(92, 40, 200, 20, '<span class="s barlow" style="font-size:14px;font-weight:700;letter-spacing:2px;color:var(--gamehi)">BG3_DX11</span>'
+            '<span class="s barlow" style="position:absolute;left:120px;font-size:14px;font-weight:700;color:var(--mail)">&#9993; 2</span>')
+    s += at(60, 62, 140, 100, f'<span class="s cond" style="font-size:100px;letter-spacing:-3px;color:{fpsc(fps)}">{fps}</span>')
     word = "SMOOTH" if fps >= 60 else ("OK" if fps >= 30 else "LOW")
-    s += at(178, 60, 120, 50, f'<span class="s barlow" style="font-size:15px;font-weight:700;color:{fpsc(fps)};letter-spacing:1px">FPS · {word}</span><br>'
+    s += at(176, 66, 120, 50, f'<span class="s barlow" style="font-size:15px;font-weight:700;color:{fpsc(fps)};letter-spacing:1px">FPS · {word}</span><br>'
             f'<span class="s barlow" style="font-size:14px;font-weight:600;color:var(--dim)">{1000 / fps:.1f} ms</span>')
     for k, (l, v) in enumerate((("CPU", "34%"), ("GPU", "69% · 71&#176;"), ("RAM", "58%"))):
-        y = 112 + k * 20
-        s += at(180, y, 130, 18, f'<span class="s barlow" style="font-size:14px;font-weight:700;color:var(--dim)">{l}</span>'
+        y = 110 + k * 20
+        s += at(176, y, 130, 18, f'<span class="s barlow" style="font-size:14px;font-weight:700;color:var(--dim)">{l}</span>'
                 f'<span class="s barlow" style="position:absolute;left:40px;font-size:14px;font-weight:700;white-space:nowrap">{v}</span>')
     s += at(46, 194, 268, 22, f'<span class="s barlow ell" style="display:block;width:268px;font-size:18px;font-weight:700">{TRACK}</span>')
     s += at(46, 218, 240, 18, f'<span class="s barlow" style="font-size:14px;font-weight:700;color:var(--good)">&#9654; PLAYING</span>')
     s += at(20, 244, 320, 14 if turning else 8, "", "background:var(--track)") + at(20, 244, 320 * vol / 100, 14 if turning else 8, "", "background:var(--vol)")
     s += at(46, 264, 200, 20, f'<span class="s barlow" style="font-size:14px;font-weight:700;color:var(--vol);letter-spacing:2px">VOL {vol}</span>')
-    s += v3_keys(292, 36, 60, 76, 82)
+    s += v3_keys(286, 32, 76, 64, 72)
     return s
 
 
@@ -1092,27 +1093,27 @@ def v3_game(fps=75, vol=62, turning=False):
 def v4_home(vol=62, turning=False):
     s = ""
     if turning:
-        s += tile(40, 48, 280, 112, tl(str(vol), 100, 10, 84, "var(--onvol)", 900) + tl("VOLUME", 106, 92, 13, "var(--onvol)", 800, "letter-spacing:2px;opacity:.8"), "var(--vol)")
+        s += tile(46, 58, 268, 102, tl(str(vol), 92, 6, 78, "var(--onvol)", 900) + tl("VOLUME", 98, 84, 13, "var(--onvol)", 800, "letter-spacing:2px;opacity:.8"), "var(--vol)")
     else:
-        s += tile(40, 48, 137, 112, tl(str(vol), 24, 18, 60, "var(--onvol)", 900) + tl("VOLUME", 26, 84, 13, "var(--onvol)", 800, "letter-spacing:2px;opacity:.8"),
+        s += tile(46, 58, 131, 102, tl(str(vol), 22, 14, 56, "var(--onvol)", 900) + tl("VOLUME", 24, 76, 13, "var(--onvol)", 800, "letter-spacing:2px;opacity:.8"),
                   "var(--vol)")
-        s += tile(183, 48, 137, 112, f'<div style="left:0;top:0;width:137px;height:112px;{ART}"></div>'
-                  + tl("21:47", 16, 84, 14, ONART, 800, "text-shadow:0 1px 3px #000")
-                  + f'<div class="nun" style="left:82px;top:10px;width:44px;height:24px;border-radius:12px;background:var(--mail);color:var(--onmail);'
+        s += tile(183, 58, 131, 102, f'<div style="left:0;top:0;width:131px;height:102px;{ART}"></div>'
+                  + tl("21:47", 14, 76, 14, ONART, 800, "text-shadow:0 1px 3px #000")
+                  + f'<div class="nun" style="left:74px;top:10px;width:44px;height:24px;border-radius:12px;background:var(--mail);color:var(--onmail);'
                     f'font-size:13px;font-weight:900;text-align:center;line-height:24px">&#9993; 2</div>')
     s += tile(18, 166, 324, 66, f'<div class="nun ell" style="left:30px;top:10px;width:264px;font-size:17px;font-weight:800">{TRACK}</div>'
               f'<div class="nun ell" style="left:30px;top:36px;width:264px;font-size:14px;font-weight:700;color:var(--dim)">'
               f'<span style="color:var(--good)">{STATE}</span> · {ARTIST}</div>')
     for k, (sym, main) in enumerate(((PREV, False), (PAUSE, True), (NEXT, False))):
-        x = 40 + k * (88 + G)
-        s += tile(x, 238, 88, 70, flex(sym, f"font-size:22px;color:{'var(--bg)' if main else 'var(--text)'}"), "var(--text)" if main else "var(--surf2)")
+        x = 46 + k * (84 + G)
+        s += tile(x, 238, 84, 62, flex(sym, f"font-size:22px;color:{'var(--bg)' if main else 'var(--text)'}"), "var(--text)" if main else "var(--surf2)")
     s += at(150, 318, 60, 10, f'<span class="s" style="display:flex;gap:5px;justify-content:center">' + "".join(
         f'<i class="s" style="display:block;width:{16 if i == 1 else 6}px;height:6px;border-radius:3px;background:{"var(--text)" if i == 1 else "var(--dim)"}"></i>' for i in range(7)) + "</span>")
     return s
 
 
 def v4_sleep():
-    s = tile(40, 56, 280, 130, tl("21:47", 38, 22, 84, "var(--text)", 900))
+    s = tile(46, 62, 268, 124, tl("21:47", 30, 20, 82, "var(--text)", 900))
     s += tile(22, 192, 316, 66, f'<div class="nun ell" style="left:26px;top:11px;width:264px;font-size:16px;font-weight:800">{TRACK}</div>'
               f'<div class="nun" style="left:26px;top:37px;font-size:14px;font-weight:800;color:var(--good)">{STATE}</div>')
     s += tile(70, 264, 106, 40, flex('<span class="nun" style="font-size:15px;font-weight:900">VOL 62</span>', "color:var(--onvol)"), "var(--vol)", 14)
@@ -1120,20 +1121,34 @@ def v4_sleep():
     return s
 
 
+def v4_system():
+    s = ""
+    vals = [("CPU", 34), ("GPU", 69), ("RAM", 58), ("DISK", 71)]
+    for k, (l, v) in enumerate(vals):
+        x = 50 if k % 2 == 0 else 183
+        y = 58 + (k // 2) * 118
+        w, h = 127, 112
+        fill = f'<div style="left:0;top:{h - h * v / 100:.0f}px;width:{w}px;height:{h * v / 100:.0f}px;background:var(--surf2)"></div>'
+        s += tile(x, y, w, h, fill + tl(l + (" · 71&#176;" if l == "GPU" else ""), 18, 16, 13, "var(--dim)", 800, "letter-spacing:1px;white-space:nowrap")
+                  + tl(f'{v}<span class="s" style="font-size:20px;color:var(--dim)">%</span>', 18, 46, 42, "var(--text)", 900))
+    s += tile(90, 296, 180, 30, flex('<span class="nun" style="font-size:13px;font-weight:800">&#8595; 12.4 &#8593; 0.8 MB/s</span>', "color:var(--dim)"), r=12)
+    return s
+
+
 def v4_ask(sel=0):
     s = tile(70, 30, 220, 44, flex('<span class="nun" style="font-size:15px;font-weight:900">Claude asks · knobpilot</span>', "color:var(--onclaude)"),
              "var(--claude)", 22)
     s += tile(22, 80, 316, 150, "", "var(--surf)") + ask_body(46, 92, 268, body_cls="nun")
-    xs = [(36, 100), (142, 88), (236, 88)]
+    xs = [(50, 92), (148, 64), (218, 92)]
     ic = ["&#10003;", "&gt;_", "&#10005;"]
     for k, ((o, c, on_c), (x, w)) in enumerate(zip(OPTS, xs)):
         on = k == sel
-        label = "tap again" if on else o.title()
+        label = "tap again" if on else ("Term" if o == "TERMINAL" else o.title())
         inner = (f'<div class="nun" style="left:0;top:10px;width:{w}px;text-align:center;font-size:20px;font-weight:900">{ic[k]}</div>'
                  f'<div class="nun" style="left:0;top:38px;width:{w}px;text-align:center;font-size:14px;font-weight:900">{label}</div>')
-        s += tile(x, 236, w, 64, inner, c if on else "var(--surf)", 18,
+        s += tile(x, 236, w, 58, inner, c if on else "var(--surf)", 18,
                   f"color:{on_c if on else c};" + ("" if on else f"box-shadow:inset 0 0 0 2px {c}"))
-    s += lab("tap = select · tap again = confirm", 0, 134, 13, "var(--dim)", 700, cls="nun")
+    s += lab("tap · tap again", 0, 128, 13, "var(--dim)", 700, cls="nun")
     return s
 
 
@@ -1142,7 +1157,7 @@ def v4_game(fps=75, vol=62, turning=False):
     on = "var(--ongood)" if fps >= 60 else "#fff"
     s += tile(46, 52, 160, 116, tl(str(fps), 20, 14, 70, on, 900) + tl(f"FPS · {1000 / fps:.1f} ms", 22, 88, 13, on, 800, "opacity:.85"), fpsc(fps))
     for k, (l, v) in enumerate((("CPU", "34%"), ("GPU", "69·71&#176;"), ("RAM", "58%"))):
-        s += tile(212, 52 + k * 40, 100, 36, tl(l, 10, 12, 13, "var(--dim)", 800) + tl(v, 44, 10, 15, "var(--text)", 900, "white-space:nowrap"), r=10)
+        s += tile(210, 58 + k * 38, 96, 34, tl(l, 10, 11, 13, "var(--dim)", 800) + tl(v, 42, 9, 15, "var(--text)", 900, "white-space:nowrap"), r=10)
     s += at(40, 174, 280, 18, flex('<span class="nun" style="font-size:13px;font-weight:900;letter-spacing:2px">BG3_DX11 · &#9993; 2</span>', "color:var(--gamehi)"))
     s += tile(26, 196, 308, 54, f'<div class="nun ell" style="left:24px;top:9px;width:262px;font-size:15px;font-weight:800">{TRACK}</div>'
               f'<div class="nun" style="left:24px;top:30px;font-size:13px;font-weight:800;color:var(--good)">{STATE}</div>')
@@ -1262,10 +1277,10 @@ def v5_inbox():
 
 def v5_ask(sel=0):
     s = lab("CLAUDE &#9656; KNOBPILOT", 0, -142, 20, "var(--claude)", 400, cls="vt", extra="letter-spacing:2px")
-    s += window(30, 54, 300, 176) + ask_body(46, 64, 270, body_cls="vt", body_size=17, lh=18, color="var(--gtext)")
+    s += window(30, 58, 300, 172) + ask_body(56, 72, 252, body_cls="vt", body_size=17, lh=18, color="var(--gtext)")
     for k, (o, c, on_c) in enumerate(OPTS):
         s += hkey(46 + k * 92, 256, 84, 40, o if o != "TERMINAL" else "TERM", lit=False, led=c if k == sel else "var(--track)")
-    s += lab("LED = CHOICE · OPENS ON TERM · TAP", 0, 136, 16, "var(--dim)", 400, cls="vt")
+    s += lab("LED = CHOICE · TAP", 0, 128, 16, "var(--dim)", 400, cls="vt")
     return s
 
 
@@ -1385,7 +1400,7 @@ def v6_game(fps=75, vol=62, turning=False):
     for (l, v, a) in (("CPU", 34, 200), ("GPU", 69, 250), ("RAM", 58, 300)):
         s += planet(a, 104, 34, f'<span class="s" style="font-size:12px;font-weight:800">{v}</span>', "var(--surf2)", "var(--text)", "var(--gametop)")
     s += lab("bg3_dx11 · GPU 71&#176;", 0, 146, 13, "var(--gamehi)", 700)
-    s += planet(-30, 70, 34, '<span class="s" style="font-size:12px;font-weight:800">&#9993;2</span>', "var(--mail)", "var(--onmail)", "var(--gametop)", 180, 130)
+    s += planet(40, 74, 34, '<span class="s" style="font-size:12px;font-weight:800">&#9993;2</span>', "var(--mail)", "var(--onmail)", "var(--gametop)", 180, 130)
     s += planet(av, 152, 50 if turning else 42, f'<span class="s" style="font-size:16px;font-weight:800">{vol}</span>', "var(--vol)", "var(--onvol)", "var(--gametop)")
     s += labw("&#9654; " + TRACK, 0, 64, 210, 14, "var(--text)", 700)
     for x, sym, d, main in ((-46, PREV, 36, False), (0, PAUSE, 42, True), (46, NEXT, 36, False)):
