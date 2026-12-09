@@ -1,0 +1,203 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Şarkı adı ve yeşil '▶ playing' hemen okunuyor. Ses 62 ise sağ üstte etiketsiz küçük bir gezegende (~16 px). Ses olduğu yalnız sarı renkten ve yaydan anlaşılıyor. Uyku yüzünde 'VOL 62' yazıyor, Home'da yazmıyor; aynı bilgi iki ekranda iki ayrı biçimde. Şarkı adı iki yüzde de '…' ile kesiliyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Çevirirken kapağın üstünde büyük sarı '40' çıkıyor, gezegen de yayda kayıyor. Değer açıkça görünüyor. ⏭ tuşu yerinde ama küçük: görüntüde ~36–40 px, dokunmatik için gereken 44 pt'nin altında. 2 tık ölçümle uyuşuyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "Proje (knobpilot) ve monospace araç adı okunuyor. Odak Allow'da: büyük, yeşil ve dolu; Deny kırmızı çerçeveli ve ayrı duruyor. Ama açıklama 3 satırdan sonra kesiliyor, 'swipe ↑ for more · 1/3' yazıyor. Ne istendiğini ve seçenekleri görmek için 2 kaydırma daha gerekiyor; ölçülen 2 tıka okuma dahil değil. Terminal'den ters yönde tek çevirme doğrudan Deny'a götürüyor. 'Term' kısaltması da başka yerlerdeki 'Terminal' adıyla tutmuyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "CPU 34 ve RAM 58 üstteki haplardan okunuyor, ama birim (%) yok. Yörüngedeki gezegenlerin hangi hapa ait olduğu ve neyi gösterdiği okunmuyor; başlangıç işareti yok. Inbox'ta gönderen ve mesaj büyük yazılmış ama mesaj 'başlıyo…' diye kesilmiş, '5 dk sonra' kısmı ancak sığıyor. 3 tık ölçümle uyuşuyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "75 yeşil, 24 kırmızı dolu dairede; iyi/kötü bir bakışta belli. Ses gezegeni (40, sarı) dış yörüngede ve FPS dairesine karışmıyor. Yanlarda etiketsiz '69' ve '34' gezegenleri var; hangisi GPU, hangisi CPU belli değil. ✉2 rozeti FPS dairesinin kenarına biniyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "Akış (parmak sağa, Style, çevir, Apply) 4 tık ve belli. Ortadaki önizleme çok küçük, içindeki yazılar okunmuyor. Theme sayfasında 7. sayfa noktası etkin, oysa Theme en soldaki sayfa. Latte'de Home okunuyor ama turuncu ses gezegeninde beyaz yazının karşıtlığı zayıf. Yerleşim Halo'ya çok yakın: aynı yay, aynı üç yuvarlak tuş, aynı yazı tipi. Fark çoğunlukla kapak ve küçük gezegende."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Aynı değerler ekrandan ekrana farklı biçimde ve etiketle gösteriliyor.",
+   "kanit": "Home'da ses etiketsiz '62' gezegeni, uyku yüzünde 'VOL 62', oyunda '40' gezegeni. System'de 'CPU 34' hap, oyunda etiketsiz '34' gezegeni. Onayda 'Term', notta 'Terminal'.",
+   "oneri": "Her gezegene kısa ve sabit bir etiket koyun (VOL, CPU, GPU); bütün ekranlarda aynı kelimeyi ve birimi (%) kullanın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Gezegenin konumu değeri kodluyor ama ölçeği yok; konumdan değer okunamıyor.",
+   "kanit": "System'de dört yörüngede dört nokta var; 0 noktası ya da kadran görünmüyor, noktalar hapların altına hizalı değil.",
+   "oneri": "Her yörüngeye 0 başlangıç çentiği ekleyin ve gezegenin yanına değeri yazın. Ya da gezegeni yalnız süs olarak kullanın, değeri hapta tutun."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Dokunma hedefleri dokunmatik eşiğinin altında.",
+   "kanit": "Home'da ⏮/⏭ ~36 px; ✉2 rozeti ~30 px; onaydaki Term ve Deny daireleri ~60 px ama içindeki yazı ~11 px.",
+   "oneri": "⏮/⏭ tuşlarını en az 44 px yapın; rozet dokunulabilir olacaksa büyütün, değilse etkileşimsiz olduğunu belli edin."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Uzun metinler kesildiği için anlam kayboluyor.",
+   "kanit": "'Midnight City (Live at the …', 'Deniz: 5 dk sonra başlıyo…', 'Annem: Akşam yemeğe geli…'.",
+   "oneri": "Odaktaki öğe için iki satıra kırın ya da kayan yazı kullanın; ikincil satırı ('Act 3 boss…') kaldırıp yerini başlığa verin."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Ses 0'a ya da 100'e yaklaşınca gezegenin nerede duracağı belli değil.",
+   "kanit": "Yay sol altta ⏮ tuşunun hemen yanında başlıyor, sağ altta ⏭ yanında bitiyor; 44 px'lik gezegen bu uçlarda tuşlara ya da çerçeveye binebilir.",
+   "oneri": "0 ve 100 için uç durumlarını çizin; gerekiyorsa yayı kısaltın."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v6-ana (Home, ses çevrilirken, uyku yüzü)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Birincil bilgi olan ses, etiketsiz ve küçük bir rozette duruyor.",
+     "kanit": "Sağ üstte '62' sarı gezegen (~16 px yazı); 'VOL' etiketi yok.",
+     "oneri": "Gezegene 'VOL' ya da 🔊 ekleyin, ya da değeri gezegenin altında ≥15 px tekrar yazın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "✉2 rozeti kapağın üstüne biniyor; ses çevrilirken büyük '40' ile yan yana karışık görünüyor.",
+     "kanit": "Orta ekranda ✉2 rozeti yarı yarıya kapağın üstünde, '40'ın sağ üstünde.",
+     "oneri": "Mesaj rozetini kapaktan ayırıp kendi yörüngesine ya da alt kenara taşıyın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Büyük '40' renkli kapağın üstünde; kapağa göre karşıtlık değişebilir.",
+     "kanit": "Sarı '40', mor-pembe kapağın üstünde; kapak kararıyor ama açık renkli bir kapakta okunmayabilir.",
+     "oneri": "Sayının arkasına sabit koyu bir daire ya da kapağa sabit karartma koyun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uyku yüzündeki iki nokta açıklamasız.",
+     "kanit": "Saatin solunda biri büyük, biri küçük iki gezegen var; ne gösterdikleri yazmıyor.",
+     "oneri": "Ne gösterdiklerini etiketleyin ya da kaldırın."
+    }
+   ]
+  },
+  {
+   "ekran": "v6-is (System, Inbox, Claude onayı)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Onay açıklaması 1/3 sayfada kesiliyor; ne istendiği ve seçenekler görünmüyor.",
+     "kanit": "'…for the production…' ve altında 'swipe ↑ for more · 1/3'.",
+     "oneri": "Gezegenleri küçültüp açıklamaya daha çok satır verin; ya da isteğin kısa özetini ve seçenek sayısını ilk sayfaya koyun."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "System'de gezegenler ve yörüngeler bilgi taşımıyor, yalnız kalabalık yaratıyor.",
+     "kanit": "Dört yörüngede dört nokta; hangi noktanın hangi hapa ait olduğu ve değeri okunmuyor.",
+     "oneri": "Gezegenleri ilgili hapın rengiyle eşleyin ve değeri yanına yazın, ya da yörüngeleri azaltın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Birimler eksik.",
+     "kanit": "'CPU 34', 'RAM 58', 'DISK 71' — % yok; RAM GB mı yüzde mi belli değil.",
+     "oneri": "'CPU 34%' gibi birim ekleyin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ağ hızı çok küçük yazılmış, çerçeveye ve yörünge çizgisine biniyor.",
+     "kanit": "Altta '↓ 12.4 ↑ 0.8 MB/s' ~12 px, yörünge çizgisinin üstünde.",
+     "oneri": "13 px'e büyütün ve çizgiden uzak, iç bölgeye alın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Terminal seçeneğinin adı kısaltılmış ve küçük.",
+     "kanit": "'Term' ~11 px, gri; 'Deny' ~11 px.",
+     "oneri": "'Terminal' tam yazılsın, seçenek yazıları en az 13 px olsun."
+    }
+   ]
+  },
+  {
+   "ekran": "v6-oyun (75 FPS, 24 FPS Matte Black, Home Latte)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyun ekranındaki ikincil gezegenler etiketsiz.",
+     "kanit": "'69' ve '34' gri gezegenler, yanlarında GPU/CPU yazmıyor.",
+     "oneri": "Gezegenlerin içine ya da yanına 'GPU' ve 'CPU' yazın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "✉2 rozeti FPS dairesinin kenarına biniyor.",
+     "kanit": "75 ve 24 dairelerinin sağ üstünde mavi ✉2 rozeti.",
+     "oneri": "Rozeti FPS dairesinden ayırın; oyunda gizlemeyi düşünün."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Latte'de ses gezegeninin karşıtlığı zayıf, iç yörüngeler neredeyse görünmüyor.",
+     "kanit": "Turuncu '62' üstünde beyaz yazı; açık gri yörünge çizgileri açık zeminde siliniyor.",
+     "oneri": "Açık palette gezegen yazısını koyu yapın, yörünge çizgisini koyulaştırın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyunun sürdüğünü gösteren mor yalnız alttaki küçük yazıda.",
+     "kanit": "'bg3_dx11 · GPU 71°' mor, ~13 px; başka mor öğe yok.",
+     "oneri": "Mor anlamını daha görünür bir öğeye de taşıyın (örneğin bir yörünge ya da kenar)."
+    }
+   ]
+  },
+  {
+   "ekran": "v6-secim (Halo, Theme·Style, Uygulandı)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Önizleme stil hakkında karar verdirmeyecek kadar küçük.",
+     "kanit": "Ortadaki ~130 px'lik dairede yazılar okunmuyor.",
+     "oneri": "Tam ekran önizleme gelene kadar önizlemeyi büyütün ya da stilin tek bir ayırt edici öğesini büyük gösterin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Sayfa noktası yanlış sayfayı gösteriyor.",
+     "kanit": "Theme ekranında 7. (son) nokta etkin; Home'da 2. nokta etkin. Sayfa sırası Theme, Home…, yani Theme 1. nokta olmalı.",
+     "oneri": "Theme'de ilk noktayı etkin yapın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Orbit applied' şeridi ses gezegeninin üstüne biniyor.",
+     "kanit": "Uygulandı ekranında sağ üstteki sarı gezegen şeridin arkasında yarı gizli.",
+     "oneri": "Şeridi alt kenara ya da ortaya taşıyın."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Orbit, Halo'dan gerçekten farklı mı?",
+     "kanit": "Halo ve Orbit Home'da aynı sarı yay, aynı üç yuvarlak tuş, aynı Montserrat; fark kapak ve küçük gezegende.",
+     "oneri": "Home'da gezegen fikrini öne çıkarın (örneğin ses gezegeni büyük ve merkezde dönsün, tuşlar yörüngede dursun) ki fark yalnız ayrıntıda kalmasın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Stil adı ile Türkçe yön adı farklı.",
+     "kanit": "Ekranda 'Orbit', tasarım başlığında 'Yörünge'.",
+     "oneri": "Kullanıcıya görünen adı tek tutun (Orbit)."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun şu: gezegenler değeri konumla kodluyor ama etiketleri ve ölçekleri yok. System ve oyundaki noktalar okunmuyor, ses de yalnız renkten anlaşılıyor. İlk iş her gezegene sabit etiket ve birim koymak, Claude onayında açıklamaya daha çok yer açmak."
+}

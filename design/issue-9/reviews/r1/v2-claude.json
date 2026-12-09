@@ -1,0 +1,197 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 3,
+   "not": "0 tık doğru. Ses yalnız tepedeki küçük '62' hapında görünüyor, 'volume' etiketi yok. Şarkı adı 'Midnight City (Live at the...' diye kesiliyor. Müziğin çaldığını yalnız orta tuştaki ⏸ simgesinden çıkarmak gerekiyor. Uyku yüzünde ses en alt kenarda, kavisli ve küçük yazılmış ('VOL 62 · ✉ 2 NEW'); çalma durumunu gösteren bir işaret yok."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "2 tık ölçümle uyuşuyor. Çevirirken ortada büyük '40 VOLUME' çıkıyor ve hap da 40 gösteriyor, yani değerin ses olduğu açık. ⏭ tuşu yerinde duruyor ama koyu zemin üstünde koyu gri; birincil tuş olan ⏸ ondan çok daha belirgin."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "2 tık ölçümle uyuşuyor. Araç adı 'mcp__very_long_tool_name_he...' diye, açıklama 'given the downtim...' diye kesiliyor; ne istendiği tam okunmuyor. Proje adı 'Claude asks · knobpilot' turuncu-kırmızı yazılmış, kenardaki kırmızı DENY ile aynı renk ailesinde. Deny yalnız bir çentik uzakta; düğme fazla çevrilirse yanlış seçim çok yakın."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "3 kaydırma. System'de CPU 34 ve RAM 58 büyük rakamla, net okunuyor. Inbox'ta en üst mesajın kimden geldiği ve içeriği belli. İkinci mesaj (Annem) soluk griyle yazılmış, '2 new' denmesine rağmen okunmuş gibi görünüyor. Tepedeki '☼ 80' ve '1/2' hapları ilk bakışta veri sanılabilir."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "75 yeşil, 24 kırmızı; büyük rakamla bir bakışta anlaşılıyor. Kenardaki ses skalasında da 0–100 sayıları var ve 'volume' etiketi taşımıyor; 75 FPS'in yanındaki '70' çentiği bir FPS göstergesi gibi okunabilir. Ortak durumdaki 71 °C oyun ekranında hiç yok."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "4 tık ölçümle uyuşuyor. Ortadaki canlı önizleme yaklaşık 130 px; içindeki yazılar okunmuyor, stilin farkı oradan anlaşılmıyor. Latte'de Home iyi okunuyor. Catppuccin Latte'ye geçiş (Colors adımı) hiçbir ekranda gösterilmemiş ve sayıma girmemiş. Halo'dan farkı gerçek (skala, plak kapak, Space Grotesk) ama yerleşim aynı: kapak, başlık, üç tuş, alt sayfa adları."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Aynı skala her sayfada başka bir şeyi ölçüyor ve bunu söyleyen bir etiket yok: Home'da ses, System'de parlaklık, Inbox'ta liste konumu, uyku yüzünde saat, oyunda ses.",
+   "kanit": "Hapların içeriği '62', '☼ 80', '1/2'; uyku yüzünde skala sayıları 20–23–00 (saat).",
+   "oneri": "Hapın içine kısa bir birim ya da simge koyun (🔊 62, ☼ 80, ✉ 1/2). Uyku yüzünde skalayı saate değil sese bağlayın ya da tamamen kaldırın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Skala dönerken bazı sayılar ters ya da yan duruyor ve okunması zorlaşıyor.",
+   "kanit": "Home'un sağ tarafındaki '90' ve '100', System'in solundaki '40' ve '30' döndürülmüş, baş aşağı yazılmış.",
+   "oneri": "Skala sayılarını her zaman dik yazın ya da yalnız ibreye yakın ±20'lik bölümdeki sayıları gösterin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Müziğin çalıp çalmadığı hiçbir ekranda açıkça yazmıyor.",
+   "kanit": "Home'da yalnız ⏸ simgesi var. Uyku yüzünde ve oyun ekranında yalnız '♪ Midnight City...' satırı görünüyor.",
+   "oneri": "Şarkı adının yanına 'Playing' ya da canlı bir eşitleyici çubuğu, durunca da 'Paused' yazısı ekleyin; uyku yüzünde de gösterin."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Sarı renk hem ses skalasında hem de skala dışında kullanılıyor; anlam ayrımı zayıflıyor.",
+   "kanit": "Home'da sarı çentikler ve sarı hap var; uyku yüzündeki 'VOL 62 · ✉ 2 NEW' satırının tamamı sarı, içindeki mesaj sayısı da.",
+   "oneri": "Uyku yüzünde mesaj sayısını mavi yazın; sarıyı yalnız sese ayırın."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Onay katmanı açıldığında hangi seçeneğin seçili geldiği belli değil.",
+   "kanit": "T3 için 2 tık ölçülmüş (çevir, dokun), ama ekranda yalnız Allow seçiliyken gösterilmiş.",
+   "oneri": "Varsayılan seçimi gösteren bir ekran ekleyin. Varsayılan Deny ya da hiçbiri olmalı; Allow olmamalı."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v2-ana · Home / ses çevrilirken / uyku yüzü",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Birincil bilgi olan ses küçük bir hapa sıkışmış; dikkat kapak resmine gidiyor.",
+     "kanit": "'62' hapı yaklaşık 15 px, kapak yaklaşık 115 px çapında ve ekranın merkezinde.",
+     "oneri": "Hapı büyütün ya da kapağın altına büyük ses değeri koyun; çevirme dışında da görünsün."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Uyku yüzünde ses ve mesaj bilgisi çerçeveye en yakın yerde, küçük kavisli yazıyla duruyor; kırpılabilir.",
+     "kanit": "'VOL 62 · ✉ 2 NEW' alt kenarda, bezele çok yakın.",
+     "oneri": "Bu satırı saatin altına, düz ve en az 15 px yazın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Şarkı adı orta ekranda gereksiz yere kesiliyor.",
+     "kanit": "'Midnight City (Live at the...' yazısının iki yanında boş alan kalıyor.",
+     "oneri": "Adı iki satıra bölün ya da kayan yazı kullanın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "⏮ ve ⏭ tuşları zeminle neredeyse aynı tonda.",
+     "kanit": "Koyu lacivert zemin üstünde koyu gri yuvarlak tuşlar.",
+     "oneri": "Tuşlara kontrastlı bir kenarlık ya da daha açık bir dolgu verin."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-is · System / Inbox / Claude onayı",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Onay ekranında araç adı ve açıklama kesik; kullanıcı neyi onayladığını tam bilmeden Allow'a basıyor.",
+     "kanit": "'mcp__very_long_tool_name_he...' ve '...given the downtim...'.",
+     "oneri": "Araç adını monospace yazıp iki satıra bölün. Açıklama ekranda kaydırılabilsin; Allow ancak sonuna kadar okununca etkinleşsin ya da en azından 'more ↓' göstergesi olsun."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Proje başlığı turuncu-kırmızı, Deny de kırmızı; başlık uyarı ya da ret gibi okunuyor.",
+     "kanit": "'Claude asks · knobpilot' turuncu-kırmızı, sol üstteki 'DENY' kırmızı.",
+     "oneri": "Başlığı nötr renkte yazın; kırmızıyı yalnız Deny'a bırakın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Nasıl onaylanacağını anlatan ipucu çok küçük.",
+     "kanit": "'turn the dial · tap to confirm' yaklaşık 11 px.",
+     "oneri": "İpucunu en az 13 px yazın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox'ta ikinci yeni mesaj soluk renkte; okunmuş gibi görünüyor.",
+     "kanit": "'Annem / Akşam yemeğe geliyor musun?' gri ve düşük kontrastlı; başlıkta '2 new' yazıyor.",
+     "oneri": "Okunmamış iki mesaj aynı ağırlıkta yazılsın; seçili olanı yalnız soldaki çizgi ayırsın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "System'in tepesindeki '☼ 80' hapı bir sistem metriği gibi okunabilir.",
+     "kanit": "Hap, CPU/GPU/RAM/Disk ızgarasının hemen üstünde duruyor.",
+     "oneri": "Hapa 'Brightness 80' yazın ya da onu ızgaradan görsel olarak ayırın."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-oyun · 75 FPS / 24 FPS Matte Black / Home Latte",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kenardaki 0–100 skalası etiketsiz olduğu için FPS ölçeği gibi okunabilir.",
+     "kanit": "75 FPS ekranında skala '70' ve '80' çentiklerini gösteriyor; hapta '62' yazıyor ama 'vol' yazmıyor.",
+     "oneri": "Oyun ekranında hapa 🔊 simgesi ekleyin. Ses çevrilmiyorken skalayı soluklaştırın ya da gizleyin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "GPU sıcaklığı oyun ekranında hiç yok.",
+     "kanit": "Yalnız CPU 34, GPU 69, RAM 58 görünüyor; 71 °C yok.",
+     "oneri": "GPU sütununun altına '71°' ekleyin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Metrik etiketleri ve alt satır çok küçük.",
+     "kanit": "'CPU/GPU/RAM' yaklaşık 10 px; 'bg3_dx11 · ↓ PAGES' kavisli ve kenara yakın.",
+     "oneri": "Etiketleri en az 13 px yapın; oyun adını düz bir satıra alın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Latte'de saat ve sayfa adları soluk.",
+     "kanit": "'21:47' ve 'THEME · HOME · SYSTEM' beyaz zemin üstünde açık gri.",
+     "oneri": "Açık palette ikincil yazının tonunu koyulaştırın."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-secim · Halo / Theme·Style / Uygulandı",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Önizleme stil farkını göstermeye yetmeyecek kadar küçük.",
+     "kanit": "Ortadaki önizleme dairesi yaklaşık 130 px; içindeki yazılar okunmuyor.",
+     "oneri": "Çevirirken bütün ekranı odaktaki stille çizin; Cancel ve Apply üstte kalsın. (Görev listesi de 'sayfa odaktaki stille çizilir' diyor.)"
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "T6'nın açık palet adımı (Colors → Catppuccin Latte) hiçbir ekranda yok.",
+     "kanit": "Seçim akışında yalnız Style gösterilmiş; Latte ekranına nasıl gelindiği belli değil.",
+     "oneri": "Colors sekmesinde Latte'nin seçilip uygulandığı ekranı ekleyin ve ek tıkları sayıma katın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uygulandı kartı kapak resmini ve ses alanını kapatıyor.",
+     "kanit": "'Tuner · style applied · colours kept' kartı ekranın ortasını 2 sn örtüyor.",
+     "oneri": "Kartı alt kenara küçük bir şerit olarak gösterin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Kenardaki stil adları çerçeveye yakın; kırpılabilir.",
+     "kanit": "'‹ Dot Matrix' ve 'Headline ›' önizlemenin iki yanında, kenara yakın duruyor.",
+     "oneri": "Adları daha içeri alın ya da yalnız odaktaki stilin adını gösterin."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, tek bir skalanın sayfadan sayfaya etiketsiz olarak başka bir şeyi ölçmesi: Home'da ses, System'de parlaklık, Inbox'ta liste konumu, uyku yüzünde saat. Bu yüzden oyunda FPS ile ses karışabiliyor, onay ekranında da kesik araç adıyla Allow'a basılıyor. İlk iş: her hapa birim ya da simge eklemek, onay ekranında araç adını ve açıklamayı tam gösterilecek hale getirmek."
+}

@@ -1,0 +1,203 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Home'da ses yalnız üstteki 'VOL 62' hapında yazıyor, ortada kapak var. Şarkı adı okunuyor ama 'Midnight City (Live at the ...' diye kesiliyor. Çalma durumu küçük gri bir satırda ('▶ playing · M83 …'); daha kolay anlaşılan işaret, duraklat tuşunun gösterilmesi. Uyku yüzünde saat ve '▶ playing' net okunuyor. 'VOL 62' ve '2 NEW' ise alt kenarda küçük, kavisli ve çapraz yazılmış; zor okunuyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Düğme çevrilince ortada büyük '40' ve altında 'VOLUME' yazıyor, hap da 'VOL 40' oluyor; neyin değiştiği belli. Sonraki şarkı tuşu ⏭ alt sırada, sağda, kolay bulunuyor. 2 tık ölçümüyle uyuşuyor. Ses ayarı sırasında kapak kayboluyor; ekranın ne zaman normale döndüğü görünmüyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "Proje ('Claude asks · knobpilot') ve araç adı (monospace, tek satırda) okunuyor. Açıklama 'production…' diye kesiliyor ve yanında 'swipe ↑ for more · 1/3' yazıyor. Yani 'ne istiyor' sorusunun cevabı için 2 kaydırma daha gerekiyor; ölçülen 2 tıka bu kaydırmalar dahil değil. Allow'a çevirip dokunmak açık. DENY sağ kenarda dikey yazılmış, küçük; seçeneklerin sırası bir bakışta okunmuyor. Açıklamayı kaydırma hareketiyle 'tap to Allow' dokunması aynı alanda; yanlışlıkla onaylama riski belirsiz."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "CPU 34 ve RAM 58 büyük, net. Inbox'ta en üst mesaj 'DISCORD · #RAID / Deniz: 5 dk sonra başlıyoruz' koyu yazılmış, kolay okunuyor. İkinci mesajın metni sönük gri ve zor okunuyor. Etiketler ('CPU', 'DISK') ve ağ satırı 13 px'in altında görünüyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "75 yeşil, 24 kırmızı ve büyük; iyi/kötü FPS hemen anlaşılıyor. Ama büyük FPS sayısının çevresindeki 10–90 çerçeve skalası ses skalası. Bu yüzden bir hız göstergesi gibi okunup FPS skalası sanılabiliyor; ayırt eden tek şey küçük 'VOL' hapı. 30–59 FPS'te sayı sarı olacak; sarı ses skalasıyla karışıp karışmayacağı gösterilmemiş."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "Stile geçme yolu açık: Colors | Style hapları, '3/7 · now: Halo', komşu stil adları, Cancel/Apply; 4 tık ölçümüyle uyuşuyor. Ortadaki önizleme ~130 px, yazıları okunmuyor. Catppuccin Latte'de Home okunuyor. Ancak yerleşim Halo'yla aynı: ortada içerik, altında başlık ve 3 yuvarlak tuş. Fark esas olarak çerçeve skalasında ve haplarda; gerçekten farklı bir stil olduğu kısmen söylenebilir."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Düğmenin ne yaptığı sayfaya göre değişiyor: Home'da ses, System'de parlaklık, Inbox'ta mesaj seçimi. Sesi açmak isteyen kullanıcı yanlış sayfadaysa parlaklığı değiştirir.",
+   "kanit": "System sayfasının üstünde '☼ LIGHT 80', Inbox'ta 'MSG 1/2', Home'da 'VOL 62' hapı var.",
+   "oneri": "Ses dışı bir işleve bağlı hapı daha belirgin bir renk/ikonla ayırın, ya da her sayfada düğmenin ses kalmasına izin veren bir seçenek ekleyin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Hiçbir ekranda verinin ne kadar güncel olduğu ya da PC bağlantısının durumu görünmüyor; eski değerler canlı gibi okunabilir.",
+   "kanit": "System, oyun ve Home ekranlarında son güncelleme zamanı ya da bağlantı göstergesi yok.",
+   "oneri": "Bağlantı kopunca hapta veya alt kavisli satırda 'offline · 12s ago' gösterin, sayıları sönükleştirin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Çerçevedeki sayılı skala her zaman ses (veya parlaklık) değerini gösteriyor. Ortada başka bir büyük sayı (FPS, CPU) olunca skala o sayıya aitmiş gibi okunuyor.",
+   "kanit": "Oyun ekranında 75'in çevresinde 40–90 arası değerler, System'de CPU/GPU'nun çevresinde 50–100 arası değerler var.",
+   "oneri": "Ses dışı sayfalarda skala sayılarını gizleyin ya da yalnız çevirme sırasında gösterin; boşta sadece çizgiler kalsın."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Aynı şarkı adı her ekranda farklı yerden kesiliyor.",
+   "kanit": "Home'da 'Midnight City (Live at the ...', uyku yüzünde 'Live at the Gre...', oyunda 'Midnight City (Live at the Gr...'.",
+   "oneri": "Kesilen başlığı yavaşça kaydırın ya da parantezli eki atıp tek bir kısaltma kuralı kullanın."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Claude onayı açıldığında kullanıcı o anda sesi çeviriyorsa, aynı çevirme seçimi değiştirebilir.",
+   "kanit": "Onay ekranında 'turn to choose' yazıyor; Home'da çevirmek sesi değiştiriyor.",
+   "oneri": "Katman açıldıktan sonraki ilk ~0,5 sn'deki çevirmeleri yok sayın."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v2-ana (Home, ses çevrilirken, uyku yüzü)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Uyku yüzünde ses ve mesaj sayısı kenarda kavisli, çapraz ve küçük; uzaktan bakınca okunmuyor.",
+     "kanit": "Sol altta 'VOL 62', sağ altta '✉ 2 NEW' kavisli yazılmış.",
+     "oneri": "Bu iki bilgiyi şarkı satırının altına düz, ≥15 px bir satır olarak koyun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Çalma durumu sanatçı satırına gömülmüş, küçük ve gri.",
+     "kanit": "'▶ playing · M83 · Live at the Greek'",
+     "oneri": "'playing' sözcüğünü uyku yüzündeki gibi renkli yapın ya da ayrı yazın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Home'da ses sayısı en baskın öğe değil; büyük kapak dikkati alıyor.",
+     "kanit": "'VOL 62' hap içinde ~15 px; kapak ~120 px.",
+     "oneri": "Hap yazısını büyütün ya da skaladaki doluluk rengini belirginleştirin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Ses ayarında kapağın yerini '40' alıyor; normale ne zaman dönüldüğü görünmüyor.",
+     "kanit": "Orta ekranda kapak yok, yerinde '40 VOLUME' var.",
+     "oneri": "Bırakıldıktan 1–1,5 sn sonra kapağa dönülsün ve bu süre belgelensin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uyku yüzündeki saat skalasının sağında '00' etiketi var; bunun saat mi dakika mı olduğu belirsiz.",
+     "kanit": "Sağ kenarda '00 —'.",
+     "oneri": "Skalada yalnız saatleri kullanın ya da '00' yerine '24' yazın."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-is (System, Inbox, Claude onayı)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Claude isteğinin açıklaması kesik; ne istendiğini anlamak için iki kaydırma daha gerekiyor ve yazı küçük.",
+     "kanit": "'…me to use for the production…', 'swipe ↑ for more · 1/3'; satırlar ~12 px.",
+     "oneri": "Araç adının satırını kısaltıp açıklamaya 5–6 satır yer açın; yazıyı ≥13 px yapın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Deny ve Terminal seçenekleri kenarda dikey ya da çapraz yazılmış, küçük; seçeneklerin sırası bir bakışta görünmüyor.",
+     "kanit": "Sağ kenarda dikey kırmızı 'DENY', sağ üstte çapraz 'TERMINAL'.",
+     "oneri": "Üç seçeneği üst kavis boyunca yan yana, aynı boyda yazın; seçili olanı hapla gösterin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "'Swipe ↑' ile 'tap to Allow' aynı yüzeyde; kısa bir kaydırma dokunma sayılıp onay verebilir mi?",
+     "kanit": "Açıklamanın altında 'swipe ↑ for more', hemen altında yeşil '✓ tap to Allow' düğmesi.",
+     "oneri": "Onay yalnız düğme alanına dokununca verilsin; kaydırma alanı ondan ayrı tutulsun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox'taki ikinci mesaj ve System'deki ağ satırı düşük karşıtlıkta.",
+     "kanit": "'Akşam yemeğe geliyor musun?' ve '↓ 12.4 ↑ 0.8 MB/s' sönük gri.",
+     "oneri": "Karşıtlığı ≥4.5:1'e çıkarın; okunmuş/okunmamış farkını yalnız ağırlıkla verin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "System etiketleri ve doluluk çubukları çok küçük ya da ince.",
+     "kanit": "'CPU', 'RAM', 'DISK' ~11 px; çubuklar ~3 px.",
+     "oneri": "Etiketleri 13 px'e çıkarın; çubukları kalınlaştırın ya da kaldırın."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-oyun (75 FPS, 24 FPS Matte Black, Catppuccin Latte Home)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "FPS sayısının çevresindeki sayılı ses skalası bir FPS göstergesi gibi okunuyor.",
+     "kanit": "75'in çevresinde 40, 50, 70, 80, 90 değerleri; tek ayırt edici küçük 'VOL 62' hapı.",
+     "oneri": "Oyun ekranında skala sayılarını kaldırın, yalnız ses dolu çizgisini bırakın; ya da skalayı yalnız çevirme sırasında gösterin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "30–59 FPS'te sayı sarı olacak; bu sarı, sarı ses çizgileri ve turuncu VOL hapıyla karışabilir. Bu durum çizilmemiş.",
+     "kanit": "Yalnız 75 (yeşil) ve 24 (kırmızı) durumları çizilmiş; ses skalası sarı.",
+     "oneri": "45 FPS durumunu ses çevrilirken çizip kontrol edin; gerekirse FPS'e ikon veya şekil işareti ekleyin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyunun sürdüğünü gösteren mor işaret yalnız alt kenarda küçük, kavisli bir yazı.",
+     "kanit": "'bg3_dx11 · ↓ PAGES' mor, ~11 px, kavisli.",
+     "oneri": "Mor rengi daha görünür bir yere taşıyın (örneğin FPS altındaki 'FPS · 13.3 ms' satırına)."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Açık palette önceki/sonraki tuşları zemine çok yakın renkte.",
+     "kanit": "Catppuccin Latte'de ⏮/⏭ açık gri zemin üzerinde açık gri.",
+     "oneri": "Tuş zeminini bir ton koyulaştırın ya da çerçeve ekleyin."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-secim (Halo → Theme·Style → uygulandı)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Yeni stil Halo'dan yerleşim olarak az ayrılıyor.",
+     "kanit": "Halo ile Tuner Home'unda başlık, sanatçı satırı ve 3 yuvarlak tuş aynı yerde; fark çerçeve skalası ve kapak.",
+     "oneri": "Ana öğeyi gerçekten değiştirin: örneğin ses ve şarkı bilgisi skalanın ibresine bağlansın, tuşlar kaldırılıp dokunma alanına çevrilsin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Stil önizlemesi çok küçük; içindeki yazılar okunmuyor.",
+     "kanit": "Ortadaki ~130 px yuvarlak küçük resim.",
+     "oneri": "Notta anlatılan tam ekran önizleme cihazda gerçekten çalışsın; küçük resimde stil adını büyük yazın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Tuner applied' şeridi 2 sn boyunca ses hapını kapatıyor.",
+     "kanit": "Şerit 'VOL 62' hapının üstünde duruyor.",
+     "oneri": "Şeridi ortada ya da alt kavisli satırda gösterin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Style moduna girilince düğme stil seçiyor; bu sırada sesi değiştirmek mümkün mü, belli değil.",
+     "kanit": "'çevir = stil (7 stil)'",
+     "oneri": "Bu modda hapın 'STYLE 3/7' yazmasıyla düğmenin işlevi açıkça belirtilsin."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun: çerçevedeki sayılı skala her sayfada başka bir değeri (ses, parlaklık) gösteriyor ve ortadaki büyük sayının (FPS, CPU) skalası sanılıyor; düğmenin sayfaya göre işlev değiştirmesi de hata yaptırıyor. İlk iş: ses dışı ekranlarda skala sayılarını gizlemek ve Claude onayında açıklamayı kaydırmasız okunur, seçenekleri yan yana yapmak."
+}

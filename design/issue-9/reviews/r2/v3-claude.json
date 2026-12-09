@@ -1,0 +1,173 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 4,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 5,
+   "not": "0 tık. Home'da 62 en büyük öğe, hemen altında 'VOL %' etiketi var. Şarkı adı tam genişlikte, '▶ PLAYING' yeşil. Uyku yüzünde 'VOL 62', şarkı ve '▶ PLAYING · M83' okunuyor. Yalnız uyku yüzünde ses küçük ve köşede kalıyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "2 tık (çevir, NEXT). Çevirirken sayı sarıya dönüyor, çubuk kısalıyor ve 'turn to set volume' yazısı çıkıyor; bunun ses olduğu belli. NEXT yazıyla açıkça bulunuyor. Ama tuş sıranın sağ alt ucunda, alt kenarı ve sağ köşesi çerçeveye değiyor, yüksekliği de 44 pt'nin altında görünüyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 4,
+   "not": "2 tık (çevir, dokun). Proje başlıkta, araç adı monospace ve tek satırda. Allow yeşil dolgu ve 'TAP' ipucuyla belli, Deny kırmızı ve en altta. Ama açıklama küçük yazıyla 3 satırda kesiliyor; ne istediğini okumak için ek kaydırma gerekiyor ('1/3'). Hangi yöne çevirince Allow'a gelindiği ekranda yazmıyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "3 tık. System'de CPU 34 ve RAM 58 dev rakamlarla bir bakışta okunuyor. Inbox'ta en üst mesajın başlığı 'Deniz: 5 dk sonra başl...' diye kesilmiş, yani asıl mesaj yarım kalıyor. Alt satırda başka bir metin var. Messages kaydında ise başlık yalnız gönderen. Yapı tutarsız."
+  },
+  {
+   "gorev": "T5",
+   "puan": 5,
+   "not": "0 tık. 75 yeşil ve 'SMOOTH', 24 kırmızı ve 'LOW'; renk ve kelime birlikte söylüyor. Ses çubuğu turuncu, ayrı bir satırda ve 'VOL 40' etiketli; FPS'e karışmıyor. ms değerleri soluk gri ve küçük."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "4 tık (parmak sağa, Style, çevir, Apply). Stil adı, '4/7 · now: Halo', komşu stillerin adları ve canlı önizleme var. Halo'dan gerçekten farklı: halka yok, dar dev rakamlar, yazılı tuşlar. Latte'de metin okunuyor ama albüm kapağı yok, sağ üst boş. 'Applied' şeridi HOME başlığını kapatıyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Uzun metin yalnızca kesiliyor; asıl içerik ek tık istiyor",
+   "kanit": "Inbox 'Deniz: 5 dk sonra başl...', Claude açıklaması '...given the...' ve 'swipe ↑ for more · 1/3'",
+   "oneri": "Başlık satırında yalnız gönderen ya da kanal kalsın. Mesaj ve açıklama alt satırlarda 2-3 satıra kırılsın, kesme en son satırda olsun."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Alt tuş sırası yuvarlak çerçeveye değiyor; dokunma alanları kenarda daralıyor",
+   "kanit": "Home, ses ve oyun ekranlarında PREV ve NEXT kutularının dış köşeleri ve alt kenarı çerçeveye giriyor",
+   "oneri": "Tuş sırasını 12-16 px yukarı alın, yan tuşları içe çekin, yüksekliği ≥44 pt yapın."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Aynı liste yapısı sayfalara göre farklı hiyerarşi kullanıyor",
+   "kanit": "Inbox'ta Discord kaydında başlık 'gönderen: mesaj', Messages kaydında başlık 'Annem', mesaj alt satırda",
+   "oneri": "Her kayıtta aynı düzeni kullanın: kaynak etiketi, gönderen (büyük), mesaj (gövde)."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Onay katmanında odak Deny'a geldiğinde nasıl göründüğü belirsiz",
+   "kanit": "Yalnız Allow seçili hali çizilmiş; Deny yalnızca kırmızı yazı",
+   "oneri": "Deny seçiliyken kırmızı dolgu ve 'DENY · TAP' gösterilsin; Allow ile aynı biçimde ama ayrı renkte olsun."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Rakamlarda birim yok",
+   "kanit": "System'de 34 / 69 / 58 / 71 % işaretsiz; Home'da 'VOL %' etiketi var ama System'de yok",
+   "oneri": "Rakamın yanına küçük '%' ekleyin ya da başlığı 'CPU %' yazın."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v3-ana (Home / ses çevrilirken / uyku yüzü)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "NEXT ve PREV tuşları çerçeve kenarında kırpılıyor",
+     "kanit": "Sağ alt NEXT kutusunun sağ ve alt kenarı daire çizgisine giriyor",
+     "oneri": "Tuş sırasını yukarı ve içe çekin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Çevirme sırasında 'turn to set volume' yazısı, kullanıcı zaten çevirirken çıkıyor ve kapağın yerini alıyor",
+     "kanit": "Orta ekranda kapak yerine 'turn to / set volume' var",
+     "oneri": "Çevirme sırasında kapak kalsın ya da yerine 'VOLUME' etiketi ve önceki değer ('62 → 40') gösterilsin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uyku yüzünde ses bilgisi ikincil ve küçük",
+     "kanit": "Uyku yüzünde 'VOL 62' sol üstte küçük sarı yazı",
+     "oneri": "Kabul edilebilir; okunurluk için yazıyı ≥15 px yapın."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-is (System / Inbox / Claude onayı)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Claude açıklaması küçük yazıyla, 3 satırda kesiliyor",
+     "kanit": "'Which of the three database migration strategies ... given the...' yaklaşık 12 px; 'swipe ↑ for more · 1/3' daha küçük",
+     "oneri": "Açıklamayı ≥13 px yapın, araç satırıyla arasındaki boşluğu kullanıp 4 satıra çıkarın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Inbox en üst mesajın asıl metni kesik",
+     "kanit": "'Deniz: 5 dk sonra başl...'",
+     "oneri": "Başlıkta 'Deniz', gövdede 'Act 3 boss…' yerine mesajın tamamı gösterilsin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Claude başlık bandı iki satıra kırılıyor ve üst kenara sıkışıyor",
+     "kanit": "'CLAUDE ASKS ·' ve 'KNOBPILOT' iki satırda, ikinci satırın altı bandın kenarına değiyor",
+     "oneri": "Bandı tek satıra indirin ('CLAUDE · knobpilot') ya da bandı aşağı alın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ağ hızı küçük ve birimi belirsiz",
+     "kanit": "'↓12.4 ↑0.8 MB/s' en altta küçük yazı",
+     "oneri": "Yazıyı ≥13 px yapın."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-oyun (75 FPS / 24 FPS Matte Black / Home Latte)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Latte Home'da albüm kapağı yok",
+     "kanit": "Sağ ekranda 62'nin sağı boş, Tokyo Night Home'da kapak var",
+     "oneri": "Kapak her palette aynı yerde çizilsin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyun ekranında alt tuşlar çerçeveye giriyor",
+     "kanit": "PREV ve NEXT kutularının alt kenarları kesik",
+     "oneri": "Tuşları yukarı alın ya da oyun ekranında yalnız ses çubuğunu bırakın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "ms değeri düşük karşıtlıkta",
+     "kanit": "'13.3 ms' ve '41.7 ms' soluk gri",
+     "oneri": "Karşıtlığı artırın ya da kaldırın."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-secim (Halo → Theme·Style → uygulandı)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Applied' şeridi Home başlığını kapatıyor",
+     "kanit": "'✓ Headline applied' bandının altında 'HOME', ✉2 ve 21:47 görünmüyor",
+     "oneri": "Şeridi ekranın ortasına ya da alt kısmına alın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Stil noktaları sayfa göstergesiyle karışabilir",
+     "kanit": "Apply'ın altında 7 nokta, 4. nokta dolu",
+     "oneri": "Noktaları kaldırın; '4/7' zaten yazıyor."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Önizlemedeki minyatür okunmuyor",
+     "kanit": "Ortadaki küçük daire yaklaşık 130 px; içindeki yazılar seçilmiyor",
+     "oneri": "Altyazıdaki tam ekran önizleme gerçekten çalışıyorsa sorun yok; çalışmıyorsa minyatürü büyütün."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun uzun metinlerin anlamlı kısmının kesilmesi (Inbox başlığı, Claude açıklaması) ve alt tuş sırasının yuvarlak çerçeveye girmesi. İlk iş: liste ve onay metinlerini satıra kırıp küçük yazıyı büyütmek, PREV/PAUSE/NEXT sırasını yukarı ve içe çekmek."
+}

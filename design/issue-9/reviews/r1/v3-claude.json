@@ -1,0 +1,197 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 3,
+   "not": "Ses (dev '62') ve şarkı hemen okunuyor. Müziğin çalıp çalmadığı ise yalnız dolu 'PAUSE' kutusundan çıkarılıyor. Dolu kutu 'seçili / basılı' gibi de okunabiliyor. Uyku yüzünde VOL 62, şarkı ve 2 NEW var, çalma durumu hiç yok."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Ölçülen 2 tık görüntüyle uyuşuyor. Çevirirken rakam sarıya dönüyor ve 'turn to set volume' yazıyor, ses olduğu belli. NEXT çerçeve yayına yakın, dış kenarı olmayan düz bir yazı. Hedefin sınırı belli değil."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "2 tık makul. Araç adı 'mcp__very_long_tool_nam…' ile, açıklama 'given the downti…' ile kesiliyor; ne istendiği tam okunamıyor. Proje adı KNOBPILOT küçük ve soluk. DENY, varsayılan seçili ALLOW'un hemen üstünde; bir çentik fazla çevirmek reddetmeye götürür. Seçim vurgusu ile Allow'un anlam rengi aynı yeşil."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "CPU 34 ve RAM 58 dev rakamla hemen okunuyor, ama birim (%) yok. Inbox'ta en üst mesaj 'Deniz: 5 dk sonra başl…' diye kesiliyor. Altındaki satır başka bir metin. İkinci mesajda manşet yalnız gönderen ('Annem'). İki satırın biçimi tutarsız."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "75 yeşil, 24 kırmızı, dev rakam; bir bakışta ayrışıyor. Ses çubuğu ve VOL 40 alt bölümde, FPS'e karışmıyor. İyi/kötü ayrımı yalnız renkte. CPU/GPU/RAM yazıları 13 px'in altında. Senaryodaki 71 °C hiç gösterilmiyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "4 tık (sağa, Style, çevir, Apply) görüntüyle uyuşuyor. Stil Halo'dan gerçekten farklı: halka yok, dar dev rakam, yatay çizgiler. Ancak Catppuccin Latte'ye geçmek için Colors adımları gerekiyor ve sayıma girmemiş. Latte Home'da kapak görseli kaybolmuş. Uygulama kartı 2 sn boyunca ses rakamını örtüyor. Önizleme çok küçük ve okunmuyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Kritik metinler üç nokta ile kesiliyor ve devamını görmenin yolu gösterilmiyor",
+   "kanit": "Claude: 'mcp__very_long_tool_nam…', 'given the downti…'; Inbox: 'Deniz: 5 dk sonra başl…'",
+   "oneri": "Onayda araç adını iki satıra kırın. Açıklama için 'more ↓' satırı koyun ya da metni ekranda kaydırılabilir yapın. Inbox manşetinde yalnız göndereni yazın, mesajı alt satırda iki satıra kadar kırın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Çalma durumu açıkça gösterilmiyor, yalnız tuşun etiketinden çıkarılıyor",
+   "kanit": "Home'da vurgulu 'PAUSE' kutusu var; uyku yüzünde çalma göstergesi yok",
+   "oneri": "Şarkı adının üstüne 'PLAYING' / 'PAUSED' etiketi ya da ▶/❚❚ simgesi koyun. Uyku yüzünde 'VOL 62' yanına aynı simgeyi ekleyin. PAUSE kutusunu dolu değil, çerçeveli çizin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "İkincil yazılar gövde alt sınırının (13 px) altında, soluk renkte",
+   "kanit": "'VOLUME %', ağ satırı '↓12.4 ↑0.8 MB/s', oyundaki CPU/GPU/RAM, onaydaki 'KNOBPILOT'",
+   "oneri": "Bu etiketleri en az 13 px yapın, karşıtlığı artırın. Proje adını araç adıyla aynı satıra ya da başlık bandına taşıyın."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Aynı kavram farklı adlarla geçiyor",
+   "kanit": "Home'da 'VOLUME %', uyku yüzünde ve oyunda 'VOL 62'; Inbox'ta '2 NEW', oyunda '✉2'",
+   "oneri": "Tek kısaltma seçin (VOL) ve her ekranda kullanın. Mesaj sayısını her yerde aynı biçimde gösterin."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Veri tazeliği ve bağlantı durumu hiçbir ekranda görünmüyor",
+   "kanit": "System ve oyun ekranında son güncelleme zamanı ya da 'offline' göstergesi yok",
+   "oneri": "PC bağlantısı koptuğunda rakamları soluklaştırın, başlık satırına 'offline · 2 min ago' yazın."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v3-ana (Home, ses çevrilirken, uyku yüzü)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Çalıyor/durdu ayrımı belirsiz",
+     "kanit": "Tek ipucu vurgulu PAUSE kutusu; uyku yüzünde hiç ipucu yok",
+     "oneri": "Şarkı satırının başına ▶/❚❚ simgesi koyun, uyku yüzünde de gösterin"
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "PREV/NEXT çerçeveye yakın ve dış sınırı olmayan düz yazı",
+     "kanit": "Alt satırda 'PREV' sol yaya, 'NEXT' sağ yaya dayanıyor",
+     "oneri": "Tuş satırını biraz yukarı alıp ortalayın, üç tuşa da ince çerçeve verin"
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Çevirirken kapak yerine yönerge çıkıyor, rakam sarıya dönüyor ama çubuk zaten sarıydı",
+     "kanit": "Ses 62'de de çubuk sarı; değişen yalnız rakamın rengi",
+     "oneri": "Durgun hâlde çubuğu soluk sarı, çevirirken tam sarı yapın; 'turn to set volume' yazısını kaldırıp hedef değeri gösterin"
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uyku yüzünde şarkı satırı kesik, üst satır kenara yakın",
+     "kanit": "'Midnight City (Live at the Greek …'; 'VOL 62' ve '2 NEW' yaya yakın",
+     "oneri": "Uyku yüzünde şarkıyı iki satıra kırın, üst satırı merkeze doğru çekin"
+    }
+   ]
+  },
+  {
+   "ekran": "v3-is (System, Inbox, Claude onayı)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Onayda araç adı ve istek kesiliyor; kullanıcı neyi onayladığını tam göremiyor",
+     "kanit": "'mcp__very_long_tool_nam…', '…given the downti…'",
+     "oneri": "Araç adını kırın, açıklamaya kaydırma ya da 'more' satırı ekleyin"
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Deny ve Allow bitişik, varsayılan seçim Allow; tek çentik hata yaptırıyor",
+     "kanit": "DENY satırı yeşil ALLOW bandının hemen üstünde, Allow '←' ile seçili",
+     "oneri": "Varsayılanı nötr bir satır (Terminal) yapın ya da satırlar arasına boşluk koyun; seçimi ayrı bir çerçeve rengiyle gösterin"
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "System rakamlarında birim yok, eşik rengi yok",
+     "kanit": "34, 69, 58, 71 hepsi aynı lavanta renkte, '%' yok",
+     "oneri": "Rakamın yanına küçük '%' yazın; yüksek değerde (≥ 85) sarı/kırmızı kullanın"
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox satırlarının biçimi tutarsız, zaman bilgisi yok",
+     "kanit": "Discord manşeti 'gönderen: mesaj', Messages manşeti yalnız 'Annem'; saat yok",
+     "oneri": "Manşet = gönderen, alt satır = mesaj, sağ üstte saat; yeni mesajları vurgulayın"
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Mesaj sayısı 10 katına çıkınca ne olacağı belirsiz",
+     "kanit": "Satır başına ~90 px; ekrana yalnız 2 satır sığıyor",
+     "oneri": "Kaydırma göstergesi ve 'N more' satırı ekleyin"
+    }
+   ]
+  },
+  {
+   "ekran": "v3-oyun (75 FPS, 24 FPS Matte Black, Catppuccin Latte Home)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "FPS'in iyi/kötü olduğu yalnız renkle anlatılıyor",
+     "kanit": "75 yeşil, 24 kırmızı; yanında yalnız 'FPS 13.3 ms'",
+     "oneri": "Kırmızıda 'LOW', sarıda 'OK' gibi kısa bir etiket ekleyin"
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyun istatistikleri çok küçük, sıcaklık yok",
+     "kanit": "CPU/GPU/RAM satırları ~11 px; senaryodaki 71 °C görünmüyor",
+     "oneri": "En az 13 px yapın, GPU satırına '71°' ekleyin"
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Latte Home'da kapak görseli kaybolmuş",
+     "kanit": "Tokyo Night Home'da sağ üstte kapak var, Latte'de yok",
+     "oneri": "Kapak her palette aynı yerde gösterilsin"
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Latte'de ikincil yazı soluk",
+     "kanit": "'VOLUME %' ve 'M83 · Live at the Greek' açık zeminde gri",
+     "oneri": "Açık palette ikincil yazıyı koyulaştırın"
+    }
+   ]
+  },
+  {
+   "ekran": "v3-secim (Halo → Theme·Style → Uygulandı)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Uygulama kartı ses rakamının üstüne biniyor",
+     "kanit": "'Headline · style applied · colours kept' kartı '62' rakamını örtüyor",
+     "oneri": "Kartı alt şerit olarak çerçevenin altına ya da başlık satırına koyun"
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Açık palette denemek için gereken palet değişimi akışta yok",
+     "kanit": "Ekranda yalnız Style adımı var; T6'nın Latte doğrulaması Colors adımlarını gerektiriyor ve 4 tıka dahil değil",
+     "oneri": "Style önizlemesinde palet de çevrilebilsin, ya da önizlemede 'light' anahtarı olsun"
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Önizleme okunamayacak kadar küçük",
+     "kanit": "Ortadaki ~130 px daire; içindeki yazılar birkaç piksel",
+     "oneri": "Önizlemeyi büyütün ya da Apply'dan önce tam ekran 2 sn önizleme gösterin"
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Stil adı ve sıra ipucu küçük",
+     "kanit": "'4/5 · now: Halo', '‹ Tuner', 'Bento ›' soluk ve küçük",
+     "oneri": "Bu yazıları en az 13 px yapın, karşıtlığı artırın"
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun kritik metinlerin (Claude onayındaki araç adı ve istek, Inbox mesajı) kesilmesi ve Deny ile varsayılan Allow'un bitişik olması. İlk iş, onay ekranında araç adını kırıp açıklamaya kaydırma eklemek ve varsayılan seçimi Allow'dan uzaklaştırmak."
+}

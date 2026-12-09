@@ -1,0 +1,197 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Ses 62 iri 7 segment rakamla, şarkı ve sanatçı ilk bakışta okunuyor. Takılan yerler: çalma durumu yalnız küçük yeşil '▶ PLAY' etiketiyle gösteriliyor. Bu etiket 'çalıyor' gibi de, 'oynat tuşu' gibi de okunabiliyor. Şarkı adı 'GREE…' diye kırpıldığı için 'Theatre' kayboluyor. Senaryoda kapak var dendiği halde ekranda kapak yok. Uyku yüzünde VOL 62, ▶ PLAY, şarkı ve ✉ 2 okunuyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 3,
+   "not": "2 tık (çevir, ››| dokun) ölçümle uyuşuyor. Çevirirken rakam sarıya dönüyor ve VOLUME etiketi duruyor, yani değerin ses olduğu belli. Ancak ses 40'ta seviye merdiveni 62'dekiyle aynı (her sırada yaklaşık 10 yeşil kutu); rakam ile çubuk çelişiyor. Sonraki tuşu ASCII benzeri '››|' çizimiyle diğer iki tuşa çok benziyor; ortadaki ›|| sürekli vurgulu olduğu için odak oradaymış gibi duruyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "Proje (CLAUDE ▶ KNOBPILOT), araç adı (monospace, tam) ve açıklamanın ilk 3 satırı okunuyor; devamı için 'swipe ↑ for more · 1/3' ipucu çok küçük. Seçim yalnız tuşların üstündeki minicik yeşil LED ile gösteriliyor, üç tuş ise aynı görünüyor. Tuşlar basılabilir anahtar gibi çizilmiş, ama dokunmak LED'deki seçimi onaylıyor. Kullanıcı DENY'e dokununca Allow onaylanabilir; yanlış seçenek riski yüksek. 2 tık ölçümle uyuşuyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "CPU 34 ve RAM 58 net. Değerler çubuğun sağında, iri. En üst mesaj (Deniz, Discord #raid, '5 dk sonra başlıyoruz') vurgulu kutuda ve okunuyor. İkinci mesajın başlığı ve gövdesi soluk gri ve küçük. Önündeki nokta gri olduğu için mesaj yeni değil, okunmuş gibi görünüyor. 3 tık makul."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "75 yeşil ve 24 kırmızı dev segment rakamla bir bakışta ayrılıyor. Ses merdiveni sarı ve ayrı bir satırda, FPS'e karışmıyor. Ancak rakamın yanında 'FPS' etiketi yok; yalnız alt satırda küçük 'FPS 41.7MS' var ve bu kare süresini FPS diye adlandırıyor. Ses çevrilirken ekran, ses dururkenki halinden farklı görünmüyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "4 tık (sağa kaydır, Style, çevir, Apply) uyuşuyor. '6/7 · now: Halo' ve Cancel/Apply açık. Ortadaki önizleme küçük olduğundan ayrıntı seçilemiyor. Stil Halo'dan gerçekten farklı: halka yerine LCD penceresi, 7 segment rakam, köşeli tuşlar ve VT323 yazı tipi. Latte'de koyu LCD penceresi okunuyor, ama açık zemindeki gri '21:47' ve 'M83 · LIVE AT THE GREEK' yazılarının karşıtlığı düşük."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Ses kavramının rengi ekrandan ekrana değişiyor.",
+   "kanit": "Home'da ses merdiveni yeşil, rakam beyaz (çevirirken sarı). Oyun ekranında merdiven ve 'VOL' sarı. Yeşil, sabit anlamda 'FPS iyi' rengi.",
+   "oneri": "Ses merdivenini bütün ekranlarda sarı yap. Yeşili yalnız FPS ve onay LED'ine bırak."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Claude onayında seçim çok zayıf işaretleniyor; dokunma ile seçim karışıyor.",
+   "kanit": "ALLOW/TERM/DENY tuşları aynı renk ve biçimde; seçim yalnız ~6 px'lik LED ile belli. Alttaki 'LED = CHOICE · OPENS ON TERM · TAP' yazısı küçük ve şifreli.",
+   "oneri": "Seçili tuşu dolgulu ve parlak yap, diğerlerini sönük bırak. Dokunma ya yalnız seçili tuşta onaylasın ya da dokunulan tuşu seçsin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Seviye merdiveni gerçek değeri yansıtmıyor (eski veri güncel gibi görünüyor).",
+   "kanit": "'Ses çevrilirken' ekranında rakam 40, merdiven ise Home'daki 62 ile aynı uzunlukta.",
+   "oneri": "Merdiveni rakamla birlikte güncelle: 40'ta yaklaşık %40 dolu olsun."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "VT323 ikincil yazılar çok küçük.",
+   "kanit": "'M83 · LIVE AT THE GREEK', 'MSG 2/2 · MESSAGES', 'swipe ↑ for more · 1/3', 'GPU 71°C', '↓12.4 ↑0.8 MB/s' 13 px'in altında görünüyor.",
+   "oneri": "İkincil satırları en az 13–14 px yap, birini çıkararak yer aç."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Şarkı adı her ekranda aynı noktada kırpılıyor.",
+   "kanit": "Home, uyku yüzü ve Latte'de 'MIDNIGHT CITY (LIVE AT THE GREE…', oyunda 'GREEK…'.",
+   "oneri": "Uzun adı kayan yazıyla göster ya da parantez içini ikinci satıra al."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v5-ana (Home, ses çevrilirken, uyku yüzü)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Merdiven 40'ta güncellenmiyor.",
+     "kanit": "Ortadaki ekranda '40' yazıyor, ama yeşil kutu sayısı soldaki 62'yle aynı.",
+     "oneri": "Merdiveni değerle orantılı çiz."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Ses merdiveni yeşil; anlam rengi sarı.",
+     "kanit": "Her iki Home ekranında yeşil kutular.",
+     "oneri": "Merdiveni sarı yap."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'▶ PLAY' durum mu eylem mi, belirsiz.",
+     "kanit": "VOLUME altında yeşil '▶ PLAY'. Altyazı 'playing' diyor, ekran 'PLAY'.",
+     "oneri": "'PLAYING' / 'PAUSED' yaz."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ortadaki oynat tuşu sürekli vurgulu, odak varmış gibi görünüyor.",
+     "kanit": "›|| tuşu açık renk dolgulu, diğer ikisi koyu.",
+     "oneri": "Üç tuşu eşit göster; ancak basılınca ya da durumu gösterirken vurgula."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Kapak görünmüyor.",
+     "kanit": "Altyazı 'kapak var' diyor, ekranda kapak yok.",
+     "oneri": "Kapak bu stilde bilerek mi kaldırıldı, belirt; yoksa küçük bir kare olarak ekle."
+    }
+   ]
+  },
+  {
+   "ekran": "v5-is (System, Inbox, Claude onayı)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Onay tuşlarında seçili olan neredeyse görünmüyor.",
+     "kanit": "Yalnız ALLOW üstünde küçük yeşil nokta; tuşlar aynı.",
+     "oneri": "Seçili tuşu renk ve dolguyla ayır; DENY'e kendi rengini ver."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Dokunmanın ne yapacağı belirsiz.",
+     "kanit": "Tuşlar basılabilir anahtar gibi, alt yazıda 'TAP' ise seçimi onaylıyor.",
+     "oneri": "'Tap = confirm ALLOW' gibi seçimi adıyla yaz ya da dokunulan tuşu uygula."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Açıklamanın devamı ipucu çok küçük.",
+     "kanit": "'swipe ↑ for more · 1/3' ~9 px.",
+     "oneri": "Büyüt ve kaydırma çubuğunu belirginleştir."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "İkinci mesaj okunmuş gibi görünüyor.",
+     "kanit": "'2 NEW' yazıyor, ama MSG 2/2'nin noktası gri ve metni soluk.",
+     "oneri": "Yeni mesajların noktasını aynı mavi yap; soluklaştırma yalnız odak için olsun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "System alt bilgisi küçük ve sıkışık.",
+     "kanit": "'GPU 71°C' ve '↓12.4 ↑0.8 MB/s' küçük, soluk.",
+     "oneri": "Ağ satırını büyüt ya da pencerenin içine beşinci satır olarak al."
+    }
+   ]
+  },
+  {
+   "ekran": "v5-oyun (75 FPS, 24 FPS Matte Black, Latte Home)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Büyük rakamın FPS olduğu yazılmıyor; kare süresi FPS diye adlandırılmış.",
+     "kanit": "Alt satır 'FPS 41.7MS · GPU 71°'.",
+     "oneri": "Rakamın yanına 'FPS' yaz, alt satırı '41.7 ms' yap."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "CPU/GPU/RAM çubuklarında sayı yok.",
+     "kanit": "Oyun penceresinde yalnız kısa segment çubuklar.",
+     "oneri": "Çubuk sonuna küçük yüzde ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ses çevrilirken ekran farklı görünmüyor.",
+     "kanit": "24 FPS ekranında 'VOL 40', 75 FPS'teki duran 'VOL 62' ile aynı boyutta ve stilde.",
+     "oneri": "Çevirirken VOL satırını kısa süre parlat ya da büyüt."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Latte'de açık zemindeki gri yazıların karşıtlığı düşük.",
+     "kanit": "'21:47' ve 'M83 · LIVE AT THE GREEK' açık zeminde soluk gri.",
+     "oneri": "Açık palette ikincil yazı rengini koyulaştır."
+    }
+   ]
+  },
+  {
+   "ekran": "v5-secim (Halo → Theme Style → Uygulandı)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ortadaki önizleme ayrıntı vermeyecek kadar küçük.",
+     "kanit": "Mini Hi-Fi önizlemesindeki yazılar okunmuyor.",
+     "oneri": "Altyazıda anlatılan tam ekran önizlemeyi kısa bir bekleme ile hemen göster."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Komşu stil adları küçük ve çerçeveye yakın.",
+     "kanit": "'‹ Bento' ve 'Orbit ›' kenarda, küçük.",
+     "oneri": "Biraz içeri al, büyüt."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Uygulandı şeridi 2 sn sürüyor; kaçırılırsa geri dönüş yolu belirsiz.",
+     "kanit": "'✓ Hi-Fi applied' üstte geçici şerit.",
+     "oneri": "Theme sayfasında etkin stili 'now: Hi-Fi' olarak kalıcı göster."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, durumun dürüst ve tutarlı gösterilmemesi: ses 40'ta merdiven 62'deki gibi kalıyor, ses rengi Home'da yeşil, oyunda sarı, Claude onayında seçim yalnız minicik bir LED ile belli. İlk iş, merdiveni değere bağlayıp sesi her yerde sarı yapmak ve onay ekranında seçili tuşu dolgu ve renkle belirgin göstermek."
+}

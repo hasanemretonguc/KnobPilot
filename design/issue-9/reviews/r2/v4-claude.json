@@ -1,0 +1,185 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 4,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "0 tık. Ses (62, sarı karo) ve 'playing' hemen görünüyor. Şarkı adı her ekranda 'Midnight City (Live at the Gree...' diye kesiliyor; adın ayırt edici kısmı ('Greek Theatre') hiçbir yerde okunmuyor. Uyku yüzünde ses (VOL 62), çalma durumu ve şarkı var, sanatçı yok. Home'da saat kapak karosunun köşesinde küçük beyaz yazı (21:47) olarak kalmış."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "2 tık (çevir, ⏭ karosuna dokun); ölçümle uyuşuyor. Çevirirken karo büyüyor ve 'VOLUME 40' yazıyor; değer ve ses olduğu belli. Home'da ses %0–100 aralığında nerede, gösteren bir çubuk yok (oyun ekranında var). ⏭ karosu büyük ve kolay bulunuyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "2 tık (Allow'a dokun, tekrar dokun); ölçümle uyuşuyor. Proje (knobpilot) ve araç adı okunuyor. Açıklama ve ipucu yazıları ~11 px, gövde ölçüsünün altında. Seçilince yeşil karonun etiketi 'Allow' yerine 'tap again' oluyor; kullanıcı neyi onaylayacağını artık o karoda okuyamıyor. Seç/onay iki dokunuş olduğundan Deny'a hızlı çift dokunmak kazayla reddetme olabilir. Düğmeyi çevirerek seçme çalışıyor mu, ekranda belli değil."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "3 tık. CPU 34, RAM 58 büyük rakamla okunuyor. Inbox'ta en üstte Discord #raid, 'Deniz: 5 dk sonra başlıyoruz' net. Mesajlarda zaman yok. Karo içindeki doluluk çubuğu çok silik. System alt yazısı '71 °C' diyor ama ekranda sıcaklık yok."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "0 tık. 75 yeşil karo, 24 kırmızı karo; iyi/kötü bir bakışta belli. Ses çubuğu sarı ve alt bölgede, FPS karosundan ayrı; karışmıyor. Yan değerler ('GPU 69·71°') küçük ve iki değer birleşik yazıldığı için belirsiz."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "4 tık; ölçümle uyuşuyor. Style ekranında '5/7 · now: Halo' ve canlı önizleme işi kolaylaştırıyor. Halo'dan gerçekten farklı: halka/yay yok, karolar var. Latte'de Home okunuyor, ancak ⏮/⏭ karoları açık gri zemin üstünde açık gri; karşıtlık düşük. Önizleme çok küçük; komşu stil adları (‹ Headline, Hi-Fi ›) ~12 px."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Şarkı adı bütün ekranlarda aynı yerden kesiliyor; ayırt edici kısım hiç görünmüyor.",
+   "kanit": "Home, Ses, Uyku ve Oyun ekranlarında 'Midnight City (Live at the Gree...' / '...Greek T...'",
+   "oneri": "Uzun adı 2 satıra sar ya da odakta yavaşça kaydır; uyku yüzünde 2 satır kullan."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Hiçbir ekranda verinin ne zaman güncellendiği ya da bağlantı durumu yok; eski veri canlı gibi görünebilir.",
+   "kanit": "System karolarında, Inbox mesajlarında ve Claude isteğinde zaman ya da 'güncellendi' bilgisi yok.",
+   "oneri": "Inbox satırına '2 dk' gibi bağıl zaman, Claude isteğine bekleme süresi ekle; bağlantı kopunca karoları sönük çiz ve 'offline' yaz."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Küçük yazılar gövde ölçüsünün (13 px) altında.",
+   "kanit": "Claude açıklaması ve 'tap = select · tap again = confirm', 'swipe ↑ for more', oyun ekranındaki CPU/GPU/RAM etiketleri, sayfa noktaları",
+   "oneri": "Bu yazıları en az 13 px yap; boşluk kazanmak için ipucu satırını kaldırıp karo içi etikete taşı."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Ses düzeyi çubuğu yalnız oyun ekranında var; Home'da çevirirken yok. Aynı kavram iki farklı biçimde gösteriliyor.",
+   "kanit": "Oyun 24 FPS ekranında 'VOL 40' yanında çubuk var; Home ses ekranında yalnız '40 VOLUME' yazıyor.",
+   "oneri": "Büyük ses karosunun altına aynı ince doluluk çubuğunu ekle."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Mesaj sayısı rozeti albüm kapağının üstünde duruyor; müzik karosu bildirim göstergesi gibi okunuyor.",
+   "kanit": "Home: '✉ 2' rozeti mor kapak karosunun sağ üstünde",
+   "oneri": "Rozeti ayrı bir küçük karoya ya da kapak dışındaki bir köşeye taşı."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v4-ana (Home / Ses çevrilirken / Uyku yüzü)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Şarkı adı kesik; uyku yüzünde sanatçı yok.",
+     "kanit": "'Midnight City (Live at the Greek ...' + yalnız 'playing'",
+     "oneri": "Uyku yüzünde ad için 2 satır ver, altına 'M83' ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Home'da saat kapağın üstünde küçük beyaz yazı; parlak kapak bölgesinde okunurluk değişken.",
+     "kanit": "Kapak karosunun sol altında '21:47'",
+     "oneri": "Saatin altına koyu bir şerit koy ya da saati ayrı bir yere al."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ses 40 karosunun üst köşeleri çerçeveye yakın; köşeler kesik çizilmiş.",
+     "kanit": "Ses çevrilirken ekranında sarı karonun pahlı üst köşeleri",
+     "oneri": "Karoyu biraz aşağı ve içeri al, köşeleri yuvarlak tut."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Sayfa noktaları çok küçük; hangi sayfada olunduğu zor seçiliyor.",
+     "kanit": "Medya tuşlarının altında ~4 px'lik noktalar",
+     "oneri": "Etkin noktayı büyüt ve karşıtlığını artır."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-is (System / Inbox / Claude onayı)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Seçilince Allow karosunun etiketi 'tap again' oluyor; neyin onaylanacağı yazmıyor.",
+     "kanit": "Yeşil karoda '✓ tap again'; 'Allow' kelimesi yok",
+     "oneri": "Etiketi 'Allow' bırak, altına küçük 'tap to confirm' ekle ya da 'Confirm Allow' yaz."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Seç ve onayla aynı hedefe iki dokunuş; Deny'a hızlı çift dokunma kazayla reddetmeye yol açabilir.",
+     "kanit": "'tap = select · tap again = confirm'; Deny karosu Terminal'in hemen yanında",
+     "oneri": "İkinci dokunuşu ancak ~400 ms sonra kabul et, ya da onayı basılı tutmaya bağla."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Claude açıklama metni küçük ve soluk; okunması gereken asıl içerik bu.",
+     "kanit": "'Which of the three database migration strategies…' ~11 px, gri",
+     "oneri": "Metni 13–14 px yap; 'swipe ↑ for more · 1/3' yerine sağdaki kaydırma çubuğuna güven."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "System karolarındaki doluluk çubuğu fark edilmiyor; eşik rengi de yok.",
+     "kanit": "CPU/GPU/RAM/DISK karolarında koyu ve silik iki tonlu zemin",
+     "oneri": "Doluluğu belirgin bir tonla ya da alt kenarda ince bir çubukla göster."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Inbox'ta 10+ mesaj olunca ekrana yalnız 2 kart sığıyor; sıra ve sayı nasıl gösteriliyor?",
+     "kanit": "Inbox ekranında iki büyük kart, altı boş, kaydırma göstergesi yok",
+     "oneri": "Kaydırma göstergesi ve 'n/N' ekle; mesajlara zaman ekle."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-oyun (Oyun 75 / 24 FPS / Home Latte)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'GPU 69·71°' iki değeri birimsiz birleştiriyor.",
+     "kanit": "Oyun ekranlarında sağ sütun",
+     "oneri": "'GPU 69%  71°C' diye ayır ya da sıcaklık için ayrı satır kullan."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "75 FPS ekranında medya tuşları ve yan etiketler küçük.",
+     "kanit": "⏮ ⏸ ⏭ ~40 px; 'CPU/GPU/RAM' etiketleri ~11 px gri",
+     "oneri": "Tuşları ve etiketleri büyüt; gerekirse RAM satırını kaldır."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Latte'de ⏮/⏭ karoları zeminle neredeyse aynı renkte.",
+     "kanit": "Home Catppuccin Latte: açık gri karo, açık gri zemin",
+     "oneri": "Açık paletlerde ikincil karolara kenar çizgisi ya da daha koyu ton ver."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-secim (Halo / Theme·Style / Uygulandı)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ortadaki canlı önizleme çok küçük; içindeki yazılar seçilemiyor.",
+     "kanit": "Theme·Style ekranındaki ~130 px'lik daire önizleme",
+     "oneri": "Önizlemeyi büyüt; düğme durunca açılan tam ekran önizleme zaten bu işi görüyor."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Bento applied' şeridi ses ve kapak karolarının üstünü örtüyor.",
+     "kanit": "Uygulandı ekranında şerit '62' karosunun üst kısmını kapatıyor",
+     "oneri": "Şeridi alt bölgeye taşı ya da karoları kısa süre aşağı kaydır."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Komşu stil adları küçük ve soluk.",
+     "kanit": "'‹ Headline' ve 'Hi-Fi ›' ~12 px gri",
+     "oneri": "Bu adları 13 px ve daha karşıtlı yap."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun Claude onayı: seçilince 'Allow' etiketi 'tap again' oluyor ve iki dokunuşlu onay Deny'da kazaya açık; ayrıca açıklama metni gövde ölçüsünün altında. İlk yapılacak iş: 'Allow' etiketini korumak, ikinci dokunuşa gecikme ya da basılı tutma eklemek ve küçük yazıları ≥13 px'e çıkarmak."
+}

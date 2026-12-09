@@ -1,0 +1,197 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 4,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Home'da ses (62, büyük sarı karo) ve şarkı adı hemen okunuyor. Çaldığını yalnız ortadaki ⏸ simgesinden anlıyoruz; ilerleme ya da 'playing' göstergesi yok. Uyku yüzünde şarkı adı 'Midnight City (Live ...' diye çok erken kesiliyor, çalıyor/durdu bilgisi yok ve ekranın alt yarısı boş kalıyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Düğme çevrilince ses karosu tam genişliğe açılıyor, büyük '40' ve 'VOLUME' yazısı görünüyor, yani değerin ses olduğu açık. ⏭ karosu büyük ve sağda, kolay bulunuyor. 2 tık ölçümle uyuşuyor. Karonun içindeki seviye çubuğu sarı üstünde koyu sarı; neredeyse görünmüyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "Proje ('knobpilot') ve araç adı okunuyor. Açıklama 'rollback...' diye kesiliyor ve devamını görmenin yolu görünmüyor. Allow tek dokunuşla, onaysız uygulanıyor ve Deny ile arasında yalnız 6 px boşluk var. Bu yüzden yanlış karoya ya da istemeden dokunma riski yüksek. 1 tık ölçümle uyuşuyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "CPU 34 ve RAM 58 büyük rakamlarla kolay okunuyor. Inbox'ta en üstteki Discord mesajı çerçeveyle vurgulanmış. Ancak Discord kartında başlık 'Deniz: mesaj', Messages kartında başlık 'Annem' ve mesaj altta; kimden/ne dediği iki kartta farklı yerde. 3 tık makul."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "FPS karosu zeminle renkleniyor (75 yeşil, 24 kırmızı), iyi/kötü bir bakışta anlaşılıyor. Ses ayrı bir sarı VOL şeridinde duruyor, FPS'e karışmıyor. İstenen GPU sıcaklığı (71 °C) ekranda hiç yok. Oyun adı 'BG3_DX11 · ✉ 2' çok küçük yazılmış."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "Style akışı (sağa kaydır, Style, çevir, Apply = 4 tık) net ve önizleme canlı. Ancak Catppuccin Latte'ye geçmek için Colors'ta da adım gerekiyor; bu adım ne çizilmiş ne sayılmış. 'Applied' kartı şarkı adının üstünü kapatıyor. Latte'de Home okunuyor. Stil Halo'dan gerçekten farklı: halka yerine karo, Montserrat yerine Nunito, yerleşim de başka."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Claude onayında Allow tek dokunuşla, onaysız uygulanıyor; yanlışlıkla izin verme riski var",
+   "kanit": "Alt not: 'dokunmak doğrudan seçer (1 tık)'; Deny/Allow/Terminal karoları arasında 6 px boşluk var",
+   "oneri": "Dokunmak karoyu yalnız seçsin, ikinci dokunuş ya da basılı tutma onaylasın. Ya da karolar arasındaki boşluğu ≥12 px yapın ve Allow'u 1 sn basılı tutmaya bağlayın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Home'da bekleyen şeyler (2 yeni mesaj) görünmüyor; Home yalnız müzik gösteriyor",
+   "kanit": "v4-ana Home ekranında ✉ göstergesi yok; aynı bilgi yalnız uyku yüzünde ('✉ 2') ve oyunda var",
+   "oneri": "Home'daki kapak karosunun köşesine uyku yüzündeki mavi '✉ 2' rozetini ekleyin."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Aynı kavram farklı yazılıyor",
+   "kanit": "Theme sayfasında 'Colors', uygulandı kartında 'colours kept'",
+   "oneri": "Her yerde 'colors' kullanın."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Teknik adlar monospace değil",
+   "kanit": "Claude onayında 'mcp__very_long_tool_name_here' kalın Nunito ile yazılmış",
+   "oneri": "Araç adını ve 'BG3_DX11' gibi süreç adlarını monospace yazın."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Karoların köşeleri yuvarlak çerçeveye taşıyor",
+   "kanit": "Home'da ses karosunun sol üst ve kapak karosunun sağ üst köşesi, Claude ekranında 'Claude asks · knobpilot' hapı çerçeve çizgisinde kesiliyor",
+   "oneri": "Üst sıradaki karoları 8–10 px içeri alın ya da üst köşeleri daireye uydurun."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v4-ana (Home, ses çevrilirken, uyku yüzü)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Uyku yüzünde şarkı adı çok erken kesiliyor ve çalma durumu yok",
+     "kanit": "'♪ Midnight City (Live ...'; ekranın alt yarısı boş",
+     "oneri": "Şarkı karosunu tam genişliğe ve iki satıra açın; VOL ve ✉ karolarını alttaki boş alana taşıyın; ♪ yerine ▶/⏸ durumunu gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ses çevrilirken seviye çubuğu zor görünüyor",
+     "kanit": "'40' karosunun sol altında, sarı üstünde koyu sarı ince çubuk",
+     "oneri": "Çubuğu karonun tam genişliğine yayın ve koyu zeminli, kontrastlı yapın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Saat kapak resminin üstünde; açık renkli bir kapakta okunmayabilir",
+     "kanit": "Kapak karosunda beyaz '21:47', pembe ışığın yakınında",
+     "oneri": "Saatin arkasına yarı saydam koyu bir şerit koyun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Sayfa noktaları çok küçük",
+     "kanit": "Tuşların altında ~4 px'lik noktalar",
+     "oneri": "Noktaları büyütün ya da etkin sayfanın adını kısa yazın."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-is (System, Inbox, Claude onayı)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Onay açıklaması kesiliyor ve devamı görülemiyor",
+     "kanit": "'...downtime constraints and rollback...'; kaydırma ya da 'more' işareti yok",
+     "oneri": "Metin kartına kaydırma ve kaydırma çubuğu ekleyin ya da kartı genişletmek için dokunmayı tanımlayın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Inbox kartlarında gönderen ve mesaj farklı yerlerde",
+     "kanit": "Discord kartında başlık 'Deniz: 5 dk sonra başlıyoruz', Messages kartında başlık 'Annem' ve mesaj altta",
+     "oneri": "Her kartta başlık = gönderen, alt satır = mesaj olsun; kaynak ve zaman en üstte küçük yazılsın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "System karolarındaki doluluk zemini düşük kontrastlı",
+     "kanit": "CPU/RAM karolarında alttaki açık lacivert dolgu, karonun zeminine çok yakın",
+     "oneri": "Dolguyu anlam rengiyle ya da daha açık tonla verin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "İpucu yazısı çok küçük",
+     "kanit": "'tap a tile · or turn + tap' ~11 px",
+     "oneri": "En az 13 px yapın ya da kaldırın."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Mesaj sayısı 10 katına çıkınca ne olacağı belli değil",
+     "kanit": "Inbox ekranında yalnız 2 kart var, kaydırma göstergesi yok",
+     "oneri": "Liste kayan bir liste olarak çizilsin ve konum göstergesi eklensin."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-oyun (oyun 75/24 FPS, Latte Home)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "GPU sıcaklığı gösterilmiyor",
+     "kanit": "Görev durumunda 71 °C var; ekranda yalnız CPU/GPU/RAM yüzdeleri var",
+     "oneri": "GPU satırına '69% · 71°' yazın ya da RAM yerine sıcaklığı koyun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyun adı ve ikincil değerler çok küçük",
+     "kanit": "'BG3_DX11 · ✉ 2' ve 'CPU/GPU/RAM' etiketleri ~11 px",
+     "oneri": "En az 13 px yapın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyun ekranındaki taşıma tuşları dar",
+     "kanit": "75 FPS ekranında ⏮ ⏸ ⏭ karoları ~40 px genişlikte",
+     "oneri": "VOL karosunu daraltıp tuşları ≥44 px yapın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Latte'de sanatçı satırının kontrastı düşük",
+     "kanit": "Açık gri karo üstünde gri 'M83 · Live at the Greek'",
+     "oneri": "İkincil yazı tonunu koyulaştırın."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-secim (Halo → Theme·Style → uygulandı)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "T6'nın Latte'ye geçme adımı çizilmemiş",
+     "kanit": "Akış yalnız stil seçimini gösteriyor; Tokyo Night kalıyor ('colours kept')",
+     "oneri": "Colors hapında Latte seçimini akışa ekleyin ve tık sayısına katın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "'Uygulandı' kartı şarkı adının üstünü kapatıyor",
+     "kanit": "'Bento · style applied' kartı başlık karosunun ortasında",
+     "oneri": "Kartı alttaki boş alana ya da sayfa noktalarının yerine koyun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Noktalar burada başka anlam taşıyor",
+     "kanit": "Theme sayfasındaki 5 nokta stil sırasını gösteriyor, Home'daki 7 nokta ise sayfa sırasını",
+     "oneri": "Stil sırasını '5/5' yazısıyla bırakın, noktaları yalnız sayfa için kullanın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Komşu stil ipucu küçük ve kenara yakın",
+     "kanit": "'‹ Headline' ~12 px, sol çerçeveye yakın",
+     "oneri": "En az 13 px yapın ve sağa da bir sonraki stilin adını koyun."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun Claude onayında Allow'un tek dokunuşla, onaysız uygulanması; Deny'ye bitişik olduğu ve açıklama kesik kaldığı için yanlış ya da okumadan onay riski var. İlk yapılacak iş: dokunma yalnız seçsin, onay ikinci adımda olsun ve açıklama kaydırılabilsin."
+}

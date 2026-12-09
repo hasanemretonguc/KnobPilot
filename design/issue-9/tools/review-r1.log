@@ -1,0 +1,13 @@
+v1 agy: HATA cevap JSON değil: 
+AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h3m16s.","status":"RESOURCE_EXHAUSTED","error_code":429,"code_kind":"http","retryable":true,"error_id":"f0fe00ad-47b5-4cb8-944a-63049d36c8e1-1"}
+v2 agy: HATA cevap JSON değil: 
+AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h3m16s.","status":"RESOURCE_EXHAUSTED","error_code":429,"code_kind":"http","retryable":true,"error_id":"d00c3f9e-e337-4683-a2ef-5e0093eee937-1"}
+v3 agy: HATA cevap JSON değil: 
+AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h3m12s.","status":"RESOURCE_EXHAUSTED","error_code":429,"code_kind":"http","retryable":true,"error_id":"fd06ed60-659c-4afc-8fce-aa3842c04a97-1"}
+v1 claude: puan 3 bulgular {'önemli': 10, 'küçük': 7, 'soru': 1}
+v4 agy: HATA cevap JSON değil: 
+AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h2m16s.","status":"RESOURCE_EXHAUSTED","error_code":429,"code_kind":"http","retryable":true,"error_id":"3d9d16c9-716e-48b3-9e0e-f8b672e4a5e9-1"}
+v2 claude: puan 3 bulgular {'önemli': 11, 'küçük': 9, 'soru': 2}
+v4 claude: puan 4 bulgular {'önemli': 7, 'küçük': 13, 'soru': 2}
+v3 claude: puan 3 bulgular {'önemli': 10, 'küçük': 10, 'soru': 2}
+bitti: 4/8 inceleme → design/issue-9/reviews/r1

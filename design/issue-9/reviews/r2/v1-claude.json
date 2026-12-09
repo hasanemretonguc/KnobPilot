@@ -1,0 +1,191 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 4,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "0 tık. Home'da büyük noktalı '62', yanında küçük 'VOL', '▶ playing' ve kısaltılmış şarkı adı ilk bakışta okunuyor. Ses sarısı yalnız nokta göstergesinde var. Duran '62' lavanta renginde; sarı = ses kuralı burada bozuluyor. Uyku yüzünde 'VOL 62', '▶ playing' ve şarkı var ama ses en üstte küçük yazıyla duruyor. Albüm adı 'Live at the Gre…' diye kesiliyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "2 tık (çevir, ⏭ dokun); ölçüm görüntüyle uyuşuyor. Çevirirken sayı sarı '40' oluyor, nokta göstergesi de azalıyor, yani değerin ses olduğu belli. ⏭ yaklaşık 44 px ama yalnız ince noktalı çerçevesi var. Dolu ⏸ tuşunun yanında sönük kalıyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "2 tık (çevir, dokun). Proje ve araç adı okunuyor. Açıklama 3 satırdan sonra kesiliyor ve 'swipe ↑ for more · 1/3' yazıyor: isteğin tamamını okumak için en az 2 kaydırma daha gerek, bunlar ölçüme girmemiş. Alttaki ipucu ('…ens on TERMINAL · tap = confirm') çerçeveye yapışık ve kırpılıyor. Allow'un yeşil dolgusu odak mı yoksa sabit renk mi, görüntüden anlaşılmıyor. Deny, açılıştaki odaktan (Terminal) ters yönde tek çevirme uzakta."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "3 tık. System'de CPU 34 ve RAM 58 noktalı sütunların altında net okunuyor ama % işareti yok. Inbox'ta gönderen (Discord #raid, Deniz) belli. Ancak asıl mesaj 'Deniz: 5 dk sonra başlıyo…' diye kesiliyor; ne dediği tam okunmuyor. Altında başka bir metin var ('Act 3 boss, herkes hazır mı?'), hangisinin mesaj olduğu karışıyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "0 tık. Yeşil '75' ve kırmızı '24' büyük ve bir bakışta ayrılıyor; ms değeri de var. Ses göstergesi alttaki müzik bölümünde, kesikli çizginin altında; FPS'e karışmıyor. İyi/kötü yalnız renkle anlatılıyor, metin etiketi yok. Sağdaki '71°' etiketsiz ve ne olduğu anlaşılmıyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 4,
+   "not": "4 tık; Colors|Style hapları, '2/7 · now: Halo', Cancel/Apply belli. Ortadaki önizleme yaklaşık 130 px; içindeki yazılar okunmuyor. '‹ Halo / Tuner ›' kaydırma ipucu gibi duruyor ama sayfa kaydırmasıyla çakışabilir. Latte'de ana sayı okunuyor. 'VOL', saat, sönük noktalar ve yeşil 'playing' ise beyaz zeminde soluk kalıyor; kapak bandı da görünmüyor. Halo'dan gerçekten farklı: yay yerine noktalı rakam, monospace yazı ve yarım ton bant."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Uzun metinler bütün ekranlarda '…' ile kesiliyor; kullanıcı asıl içeriği okuyamıyor.",
+   "kanit": "Inbox 'Deniz: 5 dk sonra başlıyo…', Claude açıklaması 'like me to use for the…', Home 'Midnight City (Live at t…', uyku yüzü 'Live at the Gre…'.",
+   "oneri": "Odaktaki mesajı ve Claude açıklamasını 2–3 satıra kaydır. Monospace yazının satıra sığan karakter sayısını yuvarlak ekranın satır genişliğine göre hesapla."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "İkincil yazılar küçük ve düşük karşıtlıkta; persona ölçüsü olan 13 px'in altında görünüyor.",
+   "kanit": "'M83 · Live at the Greek', 'GPU 71°C · ↓12.4 ↑0.8 MB/s', Inbox alt satırları, Claude alt ipucu: hepsi gri ve küçük Space Mono.",
+   "oneri": "İkincil satırları en az 13 px yap ve karşıtlığı artır. Gerekirse bir öğe azalt (ör. System'deki ağ satırı)."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Sarı = ses kuralı tutarsız uygulanıyor.",
+   "kanit": "Home'da duran '62' lavanta, çevirirken '40' sarı. Uyku yüzünde ve oyunda 'VOL 62' sarı.",
+   "oneri": "Ses sayısını her yerde sarı çiz ya da her yerde nötr bırak."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Aynı büyük noktalı rakam her ekranda başka bir şeyi gösteriyor.",
+   "kanit": "Home'da ses '62', uyku yüzünde saat '21:47', oyunda FPS '75'.",
+   "oneri": "Büyük rakamın yanındaki etiketi ('VOL', 'FPS') büyüt ve rakamın hemen altına ya da üstüne al."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Veri tazeliği hiçbir yerde gösterilmiyor.",
+   "kanit": "Inbox kartlarında saat yok; System'de son güncelleme ya da bağlantı durumu yok.",
+   "oneri": "Mesajlara göreli zaman ekle ('2 dk'). Bağlantı koptuğunda değerleri soluklaştır ve 'offline' yaz."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v1-ana (Home / ses çevrilirken / uyku yüzü)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "⏮/⏭ yalnız noktalı çerçeveyle çizilmiş; koyu zeminde zayıf duruyor.",
+     "kanit": "Dolu lavanta ⏸'nin yanında ince noktalı halkalar.",
+     "oneri": "⏮/⏭ için yarı saydam dolgu ya da kalın kenar kullan."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uyku yüzünde ses bilgisi en üstte küçük kalıyor.",
+     "kanit": "'VOL 62' yaklaşık 12 px ve çerçeveye yakın.",
+     "oneri": "Ses değerini nokta göstergesinin yanına al ve büyüt."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Üstteki yarım ton bant albüm kapağı olarak tanınmıyor.",
+     "kanit": "Mor-pembe soyut nokta deseni; kapağa benzer bir şey seçilmiyor.",
+     "oneri": "Kapağın baskın renklerinden fazlasını ya da bulanık bir halini koru, veya bandı kaldır."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Mesaj rozeti küçük ve anlamı belirsiz.",
+     "kanit": "'✉2' hapı küçük; ikon ve sayı ince.",
+     "oneri": "Rozeti büyüt ve mavi tonu kartlardaki mesaj mavisiyle eşleştir."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-is (System / Inbox / Claude onayı)",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Claude alt ipucu çerçevede kırpılıyor.",
+     "kanit": "'…ens on TERMINAL · tap = confirm' satırının iki ucu dairenin dışına taşıyor.",
+     "oneri": "İpucunu kısalt ('tap = confirm') ya da düğmelerin üstüne, iç bölgeye taşı."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Odak göstergesi belirsiz: Allow'un yeşil dolgusu sabit bir renk gibi duruyor.",
+     "kanit": "ALLOW dolu yeşil; TERMINAL ve DENY noktalı çerçeve. Odak Terminal'deyken ekranın nasıl göründüğü çizilmemiş.",
+     "oneri": "Odağı ayrı bir işaretle göster (kalın halka ya da büyüme). Her düğmenin dinlenme rengi kenar çizgisi kalsın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Inbox'ta en üst mesaj kesiliyor; ayrıca iki kartın biçimi farklı.",
+     "kanit": "Discord kartında kalın satır 'Deniz: 5 dk sonra başlıyo…', altında başka bir metin var. Messages kartında kalın satır yalnız 'Annem', mesaj altta.",
+     "oneri": "İki kartta da 'gönderen' kalın, altında mesaj metni 2 satıra kadar kaydırılmış olsun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Onay katmanının dikkat halkası Deny ile aynı kırmızı tonda.",
+     "kanit": "Mercan rengi noktalı çevre halkası ve 'CLAUDE ASKS' başlığı DENY ile aynı tonda.",
+     "oneri": "Halkada onay bekleme için ayrı bir renk kullan (ör. palet vurgu rengi). Kırmızıyı yalnız Deny'a bırak."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "System değerlerinde birim yok.",
+     "kanit": "'34 69 58 71' altında yalnız CPU/GPU/RAM/DSK yazıyor; '%' yok.",
+     "oneri": "Etiketlere '%' ekle ('CPU %')."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-oyun (75 FPS / 24 FPS Matte Black / Latte Home)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Sıcaklık değeri etiketsiz.",
+     "kanit": "GPU satırının sağında tek başına '71°'.",
+     "oneri": "'GPU 69 · 71°C' diye birleştir."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "FPS'in iyi ya da kötü olduğu yalnız renkle anlatılıyor.",
+     "kanit": "Yeşil 75 ve kırmızı 24; başka bir işaret yok.",
+     "oneri": "24'ün yanına 'LOW' ya da ▼ gibi şekilli bir işaret ekle."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Latte'de ikincil öğeler soluk kalıyor.",
+     "kanit": "Gri '21:47' ve 'VOL', çok açık sönük noktalar, beyaz zeminde ince yeşil 'playing'.",
+     "oneri": "Açık paletler için ikincil gri ve sönük nokta rengini koyulaştır. Yeşil durum yazısını koyu yeşile çek."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Latte'de kapak bandı görünmüyor.",
+     "kanit": "Latte Home'un üstü düz beyaz; Tokyo Night'taki yarım ton bant yok.",
+     "oneri": "Açık palette de bandı göster ya da bilerek kaldırıldıysa iki palette aynı davran."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-secim (Halo → Theme·Style → Uygulandı)",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Önizleme stili değerlendirmek için çok küçük.",
+     "kanit": "Ortadaki yaklaşık 130 px'lik daire içindeki yazılar okunmuyor.",
+     "oneri": "Düğme durunca tam ekran önizleme açılıyor; bunu ekranda kısa bir ipucuyla söyle ('hold still to preview')."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "'‹ Halo / Tuner ›' kaydırma ipucu gibi okunuyor; parmak kaydırma sayfayı mı değiştirir, stili mi?",
+     "kanit": "Önizlemenin iki yanında ok ve stil adları var.",
+     "oneri": "Okları düğme simgesine (↻) çevir ya da etiketi 'turn ↻' yap."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uygulandı şeridi kapak bandının üstünde düşük karşıtlıkla duruyor.",
+     "kanit": "'✓ Dot Matrix applied' pembe-mor yarım tonun üstünde, koyu hap içinde.",
+     "oneri": "Şeride düz koyu zemin ve yeşil ✓ ver."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, uzun metinlerin (Inbox mesajı, Claude açıklaması, şarkı adı) kesilmesi ve küçük, düşük karşıtlıklı ikincil yazılar; kullanıcı asıl içeriği okumak için ek kaydırma yapmak zorunda kalıyor. İlk iş: odaktaki mesajı ve Claude açıklamasını 2–3 satıra kaydırmak, kırpılan alt ipucunu iç bölgeye almak ve Claude'da odak göstergesini Allow'un sabit renginden ayırmak."
+}

@@ -1,0 +1,7 @@
+v3 claude: puan 4 bulgular {'önemli': 6, 'küçük': 10, 'soru': 2}
+v4 claude: puan 4 bulgular {'önemli': 7, 'küçük': 12, 'soru': 1}
+v1 claude: puan 4 bulgular {'küçük': 11, 'soru': 4, 'önemli': 6}
+v2 claude: puan 3 bulgular {'önemli': 8, 'küçük': 10, 'soru': 5}
+v5 claude: puan 3 bulgular {'önemli': 7, 'küçük': 13, 'soru': 2}
+v6 claude: puan 3 bulgular {'önemli': 10, 'küçük': 11, 'soru': 2}
+bitti: 6/6 inceleme → design/issue-9/reviews/r2

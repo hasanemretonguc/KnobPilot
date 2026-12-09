@@ -1,0 +1,173 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 3,
+   "not": "Home'da ses (62) ve şarkı ilk bakışta okunuyor, 0 tık doğru. Müziğin çaldığı yalnız ortadaki ⏸ ikonundan anlaşılıyor; yazılı bir durum yok. Şarkı adı 'Midnight City (Live at…' diye kesik ve noktalı kapak deseninin üstünde yazıyor. Uyku yüzünde 'VOL 62' küçük ve soluk turuncu duruyor. Çalıyor/duraklatıldı bilgisi uyku yüzünde hiç yok, yalnız ♪ işareti var."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Çevirince rakam sarıya dönüyor (40), altında 'VOLUME · TURNING' yazıyor ve halka küçülüyor. Değerin ses olduğu belli. 2 tık doğru. ⏭ tuşu yalnız kesikli çizgili bir çember. Kapak desenli arka planda karşıtlığı düşük, ⏮ ile simetrik olduğu için hangisinin 'sonraki' olduğu yalnız küçük ikondan anlaşılıyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "2 tık doğru, Allow yeşil dolgu ile seçili duruyor. Araç adı 'mcp__very_long_tool_name_h…', açıklama 'given the…' diye kesiliyor, tamamını okumanın yolu görünmüyor. Proje adı 'knobpilot' küçük ve gri. DENY, ALLOW'un hemen solunda: tek fazla çevirme Deny'ı seçer ve dokunuş onu onaylar. Deny ile Term çerçeveleri aynı kesikli stilde; seçili olmayınca hangisinin yıkıcı olduğu yalnız renkten anlaşılıyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "3 tık doğru. System'de CPU 34 ve RAM 58 büyük rakamla net okunuyor, ama CPU/GPU/RAM/DSK etiketleri çok küçük. Inbox'ta en üst mesajın Discord #raid, Deniz'den geldiği okunuyor. Mesaj 'Deniz: 5 dk sonra başlıyo…' diye kesiliyor ve altında farklı bir satır var ('Act 3 boss, herkes hazır mı?'); hangisi asıl mesaj, belli değil. Mesajlarda zaman, System'de son güncelleme bilgisi yok."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "75 yeşil, 24 kırmızı ve büyük; iyi/kötü bir bakışta anlaşılıyor. Ses yayı alt-solda, ayrı bir yarıda ve 'VOL 40' etiketiyle duruyor; FPS'e karışmıyor. Ancak Matte Black'te kırmızı 24 ile turuncu ses noktaları ton olarak yakın. Görevdeki 71 °C sıcaklık ekranda hiç yok."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "4 tık doğru. Colors|Style hapları, 'Dot Matrix 2/5 · now: Halo', canlı önizleme ve Apply/Cancel belli. Latte'de Home okunuyor, ama boş halka noktaları beyaz zeminde neredeyse görünmüyor; 'VOLUME' ve albüm satırı soluk gri. Yazı tipi ve noktalı doku farklı, ama yerleşim Halo ile birebir aynı (saat–büyük sayı–şarkı–3 tuş). Yani 'gerçekten farklı' iddiası zayıf kalıyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Uzun metinler her ekranda kesiliyor ve devamını görmenin yolu yok.",
+   "kanit": "Claude ekranında 'mcp__very_long_tool_name_h…' ve 'given the…', Inbox'ta 'başlıyo…', Home'da 'Live at…' kesik.",
+   "oneri": "Claude onayında araç adını iki satıra kır ya da kayan yazı yap. Açıklama için 'kaydır = devamı' ipucu ekle. Inbox satırına dokununca tam mesaj açılsın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Claude onayında Deny, Allow'a bir çevirme uzaklıkta ve dokunuş anında onaylıyor; yanlışlıkla reddetme riski var.",
+   "kanit": "Sırada DENY | ALLOW | TERM var; ipucu 'turn = choose · tap = confirm'.",
+   "oneri": "Deny seçiliyken dokunmada kısa bir 'Deny?' teyidi iste ya da Deny'ı basılı tutmaya bağla. Seçili olmayan Deny'ı kırmızı dolu kenarlıkla Term'den belirgin ayır."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Noktalı kapak deseni, üstündeki yazı ve tuşların karşıtlığını düşürüyor.",
+   "kanit": "v1-ana Home'da 'Midnight City' ve 'M83 · Live at the Greek' mor-pembe nokta ızgarasının üstünde; ⏮/⏭ kesikli çemberleri zeminde kayboluyor.",
+   "oneri": "Şarkı satırlarının ve tuşların arkasına koyu, yarı saydam bir şerit koy ya da desenin alt yarısını karart."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Küçük etiketler persona ölçüsünün (≥13 px) altında kalıyor.",
+   "kanit": "System'de CPU/GPU/RAM/DSK, Claude'da 'knobpilot' ve ipucu satırı, Home'da 'VOLUME' çok küçük.",
+   "oneri": "Etiketleri en az 13 px yap. Proje adını araç adı kadar belirgin göster."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Veri tazeliği hiçbir ekranda belirtilmiyor.",
+   "kanit": "System, oyun ve Inbox ekranlarında güncelleme zamanı ya da 'bağlantı yok' göstergesi görünmüyor.",
+   "oneri": "Host bağlantısı kopunca rakamları soluklaştır ve köşede 'stale' ya da zaman göster."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v1-ana",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Çalma durumu yalnız ⏸ ikonundan çıkarılıyor; uyku yüzünde hiç yok.",
+     "kanit": "Uyku yüzünde yalnız '♪ Midnight City…' ve 'VOL 62' var.",
+     "oneri": "Uyku yüzünde ♪ yerine ▶/⏸ durum simgesi ya da 'playing' etiketi göster."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Yazı ve tuşların karşıtlığı arka plan deseni yüzünden düşük.",
+     "kanit": "Şarkı adı ve kesikli ⏮/⏭ çemberleri nokta ızgarasının üstünde.",
+     "oneri": "Alt yarıya koyu bir gradyan ekle; atlama tuşlarını dolu zeminli yap."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uyku yüzünde ses değeri soluk ve küçük.",
+     "kanit": "'VOL 62' ince turuncu yazıyla, saatin çok üstünde duruyor.",
+     "oneri": "Ses değerini daha büyük ve kalın yaz ya da halka olarak da göster."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-is",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Claude isteği kesik olduğu için ne istendiği tam okunamıyor.",
+     "kanit": "Araç adı 'mcp__very_long_tool_name_h…', açıklama '…customer table, given the…'.",
+     "oneri": "Açıklamayı kaydırılabilir yap ve araç adını iki satıra kır."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Deny ve Term seçili değilken aynı kesikli çerçeve stilini taşıyor.",
+     "kanit": "DENY kırmızı kesikli, TERM gri kesikli; yan yana ve aynı boyda.",
+     "oneri": "Deny'ı görsel olarak ayır (dolu kırmızı kenarlık, araya boşluk) ve Deny için teyit iste."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Inbox'taki en üst mesaj kesiliyor; ikinci satırın ne olduğu belirsiz.",
+     "kanit": "'Deniz: 5 dk sonra başlıyo…' altında 'Act 3 boss, herkes hazır mı?'.",
+     "oneri": "Mesajı iki satıra sar; ek satır ayrı bir mesajsa sayısını belirt."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "System etiketleri çok küçük ve zaman bilgisi yok.",
+     "kanit": "CPU/GPU/RAM/DSK yazıları rakamların altında minik.",
+     "oneri": "Etiketleri ≥13 px yap ve altta güncelleme zamanını göster."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-oyun",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "GPU sıcaklığı (71 °C) gösterilmiyor.",
+     "kanit": "Oyun ekranında yalnız CPU/GPU/RAM yüzdeleri ve FPS var.",
+     "oneri": "FPS'in sağındaki 'ms' satırının altına sıcaklığı ekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Matte Black'te kırmızı FPS ile turuncu ses noktaları renk olarak yakın.",
+     "kanit": "Kırmızı '24' ve sol-alttaki turuncu ses yayı.",
+     "oneri": "Kötü FPS'te ses yayını nötr renge çek ya da FPS'i yanıp sönen çerçeveyle destekle."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Latte'de boş halka noktaları neredeyse görünmüyor; ikincil yazılar soluk.",
+     "kanit": "Home · Catppuccin Latte'de sağdaki açık gri noktalar ve 'VOLUME' etiketi.",
+     "oneri": "Açık palette boş noktaları ve ikincil yazıyı bir ton koyulaştır."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-secim",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Yerleşim Halo ile aynı; fark yazı tipi ve doku düzeyinde kalıyor.",
+     "kanit": "Halo ve uygulanmış Dot Matrix'te sıra aynı: saat, büyük sayı, şarkı, 3 yuvarlak tuş, yan halka.",
+     "oneri": "Ana öğeyi ya da yerleşimi değiştir; örneğin sesi alt yayda nokta dizisi yap, şarkıyı üste al."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Önizleme çok küçük; stiller arası farkı değerlendirmek zor.",
+     "kanit": "Ortadaki önizleme dairesi ekranın yaklaşık üçte biri, içindeki yazılar okunmuyor.",
+     "oneri": "Önizlemeyi büyüt ya da sayfanın tamamını odaktaki stille çiz."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uygulandı kartı ana rakamın üstüne biniyor.",
+     "kanit": "'Dot Matrix · style applied · colours kept' kartı '62'yi kapatıyor.",
+     "oneri": "Kartı alt kenara yakın ve daha küçük konumlandır."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, uzun metinlerin (Claude aracı/açıklaması, Inbox mesajı) kesilip okunamaması ve Deny'ın Allow'a tek çevirme uzaklıkta teyitsiz durması. İlk iş: Claude onayında tam metni kaydırılabilir yapmak ve Deny için teyit adımı eklemek."
+}
