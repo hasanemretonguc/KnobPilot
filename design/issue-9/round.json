@@ -1,363 +1,367 @@
 {
- "version": 1,
- "issue": 9,
- "title": "Farkli Tasarimlar",
- "template": "standard",
- "status": "choosing",
- "round": 2,
- "max_rounds": 2,
- "reviewers": [
-  "claude",
-  "agy"
- ],
- "created_at": "2026-12-09T10:38:45Z",
- "updated_at": "2026-12-09T11:17:07Z",
- "stages": [
-  {
-   "key": "brief",
-   "label": "Görev & Rubrik",
-   "state": "done",
-   "detail": "T1-T6 · Hangar genel persona/rubrik + adaylar.md (13 aday)",
-   "at": "2026-12-09T10:42:46Z"
+  "version": 1,
+  "issue": 9,
+  "title": "Farkli Tasarimlar",
+  "template": "standard",
+  "status": "approved",
+  "round": 2,
+  "max_rounds": 2,
+  "reviewers": [
+    "claude",
+    "agy"
+  ],
+  "created_at": "2026-12-09T10:38:45Z",
+  "updated_at": "2026-12-09T11:19:06Z",
+  "stages": [
+    {
+      "key": "brief",
+      "label": "Görev & Rubrik",
+      "state": "done",
+      "detail": "T1-T6 · Hangar genel persona/rubrik + adaylar.md (13 aday)",
+      "at": "2026-12-09T10:42:46Z"
+    },
+    {
+      "key": "generate",
+      "label": "Varyant Üretimi",
+      "state": "done",
+      "detail": "6 varyant · 24 PNG",
+      "at": "2026-12-09T11:17:01Z"
+    },
+    {
+      "key": "review",
+      "label": "Kör İnceleme Tur 1",
+      "state": "done",
+      "detail": "claude 4/4; agy 429 kota (83 sa)",
+      "at": "2026-12-09T10:57:57Z"
+    },
+    {
+      "key": "revise",
+      "label": "Düzeltme & Tur 2",
+      "state": "done",
+      "detail": "Tur 2: 6 yön, claude; agy kota",
+      "at": "2026-12-09T11:01:20Z"
+    },
+    {
+      "key": "decide",
+      "label": "Karar (Seçim)",
+      "state": "done",
+      "detail": "Onaylandı: Manşet",
+      "at": "2026-12-09T11:19:06Z"
+    }
+  ],
+  "recommended": "v3",
+  "recommendation": "Tur 2 en yüksek (4 · 4.33), engel yok; sığma düzeltmesinden sonra 24 ekranın hepsi 0 sorun. Kullanıcı hepsini istediği için ilk uygulanacak stil; diğerleri sırayla Style listesine.",
+  "variants": [
+    {
+      "id": "v1",
+      "name": "Nokta Matris",
+      "summary": "Her şey noktadan: 46 noktalı ses halkası, nokta sütunlu System, Doto rakamlar, yarım ton kapak; yerleşim Halo'ya yakın.",
+      "screens": [
+        {
+          "name": "ana",
+          "png": "design/issue-9/png/v1-ana.png",
+          "sha": "ab9a24347f52ad53c62b56e9c8b5b9ff3ae99e3ca7c1f7653ef4ff9643cd9d80"
+        },
+        {
+          "name": "is",
+          "png": "design/issue-9/png/v1-is.png",
+          "sha": "a93eb1fe67658f46908ff7a754a8efb958180f68fd4468ca7f97bc4478972046"
+        },
+        {
+          "name": "oyun",
+          "png": "design/issue-9/png/v1-oyun.png",
+          "sha": "49341d39fccbe1cd9a484b861062f5b7a3388df8babc35eee7e0bb39f8b660d7"
+        },
+        {
+          "name": "secim",
+          "png": "design/issue-9/png/v1-secim.png",
+          "sha": "5ace215e8f3a360f86e3b89ed55356372a82deb9d0da87fb15e03cef780e1aa0"
+        }
+      ],
+      "added_round": 1,
+      "reviews": [
+        {
+          "round": 1,
+          "reviewer": "claude",
+          "file": "design/issue-9/reviews/r1/v1-claude.json",
+          "state": "done",
+          "at": "2026-12-09T10:51:22Z",
+          "screens_sha": "1696fea1639f2426f715a9e2af301f890efa6f62f950a903f1973be34d22bf43"
+        },
+        {
+          "round": 1,
+          "reviewer": "agy",
+          "file": "design/issue-9/reviews/r1/v1-agy.json",
+          "state": "failed",
+          "at": "2026-12-09T10:50:26Z",
+          "screens_sha": "1696fea1639f2426f715a9e2af301f890efa6f62f950a903f1973be34d22bf43",
+          "error": "cevap JSON değil: \nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h3m16s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"f0fe00ad-47b5-4cb8-944a-63049d36c8e1-1\"}"
+        },
+        {
+          "round": 2,
+          "reviewer": "claude",
+          "file": "design/issue-9/reviews/r2/v1-claude.json",
+          "state": "done",
+          "at": "2026-12-09T10:59:18Z",
+          "screens_sha": "b0d4d1f384c643362880042c13c23a411a23c98e663e1157ad669e4394189e59"
+        }
+      ],
+      "updated_at": "2026-12-09T10:47:11Z"
+    },
+    {
+      "id": "v2",
+      "name": "Döner Skala",
+      "summary": "Radyo ayarı: çerçevedeki skala döner, ibre tepede sabit; skala her sayfada düğmenin işini gösterir; kavisli sayfa adları.",
+      "screens": [
+        {
+          "name": "ana",
+          "png": "design/issue-9/png/v2-ana.png",
+          "sha": "84eb99c373087ca5893c2428a5bcccf55d1dd6926ce95bba97a2055f1c7af4be"
+        },
+        {
+          "name": "is",
+          "png": "design/issue-9/png/v2-is.png",
+          "sha": "5075f278ea88eb951c1790ae8a4324bb06f7fc4defea8d6418613ab76b7515bd"
+        },
+        {
+          "name": "oyun",
+          "png": "design/issue-9/png/v2-oyun.png",
+          "sha": "1c17abac75f89a0cacbf9dbbf4300a8ed3fed8dd8cad0e1fc371d591cc981ad9"
+        },
+        {
+          "name": "secim",
+          "png": "design/issue-9/png/v2-secim.png",
+          "sha": "34962962de15426770084830619e7b48aa59073084e75ffaa53fbde8f91c7920"
+        }
+      ],
+      "added_round": 1,
+      "reviews": [
+        {
+          "round": 1,
+          "reviewer": "claude",
+          "file": "design/issue-9/reviews/r1/v2-claude.json",
+          "state": "done",
+          "at": "2026-12-09T10:51:42Z",
+          "screens_sha": "cbbb05149e1e6443abd7adc4568e0e9a48d58c87b19529ca0d7beace35c28085"
+        },
+        {
+          "round": 1,
+          "reviewer": "agy",
+          "file": "design/issue-9/reviews/r1/v2-agy.json",
+          "state": "failed",
+          "at": "2026-12-09T10:50:26Z",
+          "screens_sha": "cbbb05149e1e6443abd7adc4568e0e9a48d58c87b19529ca0d7beace35c28085",
+          "error": "cevap JSON değil: \nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h3m16s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"d00c3f9e-e337-4683-a2ef-5e0093eee937-1\"}"
+        },
+        {
+          "round": 2,
+          "reviewer": "claude",
+          "file": "design/issue-9/reviews/r2/v2-claude.json",
+          "state": "done",
+          "at": "2026-12-09T10:59:33Z",
+          "screens_sha": "3320ab0ae40866f70678e5d4c9d2422a9e9d20f9385e6276ae4fbda5ec95660b"
+        }
+      ],
+      "updated_at": "2026-12-09T10:47:11Z"
+    },
+    {
+      "id": "v3",
+      "name": "Manşet",
+      "summary": "İsviçre afişi: halka yok, dev dar rakamlar, yatay çizgiler, yazı tuşlar, tam genişlik ses çubuğu ve onay satırları.",
+      "screens": [
+        {
+          "name": "ana",
+          "png": "design/issue-9/png/v3-ana.png",
+          "sha": "9e5624c99d2383ecb08993953ed0609c87f9c195d1ce2d4ac4d594f895c53b8a"
+        },
+        {
+          "name": "is",
+          "png": "design/issue-9/png/v3-is.png",
+          "sha": "1867515f88bb453f228ba6f586d300fa3dcf931cb7576e701e820544e18f944e"
+        },
+        {
+          "name": "oyun",
+          "png": "design/issue-9/png/v3-oyun.png",
+          "sha": "fa5d93726ac2d12c421bbbe97488bafe8e81428d8614be6b4ae3d8cbb07480ec"
+        },
+        {
+          "name": "secim",
+          "png": "design/issue-9/png/v3-secim.png",
+          "sha": "d1be4ecd07cfaf2a1ad35a7cc51989df9213d7ef2fc15482e9619a191499f9dc"
+        }
+      ],
+      "added_round": 1,
+      "reviews": [
+        {
+          "round": 1,
+          "reviewer": "claude",
+          "file": "design/issue-9/reviews/r1/v3-claude.json",
+          "state": "done",
+          "at": "2026-12-09T10:51:45Z",
+          "screens_sha": "c49dc73c9c3c229ce2c736b956214cecc7f4de265a6df01ceb225819dd62ad0d"
+        },
+        {
+          "round": 1,
+          "reviewer": "agy",
+          "file": "design/issue-9/reviews/r1/v3-agy.json",
+          "state": "failed",
+          "at": "2026-12-09T10:50:31Z",
+          "screens_sha": "c49dc73c9c3c229ce2c736b956214cecc7f4de265a6df01ceb225819dd62ad0d",
+          "error": "cevap JSON değil: \nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h3m12s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"fd06ed60-659c-4afc-8fce-aa3842c04a97-1\"}"
+        },
+        {
+          "round": 2,
+          "reviewer": "claude",
+          "file": "design/issue-9/reviews/r2/v3-claude.json",
+          "state": "done",
+          "at": "2026-12-09T10:59:02Z",
+          "screens_sha": "1eb4eaeb273176e5797d083b6c8fee39d65ae8e2037db01134a70940286f61d1"
+        }
+      ],
+      "updated_at": "2026-12-09T10:47:11Z"
+    },
+    {
+      "id": "v4",
+      "name": "Bento",
+      "summary": "Daire düz renkli karolara bölünür; her bilgi bir karo, karo = dokunma hedefi; onayda Allow karosuna tek dokunuş.",
+      "screens": [
+        {
+          "name": "ana",
+          "png": "design/issue-9/png/v4-ana.png",
+          "sha": "06869ef45193593748e1ce8b4a545283a7a03bbacbda219d039a2e931adc34f9"
+        },
+        {
+          "name": "is",
+          "png": "design/issue-9/png/v4-is.png",
+          "sha": "7b0eaac4b2f47ec99c8dfed08c7992d35d63ba4ad4ba84c3fe6d3ba9679b65cb"
+        },
+        {
+          "name": "oyun",
+          "png": "design/issue-9/png/v4-oyun.png",
+          "sha": "e173a73c97361e9938f85e76c8ef0d5c29d2964fb9dce725e14ece0f1bda867f"
+        },
+        {
+          "name": "secim",
+          "png": "design/issue-9/png/v4-secim.png",
+          "sha": "af3ff83334997df1f8991064d1308710d7c2d2f0000280608e5ecbcca5d54e95"
+        }
+      ],
+      "added_round": 1,
+      "reviews": [
+        {
+          "round": 1,
+          "reviewer": "claude",
+          "file": "design/issue-9/reviews/r1/v4-claude.json",
+          "state": "done",
+          "at": "2026-12-09T10:51:43Z",
+          "screens_sha": "160b01a0f6813fc443947f3e7de49a4a83b8eb91a5e3fee3233ad115141e75fc"
+        },
+        {
+          "round": 1,
+          "reviewer": "agy",
+          "file": "design/issue-9/reviews/r1/v4-agy.json",
+          "state": "failed",
+          "at": "2026-12-09T10:51:26Z",
+          "screens_sha": "160b01a0f6813fc443947f3e7de49a4a83b8eb91a5e3fee3233ad115141e75fc",
+          "error": "cevap JSON değil: \nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h2m16s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"3d9d16c9-716e-48b3-9e0e-f8b672e4a5e9-1\"}"
+        },
+        {
+          "round": 2,
+          "reviewer": "claude",
+          "file": "design/issue-9/reviews/r2/v4-claude.json",
+          "state": "done",
+          "at": "2026-12-09T10:59:10Z",
+          "screens_sha": "2ca4b80e0b95f5f16ec6b3f5eec96532562c1f2f90ce0cf3a747a4cd6ffa4775"
+        }
+      ],
+      "updated_at": "2026-12-09T10:47:11Z"
+    },
+    {
+      "id": "v5",
+      "name": "Hi-Fi",
+      "summary": "80'ler müzik seti: cam pencerede 7 segment rakamlar, seviye merdivenleri, basılabilir tuşlar ve LED; VT323.",
+      "screens": [
+        {
+          "name": "ana",
+          "png": "design/issue-9/png/v5-ana.png",
+          "sha": "edd9a139d026b2492ad79a9ea7c56183062ff2c70553ea477410a8d348a9b4b7"
+        },
+        {
+          "name": "is",
+          "png": "design/issue-9/png/v5-is.png",
+          "sha": "f96d8b4146ebb680fcea5f012458d7925b2fd1c0be3c8d157c62ddedeb177b99"
+        },
+        {
+          "name": "oyun",
+          "png": "design/issue-9/png/v5-oyun.png",
+          "sha": "6fe10b019c45ae0e3bc6c8e861ed381b212f37b4718f51a3b818b87267118cab"
+        },
+        {
+          "name": "secim",
+          "png": "design/issue-9/png/v5-secim.png",
+          "sha": "7f24483340243e7f8f25e5ce521cfdd037beca87a6ef6b4bc9b3a1f7867c5372"
+        }
+      ],
+      "added_round": 2,
+      "reviews": [
+        {
+          "round": 2,
+          "reviewer": "claude",
+          "file": "design/issue-9/reviews/r2/v5-claude.json",
+          "state": "done",
+          "at": "2026-12-09T11:00:17Z",
+          "screens_sha": "f0d2d4b0601a3a39ab942f97e94c838286a3eb1272c27317fac3411de7824070"
+        }
+      ],
+      "updated_at": "2026-12-09T10:56:23Z"
+    },
+    {
+      "id": "v6",
+      "name": "Yörünge",
+      "summary": "Her değer yörüngede dönen bir gezegen: ses gezegeni dış yörüngede ilerler, System dört iç içe yörünge, onay seçenekleri gezegen.",
+      "screens": [
+        {
+          "name": "ana",
+          "png": "design/issue-9/png/v6-ana.png",
+          "sha": "560aca82a3495622b9a6018de3be9d8bb55835dc4be6100c3d8732592c5f383b"
+        },
+        {
+          "name": "is",
+          "png": "design/issue-9/png/v6-is.png",
+          "sha": "6110818dfbcaa6f73560451888ddc727f878fa0392bb8f9b7923feae11c22014"
+        },
+        {
+          "name": "oyun",
+          "png": "design/issue-9/png/v6-oyun.png",
+          "sha": "04cef6c756c78d420b25e16d6ca47be71114f080795a03e9e0b4b5a70cb04ab0"
+        },
+        {
+          "name": "secim",
+          "png": "design/issue-9/png/v6-secim.png",
+          "sha": "a71bced5c3c5f6cfb2b9f03b00be19076f29fe67855c07798a87e3b3349d146a"
+        }
+      ],
+      "added_round": 2,
+      "reviews": [
+        {
+          "round": 2,
+          "reviewer": "claude",
+          "file": "design/issue-9/reviews/r2/v6-claude.json",
+          "state": "done",
+          "at": "2026-12-09T11:00:42Z",
+          "screens_sha": "dce421f30af269555fdaf9881f8d73d6f1c76272fa57c2ae917f91646277e0bd"
+        }
+      ],
+      "updated_at": "2026-12-09T10:56:23Z"
+    }
+  ],
+  "decision": {
+    "variant": "v3",
+    "at": "2026-12-09T11:19:06Z",
+    "comment_url": "https://github.com/hasanemretonguc/KnobPilot/issues/9#issuecomment-7549280063"
   },
-  {
-   "key": "generate",
-   "label": "Varyant Üretimi",
-   "state": "done",
-   "detail": "6 varyant · 24 PNG",
-   "at": "2026-12-09T11:17:01Z"
-  },
-  {
-   "key": "review",
-   "label": "Kör İnceleme Tur 1",
-   "state": "done",
-   "detail": "claude 4/4; agy 429 kota (83 sa)",
-   "at": "2026-12-09T10:57:57Z"
-  },
-  {
-   "key": "revise",
-   "label": "Düzeltme & Tur 2",
-   "state": "done",
-   "detail": "Tur 2: 6 yön, claude; agy kota",
-   "at": "2026-12-09T11:01:20Z"
-  },
-  {
-   "key": "decide",
-   "label": "Karar (Seçim)",
-   "state": "running",
-   "detail": "Öneri: v3 Manşet",
-   "at": "2026-12-09T11:17:07Z"
-  }
- ],
- "variants": [
-  {
-   "id": "v1",
-   "reviews": [
-    {
-     "round": 1,
-     "reviewer": "claude",
-     "file": "design/issue-9/reviews/r1/v1-claude.json",
-     "state": "done",
-     "at": "2026-12-09T10:51:22Z",
-     "screens_sha": "1696fea1639f2426f715a9e2af301f890efa6f62f950a903f1973be34d22bf43"
-    },
-    {
-     "round": 1,
-     "reviewer": "agy",
-     "file": "design/issue-9/reviews/r1/v1-agy.json",
-     "state": "failed",
-     "at": "2026-12-09T10:50:26Z",
-     "screens_sha": "1696fea1639f2426f715a9e2af301f890efa6f62f950a903f1973be34d22bf43",
-     "error": "cevap JSON değil: \nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h3m16s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"f0fe00ad-47b5-4cb8-944a-63049d36c8e1-1\"}"
-    },
-    {
-     "round": 2,
-     "reviewer": "claude",
-     "file": "design/issue-9/reviews/r2/v1-claude.json",
-     "state": "done",
-     "at": "2026-12-09T10:59:18Z",
-     "screens_sha": "b0d4d1f384c643362880042c13c23a411a23c98e663e1157ad669e4394189e59"
-    }
-   ],
-   "added_round": 1,
-   "name": "Nokta Matris",
-   "summary": "Her şey noktadan: 46 noktalı ses halkası, nokta sütunlu System, Doto rakamlar, yarım ton kapak; yerleşim Halo'ya yakın.",
-   "screens": [
-    {
-     "name": "ana",
-     "png": "design/issue-9/png/v1-ana.png",
-     "sha": "ab9a24347f52ad53c62b56e9c8b5b9ff3ae99e3ca7c1f7653ef4ff9643cd9d80"
-    },
-    {
-     "name": "is",
-     "png": "design/issue-9/png/v1-is.png",
-     "sha": "a93eb1fe67658f46908ff7a754a8efb958180f68fd4468ca7f97bc4478972046"
-    },
-    {
-     "name": "oyun",
-     "png": "design/issue-9/png/v1-oyun.png",
-     "sha": "49341d39fccbe1cd9a484b861062f5b7a3388df8babc35eee7e0bb39f8b660d7"
-    },
-    {
-     "name": "secim",
-     "png": "design/issue-9/png/v1-secim.png",
-     "sha": "5ace215e8f3a360f86e3b89ed55356372a82deb9d0da87fb15e03cef780e1aa0"
-    }
-   ],
-   "updated_at": "2026-12-09T10:47:11Z"
-  },
-  {
-   "id": "v2",
-   "reviews": [
-    {
-     "round": 1,
-     "reviewer": "claude",
-     "file": "design/issue-9/reviews/r1/v2-claude.json",
-     "state": "done",
-     "at": "2026-12-09T10:51:42Z",
-     "screens_sha": "cbbb05149e1e6443abd7adc4568e0e9a48d58c87b19529ca0d7beace35c28085"
-    },
-    {
-     "round": 1,
-     "reviewer": "agy",
-     "file": "design/issue-9/reviews/r1/v2-agy.json",
-     "state": "failed",
-     "at": "2026-12-09T10:50:26Z",
-     "screens_sha": "cbbb05149e1e6443abd7adc4568e0e9a48d58c87b19529ca0d7beace35c28085",
-     "error": "cevap JSON değil: \nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h3m16s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"d00c3f9e-e337-4683-a2ef-5e0093eee937-1\"}"
-    },
-    {
-     "round": 2,
-     "reviewer": "claude",
-     "file": "design/issue-9/reviews/r2/v2-claude.json",
-     "state": "done",
-     "at": "2026-12-09T10:59:33Z",
-     "screens_sha": "3320ab0ae40866f70678e5d4c9d2422a9e9d20f9385e6276ae4fbda5ec95660b"
-    }
-   ],
-   "added_round": 1,
-   "name": "Döner Skala",
-   "summary": "Radyo ayarı: çerçevedeki skala döner, ibre tepede sabit; skala her sayfada düğmenin işini gösterir; kavisli sayfa adları.",
-   "screens": [
-    {
-     "name": "ana",
-     "png": "design/issue-9/png/v2-ana.png",
-     "sha": "84eb99c373087ca5893c2428a5bcccf55d1dd6926ce95bba97a2055f1c7af4be"
-    },
-    {
-     "name": "is",
-     "png": "design/issue-9/png/v2-is.png",
-     "sha": "5075f278ea88eb951c1790ae8a4324bb06f7fc4defea8d6418613ab76b7515bd"
-    },
-    {
-     "name": "oyun",
-     "png": "design/issue-9/png/v2-oyun.png",
-     "sha": "1c17abac75f89a0cacbf9dbbf4300a8ed3fed8dd8cad0e1fc371d591cc981ad9"
-    },
-    {
-     "name": "secim",
-     "png": "design/issue-9/png/v2-secim.png",
-     "sha": "34962962de15426770084830619e7b48aa59073084e75ffaa53fbde8f91c7920"
-    }
-   ],
-   "updated_at": "2026-12-09T10:47:11Z"
-  },
-  {
-   "id": "v3",
-   "reviews": [
-    {
-     "round": 1,
-     "reviewer": "claude",
-     "file": "design/issue-9/reviews/r1/v3-claude.json",
-     "state": "done",
-     "at": "2026-12-09T10:51:45Z",
-     "screens_sha": "c49dc73c9c3c229ce2c736b956214cecc7f4de265a6df01ceb225819dd62ad0d"
-    },
-    {
-     "round": 1,
-     "reviewer": "agy",
-     "file": "design/issue-9/reviews/r1/v3-agy.json",
-     "state": "failed",
-     "at": "2026-12-09T10:50:31Z",
-     "screens_sha": "c49dc73c9c3c229ce2c736b956214cecc7f4de265a6df01ceb225819dd62ad0d",
-     "error": "cevap JSON değil: \nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h3m12s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"fd06ed60-659c-4afc-8fce-aa3842c04a97-1\"}"
-    },
-    {
-     "round": 2,
-     "reviewer": "claude",
-     "file": "design/issue-9/reviews/r2/v3-claude.json",
-     "state": "done",
-     "at": "2026-12-09T10:59:02Z",
-     "screens_sha": "1eb4eaeb273176e5797d083b6c8fee39d65ae8e2037db01134a70940286f61d1"
-    }
-   ],
-   "added_round": 1,
-   "name": "Manşet",
-   "summary": "İsviçre afişi: halka yok, dev dar rakamlar, yatay çizgiler, yazı tuşlar, tam genişlik ses çubuğu ve onay satırları.",
-   "screens": [
-    {
-     "name": "ana",
-     "png": "design/issue-9/png/v3-ana.png",
-     "sha": "9e5624c99d2383ecb08993953ed0609c87f9c195d1ce2d4ac4d594f895c53b8a"
-    },
-    {
-     "name": "is",
-     "png": "design/issue-9/png/v3-is.png",
-     "sha": "1867515f88bb453f228ba6f586d300fa3dcf931cb7576e701e820544e18f944e"
-    },
-    {
-     "name": "oyun",
-     "png": "design/issue-9/png/v3-oyun.png",
-     "sha": "fa5d93726ac2d12c421bbbe97488bafe8e81428d8614be6b4ae3d8cbb07480ec"
-    },
-    {
-     "name": "secim",
-     "png": "design/issue-9/png/v3-secim.png",
-     "sha": "d1be4ecd07cfaf2a1ad35a7cc51989df9213d7ef2fc15482e9619a191499f9dc"
-    }
-   ],
-   "updated_at": "2026-12-09T10:47:11Z"
-  },
-  {
-   "id": "v4",
-   "reviews": [
-    {
-     "round": 1,
-     "reviewer": "claude",
-     "file": "design/issue-9/reviews/r1/v4-claude.json",
-     "state": "done",
-     "at": "2026-12-09T10:51:43Z",
-     "screens_sha": "160b01a0f6813fc443947f3e7de49a4a83b8eb91a5e3fee3233ad115141e75fc"
-    },
-    {
-     "round": 1,
-     "reviewer": "agy",
-     "file": "design/issue-9/reviews/r1/v4-agy.json",
-     "state": "failed",
-     "at": "2026-12-09T10:51:26Z",
-     "screens_sha": "160b01a0f6813fc443947f3e7de49a4a83b8eb91a5e3fee3233ad115141e75fc",
-     "error": "cevap JSON değil: \nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 83h2m16s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"3d9d16c9-716e-48b3-9e0e-f8b672e4a5e9-1\"}"
-    },
-    {
-     "round": 2,
-     "reviewer": "claude",
-     "file": "design/issue-9/reviews/r2/v4-claude.json",
-     "state": "done",
-     "at": "2026-12-09T10:59:10Z",
-     "screens_sha": "2ca4b80e0b95f5f16ec6b3f5eec96532562c1f2f90ce0cf3a747a4cd6ffa4775"
-    }
-   ],
-   "added_round": 1,
-   "name": "Bento",
-   "summary": "Daire düz renkli karolara bölünür; her bilgi bir karo, karo = dokunma hedefi; onayda Allow karosuna tek dokunuş.",
-   "screens": [
-    {
-     "name": "ana",
-     "png": "design/issue-9/png/v4-ana.png",
-     "sha": "06869ef45193593748e1ce8b4a545283a7a03bbacbda219d039a2e931adc34f9"
-    },
-    {
-     "name": "is",
-     "png": "design/issue-9/png/v4-is.png",
-     "sha": "7b0eaac4b2f47ec99c8dfed08c7992d35d63ba4ad4ba84c3fe6d3ba9679b65cb"
-    },
-    {
-     "name": "oyun",
-     "png": "design/issue-9/png/v4-oyun.png",
-     "sha": "e173a73c97361e9938f85e76c8ef0d5c29d2964fb9dce725e14ece0f1bda867f"
-    },
-    {
-     "name": "secim",
-     "png": "design/issue-9/png/v4-secim.png",
-     "sha": "af3ff83334997df1f8991064d1308710d7c2d2f0000280608e5ecbcca5d54e95"
-    }
-   ],
-   "updated_at": "2026-12-09T10:47:11Z"
-  },
-  {
-   "id": "v5",
-   "reviews": [
-    {
-     "round": 2,
-     "reviewer": "claude",
-     "file": "design/issue-9/reviews/r2/v5-claude.json",
-     "state": "done",
-     "at": "2026-12-09T11:00:17Z",
-     "screens_sha": "f0d2d4b0601a3a39ab942f97e94c838286a3eb1272c27317fac3411de7824070"
-    }
-   ],
-   "added_round": 2,
-   "name": "Hi-Fi",
-   "summary": "80'ler müzik seti: cam pencerede 7 segment rakamlar, seviye merdivenleri, basılabilir tuşlar ve LED; VT323.",
-   "screens": [
-    {
-     "name": "ana",
-     "png": "design/issue-9/png/v5-ana.png",
-     "sha": "edd9a139d026b2492ad79a9ea7c56183062ff2c70553ea477410a8d348a9b4b7"
-    },
-    {
-     "name": "is",
-     "png": "design/issue-9/png/v5-is.png",
-     "sha": "f96d8b4146ebb680fcea5f012458d7925b2fd1c0be3c8d157c62ddedeb177b99"
-    },
-    {
-     "name": "oyun",
-     "png": "design/issue-9/png/v5-oyun.png",
-     "sha": "6fe10b019c45ae0e3bc6c8e861ed381b212f37b4718f51a3b818b87267118cab"
-    },
-    {
-     "name": "secim",
-     "png": "design/issue-9/png/v5-secim.png",
-     "sha": "7f24483340243e7f8f25e5ce521cfdd037beca87a6ef6b4bc9b3a1f7867c5372"
-    }
-   ],
-   "updated_at": "2026-12-09T10:56:23Z"
-  },
-  {
-   "id": "v6",
-   "reviews": [
-    {
-     "round": 2,
-     "reviewer": "claude",
-     "file": "design/issue-9/reviews/r2/v6-claude.json",
-     "state": "done",
-     "at": "2026-12-09T11:00:42Z",
-     "screens_sha": "dce421f30af269555fdaf9881f8d73d6f1c76272fa57c2ae917f91646277e0bd"
-    }
-   ],
-   "added_round": 2,
-   "name": "Yörünge",
-   "summary": "Her değer yörüngede dönen bir gezegen: ses gezegeni dış yörüngede ilerler, System dört iç içe yörünge, onay seçenekleri gezegen.",
-   "screens": [
-    {
-     "name": "ana",
-     "png": "design/issue-9/png/v6-ana.png",
-     "sha": "560aca82a3495622b9a6018de3be9d8bb55835dc4be6100c3d8732592c5f383b"
-    },
-    {
-     "name": "is",
-     "png": "design/issue-9/png/v6-is.png",
-     "sha": "6110818dfbcaa6f73560451888ddc727f878fa0392bb8f9b7923feae11c22014"
-    },
-    {
-     "name": "oyun",
-     "png": "design/issue-9/png/v6-oyun.png",
-     "sha": "04cef6c756c78d420b25e16d6ca47be71114f080795a03e9e0b4b5a70cb04ab0"
-    },
-    {
-     "name": "secim",
-     "png": "design/issue-9/png/v6-secim.png",
-     "sha": "a71bced5c3c5f6cfb2b9f03b00be19076f29fe67855c07798a87e3b3349d146a"
-    }
-   ],
-   "updated_at": "2026-12-09T10:56:23Z"
-  }
- ],
- "live": null,
- "agent": "claude",
- "machine": "office-mac",
- "tasks": "design/issue-9/gorevler.md",
- "recommended": "v3",
- "recommendation": "Tur 2 en yüksek (4 · 4.33), engel yok; sığma düzeltmesinden sonra 24 ekranın hepsi 0 sorun. Kullanıcı hepsini istediği için ilk uygulanacak stil; diğerleri sırayla Style listesine.",
- "summary_file": "design/issue-9/OZET.md"
+  "tasks": "design/issue-9/gorevler.md",
+  "summary_file": "design/issue-9/OZET.md",
+  "agent": "claude",
+  "machine": "office-mac"
 }
