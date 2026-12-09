@@ -1,0 +1,6 @@
+# Name,   Type, SubType, Offset,  Size, Flags
+# Same nvs / phy_init offsets as IDF's "single app large" table (saved settings survive);
+# only the app grew: the display styles (#9) carry their own fonts.
+nvs,      data, nvs,     0x9000,  0x6000,
+phy_init, data, phy,     0xf000,  0x1000,
+factory,  app,  factory, 0x10000, 6M,

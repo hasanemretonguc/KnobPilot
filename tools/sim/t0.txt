@@ -1,0 +1,2 @@
+{"t":"state","vol":62,"time":"21:47","title":"Midnight City (Live at the Greek Theatre)","artist":"M83 · Live at the Greek","playing":true}
+snap out/halo-home.ppm
