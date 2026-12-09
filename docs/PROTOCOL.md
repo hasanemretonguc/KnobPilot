@@ -28,7 +28,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `art_begin` / `art` / `art_end` | `id`, `w`/`h` 360 · `o` offset, `d` base64 RGB565 LE · `id` | Album cover (cross-fades on track change) |
 | `art_clear` | | Remove the cover |
 | `queue` | `items`: `[{"u","t","a","c"?}]` (max 20; last 5 played, then the playing track with `c`=1, then upcoming; `t` title ≤40, `a` artist ≤30) | Queue tile below Home (swipe up). Tapping a row sends `btn` page `home` id `q:<u>` |
-| `bt` | `items`: `[{"n","s","p","chg"?}]` (max 6; `n` full name, `s` short name ≤8 for idle faces, `p` battery %, `chg` charging) | Battery page (last page) + a line with the two emptiest devices at the top of every idle face. Host polls every 60 s (Linux: upower + bluetoothctl, macOS: system_profiler) |
+| `bt` | `items`: `[{"n","s","p","chg"?}]` (max 6; `n` full name, `s` short name ≤8 for idle faces, `p` battery %, `chg` charging / cable plugged in: green bolt next to the percent on the page, idle row and Battery sleep face) | Battery page (last page) + a line with the three emptiest devices at the top of every idle face. Host polls every 60 s (Linux: upower (`chg` from state charging/pending-charge/fully-charged) + bluetoothctl + headsetcontrol, macOS: system_profiler, no charge state) |
 | `idle` | `s` seconds (0 = never), `off`? seconds idle before the backlight turns off (default 600, 0 = never) | Idle face timeout; the face drifts 2 px per minute |
 
 ## Knob → host

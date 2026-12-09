@@ -76,3 +76,19 @@ def test_headsetcontrol_battery():
     js = '{"devices":[{"device":"Corsair Virtuoso XT/SE","battery":{"status":"BATTERY_AVAILABLE","level":59}},{"device":"Off","battery":{"status":"BATTERY_UNAVAILABLE","level":-1}}]}'
     assert linux.parse_headsetcontrol(js) == [{"n": "Corsair Virtuoso XT/SE", "p": 59, "chg": False, "k": "headset"}]
     assert linux.parse_headsetcontrol("junk") == []
+
+
+def test_upower_charging_states():
+    base = "  native-path: hidpp_battery_0\n  model: G915\n  power supply: no\n    state: {}\n    percentage: 62%\n"
+    for st, chg in (("charging", True), ("fully-charged", True), ("pending-charge", True), ("discharging", False)):
+        assert linux.parse_upower(base.format(st))["chg"] is chg
+
+
+def test_headsetcontrol_charging_keeps_last_level():
+    linux._headset_last.clear()
+    up = '{"devices":[{"device":"Virtuoso","battery":{"status":"BATTERY_AVAILABLE","level":59}}]}'
+    chg = '{"devices":[{"device":"Virtuoso","battery":{"status":"BATTERY_CHARGING","level":-1}}]}'
+    linux.parse_headsetcontrol(up)
+    assert linux.parse_headsetcontrol(chg) == [{"n": "Virtuoso", "p": 59, "chg": True, "k": "headset"}]
+    chg70 = chg.replace("-1", "70")
+    assert linux.parse_headsetcontrol(chg70)[0]["p"] == 70

@@ -317,6 +317,7 @@ static int s_bt_pct[MAX_BT];
 static char s_bt_name[MAX_BT][32];    // full name (page rows)
 static char s_bt_short[MAX_BT][12];   // short name (idle faces)
 static char s_bt_kind[MAX_BT];        // k keyboard, m mouse, h headset, b other
+static bool s_bt_chg[MAX_BT];         // plugged in / charging: bolt next to the percent
 
 // inbox
 static lv_obj_t *s_inbox_list, *s_inbox_empty, *s_inbox_status;
@@ -964,8 +965,9 @@ static void bt_idle_fill(lv_obj_t *row, bool on_art)
         lv_obj_set_size(it, LV_SIZE_CONTENT, 18);
         lv_obj_set_flex_flow(it, LV_FLEX_FLOW_ROW);
         lv_obj_set_flex_align(it, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_style_pad_column(it, 3, 0);
+        lv_obj_set_style_pad_column(it, 2, 0);   // 3x icon+bolt+"100%" must fit the 210 px row
         bt_icon(it, s_bt_kind[lo], on_art ? C_ONART_DIM : C_DIM);
+        if (s_bt_chg[lo]) label(it, &kp_font_14, C_GREEN, LV_SYMBOL_CHARGE);
         label(it, &kp_font_14, s_bt_pct[lo] <= 30 ? bt_color(s_bt_pct[lo]) : (on_art ? C_ONART : C_TEXT), "");
         lv_label_set_text_fmt(lv_obj_get_child(it, -1), "%d%%", s_bt_pct[lo]);
     }
@@ -999,6 +1001,7 @@ static void bt_set(const cJSON *items)
         const char *kd = json_str(it, "k", "bt");
         s_bt_kind[i] = kd[0] == 'k' ? 'k' : kd[0] == 'm' ? 'm' : kd[0] == 'h' ? 'h' : 'b';
         bool chg = cJSON_IsTrue(cJSON_GetObjectItem(it, "chg"));
+        s_bt_chg[i] = chg;
         lv_color_t col = bt_color(p);
 
         lv_obj_t *row = lv_obj_create(s_bt_list);
@@ -1015,19 +1018,25 @@ static void bt_set(const cJSON *items)
         lv_obj_remove_style_all(top);
         lv_obj_set_size(top, lv_pct(100), lv_font_get_line_height(&kp_font_14));
         lv_obj_t *name = label(top, &kp_font_14, C_TEXT, s_bt_name[i]);
-        lv_obj_set_size(name, 160, lv_font_get_line_height(&kp_font_14));   // one line; "+100%" stays clear on the right
+        lv_obj_set_size(name, 150, lv_font_get_line_height(&kp_font_14));   // one line; bolt + "100%" stays clear on the right
         lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
         lv_obj_align(name, LV_ALIGN_LEFT_MID, 0, 0);
-        lv_obj_t *pc = label(top, &kp_font_14, col, "");
-        lv_label_set_text_fmt(pc, "%s%d%%", chg ? "+" : "", p);
-        lv_obj_align(pc, LV_ALIGN_RIGHT_MID, 0, 0);
+        lv_obj_t *right = lv_obj_create(top);   // [bolt] percent, right-aligned
+        lv_obj_remove_style_all(right);
+        lv_obj_set_size(right, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+        lv_obj_set_flex_flow(right, LV_FLEX_FLOW_ROW);
+        lv_obj_set_style_pad_column(right, 4, 0);
+        lv_obj_align(right, LV_ALIGN_RIGHT_MID, 0, 0);
+        if (chg) label(right, &kp_font_14, C_GREEN, LV_SYMBOL_CHARGE);   // charging: bolt + green bar
+        lv_obj_t *pc = label(right, &kp_font_14, col, "");
+        lv_label_set_text_fmt(pc, "%d%%", p);
 
         lv_obj_t *bar = lv_bar_create(row);
         lv_obj_set_size(bar, lv_pct(100), 6);
         lv_bar_set_range(bar, 0, 100);
         lv_bar_set_value(bar, p, LV_ANIM_OFF);
         lv_obj_set_style_bg_color(bar, C_TRACK, LV_PART_MAIN);
-        lv_obj_set_style_bg_color(bar, col, LV_PART_INDICATOR);
+        lv_obj_set_style_bg_color(bar, chg ? C_GREEN : col, LV_PART_INDICATOR);
         lv_obj_set_style_radius(bar, 3, LV_PART_MAIN);
         lv_obj_set_style_radius(bar, 3, LV_PART_INDICATOR);
     }
@@ -1553,7 +1562,7 @@ static void idle_refresh(void)
         if (s_bt_n) {
             int lo = 0;
             for (int i = 1; i < s_bt_n; i++) if (s_bt_pct[i] < s_bt_pct[lo]) lo = i;
-            lv_label_set_text_fmt(s_idle_big, "%s %d%%", s_bt_short[lo], s_bt_pct[lo]);
+            lv_label_set_text_fmt(s_idle_big, "%s %s%d%%", s_bt_short[lo], s_bt_chg[lo] ? LV_SYMBOL_CHARGE " " : "", s_bt_pct[lo]);
             lv_obj_set_style_text_color(s_idle_big, bt_color(s_bt_pct[lo]), 0);
             lv_label_set_text_fmt(s_idle_sub, "%d device%s", s_bt_n, s_bt_n == 1 ? "" : "s");
         } else {
@@ -1707,7 +1716,7 @@ static void idle_build_face(void)
         lv_obj_set_size(s_idle_bt, 210, 20);
         lv_obj_set_flex_flow(s_idle_bt, LV_FLEX_FLOW_ROW);
         lv_obj_set_flex_align(s_idle_bt, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_style_pad_column(s_idle_bt, 10, 0);
+        lv_obj_set_style_pad_column(s_idle_bt, 6, 0);
         lv_obj_remove_flag(s_idle_bt, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_align(s_idle_bt, LV_ALIGN_CENTER, 0, -120);
     }
@@ -1735,6 +1744,7 @@ static void idle_build_face(void)
         lv_arc_set_range(s_idle_usage_arc, 0, 1000);
         lv_arc_set_range(s_idle_ctx_arc, 0, 1000);
         lv_obj_set_style_text_color(s_idle_big, C_TEXT, 0);
+        if (s_idle_bt) lv_obj_align(s_idle_bt, LV_ALIGN_CENTER, 0, -108);   // lower: wider chord inside the rings
     }
 
     if (s_idle_bt) bt_idle_fill(s_idle_bt, on_art);

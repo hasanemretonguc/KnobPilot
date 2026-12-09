@@ -279,7 +279,8 @@ def parse_upower(out: str) -> Optional[dict]:
     name = f.get("model") or f.get("native-path") or ""
     if not name:
         return None
-    return {"n": name, "p": min(int(pct), 100), "chg": f.get("state") == "charging",
+    # HID++ receivers report "fully-charged" / "pending-charge" while the cable is in: plugged in counts as charging.
+    return {"n": name, "p": min(int(pct), 100), "chg": f.get("state") in ("charging", "pending-charge", "fully-charged"),
             "k": f.get("native-path", "") + " " + f.get("icon-name", "")}
 
 
@@ -303,6 +304,9 @@ def parse_bluetoothctl_info(out: str) -> Optional[dict]:
     return {"n": name, "p": min(pct, 100), "chg": False, "k": icon}
 
 
+_headset_last: dict[str, int] = {}   # last level seen per headset: some report -1 while charging
+
+
 def parse_headsetcontrol(out: str) -> list[dict]:
     """`headsetcontrol -b -o json` -> wireless headsets (Corsair, SteelSeries, Logitech G...) with a battery."""
     import json
@@ -313,12 +317,15 @@ def parse_headsetcontrol(out: str) -> list[dict]:
     res = []
     for d in data.get("devices", []):
         b = d.get("battery") or {}
-        if b.get("status") == "BATTERY_AVAILABLE" and isinstance(b.get("level"), int):
-            res.append({"n": d.get("device") or d.get("product") or "Headset", "p": max(0, min(b["level"], 100)),
-                        "chg": False, "k": "headset"})
+        name = d.get("device") or d.get("product") or "Headset"
+        level = b.get("level") if isinstance(b.get("level"), int) else -1
+        if b.get("status") == "BATTERY_AVAILABLE" and level >= 0:
+            _headset_last[name] = min(level, 100)
+            res.append({"n": name, "p": min(level, 100), "chg": False, "k": "headset"})
         elif b.get("status") == "BATTERY_CHARGING":
-            res.append({"n": d.get("device") or "Headset", "p": max(0, min(b.get("level") or 0, 100)), "chg": True,
-                        "k": "headset"})
+            if level >= 0:
+                _headset_last[name] = min(level, 100)
+            res.append({"n": name, "p": _headset_last.get(name, 0), "chg": True, "k": "headset"})
     return res
 
 
