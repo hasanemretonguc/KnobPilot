@@ -40,6 +40,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `btn` | `page`, `id` | button tapped |
 | `answer` | `id`, `decision` allow/deny/terminal | approval answered |
 | `page` | `name` theme/home/system/inbox/claude/bt | page changed |
+| `menu` | `open` 1 | main menu opened (informational; the host ignores it) |
 | `theme_mode` | `auto` bool, `id` (stock theme id when `auto` is false) | theme picked on the knob's Theme page; also sent after `hello` |
 | `bat` / `pong` | `mv` / `bat_mv` | battery |
 | `log` | `m` | firmware log line |
@@ -77,3 +78,15 @@ Styles, in id order: 0 Halo (rings, the original), 1 Headline, 2 Bento, 3 Dot Ma
 crash or watchdog reset right after boot falls back to Halo for that boot.
 Debug: `{"t":"style","i":N}` applies style N (restart), `{"t":"style","tab":1,"show":N}` opens the Style tab
 on style N. No host change is needed: styles only redraw the existing messages.
+
+## Main menu (#15)
+Apple Watch style honeycomb over the pages (`firmware/main/menu.inc`). Opened by the small honeycomb button at the
+bottom of every page (where the page dots were) or a long press on an empty spot. Ten bubbles: Home, Inbox, Claude,
+Battery, Queue, System, Audio (Output sheet), Colors, Style (Theme page tabs), Sleep (idle face). The knob moves the
+focus one bubble per notch and the honeycomb glides toward it; a tap on any bubble opens it; ✕, the same spot again
+or 5 s untouched (1 s dim first) closes it on the page it came from. The knob never changes volume/backlight while it
+is up, and a turn in the first second after closing it without a pick is ignored. Badges: unread count (Inbox),
+`!` (a Claude session waiting or an approval), the lowest battery % when ≤ 15 % and not charging. The menu
+button shows one dot per waiting kind, and a side swipe shows the new page's name in it for a second. Not over
+the game curtain (the band hides the button; a long press still works), the idle face, an approval or the theme
+preview. Debug: `{"t":"goto","page":"menu"}` opens it; `tools/sim/menu.sh <style> <name> [worst]` renders it.

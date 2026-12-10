@@ -2,7 +2,7 @@
 # Stop/SubagentStop hook: block finishing while knob-display UI code changed
 # since the last ui-fit review.  `ui-fit-gate.sh mark` records a review.
 cd "$(dirname "$0")/.." || exit 0
-FILES="firmware/main/ui.c firmware/main/ui.h firmware/main/styles host/knobpilot/stats.py host/knobpilot/gaming.py"
+FILES="firmware/main/ui.c firmware/main/ui.h firmware/main/menu.inc firmware/main/styles host/knobpilot/stats.py host/knobpilot/gaming.py"
 STATE=.claude/.ui-fit-reviewed
 cur=$(git diff HEAD -- $FILES 2>/dev/null | sha1sum | cut -d' ' -f1)
 empty=$(printf '' | sha1sum | cut -d' ' -f1)

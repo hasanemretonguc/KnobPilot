@@ -187,6 +187,13 @@ int main(int argc, char **argv)
             run(60);
         } else if (strncmp(line, "link ", 5) == 0) {   // host alive (1) or silent (0)
             s_alive = atoi(line + 5) != 0;
+        } else if (strncmp(line, "hold ", 5) == 0) {   // finger held still: hold x y ms (long press)
+            int x, y, ms;
+            sscanf(line + 5, "%d %d %d", &x, &y, &ms);
+            s_tx = x; s_ty = y; s_tdown = true;
+            run(ms);
+            s_tdown = false;
+            run(400);
         } else if (strncmp(line, "drag ", 5) == 0 || strncmp(line, "tap ", 4) == 0) {   // finger: drag x1 y1 x2 y2 / tap x y
             int x1, y1, x2, y2;
             if (line[0] == 't') { sscanf(line + 4, "%d %d", &x1, &y1); x2 = x1; y2 = y1; }

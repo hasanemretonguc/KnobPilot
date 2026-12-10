@@ -8,7 +8,7 @@ Needs: a C compiler, ESP-IDF's LVGL in `firmware/managed_components` (one firmwa
 `firmware/build/config/sdkconfig.h` (same), and `host/.venv` (Pillow) for the PNG step.
 
 - `./run.sh script.txt`: runs a script (lines: host JSON message, `knob <d>`, `wait <ms>`, `snap <f>.ppm`,
-  `snapnow <f>.ppm`, and a first-line `style <id>`), every snap becomes a round-masked PNG.
+  `snapnow <f>.ppm`, `tap x y`, `drag x1 y1 x2 y2`, `hold x y ms`, and a first-line `style <id>`), every snap becomes a round-masked PNG.
 - `./pages.sh <style id> <name> [worst|light]`: one style's Home, volume turning, System, Inbox, approval
   screens, game face and sleep face into `out/<name>-*.png`. `worst` = longest texts and largest numbers,
   `light` = Catppuccin Latte. `montage.py <name> <out.png>` puts them on one sheet.

@@ -27,7 +27,7 @@ $(OUT)/lv/%.o: $(LVGL)/src/%.c $(OUT)/sdkconfig_sim.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(CFLAGS) -c $< -o $@
 
-$(OUT)/app/%.o: $(FW)/main/%.c $(OUT)/sdkconfig_sim.h $(wildcard $(FW)/main/*.h) $(wildcard $(FW)/main/styles/*.inc)
+$(OUT)/app/%.o: $(FW)/main/%.c $(OUT)/sdkconfig_sim.h $(wildcard $(FW)/main/*.h) $(wildcard $(FW)/main/styles/*.inc) $(wildcard $(FW)/main/*.inc)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 

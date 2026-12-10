@@ -252,7 +252,6 @@ static const char *PAGE_NAMES[PAGE_COUNT] = {"theme", "home", "system", "inbox",
 
 // ---------- state ----------
 static lv_obj_t *s_tv;
-static lv_obj_t *s_dots[PAGE_COUNT], *s_dot_bar;
 static lv_obj_t *s_link_dot;
 static int s_page;
 static volatile bool s_ui_ready;   // host messages are ignored until the UI objects exist
@@ -343,7 +342,13 @@ static bool s_game_on;   // a game is running on the host: no idle face, game cu
 static bool s_game_up;   // the curtain covers the pages
 static void game_render_volume(void);
 static void game_render_media(void);
-static void render_dots(void);
+static void menu_btn_render(void);   // main menu (#15): menu.inc
+static void menu_close(bool anim);
+static bool menu_open_now(void);
+static void build_menu_button(void);
+static void menu_refresh(void);
+static char s_claude_wait[24];   // first waiting Claude session ("" = none): menu badge
+static int s_queue_n;             // songs in the queue: menu live line
 static char s_claude_status_str[64] = "";
 
 // toast
@@ -989,10 +994,19 @@ static void bt_set(const cJSON *items)
     lv_obj_clean(s_bt_list);
     s_bt_empty = NULL;
     s_bt_focus = -1;
+    // Lowest battery first (#15): the one that needs a charger is the one you came for.
+    const cJSON *sorted[MAX_BT];
+    int cnt = 0;
     const cJSON *it;
     cJSON_ArrayForEach(it, items)
     {
-        if (s_bt_n >= MAX_BT) break;
+        if (cnt >= MAX_BT) break;
+        int k = cnt++;
+        for (; k > 0 && json_int(sorted[k - 1], "p", 0) > json_int(it, "p", 0); k--) sorted[k] = sorted[k - 1];
+        sorted[k] = it;
+    }
+    for (int si = 0; si < cnt; si++) {
+        it = sorted[si];
         int i = s_bt_n++;
         int p = json_int(it, "p", 0);
         if (p < 0) p = 0;
@@ -1059,6 +1073,7 @@ static void bt_set(const cJSON *items)
         lv_obj_set_style_radius(bar, 3, LV_PART_INDICATOR);
     }
     if (!s_bt_n) s_bt_empty = label(s_bt_list, row_f2(), C_DIM, "No devices with a battery");
+    menu_btn_render();
     if (s_idle_bt) bt_idle_fill(s_idle_bt, s_idle_page == PG_HOME && s_idle_art);
     idle_refresh();
 }
@@ -1134,6 +1149,7 @@ static void queue_set(const cJSON *items)
         lv_obj_align(meta, LV_ALIGN_BOTTOM_LEFT, 0, dy);
         n++;
     }
+    s_queue_n = cur >= 0 ? n - cur - 1 : n;   // still to play
     lv_obj_set_flex_align(s_queue_list, (KIT ? n * (row_h() + row_gap()) <= KIT->list_h - 14 : n <= 4) ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
     if (n == 0) {
@@ -1173,7 +1189,7 @@ static void build_claude_kit(lv_obj_t *page)
 
     s_claude_list = kit_page(page, "Claude", c_claude, &s_claude_empty, "No open Claude sessions");
     int lh = lv_font_get_line_height(KIT->f2);
-    int foot = 2 * (lh + 4) + 8;   // two usage lines under the list, clear of the page dots
+    int foot = 2 * (lh + 4) + 8;   // two usage lines under the list, clear of the menu button
     // The list shows whole rows only (no half-cut row above the footer); it scrolls by the knob.
     // The footer follows right under it, so it gains width where the circle is wider.
     int fit = (KIT->list_h - foot - 14 + KIT->row_gap) / (row_h() + KIT->row_gap);
@@ -1354,6 +1370,7 @@ static void sessions_set(const cJSON *items)
 {
     lv_obj_clean(s_claude_list);
     s_claude_empty = NULL;
+    s_claude_wait[0] = 0;
     int n = 0, default_i = -1;
     const cJSON *it;
     cJSON_ArrayForEach(it, items)
@@ -1367,6 +1384,7 @@ static void sessions_set(const cJSON *items)
         s_sess_has_u[n] = json_has(it, "u5") || json_has(it, "u7") || s_sess_ul[n][0];
         const char *state = json_str(it, "state", "idle");
         if (strcmp(state, "working") == 0 && default_i < 0) default_i = n;
+        if (strcmp(state, "waiting") == 0 && !s_claude_wait[0]) snprintf(s_claude_wait, sizeof(s_claude_wait), "%s", json_str(it, "name", "?"));
         lv_color_t dotc = strcmp(state, "working") == 0 ? C_CLAUDE : strcmp(state, "waiting") == 0 ? C_AMBER : C_DIM;
 
         lv_obj_t *row;
@@ -1417,6 +1435,7 @@ static void sessions_set(const cJSON *items)
     }
     s_sess_count = n;
     s_sess_default = default_i < 0 ? 0 : default_i;
+    menu_btn_render();
     // Up to 4 rows fit: keep them centred; more scroll from the top.
     lv_obj_set_flex_align(s_claude_list,
                           (KIT ? n * (row_h() + row_gap()) <= lv_obj_get_height(s_claude_list) - 14 : n <= 4) ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
@@ -1771,6 +1790,7 @@ static void idle_show(void)
 {
     if (s_idle_on || s_ask_count || s_game_on) return;
     aud_close();
+    menu_close(false);
     if (theme_session()) {   // walked away mid-choice: the theme in use stays
         theme_cancel(false);
         go_page(PG_HOME, false);
@@ -3074,6 +3094,7 @@ static void game_open(void)
 {
     if (s_game_up) return;
     aud_close();
+    menu_close(false);
     s_game_up = true;
     lv_anim_delete(s_game, anim_y_cb);
     int from = lv_obj_has_flag(s_game, LV_OBJ_FLAG_HIDDEN) ? LCD_V_RES : lv_obj_get_y(s_game);
@@ -3101,14 +3122,13 @@ static void game_chrome(bool on)
         lv_obj_add_flag(s_game_band, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(s_game_handle, LV_OBJ_FLAG_HIDDEN);
     }
-    lv_obj_align(s_dot_bar, LV_ALIGN_BOTTOM_MID, 0, on ? -24 : -16);   // make room for the band
-    // The Claude page's usage footer sits just above the dots: it moves up with them.
-    if (!KIT) {   // the styles' Claude footer already clears the raised dots
+    // The Claude page's usage footer moves up to clear the band.
+    if (!KIT) {   // the styles' Claude footer already clears the band
         lv_obj_align(s_usage_lbl, LV_ALIGN_BOTTOM_MID, 0, on ? -40 : -34);
         lv_obj_set_height(s_claude_list, on ? 234 : 240);
         lv_obj_align(s_claude_list, LV_ALIGN_CENTER, 0, on ? -15 : -12);
     }
-    render_dots();
+    menu_btn_render();
 }
 
 static void game_card_hide_cb(lv_timer_t *t)
@@ -3460,40 +3480,23 @@ static void st_ask_hint_hook(void) { st_ask_hint(); }
 static void unread_changed(void)
 {
     if (ST->home_render) ST->home_render();
+    menu_btn_render();
 }
 
 static void theme_after_swap(void)
 {
     dc_apply();
+    menu_refresh();   // the menu computes its colours while drawing
     if (ST->home_render) ST->home_render();
     if (ST->system_render) ST->system_render();
     if (ST->game_render && s_game) ST->game_render();
     if (ST->overlay_render && s_ask_count) ST->overlay_render();
     game_retint();
-    render_dots();
+    menu_btn_render();
     if (s_idle_on) idle_face_rebuild();
 }
 
 // ---------- chrome ----------
-// First dot is a small four-colour disc: the Theme page sits left of Home.
-static void render_dots(void)
-{
-    int d0 = s_page == PG_THEME ? 12 : 8;
-    lv_obj_set_size(s_dots[0], d0, d0);
-    for (uint32_t q = 0; q < lv_obj_get_child_count(s_dots[0]); q++)
-        lv_obj_set_size(lv_obj_get_child(s_dots[0], q), (d0 + 1) / 2, (d0 + 1) / 2);
-    if (s_link_dot) {   // on the Theme page it would sit on the focused swatch
-        if (s_page == PG_THEME) lv_obj_add_flag(s_link_dot, LV_OBJ_FLAG_HIDDEN);
-        else lv_obj_remove_flag(s_link_dot, LV_OBJ_FLAG_HIDDEN);
-    }
-    for (int i = 1; i < PAGE_COUNT; i++) {
-        lv_obj_set_width(s_dots[i], i == s_page ? 18 : 6);
-        lv_color_t on = s_game_on ? C_GAME : C_TEXT;
-        lv_color_t off = s_game_on ? lv_color_mix(C_GAME, C_BG, 100) : C_DIM;
-        lv_obj_set_style_bg_color(s_dots[i], i == s_page ? on : off, 0);
-    }
-}
-
 static lv_obj_t *s_offline;   // styles: "offline" chip while the host is gone (values on screen are stale)
 
 static void link_timer_cb(lv_timer_t *t)
@@ -3501,6 +3504,8 @@ static void link_timer_cb(lv_timer_t *t)
     static bool was_alive;
     static int ticks;
     bool alive = proto_host_alive();
+    menu_btn_render();                                 // waiting-dots follow messages, sessions, batteries
+    menu_refresh();                                    // live lines and badges
     lv_obj_set_style_bg_color(s_link_dot, alive ? C_GREEN : C_RED, 0);
     if (s_offline) {   // not in the first seconds after boot: the host simply has not spoken yet
         if (alive || ++ticks < 6) lv_obj_add_flag(s_offline, LV_OBJ_FLAG_HIDDEN);
@@ -3515,25 +3520,7 @@ static void link_timer_cb(lv_timer_t *t)
 
 static void build_chrome(void)
 {
-    lv_obj_t *bar = lv_obj_create(lv_layer_top());
-    s_dot_bar = bar;
-    lv_obj_remove_style_all(bar);
-    lv_obj_set_size(bar, 110, 12);
-    lv_obj_align(bar, LV_ALIGN_BOTTOM_MID, 0, -16);
-    lv_obj_set_flex_flow(bar, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(bar, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(bar, 5, 0);
-    lv_obj_remove_flag(bar, LV_OBJ_FLAG_CLICKABLE);
-    s_dots[0] = disc(bar, 8);
-    quad_disc(s_dots[0], 12);
-    lv_obj_add_flag(s_dots[0], LV_OBJ_FLAG_USER_1);   // fixed colours
-    for (int i = 1; i < PAGE_COUNT; i++) {
-        s_dots[i] = lv_obj_create(bar);
-        lv_obj_remove_style_all(s_dots[i]);
-        lv_obj_set_size(s_dots[i], 6, 6);
-        lv_obj_set_style_radius(s_dots[i], 3, 0);
-        lv_obj_set_style_bg_opa(s_dots[i], LV_OPA_COVER, 0);
-    }
+    build_menu_button();   // where the page dots were
     s_link_dot = lv_obj_create(lv_layer_top());
     lv_obj_remove_style_all(s_link_dot);
     lv_obj_set_size(s_link_dot, 6, 6);
@@ -3552,7 +3539,7 @@ static void build_chrome(void)
         lv_obj_add_flag(s_offline, LV_OBJ_FLAG_HIDDEN);
     }
     lv_timer_create(link_timer_cb, 1000, NULL);
-    render_dots();
+    menu_btn_render();
 }
 
 // ---------- audio output sheet (pull up from the bottom edge on any page, #11) ----------
@@ -3712,7 +3699,7 @@ static void aud_open(void)
 // strip that would eat taps. The tileview is held horizontal meanwhile (Home's swipe up = Queue).
 static bool aud_can_pull(void)
 {
-    return s_ui_ready && !aud_open_now() && !s_idle_on && !s_ask_count && !s_game_on && !s_pv_open;
+    return s_ui_ready && !aud_open_now() && !menu_open_now() && !s_idle_on && !s_ask_count && !s_game_on && !s_pv_open;
 }
 
 static void aud_pull_cb(lv_event_t *e)
@@ -3775,12 +3762,17 @@ static void build_audio(void)
     }
 }
 
+#include "menu.inc"
+
+static const char *const PAGE_TITLES[PAGE_COUNT] = {"Theme", "Home", "System", "Inbox", "Claude", "Battery"};
+
 static void tile_changed_cb(lv_event_t *e)
 {
     lv_obj_t *tile = lv_tileview_get_tile_active(s_tv);
     if (s_in_queue != (tile == s_queue_tile)) {
         s_in_queue = tile == s_queue_tile;
         haptic_play(HAPTIC_TICK);
+        menu_btn_flash(s_in_queue ? "Queue" : "Home");
     }
     for (int i = 0; i < PAGE_COUNT; i++) {
         if (lv_obj_get_child(s_tv, i) == tile) {
@@ -3788,6 +3780,7 @@ static void tile_changed_cb(lv_event_t *e)
                 if (i == PG_INBOX) s_unread = 0;
                 haptic_play(HAPTIC_TICK);
                 page_switched(s_page, i);
+                menu_btn_flash(PAGE_TITLES[i]);   // where the dots used to tell
             }
             break;
         }
@@ -3799,7 +3792,7 @@ static void page_switched(int from, int to)
 {
     s_page = to;
     if (to == PG_INBOX) unread_changed();
-    render_dots();
+    menu_btn_render();
     if (from == PG_THEME && !s_pv_open) theme_cancel(true);   // swiped away without Apply
     if (to == PG_THEME) {
         s_th_focus = theme_active_entry();
@@ -3863,6 +3856,7 @@ void ui_init(lv_display_t *disp)
     build_idle();
     build_chrome();
     build_audio();
+    build_menu();
     build_game();
     build_use_auto();
     build_toast();
@@ -3877,7 +3871,7 @@ void ui_init(lv_display_t *disp)
     lv_obj_add_flag(s_fade, LV_OBJ_FLAG_HIDDEN);
     s_page = PG_HOME;
     lv_tileview_set_tile_by_index(s_tv, PG_HOME, 0, LV_ANIM_OFF);
-    render_dots();
+    menu_btn_render();
     lv_timer_t *hint = lv_timer_create(theme_hint_cb, 3500, NULL);
     lv_timer_set_repeat_count(hint, 1);
     sleep_gesture_init();
@@ -3931,6 +3925,15 @@ void ui_on_knob(int steps)
             ov_render_choice();
             haptic_play(HAPTIC_TICK);
         }
+        lvgl_port_unlock();
+        return;
+    }
+    if (menu_open_now()) {   // main menu: the knob walks the honeycomb, never the volume
+        if (menu_knob(steps)) haptic_play(HAPTIC_TICK);
+        lvgl_port_unlock();
+        return;
+    }
+    if (esp_timer_get_time() - s_menu_closed_us < s_menu_guard_us) {   // a turn meant for the menu
         lvgl_port_unlock();
         return;
     }
@@ -4068,6 +4071,7 @@ static void on_ask(const cJSON *m)
     if (!id || ask_find(id) >= 0) return;
     if (s_ask_count >= ASK_QUEUE) return;   // host times out and falls back to terminal
     aud_close();
+    menu_close(false);   // the approval comes first; afterwards the page the menu was opened on
     ask_t *a = &s_asks[s_ask_count++];
     memset(a, 0, sizeof(*a));
     snprintf(a->id, sizeof(a->id), "%s", id);
@@ -4201,7 +4205,7 @@ static void snap_send(void)
     lv_draw_buf_t *buf = lv_snapshot_take(lv_screen_active(), LV_COLOR_FORMAT_RGB565);
     lv_draw_buf_t *top = lv_snapshot_take(lv_layer_top(), LV_COLOR_FORMAT_ARGB8888);
     if (buf && top) {
-        // Composite the top layer (toasts, overlay, dots) over the screen.
+        // Composite the top layer (toasts, overlay, menu button) over the screen.
         uint16_t *dst = (uint16_t *)buf->data;
         for (uint32_t y = 0; y < buf->header.h; y++) {
             const uint8_t *src = top->data + y * top->header.stride;
@@ -4332,6 +4336,7 @@ void ui_on_host_msg(const cJSON *m)
         lvgl_port_lock(0);
         if (s_pv_open) pv_close();
         if (strcmp(name, "audio") != 0) aud_close();
+        menu_close(false);
         if (strcmp(name, "game") == 0) {
             if (s_game_on) game_open();
         } else if (strcmp(name, "preview") == 0) {   // full-size theme preview
@@ -4345,6 +4350,9 @@ void ui_on_host_msg(const cJSON *m)
         } else if (strcmp(name, "audio") == 0) {   // output sheet over the current page
             game_drop();
             aud_open();
+        } else if (strcmp(name, "menu") == 0) {   // main menu over the current page
+            game_drop();
+            menu_open();
         } else if (strcmp(name, "queue") == 0) {
             go_page(PG_HOME, true);
             game_drop();

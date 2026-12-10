@@ -108,9 +108,9 @@ static void dm_home(lv_obj_t *page)
     dm_meter_o = dm_meter(page, 206, 24, 7, c_vol);
     dm_title = dm_at(page, DM16, C_TEXT, 180, 242, 236);
     dm_artist = dm_at(page, DM14, C_DIM, 180, 264, 210);
-    dm_btn(page, 122, 302, 46, false, LV_SYMBOL_PREV, "prev", false);
-    dm_play = lv_obj_get_child(dm_btn(page, 180, 302, 52, true, LV_SYMBOL_PAUSE, "playpause", false), 0);
-    dm_btn(page, 238, 302, 46, false, LV_SYMBOL_NEXT, "next", false);
+    dm_btn(page, 122, 298, 46, false, LV_SYMBOL_PREV, "prev", false);
+    dm_play = lv_obj_get_child(dm_btn(page, 180, 298, 52, true, LV_SYMBOL_PAUSE, "playpause", false), 0);
+    dm_btn(page, 238, 298, 46, false, LV_SYMBOL_NEXT, "next", false);
     st_tap(page, 60, 110, 130, 90, "mute");
     build_bright_chip(page, 70);
 }
