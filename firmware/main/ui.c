@@ -3565,7 +3565,8 @@ static lv_timer_t *s_aud_timer;
 #define AUD_N_BYTES (28 * 4 + 1)
 static char s_aud_id[MAX_AUD][12], s_aud_n[MAX_AUD][AUD_N_BYTES], s_aud_k[MAX_AUD][12];
 static int s_aud_cnt, s_aud_cur = -1, s_aud_focus = -1, s_aud_lh;
-static int32_t s_pull_x, s_pull_y = -1;
+static int32_t s_pull_x, s_pull_y;
+static bool s_pull_up, s_pull_down;
 static lv_dir_t s_pull_dir;
 
 static bool aud_open_now(void) { return s_aud && !lv_obj_has_flag(s_aud, LV_OBJ_FLAG_HIDDEN); }
@@ -3602,7 +3603,8 @@ static void aud_tap_cb(lv_event_t *e)
 
 static void aud_swipe_cb(lv_event_t *e)
 {
-    if (lv_indev_get_gesture_dir(lv_indev_active()) != LV_DIR_BOTTOM) return;
+    lv_dir_t d = lv_indev_get_gesture_dir(lv_indev_active());
+    if (d != LV_DIR_BOTTOM && d != LV_DIR_TOP) return;   // back the way it came, either way
     lv_indev_wait_release(lv_indev_active());
     haptic_play(HAPTIC_TICK);
     aud_close();
@@ -3708,8 +3710,11 @@ static void aud_open(void)
     aud_touch(10000);
 }
 
-// Pull up from the bottom edge: watched on the input device, so it works over every page without a
-// strip that would eat taps. The tileview is held horizontal meanwhile (Home's swipe up = Queue).
+// Opening the sheet by finger (#11), watched on the input device so it works over every page without a
+// strip that would eat taps: swipe down anywhere on Home (nothing is above it), pull down from the top
+// edge on any page, or pull up from the bottom edge. In the edge zones the tileview is held horizontal
+// meanwhile (Home's swipe up = Queue, Queue's swipe down = Home).
+#define AUD_EDGE 80   // a finger pulling "from the edge" first lands well inside the bezel
 static bool aud_can_pull(void)
 {
     return s_ui_ready && !aud_open_now() && !s_idle_on && !s_ask_count && !s_game_on && !s_pv_open;
@@ -3720,23 +3725,33 @@ static void aud_pull_cb(lv_event_t *e)
     lv_indev_t *in = lv_event_get_target(e);
     lv_point_t p;
     lv_indev_get_point(in, &p);
+    static bool masked;
     if (lv_event_get_code(e) == LV_EVENT_PRESSED) {
         // No RELEASED reaches the input device when the pressed widget went away or a gesture handler
         // waited for the release: put the tileview's directions back before anything else.
-        if (s_pull_y >= 0) lv_obj_set_scroll_dir(s_tv, s_pull_dir);
-        s_pull_y = -1;
-        if (p.y < LCD_V_RES - 56 || LV_ABS(p.x - LCD_H_RES / 2) > 110 || !aud_can_pull()) return;
+        if (masked) lv_obj_set_scroll_dir(s_tv, s_pull_dir);
+        masked = false;
+        s_pull_up = s_pull_down = false;
+        if (!aud_can_pull()) return;
+        bool mid = LV_ABS(p.x - LCD_H_RES / 2) <= 110;
+        s_pull_up = mid && p.y >= LCD_V_RES - AUD_EDGE;
+        bool top = mid && p.y < AUD_EDGE;
+        s_pull_down = top || (s_page == PG_HOME && !s_in_queue);
         s_pull_x = p.x;
         s_pull_y = p.y;
-        s_pull_dir = lv_obj_get_scroll_dir(s_tv);
-        lv_obj_set_scroll_dir(s_tv, s_pull_dir & LV_DIR_HOR);
+        if (s_pull_up || top) {
+            s_pull_dir = lv_obj_get_scroll_dir(s_tv);
+            lv_obj_set_scroll_dir(s_tv, s_pull_dir & LV_DIR_HOR);
+            masked = true;
+        }
         return;
     }
-    if (s_pull_y < 0) return;   // RELEASED
-    int32_t up = s_pull_y - p.y, side = LV_ABS(p.x - s_pull_x);
-    lv_obj_set_scroll_dir(s_tv, s_pull_dir);
-    s_pull_y = -1;
-    if (up > 50 && side < up && aud_can_pull()) {
+    if (masked) lv_obj_set_scroll_dir(s_tv, s_pull_dir);   // RELEASED
+    masked = false;
+    int32_t dy = p.y - s_pull_y, side = LV_ABS(p.x - s_pull_x);
+    bool hit = (s_pull_up && -dy > 50 && side < -dy) || (s_pull_down && dy > 50 && side < dy);
+    s_pull_up = s_pull_down = false;
+    if (hit && aud_can_pull()) {
         haptic_play(HAPTIC_TICK);
         aud_open();
         lv_indev_reset(in, NULL);   // no click on whatever sat under the finger
