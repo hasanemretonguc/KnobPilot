@@ -3721,6 +3721,9 @@ static void aud_pull_cb(lv_event_t *e)
     lv_point_t p;
     lv_indev_get_point(in, &p);
     if (lv_event_get_code(e) == LV_EVENT_PRESSED) {
+        // No RELEASED reaches the input device when the pressed widget went away or a gesture handler
+        // waited for the release: put the tileview's directions back before anything else.
+        if (s_pull_y >= 0) lv_obj_set_scroll_dir(s_tv, s_pull_dir);
         s_pull_y = -1;
         if (p.y < LCD_V_RES - 56 || LV_ABS(p.x - LCD_H_RES / 2) > 110 || !aud_can_pull()) return;
         s_pull_x = p.x;

@@ -1,3 +1,4 @@
+#include <stdarg.h>
 // Desktop renderer for the KnobPilot UI: builds firmware/main/ui.c against LVGL with ESP stubs and
 // writes screenshots, so layouts can be checked without the knob.
 //
@@ -39,8 +40,21 @@ void display_backlight_on(void) {}
 void haptic_play(haptic_t k) { (void)k; }
 void haptic_effect(uint8_t e) { (void)e; }
 int battery_mv(void) { return 4100; }
-void proto_send(cJSON *m) { cJSON_Delete(m); }
-void proto_sendf(const char *t, const char *f, ...) { (void)t; (void)f; }
+void proto_send(cJSON *m)   // knob -> host lines go to stderr ("tx {...}") so scripts can check taps
+{
+    char *j = cJSON_PrintUnformatted(m);
+    if (j) { fprintf(stderr, "tx %s\n", j); cJSON_free(j); }
+    cJSON_Delete(m);
+}
+void proto_sendf(const char *t, const char *f, ...)
+{
+    char b[512];
+    va_list ap;
+    va_start(ap, f);
+    vsnprintf(b, sizeof(b), f, ap);
+    va_end(ap);
+    fprintf(stderr, "tx {\"t\":\"%s\",%s}\n", t, b);
+}
 static bool s_alive = true;
 bool proto_host_alive(void) { return s_alive; }
 void boot_anim_start(int which, void (*done)(void)) { (void)which; if (done) done(); }
@@ -121,6 +135,17 @@ static void snap(const char *path)
 
 static void flush_cb(lv_display_t *d, const lv_area_t *a, uint8_t *px) { (void)a; (void)px; lv_display_flush_ready(d); }
 
+// Script finger ("drag" / "tap"): one touch point, read by LVGL like the real panel.
+static int s_tx, s_ty;
+static bool s_tdown;
+static void touch_read_cb(lv_indev_t *in, lv_indev_data_t *d)
+{
+    (void)in;
+    d->point.x = s_tx;
+    d->point.y = s_ty;
+    d->state = s_tdown ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
+}
+
 int main(int argc, char **argv)
 {
     if (argc < 2) { fprintf(stderr, "usage: knobsim <script>\n"); return 2; }
@@ -144,6 +169,7 @@ int main(int argc, char **argv)
     lv_display_set_flush_cb(disp, flush_cb);
     lv_indev_t *in = lv_indev_create();
     lv_indev_set_type(in, LV_INDEV_TYPE_POINTER);
+    lv_indev_set_read_cb(in, touch_read_cb);
     ui_init(disp);
     run(1500);
 
@@ -161,6 +187,15 @@ int main(int argc, char **argv)
             run(60);
         } else if (strncmp(line, "link ", 5) == 0) {   // host alive (1) or silent (0)
             s_alive = atoi(line + 5) != 0;
+        } else if (strncmp(line, "drag ", 5) == 0 || strncmp(line, "tap ", 4) == 0) {   // finger: drag x1 y1 x2 y2 / tap x y
+            int x1, y1, x2, y2;
+            if (line[0] == 't') { sscanf(line + 4, "%d %d", &x1, &y1); x2 = x1; y2 = y1; }
+            else sscanf(line + 5, "%d %d %d %d", &x1, &y1, &x2, &y2);
+            s_tx = x1; s_ty = y1; s_tdown = true;
+            run(60);
+            for (int k = 1; k <= 8; k++) { s_tx = x1 + (x2 - x1) * k / 8; s_ty = y1 + (y2 - y1) * k / 8; run(20); }
+            s_tdown = false;
+            run(400);
         } else if (strncmp(line, "wait ", 5) == 0) {
             run((uint32_t)atoi(line + 5));
         } else if (strncmp(line, "snap ", 5) == 0) {
