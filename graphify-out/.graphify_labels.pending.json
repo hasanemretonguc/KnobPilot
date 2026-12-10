@@ -10,7 +10,7 @@
   "8": "cli.py",
   "9": "gen_r1.py",
   "10": "theme.py",
-  "11": "os",
+  "11": "issue-15/gen.py",
   "12": "resources",
   "13": "Issue #6 — Game Modu · görev listesi",
   "14": "KnobPilot",
@@ -54,12 +54,12 @@
   "52": "battery.c",
   "53": "Issue #9 — Farklı tasarımlar · görev listesi",
   "54": "KnobPilot wire protocol",
-  "55": "sys",
+  "55": "on_game",
   "56": "launcher.c",
-  "57": "gen_style_fonts.py",
+  "57": "Issue #15 — Apple Watch arayüzü · özet",
   "58": "Issue #9 — Farklı tasarımlar · tasarım özeti",
   "59": "run.sh script",
-  "60": "lv_event_t",
+  "60": "ui_on_knob",
   "61": "idle_refresh",
   "62": "lv_font_t",
   "63": "lv_obj_t",
@@ -81,5 +81,6 @@
   "79": "parse_wpctl_volume",
   "80": "esp_err_t",
   "81": "flush_cb",
-  "82": "esp_reset_reason"
+  "82": "esp_reset_reason",
+  "83": "parse_sonora_queue"
 }
