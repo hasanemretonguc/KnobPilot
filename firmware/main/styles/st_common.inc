@@ -5,7 +5,6 @@
 // theme_swap() recolours widgets by matching palette colours exactly. Colours computed from the
 // palette (lines, the glass window, text on a coloured tile) are registered here and computed again
 // after every swap. Only for widgets that live as long as the UI (never feed rows or the idle face).
-typedef lv_color_t (*dcol_fn)(void);
 #define DC_MAX 96
 static struct { lv_obj_t *o; lv_style_prop_t p; lv_style_selector_t sel; dcol_fn f; } s_dc[DC_MAX];
 static int s_dc_n;
@@ -430,3 +429,38 @@ static lv_color_t c_vol(void) { return s_muted ? C_DIM : C_AMBER; }
 static lv_color_t c_claude(void) { return C_CLAUDE; }
 static lv_color_t c_game(void) { return C_GAME; }
 static lv_color_t c_bg(void) { return C_BG; }
+static lv_color_t c_green(void) { return C_GREEN; }
+static lv_color_t c_mail(void) { return C_MAIL; }
+
+// Sleep face's second line when no music plays: what the page was about (#12).
+static const char *st_idle_line(void)
+{
+    static char b[64];
+    if (s_idle_page == PG_CLAUDE) {
+        usage_text(b, sizeof(b), " · ", false);
+        return b[0] ? b : "Claude";
+    }
+    if (s_idle_page == PG_BT) {
+        if (!s_bt_n) return "No devices";
+        int lo = 0;
+        for (int i = 1; i < s_bt_n; i++)
+            if (s_bt_pct[i] < s_bt_pct[lo]) lo = i;
+        snprintf(b, sizeof(b), "%.12s %d%%%s", s_bt_short[lo], s_bt_pct[lo], s_bt_chg[lo] ? " +" : "");
+        return b;
+    }
+    return s_date_str;
+}
+
+// ---------- kit helpers (#12) ----------
+static lv_color_t c_ongreen(void) { return on_col(C_GREEN); }
+// Text colour on a filled accent (header pills).
+static dcol_fn st_on_of(dcol_fn accent)
+{
+    return accent == c_claude ? c_onclaude : accent == c_mail ? c_onmail : accent == c_amber ? c_onvol : c_ongreen;
+}
+static const char *st_upper_tmp(const char *t)
+{
+    static char b[40];
+    st_upper(b, sizeof(b), t);
+    return b;
+}

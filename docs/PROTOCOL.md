@@ -67,8 +67,10 @@ Debug: `{"t":"goto","page":"theme"|"preview"}` (`"target":1` opens the preview o
 
 ## Display styles
 
-The Theme page has two tabs, **Colors** (above) and **Style**. A style is the drawing language of Home,
-System, Inbox, the approval screen, the game face and the sleep face; the palette stays independent.
+The Theme page has two tabs, **Colors** (above) and **Style**. A style is the drawing language of every
+screen: Home, System, Inbox, the approval screen, the game face and the sleep face are its own layouts;
+Keys, Claude, Battery, Queue, the toast and the Theme page are shared layouts drawn with the style's kit
+(header, rows, fonts, bars, key look). The palette stays independent.
 Styles, in id order: 0 Halo (rings, the original), 1 Headline, 2 Bento, 3 Dot Matrix, 4 Hi-Fi, 5 Tuner,
 6 Orbit. The choice lives in NVS (`knobpilot` / `style`, u8). Apply fades out and restarts the knob (about
 2 s); the host sees a fresh `hello` and sends everything again (the Inbox history on the knob is lost). A

@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #include <stddef.h>
 
@@ -396,6 +397,22 @@ static bool theme_session(void);
 // screen, the game face and the sleep face); the palette stays independent. Halo is the original code
 // (every hook NULL). Others build their own widgets and draw them from the shared state below. The
 // choice lives in NVS ("style"); applying one restarts the knob, so no style ever tears another down.
+// The list pages (Keys, Claude, Battery, Queue) and the toast are shared code drawn with the style's
+// kit: its page header, row chrome, fonts, bars and key look (#12).
+typedef lv_color_t (*dcol_fn)(void);
+typedef struct {
+    void (*head)(lv_obj_t *page, const char *title, dcol_fn accent);   // page title in the style's language
+    int16_t list_y, list_w, list_h;   // list box under the header (top edge, centred)
+    int16_t row_gap, row_pad;         // gap between rows, padding inside a row (vertical)
+    void (*row)(lv_obj_t *row, lv_color_t accent);   // row chrome: card, rule, outline...
+    const lv_font_t *f1, *f2;         // row main line, secondary line
+    bool upper;                       // secondary lines upper-case
+    int16_t bar_h, bar_r;             // value bars (battery, usage)
+    int16_t radius;                   // toast corners
+    int16_t ring_r;                   // a ring the list pages draw (0: none): the Claude footer stays inside it
+    void (*key)(lv_obj_t *b);         // Keys page button look (68 px round button)
+} st_kit_t;
+
 typedef struct {
     const char *name;
     const char *blurb;                         // one line on the Style tab
@@ -411,12 +428,14 @@ typedef struct {
     void (*game_render)(void);                 // fps, loads, media, volume, unread
     void (*idle)(void);                        // contents of s_idle (Home / System / Inbox / Keys faces)
     void (*idle_render)(void);
+    const st_kit_t *kit;                       // list pages, toast (NULL: Halo)
 } style_t;
 
 #define STYLE_COUNT 7
 static const style_t STYLES[STYLE_COUNT];
 static int s_style;
 #define ST (&STYLES[s_style])
+#define KIT (ST->kit)
 
 // State the styles draw from (Halo writes its widgets directly).
 #define GAUGE_MAX 4
@@ -805,6 +824,14 @@ static void keys_set(int n, const char *ids[], const char *syms[], const char *l
         const char *sym = sym_from_name(syms[i]);
         lv_obj_t *b = round_btn(s_keys_page, 68, C_SURF, sym ? sym : labels[i],
                                 sym ? &kp_font_28 : &kp_font_14);
+        if (KIT && !sym) {   // word keys: one line inside the 68 px key, "…" when longer
+            lv_obj_t *l = lv_obj_get_child(b, 0);
+            lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+            lv_obj_set_size(l, 54, lv_font_get_line_height(&kp_font_14));
+            lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+            lv_obj_center(l);
+        }
+        if (KIT) KIT->key(b);
         // Ring layout, first button at 12 o'clock, clockwise.
         int32_t ang = (int32_t)(i * 3600 / n) - 900;   // tenths of a degree
         int x = (int)(lv_trigo_cos((int16_t)(ang / 10)) * radius / LV_TRIGO_SIN_MAX);
@@ -832,8 +859,15 @@ static void build_keys(lv_obj_t *page)
     s_keys_title = label(page, &kp_font_16, C_TEXT, "Shortcuts");
     lv_label_set_long_mode(s_keys_title, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(s_keys_title, 120);
+    if (KIT) {
+        lv_obj_set_style_text_font(s_keys_title, KIT->f1, 0);
+        lv_obj_set_style_max_height(s_keys_title, 2 * lv_font_get_line_height(KIT->f1) + 28, 0);
+        lv_label_set_long_mode(s_keys_title, LV_LABEL_LONG_DOT);   // two lines, then "…"
+        lv_obj_set_width(s_keys_title, 128);   // the style fonts are wider: "Screenshot" stays on one line
+    }
     lv_obj_set_style_text_align(s_keys_title, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_style_pad_all(s_keys_title, 14, 0);
+    if (KIT) lv_obj_set_style_pad_hor(s_keys_title, 6, 0);
     lv_obj_add_flag(s_keys_title, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(s_keys_title, keys_center_cb, LV_EVENT_CLICKED, NULL);
     lv_obj_center(s_keys_title);
@@ -918,6 +952,85 @@ static lv_obj_t *page_header(lv_obj_t *page, const char *text, lv_color_t dot_co
     return title;
 }
 
+// ---------- list pages drawn with the style's kit (#12) ----------
+static void st_upper(char *dst, size_t n, const char *src);
+static lv_color_t c_claude(void);
+static lv_color_t c_green(void);
+static lv_color_t c_amber(void);
+
+static const lv_font_t *row_f1(void) { return KIT ? KIT->f1 : &kp_font_16; }
+static const lv_font_t *row_f2(void) { return KIT ? KIT->f2 : &kp_font_14; }
+// Tap rows (Queue, Claude sessions) are two lines high.
+static int row_h(void)
+{
+    return KIT ? lv_font_get_line_height(KIT->f1) + lv_font_get_line_height(KIT->f2) + 2 * KIT->row_pad + 4 : 52;
+}
+static int row_gap(void) { return KIT ? KIT->row_gap : 10; }
+
+// Secondary line text: upper-case in the styles that set it.
+static void kit_sub(lv_obj_t *l, const char *t)
+{
+    if (KIT && KIT->upper) {
+        char up[96];
+        st_upper(up, sizeof(up), t);
+        lv_label_set_text(l, up);
+    } else {
+        lv_label_set_text(l, t);
+    }
+}
+
+// Header + list box of a list page; `accent` colours the header's mark.
+static lv_obj_t *kit_page(lv_obj_t *page, const char *title, dcol_fn accent, lv_obj_t **empty, const char *empty_text)
+{
+    KIT->head(page, title, accent);
+    lv_obj_t *list = feed_create(page, empty, empty_text);
+    lv_obj_set_size(list, KIT->list_w, KIT->list_h);
+    lv_obj_align(list, LV_ALIGN_TOP_MID, 0, KIT->list_y);
+    lv_obj_set_style_pad_row(list, KIT->row_gap, 0);
+    lv_obj_set_flex_align(list, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);   // empty text centred, clear of the bezel
+    lv_obj_set_style_text_font(*empty, KIT->f2, 0);
+    return list;
+}
+
+// Row in the kit's chrome. button: a tap target of row_h(); else it grows with its content.
+static lv_obj_t *kit_row(lv_obj_t *list, lv_color_t accent, bool button)
+{
+    lv_obj_t *row = button ? lv_button_create(list) : lv_obj_create(list);
+    lv_obj_remove_style_all(row);
+    lv_obj_set_size(row, lv_pct(100), button ? row_h() : LV_SIZE_CONTENT);
+    lv_obj_set_style_pad_hor(row, 12, 0);
+    lv_obj_set_style_pad_ver(row, KIT->row_pad, 0);
+    lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+    KIT->row(row, accent);
+    lv_obj_set_style_bg_color(row, C_SURF2, LV_STATE_PRESSED);
+    lv_obj_set_style_bg_opa(row, LV_OPA_COVER, LV_STATE_PRESSED);
+    return row;
+}
+
+// Width left for text inside a kit row (LVGL takes the border off both sides, whatever side it is on).
+static int kit_inner(lv_obj_t *list, lv_obj_t *row)
+{
+    int w = KIT->list_w - lv_obj_get_style_pad_left(list, 0) - lv_obj_get_style_pad_right(list, 0);
+    return w - lv_obj_get_style_pad_left(row, 0) - lv_obj_get_style_pad_right(row, 0) -
+           2 * lv_obj_get_style_border_width(row, 0);
+}
+
+static lv_obj_t *kit_bar(lv_obj_t *parent, int w, int v, lv_color_t col)
+{
+    lv_obj_t *bar = lv_bar_create(parent);
+    lv_obj_set_size(bar, w, KIT ? KIT->bar_h : 6);
+    lv_bar_set_range(bar, 0, 100);
+    lv_bar_set_value(bar, v, LV_ANIM_OFF);
+    lv_obj_set_style_bg_color(bar, C_TRACK, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(bar, col, LV_PART_INDICATOR);
+    int r = KIT ? KIT->bar_r : 3;
+    lv_obj_set_style_radius(bar, r, LV_PART_MAIN);
+    lv_obj_set_style_radius(bar, r, LV_PART_INDICATOR);
+    lv_obj_remove_flag(bar, LV_OBJ_FLAG_CLICKABLE);
+    return bar;
+}
+
 // ---------- page: inbox ----------
 static void build_inbox(lv_obj_t *page)
 {
@@ -931,6 +1044,10 @@ static lv_color_t bt_color(int p) { return p <= 15 ? C_RED : p <= 30 ? C_AMBER :
 
 static void build_bt(lv_obj_t *page)
 {
+    if (KIT) {
+        s_bt_list = kit_page(page, "Battery", c_green, &s_bt_empty, "No devices with a battery");
+        return;
+    }
     lv_obj_t *status;
     page_header(page, "Battery", C_GREEN, &status);
     lv_label_set_text(status, "connected devices");
@@ -1004,21 +1121,31 @@ static void bt_set(const cJSON *items)
         s_bt_chg[i] = chg;
         lv_color_t col = bt_color(p);
 
-        lv_obj_t *row = lv_obj_create(s_bt_list);
-        lv_obj_set_size(row, lv_pct(100), LV_SIZE_CONTENT);
-        lv_obj_set_style_bg_color(row, C_SURF, 0);
-        lv_obj_set_style_radius(row, 12, 0);
-        lv_obj_set_style_border_width(row, 0, 0);
-        lv_obj_set_style_pad_all(row, 8, 0);
+        lv_obj_t *row;
+        const lv_font_t *f = &kp_font_14;
+        int name_w = 150, bar_w = 0;
+        if (KIT) {
+            row = kit_row(s_bt_list, col, false);
+            f = KIT->f1;
+            bar_w = kit_inner(s_bt_list, row);
+            name_w = bar_w - 76;   // bolt + "100%" stay clear on the right
+        } else {
+            row = lv_obj_create(s_bt_list);
+            lv_obj_set_size(row, lv_pct(100), LV_SIZE_CONTENT);
+            lv_obj_set_style_bg_color(row, C_SURF, 0);
+            lv_obj_set_style_radius(row, 12, 0);
+            lv_obj_set_style_border_width(row, 0, 0);
+            lv_obj_set_style_pad_all(row, 8, 0);
+            lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+        }
         lv_obj_set_style_pad_row(row, 5, 0);
         lv_obj_set_flex_flow(row, LV_FLEX_FLOW_COLUMN);
-        lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
 
         lv_obj_t *top = lv_obj_create(row);
         lv_obj_remove_style_all(top);
-        lv_obj_set_size(top, lv_pct(100), lv_font_get_line_height(&kp_font_14));
-        lv_obj_t *name = label(top, &kp_font_14, C_TEXT, s_bt_name[i]);
-        lv_obj_set_size(name, 150, lv_font_get_line_height(&kp_font_14));   // one line; bolt + "100%" stays clear on the right
+        lv_obj_set_size(top, lv_pct(100), lv_font_get_line_height(f));
+        lv_obj_t *name = label(top, f, C_TEXT, s_bt_name[i]);
+        lv_obj_set_size(name, name_w, lv_font_get_line_height(f));   // one line; bolt + "100%" stays clear on the right
         lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
         lv_obj_align(name, LV_ALIGN_LEFT_MID, 0, 0);
         lv_obj_t *right = lv_obj_create(top);   // [bolt] percent, right-aligned
@@ -1028,8 +1155,14 @@ static void bt_set(const cJSON *items)
         lv_obj_set_style_pad_column(right, 4, 0);
         lv_obj_align(right, LV_ALIGN_RIGHT_MID, 0, 0);
         if (chg) label(right, &kp_font_14, C_GREEN, LV_SYMBOL_CHARGE);   // charging: bolt + green bar
-        lv_obj_t *pc = label(right, &kp_font_14, col, "");
+        lv_obj_t *pc = label(right, f, col, "");
         lv_label_set_text_fmt(pc, "%d%%", p);
+        if (KIT) {
+            lv_obj_set_flex_align(right, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+            lv_obj_set_height(right, lv_font_get_line_height(f));
+            kit_bar(row, bar_w, p, chg ? C_GREEN : col);
+            continue;
+        }
 
         lv_obj_t *bar = lv_bar_create(row);
         lv_obj_set_size(bar, lv_pct(100), 6);
@@ -1040,7 +1173,7 @@ static void bt_set(const cJSON *items)
         lv_obj_set_style_radius(bar, 3, LV_PART_MAIN);
         lv_obj_set_style_radius(bar, 3, LV_PART_INDICATOR);
     }
-    if (!s_bt_n) s_bt_empty = label(s_bt_list, &kp_font_14, C_DIM, "No devices with a battery");
+    if (!s_bt_n) s_bt_empty = label(s_bt_list, row_f2(), C_DIM, "No devices with a battery");
     if (s_idle_bt) bt_idle_fill(s_idle_bt, s_idle_page == PG_HOME && s_idle_art);
     idle_refresh();
 }
@@ -1057,6 +1190,10 @@ static void queue_tap_cb(lv_event_t *e)
 
 static void build_queue(lv_obj_t *page)
 {
+    if (KIT) {
+        s_queue_list = kit_page(page, "Queue", c_amber, &s_queue_empty, "Nothing queued");
+        return;
+    }
     page_header(page, "Queue", C_AMBER, &s_queue_status);   // amber = volume + music
     lv_label_set_text(s_queue_status, "tap to play");
     s_queue_list = feed_create(page, &s_queue_empty, "Nothing queued");
@@ -1074,29 +1211,48 @@ static void queue_set(const cJSON *items)
         snprintf(s_queue_id[n], sizeof(s_queue_id[n]), "%s", json_str(it, "u", ""));
         bool now = json_has(it, "c");   // the playing track; rows before it already played
         if (now) cur = n;
-        lv_obj_t *row = lv_button_create(s_queue_list);
-        lv_obj_set_size(row, lv_pct(100), 52);
-        lv_obj_set_style_bg_color(row, now ? C_SURF2 : C_SURF, 0);
-        lv_obj_set_style_bg_color(row, lv_color_lighten(C_SURF, 30), LV_STATE_PRESSED);
-        lv_obj_set_style_radius(row, 14, 0);
-        lv_obj_set_style_shadow_width(row, 0, 0);
-        lv_obj_set_style_pad_hor(row, 12, 0);
+        lv_obj_t *row;
+        int w = 230, dy = 2;
+        if (KIT) {
+            row = kit_row(s_queue_list, now ? C_AMBER : C_TRACK, true);
+            if (now) {
+                lv_obj_set_style_bg_color(row, C_SURF2, 0);
+                lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
+            }
+            w = kit_inner(s_queue_list, row);
+            dy = 0;
+        } else {
+            row = lv_button_create(s_queue_list);
+            lv_obj_set_size(row, lv_pct(100), 52);
+            lv_obj_set_style_bg_color(row, now ? C_SURF2 : C_SURF, 0);
+            lv_obj_set_style_bg_color(row, lv_color_lighten(C_SURF, 30), LV_STATE_PRESSED);
+            lv_obj_set_style_radius(row, 14, 0);
+            lv_obj_set_style_shadow_width(row, 0, 0);
+            lv_obj_set_style_pad_hor(row, 12, 0);
+        }
         lv_obj_add_event_cb(row, queue_tap_cb, LV_EVENT_CLICKED, (void *)(intptr_t)n);
-        lv_obj_t *name = label(row, &kp_font_16, now ? C_AMBER : (cur < 0 ? C_DIM : C_TEXT), json_str(it, "t", "?"));
-        if (now) lv_label_set_text_fmt(name, LV_SYMBOL_PLAY " %s", json_str(it, "t", "?"));
+        // The play mark is its own label: the style fonts carry no symbols in the text weight.
+        bool mark = now && KIT;
+        if (mark) {
+            lv_obj_t *m = label(row, &kp_font_14, C_AMBER, LV_SYMBOL_PLAY);
+            lv_obj_align(m, LV_ALIGN_TOP_LEFT, 0, (lv_font_get_line_height(row_f1()) - lv_font_get_line_height(&kp_font_14)) / 2);
+        }
+        lv_obj_t *name = label(row, row_f1(), now ? C_AMBER : (cur < 0 ? C_DIM : C_TEXT), json_str(it, "t", "?"));
+        if (now && !KIT) lv_label_set_text_fmt(name, LV_SYMBOL_PLAY " %s", json_str(it, "t", "?"));
         lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
-        lv_obj_set_size(name, 230, lv_font_get_line_height(&kp_font_16));
-        lv_obj_align(name, LV_ALIGN_TOP_LEFT, 0, -2);
-        lv_obj_t *meta = label(row, &kp_font_14, C_DIM, json_str(it, "a", ""));
+        lv_obj_set_size(name, mark ? w - 20 : w, lv_font_get_line_height(row_f1()));
+        lv_obj_align(name, LV_ALIGN_TOP_LEFT, mark ? 20 : 0, -dy);
+        lv_obj_t *meta = label(row, row_f2(), C_DIM, "");
+        kit_sub(meta, json_str(it, "a", ""));
         lv_label_set_long_mode(meta, LV_LABEL_LONG_DOT);
-        lv_obj_set_size(meta, 230, lv_font_get_line_height(&kp_font_14));
-        lv_obj_align(meta, LV_ALIGN_BOTTOM_LEFT, 0, 2);
+        lv_obj_set_size(meta, w, lv_font_get_line_height(row_f2()));
+        lv_obj_align(meta, LV_ALIGN_BOTTOM_LEFT, 0, dy);
         n++;
     }
-    lv_obj_set_flex_align(s_queue_list, n <= 4 ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
+    lv_obj_set_flex_align(s_queue_list, (KIT ? n * (row_h() + row_gap()) <= KIT->list_h - 14 : n <= 4) ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
     if (n == 0) {
-        s_queue_empty = label(s_queue_list, &kp_font_14, C_DIM, "Nothing queued");
+        s_queue_empty = label(s_queue_list, row_f2(), C_DIM, "Nothing queued");
         s_queue_focus = -1;
     } else {
         if (s_queue_focus >= n) s_queue_focus = n - 1;
@@ -1104,7 +1260,8 @@ static void queue_set(const cJSON *items)
         // Open on the playing track (previous ones sit above, scroll up to see them).
         if (cur >= 0) {
             lv_obj_update_layout(s_queue_list);
-            lv_obj_scroll_to_y(s_queue_list, lv_obj_get_y(lv_obj_get_child(s_queue_list, cur)) - 62, LV_ANIM_OFF);   // one played row peeks above
+            lv_obj_scroll_to_y(s_queue_list, lv_obj_get_y(lv_obj_get_child(s_queue_list, cur)) - row_h() - row_gap(),
+                               LV_ANIM_OFF);   // one played row peeks above
         }
     }
 }
@@ -1112,8 +1269,62 @@ static void queue_set(const cJSON *items)
 // ---------- page: claude ----------
 static void claude_empty_style(void);
 
+// Styles: plan usage as two bars under the list (5h, 7d), each "label · resets", bar, percent.
+static lv_obj_t *s_use_l[2], *s_use_bar[2], *s_use_v[2];
+
+static void build_claude_kit(lv_obj_t *page)
+{
+    // Halo's rings stay (hidden): the usage code and the sleep face read their colours.
+    s_usage_arc = ring(page, 352, 8, C_CLAUDE, 135, 405);
+    s_ctx_arc = ring(page, 330, 5, C_BLUE, 135, 405);
+    lv_arc_set_range(s_usage_arc, 0, 1000);
+    lv_arc_set_range(s_ctx_arc, 0, 1000);
+    lv_obj_add_flag(s_usage_arc, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(s_ctx_arc, LV_OBJ_FLAG_HIDDEN);
+    s_usage_lbl = label(page, &kp_font_14, C_DIM, "");
+    lv_obj_add_flag(s_usage_lbl, LV_OBJ_FLAG_HIDDEN);
+    s_claude_status = label(page, &kp_font_14, C_DIM, "waiting for host");
+    lv_obj_add_flag(s_claude_status, LV_OBJ_FLAG_HIDDEN);
+
+    s_claude_list = kit_page(page, "Claude", c_claude, &s_claude_empty, "No open Claude sessions");
+    int lh = lv_font_get_line_height(KIT->f2);
+    int foot = 2 * (lh + 4) + 8;   // two usage lines under the list, clear of the page dots
+    // The list shows whole rows only (no half-cut row above the footer); it scrolls by the knob.
+    // The footer follows right under it, so it gains width where the circle is wider.
+    int fit = (KIT->list_h - foot - 14 + KIT->row_gap) / (row_h() + KIT->row_gap);
+    int list_h = fit > 0 ? fit * (row_h() + KIT->row_gap) - KIT->row_gap + 14 : KIT->list_h - foot;
+    lv_obj_set_height(s_claude_list, list_h);
+    int y = KIT->list_y + list_h + 6;
+    // Centred, as wide as the chord at the second line's bottom edge allows (12 px bezel margin, or
+    // 8 px inside the style's ring).
+    int r = KIT->ring_r ? KIT->ring_r - 8 : 168, dy = y + 2 * lh + 4 - 180;
+    int w = LV_MIN(252, 2 * (int)sqrtf((float)(r * r - dy * dy)));
+    lv_point_t lsz, vsz;   // the longest host values: "7d · 6d23h", "100%"
+    lv_text_get_size(&lsz, "7D · 6D23H", KIT->f2, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    lv_text_get_size(&vsz, "100%", KIT->f2, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    int x = 180 - w / 2, lw = LV_MIN(lsz.x + 4, 104), vw = vsz.x + 2;
+    for (int k = 0; k < 2; k++, y += lh + 4) {
+        s_use_l[k] = label(page, KIT->f2, C_DIM, "");
+        lv_label_set_long_mode(s_use_l[k], LV_LABEL_LONG_DOT);
+        lv_obj_set_size(s_use_l[k], lw, lh);
+        lv_obj_set_pos(s_use_l[k], x, y);
+        s_use_bar[k] = kit_bar(page, w - lw - vw - 12, 0, C_CLAUDE);
+        lv_obj_set_pos(s_use_bar[k], x + lw + 6, y + (lh - KIT->bar_h) / 2);
+        s_use_v[k] = label(page, KIT->f2, C_TEXT, "");
+        lv_obj_set_size(s_use_v[k], vw, lh);
+        lv_label_set_long_mode(s_use_v[k], LV_LABEL_LONG_CLIP);
+        lv_obj_set_style_text_align(s_use_v[k], LV_TEXT_ALIGN_RIGHT, 0);
+        lv_obj_set_pos(s_use_v[k], x + w - vw, y);
+    }
+    claude_empty_style();
+}
+
 static void build_claude(lv_obj_t *page)
 {
+    if (KIT) {
+        build_claude_kit(page);
+        return;
+    }
     // Outer ring: plan usage (5-hour window). Inner ring: context used by the selected session.
     s_usage_arc = ring(page, 352, 8, C_CLAUDE, 135, 405);
     s_ctx_arc = ring(page, 330, 5, C_BLUE, 135, 405);
@@ -1139,6 +1350,12 @@ static void build_claude(lv_obj_t *page)
 static void claude_empty_style(void)
 {
     if (!s_claude_empty) return;
+    if (KIT) {   // the header already says Claude
+        lv_obj_set_style_text_font(s_claude_empty, KIT->f2, 0);
+        kit_sub(s_claude_empty, "No open sessions");
+        lv_obj_set_flex_align(s_claude_list, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        return;
+    }
     lv_label_set_text(s_claude_empty, "Claude");
     lv_obj_set_style_text_font(s_claude_empty, &kp_font_28, 0);
     lv_obj_set_style_text_color(s_claude_empty, C_TEXT, 0);
@@ -1173,6 +1390,26 @@ static void usage_render(void)
     char buf[96];
     usage_text(buf, sizeof(buf), "\n", true);
     lv_label_set_text(s_usage_lbl, buf);
+    if (!KIT) return;
+    const int val[2] = {s_usage_h5, s_usage_d7};
+    const char *win[2] = {"5h", "7d"}, *rst[2] = {s_usage_r5, s_usage_r7};
+    for (int k = 0; k < 2; k++) {
+        int u = val[k];
+        lv_obj_t *row[3] = {s_use_l[k], s_use_bar[k], s_use_v[k]};
+        for (int j = 0; j < 3; j++) {
+            if (u < 0) lv_obj_add_flag(row[j], LV_OBJ_FLAG_HIDDEN);
+            else lv_obj_remove_flag(row[j], LV_OBJ_FLAG_HIDDEN);
+        }
+        if (u < 0) continue;
+        char t[40];
+        if (s_usage_ul[0]) snprintf(t, sizeof(t), "%s %s", win[k], s_usage_ul);   // a session's own provider (tag first: "…" never eats it)
+        else if (rst[k][0]) snprintf(t, sizeof(t), "%s · %s", win[k], rst[k]);
+        else snprintf(t, sizeof(t), "%s", win[k]);
+        kit_sub(s_use_l[k], t);
+        lv_label_set_text_fmt(s_use_v[k], "%d%%", u);
+        lv_bar_set_value(s_use_bar[k], u, LV_ANIM_OFF);
+        lv_obj_set_style_bg_color(s_use_bar[k], u >= 90 ? C_RED : u >= 75 ? C_AMBER : C_CLAUDE, LV_PART_INDICATOR);
+    }
 }
 
 // Claude events (approvals, notifications) go to the Inbox feed; the Claude page lists sessions.
@@ -1247,13 +1484,21 @@ static void sessions_set(const cJSON *items)
         if (strcmp(state, "working") == 0 && default_i < 0) default_i = n;
         lv_color_t dotc = strcmp(state, "working") == 0 ? C_CLAUDE : strcmp(state, "waiting") == 0 ? C_AMBER : C_DIM;
 
-        lv_obj_t *row = lv_button_create(s_claude_list);
-        lv_obj_set_size(row, lv_pct(100), 52);
-        lv_obj_set_style_bg_color(row, C_SURF, 0);
-        lv_obj_set_style_bg_color(row, lv_color_lighten(C_SURF, 30), LV_STATE_PRESSED);
-        lv_obj_set_style_radius(row, 14, 0);
-        lv_obj_set_style_shadow_width(row, 0, 0);
-        lv_obj_set_style_pad_hor(row, 12, 0);
+        lv_obj_t *row;
+        int w = 190, dy = 2;
+        if (KIT) {
+            row = kit_row(s_claude_list, dotc, true);
+            w = kit_inner(s_claude_list, row) - 20 - 18;   // dot on the left, arrow on the right
+            dy = 0;
+        } else {
+            row = lv_button_create(s_claude_list);
+            lv_obj_set_size(row, lv_pct(100), 52);
+            lv_obj_set_style_bg_color(row, C_SURF, 0);
+            lv_obj_set_style_bg_color(row, lv_color_lighten(C_SURF, 30), LV_STATE_PRESSED);
+            lv_obj_set_style_radius(row, 14, 0);
+            lv_obj_set_style_shadow_width(row, 0, 0);
+            lv_obj_set_style_pad_hor(row, 12, 0);
+        }
         lv_obj_add_event_cb(row, session_tap_cb, LV_EVENT_CLICKED, (void *)(intptr_t)n);
 
         lv_obj_t *dot = lv_obj_create(row);
@@ -1262,18 +1507,25 @@ static void sessions_set(const cJSON *items)
         lv_obj_set_style_radius(dot, 5, 0);
         lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
         lv_obj_set_style_bg_color(dot, dotc, 0);
-        lv_obj_align(dot, LV_ALIGN_LEFT_MID, 0, 0);
+        lv_obj_align(dot, KIT ? LV_ALIGN_TOP_LEFT : LV_ALIGN_LEFT_MID, 0,
+                     KIT ? (lv_font_get_line_height(row_f1()) - 10) / 2 : 0);   // styles: on the name line
 
-        lv_obj_t *name = label(row, &kp_font_16, C_TEXT, json_str(it, "name", "?"));
+        lv_obj_t *name = label(row, row_f1(), C_TEXT, json_str(it, "name", "?"));
         lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
-        lv_obj_set_size(name, 190, lv_font_get_line_height(&kp_font_16));   // one line, "…" when longer
-        lv_obj_align(name, LV_ALIGN_TOP_LEFT, 20, -2);
-        char sub[64];
-        snprintf(sub, sizeof(sub), "%s  ·  %s  ·  %s", json_str(it, "app", ""), state, json_str(it, "age", ""));
-        lv_obj_t *meta = label(row, &kp_font_14, C_DIM, sub);
+        lv_obj_set_size(name, w, lv_font_get_line_height(row_f1()));   // one line, "…" when longer
+        lv_obj_align(name, LV_ALIGN_TOP_LEFT, 20, -dy);
+        char sub[80];
+        if (KIT && s_sess_ctx[n] >= 0)   // no context ring in the styles: the row carries it
+            snprintf(sub, sizeof(sub), "%s · %s · ctx %d%%", state, json_str(it, "age", ""), s_sess_ctx[n]);
+        else if (KIT)
+            snprintf(sub, sizeof(sub), "%s · %s · %s", state, json_str(it, "age", ""), json_str(it, "app", ""));
+        else
+            snprintf(sub, sizeof(sub), "%s  ·  %s  ·  %s", json_str(it, "app", ""), state, json_str(it, "age", ""));
+        lv_obj_t *meta = label(row, row_f2(), C_DIM, "");
+        kit_sub(meta, sub);
         lv_label_set_long_mode(meta, LV_LABEL_LONG_DOT);
-        lv_obj_set_size(meta, 190, lv_font_get_line_height(&kp_font_14));
-        lv_obj_align(meta, LV_ALIGN_BOTTOM_LEFT, 20, 2);
+        lv_obj_set_size(meta, w, lv_font_get_line_height(row_f2()));
+        lv_obj_align(meta, LV_ALIGN_BOTTOM_LEFT, 20, dy);
         lv_obj_t *go = label(row, &kp_font_16, C_DIM, LV_SYMBOL_RIGHT);
         lv_obj_align(go, LV_ALIGN_RIGHT_MID, 0, 0);
         n++;
@@ -1281,7 +1533,8 @@ static void sessions_set(const cJSON *items)
     s_sess_count = n;
     s_sess_default = default_i < 0 ? 0 : default_i;
     // Up to 4 rows fit: keep them centred; more scroll from the top.
-    lv_obj_set_flex_align(s_claude_list, n <= 4 ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
+    lv_obj_set_flex_align(s_claude_list,
+                          (KIT ? n * (row_h() + row_gap()) <= lv_obj_get_height(s_claude_list) - 14 : n <= 4) ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
     if (n == 0) {
         s_claude_empty = label(s_claude_list, &kp_font_14, C_DIM, "");
@@ -1296,7 +1549,7 @@ static void sessions_set(const cJSON *items)
 
 
 // ---------- toast ----------
-#define TOAST_Y 44
+#define TOAST_Y (KIT ? 58 : 44)   // the styles' squarer corners sit lower and narrower, inside the bezel
 static void toast_gone_cb(lv_anim_t *a) { lv_obj_add_flag(s_toast, LV_OBJ_FLAG_HIDDEN); }
 
 static void toast_hide_cb(lv_timer_t *t)
@@ -1310,23 +1563,25 @@ static void toast_hide_cb(lv_timer_t *t)
 static void build_toast(void)
 {
     s_toast = lv_obj_create(lv_layer_top());
-    lv_obj_set_size(s_toast, 260, LV_SIZE_CONTENT);
+    lv_obj_set_size(s_toast, KIT ? 232 : 260, LV_SIZE_CONTENT);
     lv_obj_align(s_toast, LV_ALIGN_TOP_MID, 0, TOAST_Y);
     lv_obj_set_style_bg_color(s_toast, C_SURF, 0);
     lv_obj_set_style_radius(s_toast, 18, 0);
     lv_obj_set_style_border_color(s_toast, C_CLAUDE, 0);
     lv_obj_set_style_border_width(s_toast, 2, 0);
+    if (KIT) lv_obj_set_style_radius(s_toast, KIT->radius, 0);
     lv_obj_set_style_pad_all(s_toast, 10, 0);
     lv_obj_set_style_pad_row(s_toast, 2, 0);
     lv_obj_set_flex_flow(s_toast, LV_FLEX_FLOW_COLUMN);
     lv_obj_remove_flag(s_toast, LV_OBJ_FLAG_SCROLLABLE);
-    s_toast_title = label(s_toast, &kp_font_14, C_CLAUDE, "");
+    const lv_font_t *f = KIT ? KIT->f2 : &kp_font_14;
+    s_toast_title = label(s_toast, f, C_CLAUDE, "");
     lv_label_set_long_mode(s_toast_title, LV_LABEL_LONG_DOT);   // long theme / app names end in "…"
-    lv_obj_set_size(s_toast_title, lv_pct(100), lv_font_get_line_height(&kp_font_14));
-    s_toast_body = label(s_toast, &kp_font_14, C_TEXT, "");
-    lv_label_set_long_mode(s_toast_body, LV_LABEL_LONG_WRAP);
+    lv_obj_set_size(s_toast_title, lv_pct(100), lv_font_get_line_height(f));
+    s_toast_body = label(s_toast, f, C_TEXT, "");
+    lv_label_set_long_mode(s_toast_body, KIT ? LV_LABEL_LONG_DOT : LV_LABEL_LONG_WRAP);   // styles: "…" after 2 lines
     lv_obj_set_width(s_toast_body, lv_pct(100));
-    lv_obj_set_style_max_height(s_toast_body, 40, 0);
+    lv_obj_set_style_max_height(s_toast_body, 2 * lv_font_get_line_height(f) + 2, 0);
     lv_obj_add_flag(s_toast, LV_OBJ_FLAG_HIDDEN);
     s_toast_timer = lv_timer_create(toast_hide_cb, 4500, NULL);
     lv_timer_pause(s_toast_timer);
@@ -1337,7 +1592,8 @@ static void toast_show_ms(const char *title, const char *body, lv_color_t accent
     lv_timer_set_period(s_toast_timer, ms);
     lv_obj_set_style_border_color(s_toast, accent, 0);
     lv_obj_set_style_text_color(s_toast_title, accent, 0);
-    lv_label_set_text(s_toast_title, title);
+    if (KIT) kit_sub(s_toast_title, title);
+    else lv_label_set_text(s_toast_title, title);
     lv_label_set_text(s_toast_body, body);
     bool from_hidden = lv_obj_has_flag(s_toast, LV_OBJ_FLAG_HIDDEN);
     lv_anim_delete(s_toast, NULL);
@@ -1529,9 +1785,9 @@ static lv_obj_t *idle_label(const lv_font_t *f, lv_color_t c, lv_align_t al, int
 }
 
 static palette_t pal_sleep_twin(void);
-// Claude and Battery sleep faces carry rings / device lists only Halo draws; every other page sleeps
-// on the style's own clock face.
-static bool idle_styled(void) { return ST->idle && s_idle_page != PG_CLAUDE && s_idle_page != PG_BT; }
+// Every page sleeps on the style's own clock face; its second line says what the page was about
+// (st_idle_line: usage on Claude, the emptiest device on Battery).
+static bool idle_styled(void) { return ST->idle != NULL; }
 
 static void idle_refresh(void)
 {
@@ -2169,8 +2425,9 @@ static void theme_page_refresh(void)
     lv_label_set_text_fmt(s_th_count, "%d/%d", s_th_focus + 1, THEME_ENTRIES);
     // Name and counter sit side by side, centred together; long names end in "…".
     lv_point_t sz, csz;
-    lv_text_get_size(&sz, name, &kp_font_20, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-    lv_text_get_size(&csz, lv_label_get_text(s_th_count), &kp_font_14, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    lv_text_get_size(&sz, name, lv_obj_get_style_text_font(s_th_name, 0), 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    lv_text_get_size(&csz, lv_label_get_text(s_th_count), lv_obj_get_style_text_font(s_th_count, 0), 0, 0, LV_COORD_MAX,
+                     LV_TEXT_FLAG_NONE);
     int w = sz.x > 180 ? 180 : sz.x;
     lv_obj_set_width(s_th_name, w);
     int left = (360 - (w + 6 + csz.x)) / 2;
@@ -2255,13 +2512,13 @@ static lv_obj_t *pill_btn(lv_obj_t *parent, int w, int h, bool filled, const cha
 {
     lv_obj_t *b = lv_button_create(parent);
     lv_obj_set_size(b, w, h);
-    lv_obj_set_style_radius(b, h / 2, 0);
+    lv_obj_set_style_radius(b, KIT ? LV_MIN(KIT->radius, h / 2) : h / 2, 0);
     lv_obj_set_style_shadow_width(b, 0, 0);
     lv_obj_set_style_bg_color(b, filled ? C_ACCENT : C_BG, 0);
     lv_obj_set_style_bg_opa(b, filled ? LV_OPA_COVER : LV_OPA_70, 0);
     lv_obj_set_style_border_color(b, C_SURF2, 0);
     lv_obj_set_style_border_width(b, filled ? 0 : 2, 0);
-    lv_obj_t *l = label(b, &kp_font_16, filled ? C_BG : C_TEXT, text);
+    lv_obj_t *l = label(b, KIT ? KIT->f1 : &kp_font_16, filled ? C_BG : C_TEXT, text);
     lv_obj_center(l);
     if (cb) lv_obj_add_event_cb(b, cb, LV_EVENT_CLICKED, NULL);
     return b;
@@ -2426,6 +2683,23 @@ static void build_style_tab(lv_obj_t *page)
         else s_sty_prev = l;
     }
     s_sty_focus = s_style;
+    if (KIT) {   // the style's own type and corners (#12); swatches and previews keep their colours
+        lv_obj_t *f1[] = {s_th_name, s_sty_name};
+        lv_obj_t *f2[] = {s_th_count, s_th_sub, s_th_hint, s_sty_sub, s_sty_blurb, s_sty_prev, s_sty_next,
+                          lv_obj_get_child(s_th_pill[0], 0), lv_obj_get_child(s_th_pill[1], 0)};
+        for (size_t i = 0; i < sizeof(f1) / sizeof(f1[0]); i++) {
+            lv_obj_set_style_text_font(f1[i], KIT->f1, 0);
+            if (lv_label_get_long_mode(f1[i]) == LV_LABEL_LONG_DOT && f1[i] == s_sty_name)
+                lv_obj_set_height(f1[i], lv_font_get_line_height(KIT->f1));
+        }
+        for (size_t i = 0; i < sizeof(f2) / sizeof(f2[0]); i++) {
+            lv_obj_set_style_text_font(f2[i], KIT->f2, 0);
+            if (lv_label_get_long_mode(f2[i]) == LV_LABEL_LONG_DOT && f2[i] != s_th_count)
+                lv_obj_set_height(f2[i], lv_font_get_line_height(KIT->f2));
+        }
+        for (int i = 0; i < 2; i++) lv_obj_set_style_radius(s_th_pill[i], LV_MIN(KIT->radius, 13), 0);
+        theme_page_refresh();
+    }
     th_mode_set(0);
 }
 
@@ -2942,9 +3216,11 @@ static void game_chrome(bool on)
     }
     lv_obj_align(s_dot_bar, LV_ALIGN_BOTTOM_MID, 0, on ? -24 : -16);   // make room for the band
     // The Claude page's usage footer sits just above the dots: it moves up with them.
-    lv_obj_align(s_usage_lbl, LV_ALIGN_BOTTOM_MID, 0, on ? -40 : -34);
-    lv_obj_set_height(s_claude_list, on ? 234 : 240);
-    lv_obj_align(s_claude_list, LV_ALIGN_CENTER, 0, on ? -15 : -12);
+    if (!KIT) {   // the styles' Claude footer already clears the raised dots
+        lv_obj_align(s_usage_lbl, LV_ALIGN_BOTTOM_MID, 0, on ? -40 : -34);
+        lv_obj_set_height(s_claude_list, on ? 234 : 240);
+        lv_obj_align(s_claude_list, LV_ALIGN_CENTER, 0, on ? -15 : -12);
+    }
     render_dots();
 }
 

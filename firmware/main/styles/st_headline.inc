@@ -339,13 +339,40 @@ static void hl_idle_render(void)
     st_text(hl_i_mail, b);
     st_text(hl_i_clock, s_time_str);
     bool music = st_music();
-    st_text(hl_i_title, music ? st_track() : s_date_str);
+    st_text(hl_i_title, music ? st_track() : st_idle_line());
     if (music && *s_artist_str) st_textf(hl_i_state, "%s · %s", st_state(true), s_artist_str);
     else st_text(hl_i_state, music ? st_state(true) : "");
     st_tcol(hl_i_state, s_playing ? C_GREEN : C_DIM);
 }
 
+// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+static void hl_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
+{
+    hl_head(p, st_upper_tmp(title), 74, 42);
+    st_rule(p, 66, 0, 360);
+}
+static void hl_k_row(lv_obj_t *r, lv_color_t accent)   // rows under rules, as the Inbox
+{
+    lv_obj_set_style_border_side(r, LV_BORDER_SIDE_BOTTOM, 0);
+    lv_obj_set_style_border_width(r, 2, 0);
+    lv_obj_set_style_border_color(r, C_TRACK, 0);
+    lv_obj_set_style_pad_hor(r, 18, 0);   // text clear of the bezel at the list's corners (as the Inbox)
+}
+static void hl_k_key(lv_obj_t *b)   // outlined square word key
+{
+    lv_obj_set_style_radius(b, 0, 0);
+    lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_bg_opa(b, LV_OPA_COVER, LV_STATE_PRESSED);
+    lv_obj_set_style_bg_color(b, C_SURF2, LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(b, 2, 0);
+    lv_obj_set_style_border_color(b, C_TRACK, 0);
+}
+static const st_kit_t hl_kit = {
+    .head = hl_k_head, .list_y = 70, .list_w = 290, .list_h = 236, .row_gap = 0, .row_pad = 6, .row = hl_k_row,
+    .f1 = HL_TXT, .f2 = HL_LBL, .upper = true, .bar_h = 6, .bar_r = 0, .radius = 0, .key = hl_k_key,
+};
+
 #define ST_HEADLINE {.name = "Headline", .blurb = "big condensed numbers, rules, word keys", \
     .home = hl_home, .home_render = hl_home_render, .system = hl_system, .system_render = hl_system_render, \
     .inbox = hl_inbox, .feed_item = hl_feed_item, .overlay = hl_overlay, .overlay_render = hl_overlay_render, \
-    .game = hl_game, .game_render = hl_game_render, .idle = hl_idle, .idle_render = hl_idle_render}
+    .game = hl_game, .game_render = hl_game_render, .idle = hl_idle, .idle_render = hl_idle_render, .kit = &hl_kit}

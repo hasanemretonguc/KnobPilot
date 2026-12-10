@@ -499,7 +499,7 @@ static void tn_idle(void)
     lv_obj_set_style_transform_pivot_x(notch, 6, 0);
     lv_obj_set_style_transform_pivot_y(notch, 6, 0);
     tn_i_clock = tn_c(s_idle, &st_tn_num_88, C_TEXT, 180, 166, 0);
-    tn_i_state = tn_c(s_idle, TN14, C_GREEN, 180, 214, 0);
+    tn_i_state = tn_c(s_idle, TN14, C_GREEN, 180, 214, 260);   // usage / battery line: "…" when longer
     tn_i_title = tn_c(s_idle, TN16, C_TEXT, 180, 242, 230);
     tn_i_artist = tn_c(s_idle, TN14, C_DIM, 180, 264, 190);
     tn_i_bottom = tn_curved_bottom(s_idle, C_AMBER, 160);
@@ -515,7 +515,7 @@ static void tn_idle_render(void)
     scale_set(tn_i_scale, v, C_DIM, C_DIM, mixc(C_TEXT, C_BG, 72));
     st_text(tn_i_clock, s_time_str);
     bool music = st_music();
-    st_text(tn_i_state, music ? st_state(false) : s_date_str);
+    st_text(tn_i_state, music ? st_state(false) : st_idle_line());
     st_tcol(tn_i_state, s_playing ? C_GREEN : C_DIM);
     st_text(tn_i_title, music ? st_track() : "");
     st_text(tn_i_artist, music ? s_artist_str : "");
@@ -526,7 +526,43 @@ static void tn_idle_render(void)
     tn_arc_text(tn_i_bottom, b);
 }
 
+// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+static void tn_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
+{
+    lv_obj_t *ring = st_box(p, 24, 24, 312, 312, C_BG, LV_RADIUS_CIRCLE);
+    lv_obj_set_style_bg_opa(ring, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(ring, 1, 0);
+    dc(ring, LV_STYLE_BORDER_COLOR, 0, c_line);
+    lv_obj_t *pl, *nt;
+    lv_obj_t *pill = tn_pointer(p, &pl, &nt);
+    tn_pointer_set(pill, pl, nt, accent(), st_upper_tmp(title));
+    dc_bg(pill, accent);
+    dc_bg(nt, accent);
+    dc_text(pl, st_on_of(accent));
+}
+static void tn_k_row(lv_obj_t *r, lv_color_t accent)   // accent rule down the left, as the Inbox
+{
+    lv_obj_set_style_border_side(r, LV_BORDER_SIDE_LEFT, 0);
+    lv_obj_set_style_border_width(r, 4, 0);
+    lv_obj_set_style_border_color(r, accent, 0);
+    lv_obj_set_style_radius(r, 0, 0);
+    lv_obj_set_style_pad_left(r, 12, 0);
+    lv_obj_set_style_pad_right(r, 4, 0);
+}
+static void tn_k_key(lv_obj_t *b)   // dial: thin ring
+{
+    lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_bg_opa(b, LV_OPA_COVER, LV_STATE_PRESSED);
+    lv_obj_set_style_bg_color(b, C_SURF2, LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(b, 2, 0);
+    lv_obj_set_style_border_color(b, C_TRACK, 0);
+}
+static const st_kit_t tn_kit = {
+    .head = tn_k_head, .list_y = 86, .list_w = 262, .list_h = 214, .row_gap = 8, .row_pad = 4, .row = tn_k_row,
+    .f1 = TN16, .f2 = TN14, .upper = true, .bar_h = 4, .bar_r = 2, .radius = 16, .ring_r = 156, .key = tn_k_key,
+};
+
 #define ST_TUNER {.name = "Tuner", .blurb = "a scale turns under a fixed pointer", \
     .home = tn_home, .home_render = tn_home_render, .system = tn_system, .system_render = tn_system_render, \
     .inbox = tn_inbox, .feed_item = tn_feed_item, .overlay = tn_overlay, .overlay_render = tn_overlay_render, \
-    .game = tn_game, .game_render = tn_game_render, .idle = tn_idle, .idle_render = tn_idle_render}
+    .game = tn_game, .game_render = tn_game_render, .idle = tn_idle, .idle_render = tn_idle_render, .kit = &tn_kit}

@@ -433,13 +433,50 @@ static void hf_idle_render(void)
     st_text(hf_i_state, s_playing ? LV_SYMBOL_PLAY " PLAY" : music ? LV_SYMBOL_PAUSE " PAUSE" : "");
     st_tcol(hf_i_state, s_playing ? C_GREEN : C_DIM);
     char up[100];
-    st_upper(up, sizeof(up), music ? st_track() : s_date_str);
+    st_upper(up, sizeof(up), music ? st_track() : st_idle_line());
     st_text(hf_i_title, up);
     st_upper(up, sizeof(up), music ? s_artist_str : "");
     st_text(hf_i_artist, up);
 }
 
+// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+static void hf_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
+{
+    lv_obj_t *h = hf_c(p, HF24, C_TEXT, 180, 42, 0);
+    lv_label_set_text(h, st_upper_tmp(title));
+    lv_obj_set_style_text_letter_space(h, 3, 0);
+    lv_obj_update_layout(h);
+    lv_obj_t *led = plain(p, 8, 8);   // the LED of a push key
+    lv_obj_set_style_radius(led, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_opa(led, LV_OPA_COVER, 0);
+    dc_bg(led, accent);
+    lv_obj_align_to(led, h, LV_ALIGN_OUT_LEFT_MID, -10, -1);
+}
+static void hf_k_row(lv_obj_t *r, lv_color_t accent)
+{
+    lv_obj_set_style_bg_color(r, C_SURF, 0);
+    lv_obj_set_style_bg_opa(r, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(r, 14, 0);
+    lv_obj_set_style_border_width(r, 2, 0);
+    lv_obj_set_style_border_color(r, C_TRACK, 0);
+    lv_obj_set_style_pad_hor(r, 16, 0);
+}
+static void hf_k_key(lv_obj_t *b)   // push key: square, darker bottom edge, moves down when pressed
+{
+    lv_obj_set_style_radius(b, 10, 0);
+    lv_obj_set_style_bg_color(b, C_SURF2, 0);
+    lv_obj_set_style_border_side(b, LV_BORDER_SIDE_BOTTOM, 0);
+    lv_obj_set_style_border_width(b, 4, 0);
+    lv_obj_set_style_border_color(b, lv_color_black(), 0);
+    lv_obj_set_style_border_opa(b, LV_OPA_40, 0);
+    lv_obj_set_style_translate_y(b, 2, LV_STATE_PRESSED);
+}
+static const st_kit_t hf_kit = {
+    .head = hf_k_head, .list_y = 58, .list_w = 292, .list_h = 246, .row_gap = 8, .row_pad = 5, .row = hf_k_row,
+    .f1 = HF24, .f2 = HF18, .upper = true, .bar_h = 8, .bar_r = 0, .radius = 14, .key = hf_k_key,
+};
+
 #define ST_HIFI {.name = "Hi-Fi", .blurb = "80s stereo: 7-segment digits, push keys", \
     .home = hf_home, .home_render = hf_home_render, .system = hf_system, .system_render = hf_system_render, \
     .inbox = hf_inbox, .feed_item = hf_feed_item, .overlay = hf_overlay, .overlay_render = hf_overlay_render, \
-    .game = hf_game, .game_render = hf_game_render, .idle = hf_idle, .idle_render = hf_idle_render}
+    .game = hf_game, .game_render = hf_game_render, .idle = hf_idle, .idle_render = hf_idle_render, .kit = &hf_kit}

@@ -375,7 +375,7 @@ static void bt_idle_render(void)
     if (!bt_i_clock) return;
     st_text(bt_i_clock, s_time_str);
     bool music = st_music();
-    st_text(bt_i_title, music ? st_track() : s_date_str);
+    st_text(bt_i_title, music ? st_track() : st_idle_line());
     if (music && *s_artist_str) st_textf(bt_i_state, "%s · %s", st_state(false), s_artist_str);
     else st_text(bt_i_state, music ? st_state(false) : "");
     st_tcol(bt_i_state, s_playing ? C_GREEN : C_DIM);
@@ -390,7 +390,37 @@ static void bt_idle_render(void)
     if (lv_obj_get_x(vt) != x) lv_obj_set_x(vt, x);
 }
 
+// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+static void bt_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
+{
+    lv_obj_t *h = bt_tile(p, 98, 30, 164, 42, C_SURF, 21);
+    lv_obj_set_flex_flow(h, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(h, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(h, 8, 0);
+    lv_obj_t *dot = plain(h, 12, 12);
+    lv_obj_set_style_radius(dot, 6, 0);
+    lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
+    dc_bg(dot, accent);
+    label(h, BT_TTL, C_TEXT, title);
+}
+static void bt_k_row(lv_obj_t *r, lv_color_t accent)   // tile with the accent down its left edge
+{
+    lv_obj_set_style_bg_color(r, C_SURF, 0);
+    lv_obj_set_style_bg_opa(r, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(r, 18, 0);
+    lv_obj_set_style_clip_corner(r, true, 0);
+    lv_obj_set_style_border_side(r, LV_BORDER_SIDE_LEFT, 0);
+    lv_obj_set_style_border_width(r, 8, 0);
+    lv_obj_set_style_border_color(r, accent, 0);
+    lv_obj_set_style_pad_hor(r, 14, 0);
+}
+static void bt_k_key(lv_obj_t *b) { lv_obj_set_style_radius(b, 22, 0); }   // flat tile
+static const st_kit_t bt_kit = {
+    .head = bt_k_head, .list_y = 76, .list_w = 296, .list_h = 226, .row_gap = 6, .row_pad = 8, .row = bt_k_row,
+    .f1 = BT_TTL, .f2 = BT_LBL, .upper = false, .bar_h = 8, .bar_r = 4, .radius = 18, .key = bt_k_key,
+};
+
 #define ST_BENTO {.name = "Bento", .blurb = "flat colour tiles, every tile a button", \
     .home = bt_home, .home_render = bt_home_render, .system = bt_system, .system_render = bt_system_render, \
     .inbox = bt_inbox, .feed_item = bt_feed_item, .overlay = bt_overlay, .overlay_render = bt_overlay_render, \
-    .game = bt_game, .game_render = bt_game_render, .idle = bt_idle, .idle_render = bt_idle_render}
+    .game = bt_game, .game_render = bt_game_render, .idle = bt_idle, .idle_render = bt_idle_render, .kit = &bt_kit}

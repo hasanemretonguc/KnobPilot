@@ -75,7 +75,8 @@ Apply or Cancel. Colours change in place, no restart. `config.json` `"theme"` (w
 (rings), Headline (huge condensed numbers and rules), Bento (colour tiles), Dot Matrix (dots and a halftone
 cover), Hi-Fi (seven-segment digits and push keys), Tuner (a scale turning under a fixed pointer) and Orbit
 (values as planets). Turn to browse, Apply; the knob restarts into the new style in about two seconds.
-Screens of every style: `tools/sim/pages.sh <id> <name>` renders them on the desktop (see `tools/sim`).
+Every page follows the style, Keys, Claude, Battery, Queue and the Theme page included. Screens of every
+style: `tools/sim/pages.sh <id> <name>` and `pages2.sh <id> <name>` render them on the desktop (see `tools/sim`).
 
 **Game screen:** while MangoHud reports a game, a curtain covers the pages: FPS, CPU/GPU/RAM load, music
 and volume (knob). Swipe down for the pages; pull up the purple strip at the bottom to bring it back.

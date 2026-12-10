@@ -390,14 +390,50 @@ static void dm_idle_render(void)
     st_hide(dm_i_mail_pill, !s_unread);
     st_text(dm_i_clock, s_time_str);
     bool music = st_music();
-    st_text(dm_i_state, music ? st_state(false) : s_date_str);
+    st_text(dm_i_state, music ? st_state(false) : st_idle_line());
     st_tcol(dm_i_state, s_playing ? C_GREEN : C_DIM);
     dm_meter_set(dm_i_meter, s_muted ? 0 : s_vol);
     st_text(dm_i_title, music ? st_track() : "");
     st_text(dm_i_artist, music ? s_artist_str : "");
 }
 
+// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+static void dm_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
+{
+    lv_obj_t *h = dm_at(p, DM16, C_TEXT, 180, 52, 0);
+    lv_label_set_text(h, st_upper_tmp(title));
+    lv_obj_set_style_text_letter_space(h, 3, 0);
+    lv_obj_update_layout(h);
+    lv_obj_t *dot = plain(p, 9, 9);
+    lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
+    dc_bg(dot, accent);
+    lv_obj_align_to(dot, h, LV_ALIGN_OUT_LEFT_MID, -8, 0);
+}
+static void dm_k_row(lv_obj_t *r, lv_color_t accent)   // outlined, as the Inbox
+{
+    lv_obj_set_style_radius(r, 10, 0);
+    lv_obj_set_style_border_width(r, 2, 0);
+    lv_obj_set_style_border_color(r, C_TRACK, 0);
+}
+static void dm_k_key(lv_obj_t *b)   // a ring of dots
+{
+    lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_bg_opa(b, LV_OPA_COVER, LV_STATE_PRESSED);
+    lv_obj_set_style_bg_color(b, C_SURF2, LV_STATE_PRESSED);
+    lv_obj_t *ring = marks_new(b, 0, 0, 68, 68, 4, 4, 2, c_text, c_text);
+    lv_obj_add_flag(ring, LV_OBJ_FLAG_IGNORE_LAYOUT);
+    lv_obj_align(ring, LV_ALIGN_CENTER, 0, 0);
+    marks_ring(ring, 20, 34, 34, 32, 0, 360);
+    marks_set(ring, 20);
+    lv_obj_move_to_index(ring, 0);
+}
+static const st_kit_t dm_kit = {
+    .head = dm_k_head, .list_y = 72, .list_w = 268, .list_h = 232, .row_gap = 8, .row_pad = 7, .row = dm_k_row,
+    .f1 = DM16, .f2 = DM14, .upper = false, .bar_h = 6, .bar_r = 3, .radius = 10, .key = dm_k_key,
+};
+
 #define ST_DOTMATRIX {.name = "Dot Matrix", .blurb = "everything drawn in dots", \
     .home = dm_home, .home_render = dm_home_render, .system = dm_system, .system_render = dm_system_render, \
     .inbox = dm_inbox, .feed_item = dm_feed_item, .overlay = dm_overlay, .overlay_render = dm_overlay_render, \
-    .game = dm_game, .game_render = dm_game_render, .idle = dm_idle, .idle_render = dm_idle_render}
+    .game = dm_game, .game_render = dm_game_render, .idle = dm_idle, .idle_render = dm_idle_render, .kit = &dm_kit}

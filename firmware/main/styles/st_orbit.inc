@@ -361,7 +361,7 @@ static void ob_idle(void)
     ob_i_min = ob_planet(s_idle, 26, C_TEXT, C_TEXT, NULL);
     ob_i_hour = ob_planet(s_idle, 18, C_DIM, C_TEXT, NULL);
     ob_i_clock = ob_c(s_idle, &st_ob_num_76, C_TEXT, 180, 150, 0);
-    ob_i_state = ob_c(s_idle, OB14, C_GREEN, 180, 196, 0);
+    ob_i_state = ob_c(s_idle, OB14, C_GREEN, 180, 196, 240);   // usage / battery line: "…" when longer
     ob_i_title = ob_c(s_idle, OB16, C_TEXT, 180, 220, 200);
     ob_i_artist = ob_c(s_idle, OB14, C_DIM, 180, 241, 170);
     ob_i_vol = ob_c(s_idle, OB14, C_AMBER, 144, 276, 0);
@@ -378,7 +378,7 @@ static void ob_idle_render(void)
     ob_place(ob_i_hour, -90 + 30 * (h % 12) + m / 2, 118, 180, 180);
     st_text(ob_i_clock, s_time_str);
     bool music = st_music();
-    st_text(ob_i_state, music ? st_state(false) : s_date_str);
+    st_text(ob_i_state, music ? st_state(false) : st_idle_line());
     st_tcol(ob_i_state, s_playing ? C_GREEN : C_DIM);
     st_text(ob_i_title, music ? st_track() : "");
     st_text(ob_i_artist, music ? s_artist_str : "");
@@ -389,7 +389,35 @@ static void ob_idle_render(void)
     lv_obj_align(ob_i_vol, LV_ALIGN_CENTER, s_unread ? -36 : 0, 96);
 }
 
+// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+static void ob_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
+{
+    ob_orbit(p, 150);
+    lv_obj_t *pl = ob_planet(p, 26, accent(), C_TEXT, NULL);   // the page's planet at the top of its orbit
+    dc_bg(pl, accent);
+    ob_place(pl, -90, 150, 180, 180);
+    lv_obj_t *h = ob_c(p, OB16, C_TEXT, 180, 82, 200);
+    lv_label_set_text(h, title);
+}
+static void ob_k_row(lv_obj_t *r, lv_color_t accent)
+{
+    lv_obj_set_style_border_side(r, LV_BORDER_SIDE_BOTTOM, 0);
+    lv_obj_set_style_border_width(r, 1, 0);
+    lv_obj_set_style_border_color(r, C_TRACK, 0);
+    lv_obj_set_style_pad_hor(r, 4, 0);
+}
+static void ob_k_key(lv_obj_t *b)   // planet: cut out of its orbit by a ring in the background colour
+{
+    lv_obj_set_style_bg_color(b, C_SURF2, 0);
+    lv_obj_set_style_border_width(b, 3, 0);
+    lv_obj_set_style_border_color(b, C_BG, 0);
+}
+static const st_kit_t ob_kit = {
+    .head = ob_k_head, .list_y = 98, .list_w = 250, .list_h = 196, .row_gap = 6, .row_pad = 5, .row = ob_k_row,
+    .f1 = OB16, .f2 = OB14, .upper = false, .bar_h = 4, .bar_r = 2, .radius = 18, .ring_r = 150, .key = ob_k_key,
+};
+
 #define ST_ORBIT {.name = "Orbit", .blurb = "values are planets on orbits", \
     .home = ob_home, .home_render = ob_home_render, .system = ob_system, .system_render = ob_system_render, \
     .inbox = ob_inbox, .feed_item = ob_feed_item, .overlay = ob_overlay, .overlay_render = ob_overlay_render, \
-    .game = ob_game, .game_render = ob_game_render, .idle = ob_idle, .idle_render = ob_idle_render}
+    .game = ob_game, .game_render = ob_game_render, .idle = ob_idle, .idle_render = ob_idle_render, .kit = &ob_kit}
