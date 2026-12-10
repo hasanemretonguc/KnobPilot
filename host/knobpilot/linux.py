@@ -1,7 +1,7 @@
 """Linux desktop backend (Omarchy: Arch + Hyprland + PipeWire + mako).
 
 Same API as macos.py. Tools: wpctl (volume), playerctl (MPRIS now playing / media keys),
-wtype (key combos), hyprctl (focus). Parsers are pure functions so they can be tested off-Linux.
+hyprctl (focus). Parsers are pure functions so they can be tested off-Linux.
 """
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ import glob
 import logging
 import os
 import re
-import shlex
 import shutil
 import subprocess
 from typing import Optional
@@ -87,11 +86,6 @@ def set_volume(v: int) -> None:
 def toggle_mute() -> None:
     _run(["wpctl", "set-mute", SINK, "toggle"])
     _osd(*get_volume())
-
-
-def toggle_mic() -> bool:
-    _run(["wpctl", "set-mute", SOURCE, "toggle"])
-    return parse_wpctl_volume(_run(["wpctl", "get-volume", SOURCE]))[1]
 
 
 # ---------- now playing (MPRIS via playerctl) ----------
@@ -202,53 +196,6 @@ def play_queue_item(track_id: str) -> None:
         _run(["sonora", "play", link.format(track_id)], timeout=6.0)
     else:
         log.warning("no track link for provider %r", provider)
-
-
-# ---------- keyboard / pointer ----------
-_MODS = {"cmd": "logo", "super": "logo", "win": "logo", "meta": "logo", "ctrl": "ctrl", "control": "ctrl",
-         "alt": "alt", "opt": "alt", "option": "alt", "shift": "shift"}
-_KEYS = {"up": "Up", "down": "Down", "left": "Left", "right": "Right", "space": "space", "enter": "Return",
-         "return": "Return", "esc": "Escape", "escape": "Escape", "tab": "Tab", "print": "Print",
-         "delete": "Delete", "backspace": "BackSpace"}
-
-
-def wtype_args(combo: str) -> list[str]:
-    """'super+shift+s' -> wtype -M logo -M shift -k s -m shift -m logo"""
-    parts = [p.strip().lower() for p in combo.split("+") if p.strip()]
-    mods = [_MODS[p] for p in parts if p in _MODS]
-    keys = [p for p in parts if p not in _MODS]
-    args = ["wtype"]
-    for m in mods:
-        args += ["-M", m]
-    for k in keys:
-        args += ["-k", _KEYS.get(k, k.upper() if k.startswith("f") and k[1:].isdigit() else k)]
-    for m in reversed(mods):
-        args += ["-m", m]
-    return args
-
-
-def key_combo(combo: str) -> None:
-    _run(wtype_args(combo))
-
-
-def scroll(lines: int) -> None:
-    # Wayland has no portable synthetic scroll; ydotool works when its daemon runs.
-    if shutil.which("ydotool"):
-        _run(["ydotool", "mousemove", "-w", "--", "0", str(-lines)])
-
-
-def run_shell(cmd: str) -> None:
-    _spawn(cmd, shell=True)
-
-
-def open_app(name: str) -> None:
-    # Omarchy: focus the app if it already has a window, else launch it.
-    if shutil.which("omarchy-launch-or-focus"):
-        _spawn(["omarchy-launch-or-focus", name, name])
-    elif shutil.which("gtk-launch"):
-        _spawn(["gtk-launch", name])
-    else:
-        _spawn(shlex.split(name))
 
 
 # ---------- Hyprland ----------

@@ -4,7 +4,6 @@ Desk control knob for the Mac on a **Waveshare ESP32-S3-Knob-Touch-LCD-1.8** (ro
 
 - **Home**: knob = system volume, tap = mute, now playing (Spotify / Music), media buttons
 - **System**: CPU / RAM / disk rings, network rate; knob = backlight
-- **Keys**: ring of shortcut buttons (configurable); knob = scroll
 - **Inbox**: Discord / WhatsApp / Slack… notifications with message text, mirrored from macOS Notification Center
 - **Claude**: Claude Code session status and notifications; **approve / deny tool permission prompts on the knob**
 
@@ -43,10 +42,10 @@ cd host
 .venv/bin/knobpilot test ask     # fake approval on the knob
 ```
 
-Config: `~/.knobpilot/config.json` (shortcut ring, notification apps, timeouts).
+Config: `~/.knobpilot/config.json` (notification apps, timeouts).
 
 Permissions the daemon needs (granted to the terminal app that runs it):
-- **Accessibility**: media keys, shortcuts, scrolling.
+- **Accessibility**: media keys.
 - **Full Disk Access**: Inbox (reads the Notification Center database). Discord: turn on User Settings → Notifications → show message content.
 
 ## Host daemon (Linux / Omarchy)
@@ -60,8 +59,7 @@ journalctl --user -u knobpilot -f
 
 Backends: `wpctl` volume/mic, `playerctl` now playing + cover (`mpris:artUrl`) + media keys,
 D-Bus `Notify` monitor for the Inbox (`jeepney`; apps matched by name: discord, vesktop, slack,
-telegram, whatsapp, signal), `hyprctl` to focus the terminal of a Claude session, Omarchy
-commands for the shortcut ring (`omarchy-capture-screenshot`, `omarchy-system-lock`, `omarchy-menu`…).
+telegram, whatsapp, signal), `hyprctl` to focus the terminal of a Claude session.
 
 **Theme:** swipe right from Home for the Theme page. **Auto** takes the active Omarchy theme's colours
 (`~/.local/state/omarchy/current/theme/colors.toml`, older `~/.config/omarchy/current/theme`) and follows
@@ -75,7 +73,7 @@ Apply or Cancel. Colours change in place, no restart. `config.json` `"theme"` (w
 (rings), Headline (huge condensed numbers and rules), Bento (colour tiles), Dot Matrix (dots and a halftone
 cover), Hi-Fi (seven-segment digits and push keys), Tuner (a scale turning under a fixed pointer) and Orbit
 (values as planets). Turn to browse, Apply; the knob restarts into the new style in about two seconds.
-Every page follows the style, Keys, Claude, Battery, Queue and the Theme page included. Screens of every
+Every page follows the style, Claude, Battery, Queue and the Theme page included. Screens of every
 style: `tools/sim/pages.sh <id> <name>` and `pages2.sh <id> <name>` render them on the desktop (see `tools/sim`).
 
 **Game screen:** while MangoHud reports a game, a curtain covers the pages: FPS, CPU/GPU/RAM load, music

@@ -3,9 +3,8 @@
 //   [0] Theme   colour palettes: Auto (host) or a pinned stock theme   knob -> browse, live recolour
 //   [1] Home    volume arc, now playing, media buttons        knob -> volume (host)
 //   [2] System  CPU / RAM / disk rings + network               knob -> backlight
-//   [3] Keys    ring of shortcut buttons                       knob -> scroll (host)
-//   [4] Inbox   app notifications mirrored from macOS (Discord…)  knob -> scroll list
-//   [5] Claude  session status + recent notifications          knob -> scroll list
+//   [3] Inbox   app notifications mirrored from macOS (Discord…)  knob -> scroll list
+//   [4] Claude  session status + recent notifications          knob -> scroll list
 //   Overlay     approval request: Deny / Allow / Terminal      knob -> choose, tap -> confirm
 //   Game face   curtain over the pages while a game runs       knob -> volume (host)
 #include "ui.h"
@@ -247,9 +246,9 @@ static void bright_ramp(int to, uint32_t ms)
     anim_run(&s_bright_key, anim_bright_cb, display_get_brightness(), to, ms, lv_anim_path_ease_in_out, NULL);
 }
 
-#define PAGE_COUNT 7
-enum { PG_THEME, PG_HOME, PG_SYSTEM, PG_KEYS, PG_INBOX, PG_CLAUDE, PG_BT };
-static const char *PAGE_NAMES[PAGE_COUNT] = {"theme", "home", "system", "keys", "inbox", "claude", "bt"};
+#define PAGE_COUNT 6
+enum { PG_THEME, PG_HOME, PG_SYSTEM, PG_INBOX, PG_CLAUDE, PG_BT };
+static const char *PAGE_NAMES[PAGE_COUNT] = {"theme", "home", "system", "inbox", "claude", "bt"};
 
 // ---------- state ----------
 static lv_obj_t *s_tv;
@@ -291,13 +290,6 @@ static lv_timer_t *s_cat_timer;
 static int s_cat_frame;
 static lv_timer_t *s_bright_timer;
 
-// keys
-#define MAX_KEYS 8
-static lv_obj_t *s_keys_page, *s_keys_title;
-static lv_obj_t *s_key_btn[MAX_KEYS];
-static char s_key_id[MAX_KEYS][24];
-static char s_key_label[MAX_KEYS][24];
-static int s_key_count, s_key_focus;
 static int s_inbox_focus = -1, s_sess_focus = -1;
 
 // claude
@@ -397,8 +389,8 @@ static bool theme_session(void);
 // screen, the game face and the sleep face); the palette stays independent. Halo is the original code
 // (every hook NULL). Others build their own widgets and draw them from the shared state below. The
 // choice lives in NVS ("style"); applying one restarts the knob, so no style ever tears another down.
-// The list pages (Keys, Claude, Battery, Queue) and the toast are shared code drawn with the style's
-// kit: its page header, row chrome, fonts, bars and key look (#12).
+// The list pages (Claude, Battery, Queue) and the toast are shared code drawn with the style's
+// kit: its page header, row chrome, fonts and bars (#12).
 typedef lv_color_t (*dcol_fn)(void);
 typedef struct {
     void (*head)(lv_obj_t *page, const char *title, dcol_fn accent);   // page title in the style's language
@@ -410,7 +402,6 @@ typedef struct {
     int16_t bar_h, bar_r;             // value bars (battery, usage)
     int16_t radius;                   // toast corners
     int16_t ring_r;                   // a ring the list pages draw (0: none): the Claude footer stays inside it
-    void (*key)(lv_obj_t *b);         // Keys page button look (68 px round button)
 } st_kit_t;
 
 typedef struct {
@@ -426,7 +417,7 @@ typedef struct {
     void (*overlay_render)(void);              // s_choice changed
     void (*game)(void);                        // contents of s_game
     void (*game_render)(void);                 // fps, loads, media, volume, unread
-    void (*idle)(void);                        // contents of s_idle (Home / System / Inbox / Keys faces)
+    void (*idle)(void);                        // contents of s_idle (Home / System / Inbox faces)
     void (*idle_render)(void);
     const st_kit_t *kit;                       // list pages, toast (NULL: Halo)
 } style_t;
@@ -768,113 +759,6 @@ static lv_obj_t *list_focus_move(lv_obj_t *list, int *idx, int steps)
     focus_mark(c, true);
     lv_obj_scroll_to_view(c, LV_ANIM_ON);
     return c;
-}
-
-// ---------- page: keys ----------
-static const char *sym_from_name(const char *n)
-{
-    static const struct { const char *name; const char *sym; } map[] = {
-        {"play", LV_SYMBOL_PLAY},       {"pause", LV_SYMBOL_PAUSE},   {"prev", LV_SYMBOL_PREV},
-        {"next", LV_SYMBOL_NEXT},       {"mute", LV_SYMBOL_MUTE},     {"volume", LV_SYMBOL_VOLUME_MAX},
-        {"mic", LV_SYMBOL_AUDIO},       {"image", LV_SYMBOL_IMAGE},   {"lock", LV_SYMBOL_EYE_CLOSE},
-        {"home", LV_SYMBOL_HOME},       {"settings", LV_SYMBOL_SETTINGS}, {"power", LV_SYMBOL_POWER},
-        {"refresh", LV_SYMBOL_REFRESH}, {"wifi", LV_SYMBOL_WIFI},     {"edit", LV_SYMBOL_EDIT},
-        {"copy", LV_SYMBOL_COPY},       {"paste", LV_SYMBOL_PASTE},   {"cut", LV_SYMBOL_CUT},
-        {"file", LV_SYMBOL_FILE},       {"folder", LV_SYMBOL_DIRECTORY}, {"bell", LV_SYMBOL_BELL},
-        {"ok", LV_SYMBOL_OK},           {"close", LV_SYMBOL_CLOSE},   {"keyboard", LV_SYMBOL_KEYBOARD},
-        {"shuffle", LV_SYMBOL_SHUFFLE}, {"loop", LV_SYMBOL_LOOP},     {"eye", LV_SYMBOL_EYE_OPEN},
-        {"up", LV_SYMBOL_UP},           {"down", LV_SYMBOL_DOWN},     {"plus", LV_SYMBOL_PLUS},
-    };
-    for (size_t i = 0; i < sizeof(map) / sizeof(map[0]); i++)
-        if (strcmp(map[i].name, n) == 0) return map[i].sym;
-    return NULL;
-}
-
-static void keys_focus(int i)
-{
-    if (s_key_count == 0) return;
-    focus_mark(s_key_btn[s_key_focus], false);
-    s_key_focus = ((i % s_key_count) + s_key_count) % s_key_count;
-    focus_mark(s_key_btn[s_key_focus], true);
-    lv_label_set_text(s_keys_title, s_key_label[s_key_focus]);
-}
-
-static void key_event_cb(lv_event_t *e)
-{
-    int i = (int)(intptr_t)lv_event_get_user_data(e);
-    haptic_play(HAPTIC_CLICK);
-    keys_focus(i);
-    lv_label_set_text(s_keys_title, s_key_label[i]);
-    send_btn("keys", s_key_id[i]);
-}
-
-static void keys_set(int n, const char *ids[], const char *syms[], const char *labels[])
-{
-    for (int i = 0; i < MAX_KEYS; i++) {
-        if (s_key_btn[i]) {
-            lv_obj_delete(s_key_btn[i]);
-            s_key_btn[i] = NULL;
-        }
-    }
-    if (n > MAX_KEYS) n = MAX_KEYS;
-    const int radius = 112;
-    for (int i = 0; i < n; i++) {
-        snprintf(s_key_id[i], sizeof(s_key_id[i]), "%s", ids[i]);
-        snprintf(s_key_label[i], sizeof(s_key_label[i]), "%s", labels[i]);
-        const char *sym = sym_from_name(syms[i]);
-        lv_obj_t *b = round_btn(s_keys_page, 68, C_SURF, sym ? sym : labels[i],
-                                sym ? &kp_font_28 : &kp_font_14);
-        if (KIT && !sym) {   // word keys: one line inside the 68 px key, "…" when longer
-            lv_obj_t *l = lv_obj_get_child(b, 0);
-            lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
-            lv_obj_set_size(l, 54, lv_font_get_line_height(&kp_font_14));
-            lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-            lv_obj_center(l);
-        }
-        if (KIT) KIT->key(b);
-        // Ring layout, first button at 12 o'clock, clockwise.
-        int32_t ang = (int32_t)(i * 3600 / n) - 900;   // tenths of a degree
-        int x = (int)(lv_trigo_cos((int16_t)(ang / 10)) * radius / LV_TRIGO_SIN_MAX);
-        int y = (int)(lv_trigo_sin((int16_t)(ang / 10)) * radius / LV_TRIGO_SIN_MAX);
-        lv_obj_align(b, LV_ALIGN_CENTER, x, y);
-        lv_obj_add_event_cb(b, key_event_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
-        s_key_btn[i] = b;
-    }
-    s_key_count = n;
-    s_key_focus = 0;
-    keys_focus(0);
-}
-
-// Tapping the centre runs the shortcut the knob points at.
-static void keys_center_cb(lv_event_t *e)
-{
-    if (s_key_count == 0) return;
-    haptic_play(HAPTIC_CLICK);
-    send_btn("keys", s_key_id[s_key_focus]);
-}
-
-static void build_keys(lv_obj_t *page)
-{
-    s_keys_page = page;
-    s_keys_title = label(page, &kp_font_16, C_TEXT, "Shortcuts");
-    lv_label_set_long_mode(s_keys_title, LV_LABEL_LONG_WRAP);
-    lv_obj_set_width(s_keys_title, 120);
-    if (KIT) {
-        lv_obj_set_style_text_font(s_keys_title, KIT->f1, 0);
-        lv_obj_set_style_max_height(s_keys_title, 2 * lv_font_get_line_height(KIT->f1) + 28, 0);
-        lv_label_set_long_mode(s_keys_title, LV_LABEL_LONG_DOT);   // two lines, then "…"
-        lv_obj_set_width(s_keys_title, 128);   // the style fonts are wider: "Screenshot" stays on one line
-    }
-    lv_obj_set_style_text_align(s_keys_title, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_pad_all(s_keys_title, 14, 0);
-    if (KIT) lv_obj_set_style_pad_hor(s_keys_title, 6, 0);
-    lv_obj_add_flag(s_keys_title, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(s_keys_title, keys_center_cb, LV_EVENT_CLICKED, NULL);
-    lv_obj_center(s_keys_title);
-    const char *ids[] = {"playpause", "mic", "screenshot", "lock", "mission", "dnd"};
-    const char *syms[] = {"play", "mic", "image", "lock", "home", "bell"};
-    const char *labels[] = {"Play / Pause", "Mic mute", "Screenshot", "Lock screen", "Mission Control", "Focus"};
-    keys_set(6, ids, syms, labels);
 }
 
 // ---------- feed list (Inbox + Claude pages) ----------
@@ -3748,7 +3632,6 @@ void ui_init(lv_display_t *disp)
     else build_home(pages[PG_HOME]);
     if (ST->system) ST->system(pages[PG_SYSTEM]);
     else build_system(pages[PG_SYSTEM]);
-    build_keys(pages[PG_KEYS]);
     if (ST->inbox) ST->inbox(pages[PG_INBOX]);
     else build_inbox(pages[PG_INBOX]);
     build_claude(pages[PG_CLAUDE]);
@@ -3866,9 +3749,6 @@ void ui_on_knob(int steps)
         if (ST->system_render) ST->system_render();   // Tuner's scale follows the backlight
         break;
     }
-    case PG_KEYS:
-        keys_focus(s_key_focus + steps);
-        break;
     case PG_INBOX:
         if (!s_inbox_empty) list_focus_move(s_inbox_list, &s_inbox_focus, steps);
         break;
@@ -3949,23 +3829,6 @@ static void on_stats(const cJSON *m)
         lv_obj_remove_flag(s_cat, LV_OBJ_FLAG_HIDDEN);
     }
     idle_refresh();
-}
-
-static void on_keys(const cJSON *m)
-{
-    const cJSON *items = cJSON_GetObjectItem(m, "items");
-    const char *ids[MAX_KEYS], *syms[MAX_KEYS], *labels[MAX_KEYS];
-    int n = 0;
-    const cJSON *it;
-    cJSON_ArrayForEach(it, items)
-    {
-        if (n >= MAX_KEYS) break;
-        ids[n] = json_str(it, "id", "?");
-        syms[n] = json_str(it, "icon", "");
-        labels[n] = json_str(it, "label", ids[n]);
-        n++;
-    }
-    if (n) keys_set(n, ids, syms, labels);
 }
 
 static void on_ask(const cJSON *m)
@@ -4287,7 +4150,6 @@ void ui_on_host_msg(const cJSON *m)
             style_tab_refresh();
         }
     }
-    else if (strcmp(t, "keys") == 0) on_keys(m);
     else if (strcmp(t, "ask") == 0) on_ask(m);
     else if (strcmp(t, "dismiss") == 0) on_dismiss(m);
     else if (strcmp(t, "notify") == 0) on_notify(m);

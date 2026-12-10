@@ -23,11 +23,6 @@ def test_player_pick_prefers_music_over_browser():
     assert linux.pick_player([]) is None
 
 
-def test_wtype_args():
-    assert linux.wtype_args("super+shift+s") == ["wtype", "-M", "logo", "-M", "shift", "-k", "s", "-m", "shift", "-m", "logo"]
-    assert linux.wtype_args("ctrl+up") == ["wtype", "-M", "ctrl", "-k", "Up", "-m", "ctrl"]
-
-
 def test_notify_parse():
     apps = {"discord": {"name": "Discord", "color": "5865F2"}}
     body = ("vesktop", 0, "", "alice", "hi <b>there</b> &amp; you", [], {"desktop-entry": ("s", "discord")}, -1)

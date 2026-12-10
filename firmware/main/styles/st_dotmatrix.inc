@@ -397,7 +397,7 @@ static void dm_idle_render(void)
     st_text(dm_i_artist, music ? s_artist_str : "");
 }
 
-// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+// ---------- kit: Claude, Battery, Queue, toast (#12) ----------
 static void dm_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
 {
     lv_obj_t *h = dm_at(p, DM16, C_TEXT, 180, 52, 0);
@@ -416,21 +416,9 @@ static void dm_k_row(lv_obj_t *r, lv_color_t accent)   // outlined, as the Inbox
     lv_obj_set_style_border_width(r, 2, 0);
     lv_obj_set_style_border_color(r, C_TRACK, 0);
 }
-static void dm_k_key(lv_obj_t *b)   // a ring of dots
-{
-    lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0);
-    lv_obj_set_style_bg_opa(b, LV_OPA_COVER, LV_STATE_PRESSED);
-    lv_obj_set_style_bg_color(b, C_SURF2, LV_STATE_PRESSED);
-    lv_obj_t *ring = marks_new(b, 0, 0, 68, 68, 4, 4, 2, c_text, c_text);
-    lv_obj_add_flag(ring, LV_OBJ_FLAG_IGNORE_LAYOUT);
-    lv_obj_align(ring, LV_ALIGN_CENTER, 0, 0);
-    marks_ring(ring, 20, 34, 34, 32, 0, 360);
-    marks_set(ring, 20);
-    lv_obj_move_to_index(ring, 0);
-}
 static const st_kit_t dm_kit = {
     .head = dm_k_head, .list_y = 72, .list_w = 268, .list_h = 232, .row_gap = 8, .row_pad = 7, .row = dm_k_row,
-    .f1 = DM16, .f2 = DM14, .upper = false, .bar_h = 6, .bar_r = 3, .radius = 10, .key = dm_k_key,
+    .f1 = DM16, .f2 = DM14, .upper = false, .bar_h = 6, .bar_r = 3, .radius = 10,
 };
 
 #define ST_DOTMATRIX {.name = "Dot Matrix", .blurb = "everything drawn in dots", \

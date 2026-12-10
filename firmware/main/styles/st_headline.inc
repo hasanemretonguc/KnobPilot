@@ -345,7 +345,7 @@ static void hl_idle_render(void)
     st_tcol(hl_i_state, s_playing ? C_GREEN : C_DIM);
 }
 
-// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+// ---------- kit: Claude, Battery, Queue, toast (#12) ----------
 static void hl_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
 {
     hl_head(p, st_upper_tmp(title), 74, 42);
@@ -358,18 +358,9 @@ static void hl_k_row(lv_obj_t *r, lv_color_t accent)   // rows under rules, as t
     lv_obj_set_style_border_color(r, C_TRACK, 0);
     lv_obj_set_style_pad_hor(r, 18, 0);   // text clear of the bezel at the list's corners (as the Inbox)
 }
-static void hl_k_key(lv_obj_t *b)   // outlined square word key
-{
-    lv_obj_set_style_radius(b, 0, 0);
-    lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0);
-    lv_obj_set_style_bg_opa(b, LV_OPA_COVER, LV_STATE_PRESSED);
-    lv_obj_set_style_bg_color(b, C_SURF2, LV_STATE_PRESSED);
-    lv_obj_set_style_border_width(b, 2, 0);
-    lv_obj_set_style_border_color(b, C_TRACK, 0);
-}
 static const st_kit_t hl_kit = {
     .head = hl_k_head, .list_y = 70, .list_w = 290, .list_h = 236, .row_gap = 0, .row_pad = 6, .row = hl_k_row,
-    .f1 = HL_TXT, .f2 = HL_LBL, .upper = true, .bar_h = 6, .bar_r = 0, .radius = 0, .key = hl_k_key,
+    .f1 = HL_TXT, .f2 = HL_LBL, .upper = true, .bar_h = 6, .bar_r = 0, .radius = 0,
 };
 
 #define ST_HEADLINE {.name = "Headline", .blurb = "big condensed numbers, rules, word keys", \

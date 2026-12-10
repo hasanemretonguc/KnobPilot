@@ -12,7 +12,7 @@ Needs: a C compiler, ESP-IDF's LVGL in `firmware/managed_components` (one firmwa
 - `./pages.sh <style id> <name> [worst|light]`: one style's Home, volume turning, System, Inbox, approval
   screens, game face and sleep face into `out/<name>-*.png`. `worst` = longest texts and largest numbers,
   `light` = Catppuccin Latte. `montage.py <name> <out.png>` puts them on one sheet.
-- `./pages2.sh <style id> <name> [worst]`: the other screens (Keys, Claude, Battery, Queue, toast, Style tab,
+- `./pages2.sh <style id> <name> [worst]`: the other screens (Claude, Battery, Queue, toast, Style tab,
   Claude and Battery sleep faces) into `out/<name>-*.png`; `worst` uses the `tools/ui-fit/` fixtures.
 - `./thumbs.sh`: renders every style's Home and rewrites `firmware/main/assets/style_thumbs.c` (the Style
   tab previews). Run it after changing a style's Home, then rebuild the firmware.

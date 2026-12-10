@@ -121,7 +121,7 @@ def build_launcher_app() -> str:
 SYSTEMD_UNIT = Path.home() / ".config/systemd/user/knobpilot.service"
 UNIT_TEXT = """[Unit]
 Description=KnobPilot desk knob daemon
-# Bound to the desktop session so hyprctl / wtype / playerctl see the Wayland + Hyprland env (uwsm imports it).
+# Bound to the desktop session so hyprctl / playerctl see the Wayland + Hyprland env (uwsm imports it).
 PartOf=graphical-session.target
 After=graphical-session.target
 

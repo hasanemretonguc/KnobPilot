@@ -526,7 +526,7 @@ static void tn_idle_render(void)
     tn_arc_text(tn_i_bottom, b);
 }
 
-// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+// ---------- kit: Claude, Battery, Queue, toast (#12) ----------
 static void tn_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
 {
     lv_obj_t *ring = st_box(p, 24, 24, 312, 312, C_BG, LV_RADIUS_CIRCLE);
@@ -549,17 +549,9 @@ static void tn_k_row(lv_obj_t *r, lv_color_t accent)   // accent rule down the l
     lv_obj_set_style_pad_left(r, 12, 0);
     lv_obj_set_style_pad_right(r, 4, 0);
 }
-static void tn_k_key(lv_obj_t *b)   // dial: thin ring
-{
-    lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0);
-    lv_obj_set_style_bg_opa(b, LV_OPA_COVER, LV_STATE_PRESSED);
-    lv_obj_set_style_bg_color(b, C_SURF2, LV_STATE_PRESSED);
-    lv_obj_set_style_border_width(b, 2, 0);
-    lv_obj_set_style_border_color(b, C_TRACK, 0);
-}
 static const st_kit_t tn_kit = {
     .head = tn_k_head, .list_y = 86, .list_w = 262, .list_h = 214, .row_gap = 8, .row_pad = 4, .row = tn_k_row,
-    .f1 = TN16, .f2 = TN14, .upper = true, .bar_h = 4, .bar_r = 2, .radius = 16, .ring_r = 156, .key = tn_k_key,
+    .f1 = TN16, .f2 = TN14, .upper = true, .bar_h = 4, .bar_r = 2, .radius = 16, .ring_r = 156,
 };
 
 #define ST_TUNER {.name = "Tuner", .blurb = "a scale turns under a fixed pointer", \

@@ -439,7 +439,7 @@ static void hf_idle_render(void)
     st_text(hf_i_artist, up);
 }
 
-// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+// ---------- kit: Claude, Battery, Queue, toast (#12) ----------
 static void hf_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
 {
     lv_obj_t *h = hf_c(p, HF24, C_TEXT, 180, 42, 0);
@@ -461,19 +461,9 @@ static void hf_k_row(lv_obj_t *r, lv_color_t accent)
     lv_obj_set_style_border_color(r, C_TRACK, 0);
     lv_obj_set_style_pad_hor(r, 16, 0);
 }
-static void hf_k_key(lv_obj_t *b)   // push key: square, darker bottom edge, moves down when pressed
-{
-    lv_obj_set_style_radius(b, 10, 0);
-    lv_obj_set_style_bg_color(b, C_SURF2, 0);
-    lv_obj_set_style_border_side(b, LV_BORDER_SIDE_BOTTOM, 0);
-    lv_obj_set_style_border_width(b, 4, 0);
-    lv_obj_set_style_border_color(b, lv_color_black(), 0);
-    lv_obj_set_style_border_opa(b, LV_OPA_40, 0);
-    lv_obj_set_style_translate_y(b, 2, LV_STATE_PRESSED);
-}
 static const st_kit_t hf_kit = {
     .head = hf_k_head, .list_y = 58, .list_w = 292, .list_h = 246, .row_gap = 8, .row_pad = 5, .row = hf_k_row,
-    .f1 = HF24, .f2 = HF18, .upper = true, .bar_h = 8, .bar_r = 0, .radius = 14, .key = hf_k_key,
+    .f1 = HF24, .f2 = HF18, .upper = true, .bar_h = 8, .bar_r = 0, .radius = 14,
 };
 
 #define ST_HIFI {.name = "Hi-Fi", .blurb = "80s stereo: 7-segment digits, push keys", \

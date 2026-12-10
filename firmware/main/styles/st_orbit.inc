@@ -389,7 +389,7 @@ static void ob_idle_render(void)
     lv_obj_align(ob_i_vol, LV_ALIGN_CENTER, s_unread ? -36 : 0, 96);
 }
 
-// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+// ---------- kit: Claude, Battery, Queue, toast (#12) ----------
 static void ob_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
 {
     ob_orbit(p, 150);
@@ -406,15 +406,9 @@ static void ob_k_row(lv_obj_t *r, lv_color_t accent)
     lv_obj_set_style_border_color(r, C_TRACK, 0);
     lv_obj_set_style_pad_hor(r, 4, 0);
 }
-static void ob_k_key(lv_obj_t *b)   // planet: cut out of its orbit by a ring in the background colour
-{
-    lv_obj_set_style_bg_color(b, C_SURF2, 0);
-    lv_obj_set_style_border_width(b, 3, 0);
-    lv_obj_set_style_border_color(b, C_BG, 0);
-}
 static const st_kit_t ob_kit = {
     .head = ob_k_head, .list_y = 98, .list_w = 250, .list_h = 196, .row_gap = 6, .row_pad = 5, .row = ob_k_row,
-    .f1 = OB16, .f2 = OB14, .upper = false, .bar_h = 4, .bar_r = 2, .radius = 18, .ring_r = 150, .key = ob_k_key,
+    .f1 = OB16, .f2 = OB14, .upper = false, .bar_h = 4, .bar_r = 2, .radius = 18, .ring_r = 150,
 };
 
 #define ST_ORBIT {.name = "Orbit", .blurb = "values are planets on orbits", \

@@ -40,7 +40,7 @@ resources:
         danger: caution
         run: "host/.venv/bin/knobpilot send '{json}'"
         params:
-          json: { type: text, label: "Mesaj (ör. {\"t\":\"goto\",\"page\":\"keys\"})", default: "{\"t\":\"goto\",\"page\":\"home\"}" }
+          json: { type: text, label: "Mesaj (ör. {\"t\":\"goto\",\"page\":\"claude\"})", default: "{\"t\":\"goto\",\"page\":\"home\"}" }
         confirm: "Hata ayıklama: karta doğrudan protokol mesajı gider (docs/PROTOCOL.md)."
       - id: install-service
         name: Servisi kur (launchd)

@@ -34,14 +34,7 @@ journalctl --user -u knobpilot -f # keep open while testing
 
 - [ ] CPU / RAM / DISK (`/`) and network rates look right; cat speeds up under load.
 
-## 5. Keys page (Omarchy commands)
-
-- [ ] Screenshot (`omarchy-capture-screenshot`), Lock (`omarchy-system-lock`), Omarchy menu,
-      Terminal, Silence notifications, Mic mute all work.
-- [ ] If a key fails, check `journalctl` for `not installed` / command errors; adjust
-      `~/.knobpilot/config.json` → `keys`.
-
-## 6. Inbox (D-Bus notifications)
+## 5. Inbox (D-Bus notifications)
 
 - [ ] Log shows `watching desktop notifications on D-Bus`.
 - [ ] `notify-send -a discord "alice" "hi from discord"` appears on the knob (Inbox row + toast).
@@ -50,7 +43,7 @@ journalctl --user -u knobpilot -f # keep open while testing
 - [ ] Dismissing the notification (mako: click it / `makoctl dismiss`) removes the row from the knob
       (`NotificationClosed`; log: `notifications cleared on the computer`).
 
-## 7. Claude page
+## 6. Claude page
 
 - [ ] Open Claude Code sessions are listed with their titles; tapping one focuses its
       terminal window (`hyprctl dispatch focuswindow pid:…`).
@@ -59,7 +52,7 @@ journalctl --user -u knobpilot -f # keep open while testing
 - [ ] `host/.venv/bin/knobpilot install-hooks --apply`, then a permission prompt in Claude Code
       shows on the knob; Allow / Deny / Terminal work; no answer falls back to the terminal.
 
-## 8. Recovery
+## 7. Recovery
 
 - [ ] Unplug / replug: daemon reconnects by itself.
 - [ ] If the knob ever boots into download mode (dark screen, log `knob is in download mode`),

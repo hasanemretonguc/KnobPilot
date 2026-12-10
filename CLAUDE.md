@@ -3,7 +3,7 @@
 Desk knob for the Mac/Linux desktop on a Waveshare ESP32-S3-Knob-Touch-LCD-1.8. See README.md.
 
 - Firmware: `firmware/` (ESP-IDF v5.5.6 + LVGL 9). Build/flash: `~/esp/idfenv.sh idf.py -p <port> build flash`. The daemon holds the serial port: stop it first (`launchctl bootout gui/$(id -u)/com.knobpilot.daemon`), bootstrap it again after flashing.
-- Host daemon: `host/` (Python). `host/.venv/bin/knobpilot snap out.png` screenshots the knob display; `knobpilot send '{"t":"goto","page":"keys"}'` / `'{"t":"knob","d":1}'` drive it for visual checks.
+- Host daemon: `host/` (Python). `host/.venv/bin/knobpilot snap out.png` screenshots the knob display; `knobpilot send '{"t":"goto","page":"claude"}'` / `'{"t":"knob","d":1}'` drive it for visual checks.
 - Never enable TinyUSB on the S3: the board has no BOOT button, native USB-Serial-JTAG is the only way back into the bootloader.
 - Wire protocol: docs/PROTOCOL.md. Pin map: firmware/main/board.h.
 

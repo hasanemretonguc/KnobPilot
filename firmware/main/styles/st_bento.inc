@@ -390,7 +390,7 @@ static void bt_idle_render(void)
     if (lv_obj_get_x(vt) != x) lv_obj_set_x(vt, x);
 }
 
-// ---------- kit: Keys, Claude, Battery, Queue, toast (#12) ----------
+// ---------- kit: Claude, Battery, Queue, toast (#12) ----------
 static void bt_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
 {
     lv_obj_t *h = bt_tile(p, 98, 30, 164, 42, C_SURF, 21);
@@ -414,10 +414,9 @@ static void bt_k_row(lv_obj_t *r, lv_color_t accent)   // tile with the accent d
     lv_obj_set_style_border_color(r, accent, 0);
     lv_obj_set_style_pad_hor(r, 14, 0);
 }
-static void bt_k_key(lv_obj_t *b) { lv_obj_set_style_radius(b, 22, 0); }   // flat tile
 static const st_kit_t bt_kit = {
     .head = bt_k_head, .list_y = 76, .list_w = 296, .list_h = 226, .row_gap = 6, .row_pad = 8, .row = bt_k_row,
-    .f1 = BT_TTL, .f2 = BT_LBL, .upper = false, .bar_h = 8, .bar_r = 4, .radius = 18, .key = bt_k_key,
+    .f1 = BT_TTL, .f2 = BT_LBL, .upper = false, .bar_h = 8, .bar_r = 4, .radius = 18,
 };
 
 #define ST_BENTO {.name = "Bento", .blurb = "flat colour tiles, every tile a button", \

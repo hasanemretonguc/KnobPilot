@@ -9,27 +9,6 @@ from .paths import CONFIG, ensure_home
 
 log = logging.getLogger("config")
 
-# Shortcut ring on the Keys page (max 8). icon: see sym_from_name() in firmware/main/ui.c.
-# action: {"media": "playpause|next|prev"} | {"keys": "cmd+shift+4"} | {"shell": "..."} |
-#         {"app": "Name"} | {"builtin": "mic|mute|lock"}
-MAC_KEYS = [
-    {"id": "playpause", "icon": "play", "label": "Play / Pause", "action": {"media": "playpause"}},
-    {"id": "mic", "icon": "mic", "label": "Mic mute", "action": {"builtin": "mic"}},
-    {"id": "screenshot", "icon": "image", "label": "Screenshot", "action": {"keys": "cmd+shift+4"}},
-    {"id": "lock", "icon": "lock", "label": "Lock screen", "action": {"keys": "ctrl+cmd+q"}},
-    {"id": "mission", "icon": "home", "label": "Mission Control", "action": {"keys": "ctrl+up"}},
-    {"id": "terminal", "icon": "keyboard", "label": "Terminal", "action": {"app": "Terminal"}},
-]
-# Omarchy ships these commands on PATH; they keep working when the user rebinds Hyprland keys.
-LINUX_KEYS = [
-    {"id": "playpause", "icon": "play", "label": "Play / Pause", "action": {"media": "playpause"}},
-    {"id": "mic", "icon": "mic", "label": "Mic mute", "action": {"builtin": "mic"}},
-    {"id": "screenshot", "icon": "image", "label": "Screenshot", "action": {"shell": "omarchy-capture-screenshot"}},
-    {"id": "lock", "icon": "lock", "label": "Lock screen", "action": {"shell": "omarchy-system-lock"}},
-    {"id": "menu", "icon": "home", "label": "Omarchy menu", "action": {"shell": "omarchy-menu"}},
-    {"id": "terminal", "icon": "keyboard", "label": "Terminal", "action": {"shell": "omarchy-launch-terminal"}},
-    {"id": "dnd", "icon": "bell", "label": "Silence notifications", "action": {"shell": "omarchy-toggle-notification-silencing"}},
-]
 MAC_APPS = {
     "com.hnc.Discord": {"name": "Discord", "color": "5865F2"},
     "net.whatsapp.WhatsApp": {"name": "WhatsApp", "color": "25D366"},
@@ -61,8 +40,6 @@ DEFAULT_CONFIG = {
         "apps": MAC_APPS if IS_MAC else LINUX_APPS,
     },
     "volume_step": 2,
-    "scroll_lines_per_step": 3,
-    "keys": MAC_KEYS if IS_MAC else LINUX_KEYS,
 }
 
 

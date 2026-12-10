@@ -114,7 +114,6 @@ class Daemon:
 
     def _sync_knob(self) -> None:
         self._push_theme(force=True)
-        self.device.send({"t": "keys", "items": [{k: v for k, v in it.items() if k != "action"} for it in self.cfg["keys"]]})
         self._push_claude_status()
         if self.notif:
             need = "needs Full Disk Access" if IS_MAC else "notifications unavailable"
@@ -202,14 +201,12 @@ class Daemon:
         return True
 
     def _on_encoder(self, m: dict) -> None:
-        page, d = m.get("page"), int(m.get("d", 0))
+        page = m.get("page")
         if page == "home":
             self._last_local_vol = time.monotonic()
             self._vol_target = int(m["vol"]) if "vol" in m else None
             if self._vol_target is not None and (self._vol_task is None or self._vol_task.done()):
                 self._vol_task = asyncio.ensure_future(self._apply_volume())
-        elif page == "keys":
-            asyncio.ensure_future(self._run(plat.scroll, -d * self.cfg["scroll_lines_per_step"]))
 
     async def _apply_volume(self) -> None:
         # Latest-wins: fast knob spins collapse into a few osascript calls.
@@ -232,11 +229,8 @@ class Daemon:
                 asyncio.ensure_future(self._run(plat.play_queue_item, row["id"]))
                 asyncio.get_running_loop().call_later(1.5, lambda: asyncio.ensure_future(self._push_state()))
             return
-        if m.get("page") == "home":
-            action = {"mute": {"builtin": "mute"}, "playpause": {"media": "playpause"},
-                      "next": {"media": "next"}, "prev": {"media": "prev"}}.get(bid)
-        else:
-            action = next((k.get("action") for k in self.cfg["keys"] if k["id"] == bid), None)
+        action = {"mute": {"builtin": "mute"}, "playpause": {"media": "playpause"},
+                  "next": {"media": "next"}, "prev": {"media": "prev"}}.get(bid) if m.get("page") == "home" else None
         if not action:
             log.warning("no action for button %s", bid)
             return
@@ -247,16 +241,8 @@ class Daemon:
     def _do_action(a: dict) -> None:
         if "media" in a:
             plat.media_key(a["media"])
-        elif "keys" in a:
-            plat.key_combo(a["keys"])
-        elif "shell" in a:
-            plat.run_shell(a["shell"])
-        elif "app" in a:
-            plat.open_app(a["app"])
         elif a.get("builtin") == "mute":
             plat.toggle_mute()
-        elif a.get("builtin") == "mic":
-            plat.toggle_mic()
 
     async def _run(self, fn, *args):
         return await self.loop.run_in_executor(None, fn, *args)

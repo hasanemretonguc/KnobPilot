@@ -1,5 +1,5 @@
 #!/bin/sh
-# tools/sim/pages2.sh <style id> <name> [worst] : renders the remaining pages (Keys, Claude, Battery, Queue,
+# tools/sim/pages2.sh <style id> <name> [worst] : renders the remaining pages (Claude, Battery, Queue,
 # toast, Style tab, Claude and Battery sleep faces) into tools/sim/out/<name>-*.png.
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
@@ -13,7 +13,6 @@ if [ "$MODE" = worst ]; then
   USAGE="$(cat "$D/../ui-fit/usage-worst.json")"
   BT=$(sed 's/.*"items"://; s/}$//' "$D/../ui-fit/bt-charging-worst.json")
   Q=$(sed 's/.*"items": //; s/}$//' "$D/../ui-fit/queue-worst.json")
-  KEYS=$(cat "$D/../ui-fit/keys-worst.json")
 fi
 mkdir -p "$O"
 S="$D/build/pages2-$NAME.txt"
@@ -24,12 +23,7 @@ $USAGE
 {"t":"sessions","items":$SESS}
 {"t":"bt","items":$BT}
 {"t":"queue","items":$Q}
-${KEYS:-}
 wait 9000
-{"t":"goto","page":"keys"}
-snap $O/$NAME-keys.ppm
-knob 2
-snap $O/$NAME-keys2.ppm
 {"t":"goto","page":"claude"}
 snap $O/$NAME-claude.ppm
 knob 1

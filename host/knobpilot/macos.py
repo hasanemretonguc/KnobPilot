@@ -1,6 +1,6 @@
-"""macOS actions: volume, media keys, key combos, scroll, now playing.
+"""macOS actions: volume, media keys, now playing.
 
-Media keys, key combos and scrolling post synthetic events; macOS asks once for
+Media keys post synthetic events; macOS asks once for
 Accessibility permission for the app that runs the daemon (Terminal, iTerm, ...).
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ try:
     HAVE_QUARTZ = True
 except ImportError:  # pragma: no cover
     HAVE_QUARTZ = False
-    log.warning("pyobjc not available: media keys, shortcuts and scrolling disabled")
+    log.warning("pyobjc not available: media keys disabled")
 
 
 def osascript(script: str, timeout: float = 3.0) -> str:
@@ -48,25 +48,6 @@ def toggle_mute() -> None:
     osascript("set volume output muted (not (output muted of (get volume settings)))")
 
 
-_saved_input_volume: Optional[int] = None
-
-
-def toggle_mic() -> bool:
-    """Mutes/unmutes the default input by zeroing its volume. Returns True if now muted."""
-    global _saved_input_volume
-    cur = osascript("input volume of (get volume settings)")
-    try:
-        cur_v = int(cur)
-    except ValueError:
-        return False
-    if cur_v > 0:
-        _saved_input_volume = cur_v
-        osascript("set volume input volume 0")
-        return True
-    osascript(f"set volume input volume {_saved_input_volume or 75}")
-    return False
-
-
 # ---------- media keys ----------
 NX_KEYTYPE = {"playpause": 16, "next": 17, "prev": 18, "vol_up": 0, "vol_down": 1, "mute": 7}
 
@@ -91,59 +72,6 @@ def media_key(name: str) -> None:
             14, (0, 0), flags, 0, 0, None, 8, data1, -1
         )
         Quartz.CGEventPost(Quartz.kCGHIDEventTap, ev.CGEvent())
-
-
-# ---------- key combos ----------
-KEYCODES = {
-    **{c: k for c, k in zip("asdfhgzxcv", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9])},
-    "b": 11, "q": 12, "w": 13, "e": 14, "r": 15, "y": 16, "t": 17, "1": 18, "2": 19, "3": 20, "4": 21,
-    "6": 22, "5": 23, "=": 24, "9": 25, "7": 26, "-": 27, "8": 28, "0": 29, "]": 30, "o": 31, "u": 32,
-    "[": 33, "i": 34, "p": 35, "return": 36, "l": 37, "j": 38, "'": 39, "k": 40, ";": 41, "\\": 42,
-    ",": 43, "/": 44, "n": 45, "m": 46, ".": 47, "tab": 48, "space": 49, "`": 50, "delete": 51,
-    "escape": 53, "esc": 53, "f1": 122, "f2": 120, "f3": 99, "f4": 118, "f5": 96, "f6": 97, "f7": 98,
-    "f8": 100, "f9": 101, "f10": 109, "f11": 103, "f12": 111, "left": 123, "right": 124, "down": 125,
-    "up": 126, "home": 115, "end": 119, "pageup": 116, "pagedown": 121,
-}
-MODIFIERS = {}
-if HAVE_QUARTZ:
-    MODIFIERS = {
-        "cmd": Quartz.kCGEventFlagMaskCommand,
-        "shift": Quartz.kCGEventFlagMaskShift,
-        "alt": Quartz.kCGEventFlagMaskAlternate,
-        "opt": Quartz.kCGEventFlagMaskAlternate,
-        "ctrl": Quartz.kCGEventFlagMaskControl,
-        "fn": Quartz.kCGEventFlagMaskSecondaryFn,
-    }
-
-
-def key_combo(combo: str) -> None:
-    """combo like 'cmd+shift+4' or 'ctrl+up'."""
-    if not HAVE_QUARTZ:
-        return
-    parts = [p.strip().lower() for p in combo.split("+") if p.strip()]
-    flags = 0
-    key = None
-    for p in parts:
-        if p in MODIFIERS:
-            flags |= MODIFIERS[p]
-        elif p in KEYCODES:
-            key = KEYCODES[p]
-        else:
-            log.warning("unknown key %r in %r", p, combo)
-            return
-    if key is None:
-        return
-    for down in (True, False):
-        ev = Quartz.CGEventCreateKeyboardEvent(None, key, down)
-        Quartz.CGEventSetFlags(ev, flags)
-        Quartz.CGEventPost(Quartz.kCGHIDEventTap, ev)
-
-
-def scroll(lines: int) -> None:
-    if not HAVE_QUARTZ or not lines:
-        return
-    ev = Quartz.CGEventCreateScrollWheelEvent(None, Quartz.kCGScrollEventUnitLine, 1, int(lines))
-    Quartz.CGEventPost(Quartz.kCGHIDEventTap, ev)
 
 
 # ---------- now playing (Spotify / Music, without launching them) ----------
@@ -243,14 +171,6 @@ def _applescript_now_playing() -> dict:
     while len(parts) < 5:
         parts.append("")
     return {"playing": parts[0] == "1", "title": parts[1], "artist": parts[2], "source": parts[3], "album": parts[4]}
-
-
-def run_shell(cmd: str) -> None:
-    subprocess.Popen(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-
-def open_app(name: str) -> None:
-    subprocess.Popen(["open", "-a", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def queue():

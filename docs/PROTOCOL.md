@@ -12,7 +12,6 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `state` | `vol` 0-100, `muted`, `time` "HH:MM", `title`, `artist`, `playing` | Home page |
 | `stats` | `gauges`: `[{"l":"CPU","v":23}, …]` (3), `net` string, `fps`? | System page. `fps` > 0 (a game is running, from MangoHud) replaces the cat with a big FPS number; absent/0 brings the cat back |
 | `game` | `on` 1: `name` (≤18), `fps`, `ms` string, `cpu`, `gpu`, `ram` % (-1 unknown), `temp` GPU °C (-1 unknown), every second. `on` 0 (once): `name`, `dur` | Game mode. A curtain (FPS, load bars, music, knob = volume) opens when the game starts; swipe down for the pages, pull up from the purple bottom band to return (automatic after 30 s untouched). No idle face meanwhile; after 10 min the game face dims to 40 %. `on` 0 goes Home with a 3 s "Game closed" card. Host silent for 2 min also leaves game mode |
-| `keys` | `items`: `[{"id","icon","label"}]` (max 8) | Keys page ring. Icons: see `sym_from_name()` in `firmware/main/ui.c` |
 | `ask` | `id`, `tool`, `detail`, `project`, `timeout` s, optional `focus`=1 (question: single FOCUS button) | Approval overlay, queued |
 | `dismiss` | `id`, `reason` | Remove a queued approval |
 | `notify` | `id`?, `title`, `body`, `kind` info/attention/done, `silent`? | Inbox row + toast. The daemon keeps one row per Claude session and takes it back (`msg_gone`) once the user answers that session or it ends |
@@ -39,7 +38,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `enc` | `page`, `d` (+cw / −ccw steps), `vol` (home) | knob turned |
 | `btn` | `page`, `id` | button tapped |
 | `answer` | `id`, `decision` allow/deny/terminal | approval answered |
-| `page` | `name` theme/home/system/keys/inbox/claude/bt | page changed |
+| `page` | `name` theme/home/system/inbox/claude/bt | page changed |
 | `theme_mode` | `auto` bool, `id` (stock theme id when `auto` is false) | theme picked on the knob's Theme page; also sent after `hello` |
 | `bat` / `pong` | `mv` / `bat_mv` | battery |
 | `log` | `m` | firmware log line |
@@ -69,8 +68,8 @@ Debug: `{"t":"goto","page":"theme"|"preview"}` (`"target":1` opens the preview o
 
 The Theme page has two tabs, **Colors** (above) and **Style**. A style is the drawing language of every
 screen: Home, System, Inbox, the approval screen, the game face and the sleep face are its own layouts;
-Keys, Claude, Battery, Queue, the toast and the Theme page are shared layouts drawn with the style's kit
-(header, rows, fonts, bars, key look). The palette stays independent.
+Claude, Battery, Queue, the toast and the Theme page are shared layouts drawn with the style's kit
+(header, rows, fonts, bars). The palette stays independent.
 Styles, in id order: 0 Halo (rings, the original), 1 Headline, 2 Bento, 3 Dot Matrix, 4 Hi-Fi, 5 Tuner,
 6 Orbit. The choice lives in NVS (`knobpilot` / `style`, u8). Apply fades out and restarts the knob (about
 2 s); the host sees a fresh `hello` and sends everything again (the Inbox history on the knob is lost). A
