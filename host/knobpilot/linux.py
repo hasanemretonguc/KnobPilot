@@ -296,3 +296,64 @@ def battery_devices() -> list[dict]:
         for d in parse_headsetcontrol(_run(["headsetcontrol", "-b", "-o", "json"], timeout=5.0)):
             devs.setdefault(d["n"], d)
     return sorted(devs.values(), key=lambda d: d["n"].lower())
+
+
+# ---------- audio outputs (knob: pull up from the bottom edge) ----------
+_SUFFIX_WORDS = {"analog", "digital", "stereo", "mono", "surround", "output", "audio", "controller",
+                 "receiver", "wireless", "gaming", "adapter", "device"}
+
+
+def sink_label(desc: str, props: dict) -> tuple[str, str]:
+    """(name, kind) for the knob: 'Navi 48 HDMI/DP Audio Controller Digital Stereo (HDMI 2) [LG ULTRAGEAR+]'
+    -> ('LG ULTRAGEAR+', 'HDMI'), 'CORSAIR VIRTUOSO XT Wireless Gaming Receiver Analog Stereo' -> ('CORSAIR VIRTUOSO XT', 'USB')."""
+    api, bus = props.get("device.api", ""), props.get("device.bus", "")
+    name_raw = props.get("node.name", "")
+    m = re.search(r"\[([^\]]+)\]\s*$", desc)
+    if props.get("node.virtual") == "true" or not api:
+        kind = "Virtual"
+    elif api == "bluez5" or bus == "bluetooth":
+        kind = "Bluetooth"
+    elif "hdmi" in name_raw.lower() or "hdmi" in desc.lower():
+        kind = "HDMI"
+    elif bus == "usb":
+        kind = "USB"
+    else:
+        kind = "Built-in"
+    if m:
+        name = m.group(1)
+    else:
+        name = props.get("device.description") or desc
+        name = re.sub(r"\s*\(.*?\)", "", name)
+        words = name.split()
+        while len(words) > 2 and words[-1].lower() in _SUFFIX_WORDS:
+            words.pop()
+        name = " ".join(words) or desc
+    return name.strip()[:28], kind
+
+
+def parse_pactl_sinks(js: str, default: str) -> list[dict]:
+    """`pactl --format=json list sinks` + `pactl get-default-sink` -> [{"id","name","n","k","on"}]."""
+    import json
+    try:
+        sinks = json.loads(js)
+    except ValueError:
+        return []
+    out = []
+    for s in sinks if isinstance(sinks, list) else []:
+        name = s.get("name", "")
+        if not name:
+            continue
+        props = dict(s.get("properties") or {})
+        props.setdefault("node.name", name)
+        n, k = sink_label(s.get("description", name), props)
+        out.append({"id": str(s.get("index", len(out))), "name": name, "n": n, "k": k, "on": name == default})
+    return out
+
+
+def audio_outputs() -> list[dict]:
+    return parse_pactl_sinks(_run(["pactl", "--format=json", "list", "sinks"]), _run(["pactl", "get-default-sink"]))
+
+
+def set_audio_output(name: str) -> None:
+    """New default sink; WirePlumber moves the streams that follow the default along with it."""
+    _run(["pactl", "set-default-sink", name])

@@ -87,3 +87,18 @@ def test_headsetcontrol_charging_keeps_last_level():
     assert linux.parse_headsetcontrol(chg) == [{"n": "Virtuoso", "p": 59, "chg": True, "k": "headset"}]
     chg70 = chg.replace("-1", "70")
     assert linux.parse_headsetcontrol(chg70)[0]["p"] == 70
+
+
+def test_pactl_sinks():
+    js = (Path(__file__).parent / "fixtures" / "pactl" / "sinks.json").read_text()
+    corsair = "alsa_output.usb-Corsair_CORSAIR_VIRTUOSO_XT_Wireless_Gaming_Receiver_162bfde4000700fc-00.analog-stereo"
+    rows = linux.parse_pactl_sinks(js, corsair)
+    assert [(r["id"], r["n"], r["k"], r["on"]) for r in rows] == [
+        ("49", "Calibrated Speakers", "Virtual", False),
+        ("63", "CORSAIR VIRTUOSO XT", "USB", True),
+        ("181065", "LG ULTRAGEAR+", "HDMI", False),
+        ("200", "WH-1000XM5", "Bluetooth", False),
+        ("201", "Ryzen HD", "Built-in", False),
+    ]
+    assert rows[1]["name"] == corsair
+    assert linux.parse_pactl_sinks("junk", "") == []

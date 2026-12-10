@@ -79,6 +79,10 @@ style: `tools/sim/pages.sh <id> <name>` and `pages2.sh <id> <name>` render them 
 **Game screen:** while MangoHud reports a game, a curtain covers the pages: FPS, CPU/GPU/RAM load, music
 and volume (knob). Swipe down for the pages; pull up the purple strip at the bottom to bring it back.
 
+**Audio output:** on any page, pull up from the bottom edge for the **Output** sheet: the computer's
+outputs (speakers, headset, monitor, Bluetooth). Tap one to make it the default; swipe down to close.
+Linux: `pactl` (PipeWire). macOS: needs `brew install switchaudio-osx`.
+
 ### Claude usage on the knob
 
 `knobpilot install-statusline` routes Claude Code's `statusLine` through `scripts/statusline-tee.sh`

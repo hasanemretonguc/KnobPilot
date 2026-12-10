@@ -71,6 +71,8 @@ class Daemon:
         self.notif = reader(ncfg.get("apps", {})) if ncfg.get("enabled") else None
         self._theme_sig = ""
         self._bat_sig = ""
+        self._audio_rows: list[dict] = []   # last output list sent to the knob (host keeps the sink names)
+        self._audio_sig = ""
         self._last_alert = 0.0
 
     def _quiet(self) -> bool:
@@ -140,6 +142,7 @@ class Daemon:
             self._queue_sig = ""
             self._queue_at = 0.0
             self._bat_sig = ""
+            self._audio_sig = ""
             asyncio.ensure_future(self._push_state())
         elif t == "art_retry":
             # Bytes were lost on the USB link; resend the cover (a few times per track at most).
@@ -229,6 +232,12 @@ class Daemon:
                 asyncio.ensure_future(self._run(plat.play_queue_item, row["id"]))
                 asyncio.get_running_loop().call_later(1.5, lambda: asyncio.ensure_future(self._push_state()))
             return
+        if m.get("page") == "audio" and str(bid).startswith("a:"):
+            row = next((r for r in self._audio_rows if r["id"] == str(bid)[2:]), None)
+            if row:   # a stale id (output gone since the list was sent) is ignored
+                log.info("audio output -> %s", row["n"])
+                asyncio.ensure_future(self._switch_output(row["name"]))
+            return
         action = {"mute": {"builtin": "mute"}, "playpause": {"media": "playpause"},
                   "next": {"media": "next"}, "prev": {"media": "prev"}}.get(bid) if m.get("page") == "home" else None
         if not action:
@@ -236,6 +245,33 @@ class Daemon:
             return
         asyncio.ensure_future(self._run(self._do_action, action))
         asyncio.get_running_loop().call_later(0.4, lambda: asyncio.ensure_future(self._push_state()))
+
+    async def _switch_output(self, name: str) -> None:
+        await self._run(plat.set_audio_output, name)
+        self._audio_sig = ""
+        await self._push_audio()
+        await self._push_state()   # every output keeps its own volume
+
+    async def _push_audio(self) -> None:
+        if not self.device.connected:
+            return
+        rows = (await self._run(plat.audio_outputs))[:8]
+        sig = repr([(r["id"], r["n"], r["on"]) for r in rows])
+        if sig == self._audio_sig:
+            return
+        self._audio_sig = sig
+        self._audio_rows = rows
+        self.device.send({"t": "audio", "items": [{"id": r["id"], "n": r["n"], "k": r["k"], **({"on": 1} if r["on"] else {})}
+                                                  for r in rows]})
+
+    async def _audio_loop(self) -> None:
+        """Outputs every 3 s, so devices plugged in or switched on the computer show up on the knob."""
+        while True:
+            try:
+                await self._push_audio()
+            except Exception:
+                log.exception("audio output poll failed")
+            await asyncio.sleep(3.0)
 
     @staticmethod
     def _do_action(a: dict) -> None:
@@ -557,5 +593,5 @@ class Daemon:
         os.chmod(SOCKET, 0o600)
         log.info("listening on %s", SOCKET)
         self.device.start()
-        await asyncio.gather(server.serve_forever(), self._state_loop(), self._stats_loop(), self._notif_loop(), self._sessions_loop(), self._battery_loop(),
+        await asyncio.gather(server.serve_forever(), self._state_loop(), self._stats_loop(), self._notif_loop(), self._sessions_loop(), self._battery_loop(), self._audio_loop(),
                              self._theme_loop())

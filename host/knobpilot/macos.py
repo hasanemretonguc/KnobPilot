@@ -202,3 +202,44 @@ def battery_devices() -> list[dict]:
         return parse_bt_profile(json.loads(r.stdout))
     except (OSError, subprocess.TimeoutExpired, ValueError):
         return []
+
+
+# ---------- audio outputs (needs `brew install switchaudio-osx`; otherwise the knob shows none) ----------
+def parse_switchaudio(lines: str, current: str) -> list[dict]:
+    """`SwitchAudioSource -a -t output -f json` (one JSON object per line) -> knob rows."""
+    import json
+    out = []
+    for line in lines.splitlines():
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        name = d.get("name", "")
+        if not name:
+            continue
+        n = name.lower()
+        kind = "Bluetooth" if "airpods" in n or "bluetooth" in n else "HDMI" if "hdmi" in n or "display" in n else \
+            "Virtual" if "blackhole" in n or "aggregate" in n else "Built-in" if "macbook" in n or "built-in" in n else "USB"
+        out.append({"id": str(d.get("id", len(out))), "name": name, "n": name[:28], "k": kind, "on": name == current})
+    return out
+
+
+def audio_outputs() -> list[dict]:
+    import json
+    import shutil
+    exe = shutil.which("SwitchAudioSource") or "/opt/homebrew/bin/SwitchAudioSource"
+    try:
+        allr = subprocess.run([exe, "-a", "-t", "output", "-f", "json"], capture_output=True, text=True, timeout=3)
+        cur = subprocess.run([exe, "-c", "-t", "output", "-f", "json"], capture_output=True, text=True, timeout=3)
+        return parse_switchaudio(allr.stdout, json.loads(cur.stdout or "{}").get("name", ""))
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return []
+
+
+def set_audio_output(name: str) -> None:
+    import shutil
+    exe = shutil.which("SwitchAudioSource") or "/opt/homebrew/bin/SwitchAudioSource"
+    try:
+        subprocess.run([exe, "-t", "output", "-s", name], capture_output=True, timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        log.warning("SwitchAudioSource not available")

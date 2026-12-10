@@ -383,6 +383,7 @@ static void theme_page_refresh(void);
 static void theme_focus_step(int steps);
 static void pv_wake_buttons(void);
 static bool theme_session(void);
+static void aud_close(void);   // output sheet (#11)
 
 // ---------- display styles (#9) ----------
 // A style is a drawing language for the pages with the most on them (Home, System, Inbox, the approval
@@ -1769,6 +1770,7 @@ static void idle_build_face(void);
 static void idle_show(void)
 {
     if (s_idle_on || s_ask_count || s_game_on) return;
+    aud_close();
     if (theme_session()) {   // walked away mid-choice: the theme in use stays
         theme_cancel(false);
         go_page(PG_HOME, false);
@@ -3071,6 +3073,7 @@ static void game_hidden_cb(lv_anim_t *a)
 static void game_open(void)
 {
     if (s_game_up) return;
+    aud_close();
     s_game_up = true;
     lv_anim_delete(s_game, anim_y_cb);
     int from = lv_obj_has_flag(s_game, LV_OBJ_FLAG_HIDDEN) ? LCD_V_RES : lv_obj_get_y(s_game);
@@ -3552,6 +3555,223 @@ static void build_chrome(void)
     render_dots();
 }
 
+// ---------- audio output sheet (pull up from the bottom edge on any page, #11) ----------
+// The computer's outputs (speakers, headset, monitor...): a tap makes one the default. Knob moves the
+// highlight, swipe down (or 10 s untouched) closes it. Drawn over the pages, under toasts and approvals.
+#define MAX_AUD 8
+static lv_obj_t *s_aud, *s_aud_list, *s_aud_empty;
+static lv_timer_t *s_aud_timer;
+// Names: the host caps them at 28 characters, which is up to 112 bytes of UTF-8 (Turkish 2, CJK 3, emoji 4).
+#define AUD_N_BYTES (28 * 4 + 1)
+static char s_aud_id[MAX_AUD][12], s_aud_n[MAX_AUD][AUD_N_BYTES], s_aud_k[MAX_AUD][12];
+static int s_aud_cnt, s_aud_cur = -1, s_aud_focus = -1, s_aud_lh;
+static int32_t s_pull_x, s_pull_y = -1;
+static lv_dir_t s_pull_dir;
+
+static bool aud_open_now(void) { return s_aud && !lv_obj_has_flag(s_aud, LV_OBJ_FLAG_HIDDEN); }
+
+static void aud_close(void)
+{
+    if (!aud_open_now()) return;
+    lv_obj_add_flag(s_aud, LV_OBJ_FLAG_HIDDEN);
+    lv_timer_pause(s_aud_timer);
+}
+
+static void aud_timer_cb(lv_timer_t *t) { aud_close(); }
+
+static void aud_touch(uint32_t ms)
+{
+    lv_timer_set_period(s_aud_timer, ms);
+    lv_timer_reset(s_aud_timer);
+    lv_timer_resume(s_aud_timer);
+}
+
+static void aud_render(void);
+
+static void aud_tap_cb(lv_event_t *e)
+{
+    int i = (int)(intptr_t)lv_event_get_user_data(e);
+    char id[16];
+    snprintf(id, sizeof(id), "a:%s", s_aud_id[i]);
+    haptic_play(HAPTIC_CLICK);
+    send_btn("audio", id);
+    s_aud_cur = s_aud_focus = i;   // optimistic; the host sends the real list right after
+    aud_render();
+    aud_touch(700);                // a short look at the tick, then back to the page
+}
+
+static void aud_swipe_cb(lv_event_t *e)
+{
+    if (lv_indev_get_gesture_dir(lv_indev_active()) != LV_DIR_BOTTOM) return;
+    lv_indev_wait_release(lv_indev_active());
+    haptic_play(HAPTIC_TICK);
+    aud_close();
+}
+
+static void aud_render(void)
+{
+    lv_obj_clean(s_aud_list);
+    s_aud_empty = NULL;
+    for (int i = 0; i < s_aud_cnt; i++) {
+        bool on = i == s_aud_cur;
+        lv_obj_t *row;
+        int w = 256 - 2 * 7 - 2 * 12, dy = 2;   // feed list width - its padding - the row's padding
+        if (KIT) {
+            row = kit_row(s_aud_list, on ? C_AMBER : C_TRACK, true);
+            if (on) {
+                lv_obj_set_style_bg_color(row, C_SURF2, 0);
+                lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
+            }
+            w = kit_inner(s_aud_list, row);
+            dy = 0;
+        } else {
+            row = lv_button_create(s_aud_list);
+            lv_obj_set_size(row, lv_pct(100), 52);
+            lv_obj_set_style_bg_color(row, on ? C_SURF2 : C_SURF, 0);
+            lv_obj_set_style_bg_color(row, lv_color_lighten(C_SURF, 30), LV_STATE_PRESSED);
+            lv_obj_set_style_radius(row, 14, 0);
+            lv_obj_set_style_shadow_width(row, 0, 0);
+            lv_obj_set_style_pad_hor(row, 12, 0);
+            lv_obj_set_style_pad_ver(row, 6, 0);   // name descenders (ç ş ğ) clear of the kind line
+        }
+        lv_obj_add_event_cb(row, aud_tap_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+        // Light themes: amber is pulled toward the text colour so the selected name stays readable.
+        lv_color_t hi = pal_light(&s_pal) ? lv_color_mix(C_TEXT, C_AMBER, 140) : C_AMBER;
+        int tw = w;
+        if (on) {   // tick on the right; the style fonts carry no symbols
+            lv_obj_t *m = label(row, &kp_font_14, hi, LV_SYMBOL_OK);
+            lv_obj_align(m, LV_ALIGN_RIGHT_MID, 0, 0);
+            tw = w - lv_font_get_glyph_width(&kp_font_14, 0xF00C, 0) - 12;   // 12 px clear of the tick
+        }
+        lv_obj_t *name = label(row, row_f1(), on ? hi : C_TEXT, s_aud_n[i]);
+        lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
+        lv_obj_set_size(name, tw, lv_font_get_line_height(row_f1()));
+        lv_obj_align(name, LV_ALIGN_TOP_LEFT, 0, -dy);
+        lv_obj_t *meta = label(row, row_f2(), C_DIM, "");
+        kit_sub(meta, s_aud_k[i]);
+        lv_label_set_long_mode(meta, LV_LABEL_LONG_DOT);
+        lv_obj_set_size(meta, tw, lv_font_get_line_height(row_f2()));
+        lv_obj_align(meta, LV_ALIGN_BOTTOM_LEFT, 0, dy);
+    }
+    int n = s_aud_cnt;
+    lv_obj_set_flex_align(s_aud_list, (KIT ? n * (row_h() + row_gap()) <= s_aud_lh - 14 : n <= 3) ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START,
+                          LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    if (!n) {
+        s_aud_empty = label(s_aud_list, row_f2(), C_DIM, "No outputs found");
+        s_aud_focus = -1;
+        return;
+    }
+    if (s_aud_focus >= n) s_aud_focus = n - 1;
+    if (s_aud_focus >= 0) {
+        lv_obj_t *c = lv_obj_get_child(s_aud_list, s_aud_focus);
+        focus_mark(c, true);
+        lv_obj_update_layout(s_aud_list);
+        lv_obj_scroll_to_view(c, LV_ANIM_OFF);
+    }
+}
+
+static void aud_set(const cJSON *items)
+{
+    s_aud_cnt = 0;
+    s_aud_cur = -1;
+    const cJSON *it;
+    cJSON_ArrayForEach(it, items)
+    {
+        if (s_aud_cnt >= MAX_AUD) break;
+        int i = s_aud_cnt++;
+        snprintf(s_aud_id[i], sizeof(s_aud_id[i]), "%s", json_str(it, "id", ""));
+        const char *n = json_str(it, "n", "");
+        snprintf(s_aud_n[i], sizeof(s_aud_n[i]), "%s", *n ? n : "?");
+        size_t len = strlen(s_aud_n[i]), k = len;   // never end on half a UTF-8 character
+        while (k && ((unsigned char)s_aud_n[i][k - 1] & 0xC0) == 0x80) k--;
+        if (k && (unsigned char)s_aud_n[i][k - 1] >= 0xC0) {
+            unsigned char c = s_aud_n[i][k - 1];
+            size_t need = c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : 2;
+            if (len - (k - 1) < need) s_aud_n[i][k - 1] = 0;
+        }
+        snprintf(s_aud_k[i], sizeof(s_aud_k[i]), "%s", json_str(it, "k", ""));
+        if (json_has(it, "on")) s_aud_cur = i;
+    }
+    if (!aud_open_now()) s_aud_focus = s_aud_cur;
+    aud_render();
+}
+
+static void aud_open(void)
+{
+    if (!s_aud || aud_open_now()) return;
+    s_aud_focus = s_aud_cur;
+    aud_render();
+    lv_obj_remove_flag(s_aud, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_foreground(s_aud);
+    if (s_toast) lv_obj_move_foreground(s_toast);
+    if (s_ov) lv_obj_move_foreground(s_ov);
+    aud_touch(10000);
+}
+
+// Pull up from the bottom edge: watched on the input device, so it works over every page without a
+// strip that would eat taps. The tileview is held horizontal meanwhile (Home's swipe up = Queue).
+static bool aud_can_pull(void)
+{
+    return s_ui_ready && !aud_open_now() && !s_idle_on && !s_ask_count && !s_game_on && !s_pv_open;
+}
+
+static void aud_pull_cb(lv_event_t *e)
+{
+    lv_indev_t *in = lv_event_get_target(e);
+    lv_point_t p;
+    lv_indev_get_point(in, &p);
+    if (lv_event_get_code(e) == LV_EVENT_PRESSED) {
+        s_pull_y = -1;
+        if (p.y < LCD_V_RES - 56 || LV_ABS(p.x - LCD_H_RES / 2) > 110 || !aud_can_pull()) return;
+        s_pull_x = p.x;
+        s_pull_y = p.y;
+        s_pull_dir = lv_obj_get_scroll_dir(s_tv);
+        lv_obj_set_scroll_dir(s_tv, s_pull_dir & LV_DIR_HOR);
+        return;
+    }
+    if (s_pull_y < 0) return;   // RELEASED
+    int32_t up = s_pull_y - p.y, side = LV_ABS(p.x - s_pull_x);
+    lv_obj_set_scroll_dir(s_tv, s_pull_dir);
+    s_pull_y = -1;
+    if (up > 50 && side < up && aud_can_pull()) {
+        haptic_play(HAPTIC_TICK);
+        aud_open();
+        lv_indev_reset(in, NULL);   // no click on whatever sat under the finger
+    }
+}
+
+static void build_audio(void)
+{
+    s_aud = plain(lv_layer_top(), LCD_H_RES, LCD_V_RES);
+    lv_obj_set_style_bg_color(s_aud, C_BG, 0);
+    lv_obj_set_style_bg_opa(s_aud, LV_OPA_COVER, 0);
+    lv_obj_add_flag(s_aud, LV_OBJ_FLAG_CLICKABLE);   // nothing reaches the pages underneath
+    lv_obj_remove_flag(s_aud, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(s_aud, aud_swipe_cb, LV_EVENT_GESTURE, NULL);
+    if (KIT) {
+        s_aud_list = kit_page(s_aud, "Output", c_amber, &s_aud_empty, "Waiting for host");
+        // The knob can focus the last row: its outline (1 px inside the list's sides, 1 px above its
+        // bottom) must keep its corners inside the round panel, so the list ends where they still fit.
+        int half = KIT->list_w / 2 - 1, r = LCD_H_RES / 2;
+        int bot = LCD_V_RES / 2 + (int)sqrtf((float)(r * r - half * half)) - 2;
+        s_aud_lh = LV_MIN(KIT->list_h, bot - KIT->list_y + 1);
+        lv_obj_set_height(s_aud_list, s_aud_lh);
+    } else {
+        lv_obj_t *status;
+        page_header(s_aud, "Output", C_AMBER, &status);   // amber = volume + music
+        lv_label_set_text(status, "tap to switch");
+        s_aud_list = feed_create(s_aud, &s_aud_empty, "Waiting for host");
+    }
+    lv_obj_add_flag(s_aud, LV_OBJ_FLAG_HIDDEN);
+    s_aud_timer = lv_timer_create(aud_timer_cb, 10000, NULL);
+    lv_timer_pause(s_aud_timer);
+    for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in)) {
+        if (lv_indev_get_type(in) != LV_INDEV_TYPE_POINTER) continue;
+        lv_indev_add_event_cb(in, aud_pull_cb, LV_EVENT_PRESSED, NULL);
+        lv_indev_add_event_cb(in, aud_pull_cb, LV_EVENT_RELEASED, NULL);
+    }
+}
+
 static void tile_changed_cb(lv_event_t *e)
 {
     lv_obj_t *tile = lv_tileview_get_tile_active(s_tv);
@@ -3639,6 +3859,7 @@ void ui_init(lv_display_t *disp)
     build_queue(s_queue_tile);
     build_idle();
     build_chrome();
+    build_audio();
     build_game();
     build_use_auto();
     build_toast();
@@ -3713,6 +3934,13 @@ void ui_on_knob(int steps)
     if (s_pv_open) {   // full theme preview: next / previous theme
         theme_focus_step(steps);
         pv_wake_buttons();
+        haptic_play(HAPTIC_TICK);
+        lvgl_port_unlock();
+        return;
+    }
+    if (aud_open_now()) {   // output sheet: the knob moves the highlight
+        if (s_aud_cnt) list_focus_move(s_aud_list, &s_aud_focus, steps);
+        aud_touch(10000);
         haptic_play(HAPTIC_TICK);
         lvgl_port_unlock();
         return;
@@ -3836,6 +4064,7 @@ static void on_ask(const cJSON *m)
     const char *id = json_str(m, "id", NULL);
     if (!id || ask_find(id) >= 0) return;
     if (s_ask_count >= ASK_QUEUE) return;   // host times out and falls back to terminal
+    aud_close();
     ask_t *a = &s_asks[s_ask_count++];
     memset(a, 0, sizeof(*a));
     snprintf(a->id, sizeof(a->id), "%s", id);
@@ -4099,6 +4328,7 @@ void ui_on_host_msg(const cJSON *m)
         const char *name = json_str(m, "page", "");
         lvgl_port_lock(0);
         if (s_pv_open) pv_close();
+        if (strcmp(name, "audio") != 0) aud_close();
         if (strcmp(name, "game") == 0) {
             if (s_game_on) game_open();
         } else if (strcmp(name, "preview") == 0) {   // full-size theme preview
@@ -4109,6 +4339,9 @@ void ui_on_host_msg(const cJSON *m)
                 s_pv_target = 1;
                 pv_show_target();
             }
+        } else if (strcmp(name, "audio") == 0) {   // output sheet over the current page
+            game_drop();
+            aud_open();
         } else if (strcmp(name, "queue") == 0) {
             go_page(PG_HOME, true);
             game_drop();
@@ -4157,6 +4390,7 @@ void ui_on_host_msg(const cJSON *m)
     else if (strcmp(t, "msg_gone") == 0) on_msg_gone(m);
     else if (strcmp(t, "bt") == 0) bt_set(cJSON_GetObjectItem(m, "items"));
     else if (strcmp(t, "queue") == 0) queue_set(cJSON_GetObjectItem(m, "items"));
+    else if (strcmp(t, "audio") == 0) aud_set(cJSON_GetObjectItem(m, "items"));
     else if (strcmp(t, "sessions") == 0) {
         sessions_set(cJSON_GetObjectItem(m, "items"));
         idle_refresh();
