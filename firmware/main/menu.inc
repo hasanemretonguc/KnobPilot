@@ -13,12 +13,23 @@
 // Everything is drawn by one full-screen object (menu_draw_cb): colours are computed from the palette
 // at draw time, so a theme change needs no bookkeeping.
 
-enum { MI_HOME, MI_INBOX, MI_CLAUDE, MI_BT, MI_QUEUE, MI_SYSTEM, MI_AUDIO, MI_COLORS, MI_STYLE, MI_SLEEP, MI_N };
-static const char *const MI_NAME[MI_N] = {"Home", "Inbox", "Claude", "Battery", "Queue",
+enum { MI_HOME, MI_INBOX, MI_CLAUDE, MI_BT, MI_QUEUE, MI_SYSTEM, MI_AUDIO, MI_COLORS, MI_STYLE, MI_SLEEP, MI_FIXED };
+// Pages with a menu symbol in PAGES[] (pages.inc, #13) get a bubble each after these, up to MI_EXTRA_MAX.
+#define MI_EXTRA_MAX 5
+#define MI_MAX (MI_FIXED + MI_EXTRA_MAX)
+static int s_mi_n = MI_FIXED;           // bubbles in use
+#define MI_N s_mi_n
+static int8_t s_mi_pg[MI_MAX];          // the page an extra bubble opens (-1: a built-in item)
+static bool mi_extra(int i) { return i >= MI_FIXED; }
+static bool mi_neutral(int i) { return i >= MI_COLORS && !mi_extra(i); }   // settings: no colour of their own
+static const char *const MI_NAME[MI_FIXED] = {"Home", "Inbox", "Claude", "Battery", "Queue",
                                           "System", "Audio", "Colors", "Style", "Sleep"};
 // Axial honeycomb coordinates (q, r), Home in the middle. The knob walks the items in enum order:
 // the first ring clockwise from Inbox, then the outer ones.
-static const int8_t MI_AX[MI_N][2] = {{0, 0}, {1, -1}, {1, 0}, {0, 1}, {-1, 1}, {-1, 0}, {0, -1}, {1, -2}, {2, -1}, {-2, 1}};
+static const int8_t MI_AX[MI_FIXED][2] = {{0, 0}, {1, -1}, {1, 0}, {0, 1}, {-1, 1}, {-1, 0}, {0, -1}, {1, -2}, {2, -1}, {-2, 1}};
+// Free slots of the outer ring for the extra bubbles, top side first (the name tag owns the bottom).
+static const int8_t MI_AX_EXTRA[MI_EXTRA_MAX][2] = {{-1, -1}, {2, -2}, {0, -2}, {2, 0}, {-2, 0}};
+static const char *mi_name(int i) { return mi_extra(i) ? PAGES[s_mi_pg[i]].title : MI_NAME[i]; }
 
 #define MN_CY      150   // middle of the honeycomb (the focused bubble)
 #define MN_SPACE   92    // distance between neighbouring bubbles
@@ -44,7 +55,7 @@ static int64_t s_menu_guard_us = MN_GUARD_US;
 static int32_t s_mbtn_press_y;
 
 typedef struct { int16_t x, y, d; } mn_pos_t;
-static mn_pos_t s_mn_pos[MI_N];
+static mn_pos_t s_mn_pos[MI_MAX];
 
 static bool menu_open_now(void) { return s_menu && !lv_obj_has_flag(s_menu, LV_OBJ_FLAG_HIDDEN); }
 static void menu_refresh(void) { if (menu_open_now()) lv_obj_invalidate(s_menu); }
@@ -56,7 +67,8 @@ static void mn_pan_target(int i, float *x, float *y);
 
 static void mn_ax_px(int i, float *x, float *y)
 {
-    float q = MI_AX[i][0], r = MI_AX[i][1];
+    const int8_t *ax = mi_extra(i) ? MI_AX_EXTRA[i - MI_FIXED] : MI_AX[i];
+    float q = ax[0], r = ax[1];
     *x = MN_SPACE * (q + r / 2.0f);
     *y = MN_SPACE * 0.866f * r;
 }
@@ -95,7 +107,7 @@ static float mn_pad(int i, float d)
 
 static void menu_layout(void)
 {
-    float X[MI_N], Y[MI_N], D[MI_N], P[MI_N];
+    float X[MI_MAX], Y[MI_MAX], D[MI_MAX], P[MI_MAX];
     for (int i = 0; i < MI_N; i++) {
         float x, y;
         mn_ax_px(i, &x, &y);
@@ -163,7 +175,7 @@ static lv_color_t mi_color(int i)
     case MI_BT: return C_GREEN;
     case MI_SYSTEM: return C_TEAL;
     case MI_AUDIO: return C_BLUE;
-    default: return C_DIM;
+    default: return mi_extra(i) ? PAGES[s_mi_pg[i]].accent() : C_DIM;
     }
 }
 
@@ -190,6 +202,10 @@ static void mi_badge(int i, char *b, size_t n, lv_color_t *col)
     } else if (i == MI_BT && bt_low()) {
         snprintf(b, n, "%d%%", s_bt_pct[bt_lowest()]);
         *col = C_RED;
+    } else if (mi_extra(i) && PAGES[s_mi_pg[i]].menu_badge) {
+        *col = PAGES[s_mi_pg[i]].accent();
+        PAGES[s_mi_pg[i]].menu_badge(b, n, col);
+        if (n > 4) b[3] = 0;   // 3 characters at most ("99+"): a wider badge runs into its neighbours and the bezel
     }
 }
 
@@ -224,6 +240,9 @@ static void mi_live(int i, char *b, size_t n, char *tail, size_t tn)
     case MI_COLORS: current_desc(b, n); break;
     case MI_STYLE: snprintf(b, n, "%s", ST->name); break;
     case MI_SLEEP: snprintf(b, n, "Clock face"); break;
+    default:
+        if (mi_extra(i) && PAGES[s_mi_pg[i]].menu_live) PAGES[s_mi_pg[i]].menu_live(b, n);
+        break;
     }
 }
 
@@ -237,8 +256,11 @@ static int mi_here(void)
     case PG_CLAUDE: return MI_CLAUDE;
     case PG_BT: return MI_BT;
     case PG_SYSTEM: return MI_SYSTEM;
-    default: return MI_HOME;
+    case PG_HOME: return MI_HOME;
     }
+    for (int i = MI_FIXED; i < MI_N; i++)
+        if (s_mi_pg[i] == s_page) return i;
+    return MI_HOME;
 }
 
 // ---------- drawing ----------
@@ -326,7 +348,8 @@ static void mn_text_fit(lv_layer_t *L, const lv_font_t *f, lv_color_t c, int x, 
 static void mn_icon(lv_layer_t *L, int i, int x, int y, int d, lv_color_t c, lv_color_t fill)
 {
     const char *sym = i == MI_HOME ? LV_SYMBOL_HOME : i == MI_INBOX ? LV_SYMBOL_ENVELOPE : i == MI_BT ? LV_SYMBOL_BATTERY_FULL
-                    : i == MI_QUEUE ? LV_SYMBOL_LIST : i == MI_AUDIO ? LV_SYMBOL_VOLUME_MAX : NULL;
+                    : i == MI_QUEUE ? LV_SYMBOL_LIST : i == MI_AUDIO ? LV_SYMBOL_VOLUME_MAX
+                    : mi_extra(i) ? PAGES[s_mi_pg[i]].menu_sym : NULL;
     if (sym) {
         const lv_font_t *f = d >= 60 ? &kp_font_28 : d >= 44 ? &kp_font_20 : d >= 34 ? &kp_font_16 : &kp_font_14;
         mn_text(L, f, c, x, y, d, sym);
@@ -474,7 +497,7 @@ static void mn_bubble(lv_layer_t *L, int i, const mn_pos_t *p, bool foc, bool he
         text_only = named;
         break;
     case STY_BENTO: {
-        bool neutral = i >= MI_COLORS;
+        bool neutral = mi_neutral(i);
         fill = neutral ? C_SURF2 : col;
         ink = text = neutral ? C_TEXT : on_col(col);
         int rad = d * 3 / 10;
@@ -558,7 +581,7 @@ static void mn_bubble(lv_layer_t *L, int i, const mn_pos_t *p, bool foc, bool he
     }
 
     const lv_font_t *nf = mn_name_font();
-    const char *name = mn_case(MI_NAME[i]);
+    const char *name = mn_case(mi_name(i));
     int nw = mn_text_w(nf, name);
     // Room for the name under the icon: the chord at its baseline (the letters' widest low point) inside
     // the ring (Halo's is 3 px, 4 focused; the others' at most 2), less 2 px each side. Bento's rounded
@@ -584,7 +607,7 @@ static void mn_tag(lv_layer_t *L)
     int i = s_mi_focus, y = MN_TAG_Y;
     char live[112], tail[24];
     mi_live(i, live, sizeof(live), tail, sizeof(tail));
-    const char *name = mn_case(MI_NAME[i]);
+    const char *name = mn_case(mi_name(i));
     lv_color_t col = mi_color(i);
     const lv_font_t *f1 = &kp_font_16, *f2 = &kp_font_14;
     lv_color_t c1 = C_TEXT, c2 = C_DIM;
@@ -598,7 +621,7 @@ static void mn_tag(lv_layer_t *L)
         break;
     case STY_BENTO:
         f1 = BT_TTL; f2 = BT_LBL;
-        if (i >= MI_COLORS) col = C_SURF2;
+        if (mi_neutral(i)) col = C_SURF2;
         mn_rect(L, 100, y - 3, 259, y + 39, 12, col, LV_OPA_COVER);
         c1 = c2 = on_col(col);
         w = 150;
@@ -660,7 +683,7 @@ static void menu_draw_cb(lv_event_t *e)
     lv_layer_t *L = lv_event_get_layer(e);
     mn_scene(L);
     // Far ones first, so the focused bubble's rings and badges sit on top.
-    int order[MI_N];
+    int order[MI_MAX];
     for (int i = 0; i < MI_N; i++) order[i] = i;
     for (int a = 1; a < MI_N; a++)
         for (int b = a; b > 0 && s_mn_pos[order[b]].d < s_mn_pos[order[b - 1]].d; b--) {
@@ -800,6 +823,9 @@ static void menu_pick(int i)
         th_mode_set(i == MI_STYLE);
         break;
     case MI_SLEEP: idle_show(); break;
+    default:
+        if (mi_extra(i)) go_page(s_mi_pg[i], false);
+        break;
     }
 }
 
@@ -945,4 +971,9 @@ static void build_menu(void)
     lv_timer_pause(s_menu_timer);
     for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in))
         if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER) lv_indev_add_event_cb(in, menu_long_cb, LV_EVENT_LONG_PRESSED, NULL);
+    for (int p = 0; p < PAGE_COUNT; p++) {   // pages.inc: a bubble for every page with a menu symbol
+        if (!PAGES[p].menu_sym) continue;
+        if (s_mi_n == MI_MAX) { ESP_LOGW(TAG, "menu full: page %s has no bubble", PAGES[p].name); break; }
+        s_mi_pg[s_mi_n++] = (int8_t)p;
+    }
 }

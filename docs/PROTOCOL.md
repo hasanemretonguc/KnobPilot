@@ -79,10 +79,17 @@ crash or watchdog reset right after boot falls back to Halo for that boot.
 Debug: `{"t":"style","i":N}` applies style N (restart), `{"t":"style","tab":1,"show":N}` opens the Style tab
 on style N. No host change is needed: styles only redraw the existing messages.
 
+## Pages (#13)
+Every swipe page is one entry of the page table (`firmware/main/pages.inc`): its wire `name` (the `page`
+event, `btn` page and `goto`), tile column, knob behaviour, menu bubble, sleep face line and the host
+message it owns all come from there, and a page built from the kit blocks is drawn by every style.
+Adding one: docs/ADDING-A-PAGE.md.
+
 ## Main menu (#15)
 Apple Watch style honeycomb over the pages (`firmware/main/menu.inc`). Opened by the small honeycomb button at the
 bottom of every page (where the page dots were) or a long press on an empty spot. Ten bubbles: Home, Inbox, Claude,
-Battery, Queue, System, Audio (Output sheet), Colors, Style (Theme page tabs), Sleep (idle face). The knob moves the
+Battery, Queue, System, Audio (Output sheet), Colors, Style (Theme page tabs), Sleep (idle face), then one per
+page-table page that has a menu symbol (up to 5, in the outer ring's free top slots). The knob moves the
 focus one bubble per notch and the honeycomb glides toward it; a tap on any bubble opens it; ✕, the same spot again
 or 5 s untouched (1 s dim first) closes it on the page it came from. The knob never changes volume/backlight while it
 is up, and a turn in the first second after closing it without a pick is ignored. Badges: unread count (Inbox),

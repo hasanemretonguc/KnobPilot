@@ -14,6 +14,10 @@ Needs: a C compiler, ESP-IDF's LVGL in `firmware/managed_components` (one firmwa
   `light` = Catppuccin Latte. `montage.py <name> <out.png>` puts them on one sheet.
 - `./pages2.sh <style id> <name> [worst]`: the other screens (Claude, Battery, Queue, Output sheet, toast, Style tab,
   Claude and Battery sleep faces) into `out/<name>-*.png`; `worst` uses the `tools/ui-fit/` fixtures.
+- `./newpage.sh <page> <data.jsonl> [worst.jsonl] [sheet.png]`: one page in all 7 styles (page, light theme,
+  worst case, knob highlight, main menu, sleep face) on one sheet, `out/newpage-<page>.png`; the check for a
+  new page (docs/ADDING-A-PAGE.md). `newpage.sh demo fixtures/demo.jsonl fixtures/demo-worst.jsonl` renders the
+  framework's demo page, built only into `knobsim-demo` (`make DEMO=1`, `KNOBSIM_DEMO=1 ./run.sh`).
 - `./thumbs.sh`: renders every style's Home and rewrites `firmware/main/assets/style_thumbs.c` (the Style
   tab previews). Run it after changing a style's Home, then rebuild the firmware.
 - `art.py [image]`: album art lines for a script (a synthetic cover by default).

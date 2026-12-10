@@ -17,6 +17,10 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 
+## Adding a screen (page framework, #13)
+
+New pages go through the page table, never per-style code: an id in the page enum (`firmware/main/ui.c`) + an entry and its functions in `firmware/main/pages.inc`, built from the `kp_*` blocks (style header, rows, bars, focus). That alone gives it all 7 styles, every theme, swipe/goto/knob, a menu bubble, sleep face line and its host message. Walkthrough: docs/ADDING-A-PAGE.md. Check it in every style with `tools/sim/newpage.sh <page> <data.jsonl> <worst.jsonl>` before the ui-fit review.
+
 ## UI fit review (mandatory, all agents)
 
 The display is a 360x360 round panel: text easily overflows or hits the bezel. Whenever you add or change ANY on-screen content (label, number, string sent by the host, page, widget, font) you MUST, before finishing:

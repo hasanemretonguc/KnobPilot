@@ -3,8 +3,10 @@
 # "snap x.ppm" into x.png with the round bezel masked (what the panel really shows).
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
-make -s -C "$D" knobsim >/dev/null
-"$D/knobsim" "$1"
+# KNOBSIM_DEMO=1: the build with the page framework's demo page (newpage.sh)
+if [ "${KNOBSIM_DEMO:-}" = 1 ]; then BIN=knobsim-demo; make -s -C "$D" DEMO=1 knobsim-demo >/dev/null
+else BIN=knobsim; make -s -C "$D" knobsim >/dev/null; fi
+"$D/$BIN" "$1"
 PY="$D/../../host/.venv/bin/python"
 grep -E '^snap(now)? ' "$1" | sed -E 's/^snap(now)? //' | while read -r f; do
   "$PY" - "$f" <<'PYEOF'

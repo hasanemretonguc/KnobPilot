@@ -246,9 +246,38 @@ static void bright_ramp(int to, uint32_t ms)
     anim_run(&s_bright_key, anim_bright_cb, display_get_brightness(), to, ms, lv_anim_path_ease_in_out, NULL);
 }
 
-#define PAGE_COUNT 6
-enum { PG_THEME, PG_HOME, PG_SYSTEM, PG_INBOX, PG_CLAUDE, PG_BT };
-static const char *PAGE_NAMES[PAGE_COUNT] = {"theme", "home", "system", "inbox", "claude", "bt"};
+// ---------- pages (#13) ----------
+// Every swipe page is one entry of PAGES[] (pages.inc): tiles, swipe directions, page events, "goto",
+// the knob, the page-name flash, the main menu bubble, the sleep face line and its host message are all
+// driven from the table. A page's id is its tile column, left to right; the last one only swipes left.
+// Adding a page: docs/ADDING-A-PAGE.md (an id here, an entry and a build function in pages.inc).
+enum {
+    PG_THEME, PG_HOME, PG_SYSTEM, PG_INBOX, PG_CLAUDE, PG_BT,
+#ifdef KP_DEMO_PAGE
+    PG_DEMO,   // sim-only acceptance test of the page framework (tools/sim/newpage.sh)
+#endif
+    PAGE_COUNT
+};
+
+typedef lv_color_t (*dcol_fn)(void);   // a palette colour, asked again after every theme change
+typedef struct {
+    const char *name;    // wire name: "page" events, "btn" page, debug "goto"
+    const char *title;   // the page-name flash, list header, menu bubble name
+    dcol_fn accent;      // header mark, menu bubble, list rows by default
+    void (*build)(lv_obj_t *page);
+    bool (*knob)(int steps);   // NULL: moves the highlight of its kp list. Returns true for a haptic tick
+    void (*enter)(void);       // became the visible page
+    void (*leave)(void);       // stopped being the visible page
+    // Main menu: pages with a symbol get a bubble of their own after the built-in ones (NULL: none; the
+    // built-in pages have hand-drawn bubbles in menu.inc).
+    const char *menu_sym;                                     // an LV_SYMBOL_* the kp fonts carry
+    void (*menu_live)(char *b, size_t n);                     // name tag's second line (NULL: none)
+    void (*menu_badge)(char *b, size_t n, lv_color_t *col);   // bubble badge, "" = none (NULL: none)
+    void (*idle_line)(char *b, size_t n);                     // sleep face line (NULL: the date)
+    const char *msg;                                          // host message type this page owns...
+    void (*on_msg)(const cJSON *m);                           // ...and its handler (UI lock held)
+} page_def_t;
+static const page_def_t PAGES[PAGE_COUNT];
 
 // ---------- state ----------
 static lv_obj_t *s_tv;
@@ -397,7 +426,6 @@ static void aud_close(void);   // output sheet (#11)
 // choice lives in NVS ("style"); applying one restarts the knob, so no style ever tears another down.
 // The list pages (Claude, Battery, Queue) and the toast are shared code drawn with the style's
 // kit: its page header, row chrome, fonts and bars (#12).
-typedef lv_color_t (*dcol_fn)(void);
 typedef struct {
     void (*head)(lv_obj_t *page, const char *title, dcol_fn accent);   // page title in the style's language
     int16_t list_y, list_w, list_h;   // list box under the header (top edge, centred)
@@ -554,7 +582,7 @@ static void btn_event_cb(lv_event_t *e)
 {
     const char *id = (const char *)lv_event_get_user_data(e);
     haptic_play(HAPTIC_CLICK);
-    send_btn(PAGE_NAMES[s_page], id);
+    send_btn(PAGES[s_page].name, id);
 }
 
 // ---------- page: home ----------
@@ -1751,7 +1779,14 @@ static void idle_refresh(void)
         }
         break;
     default:
-        lv_label_set_text(s_idle_big, s_date_str);
+        if (PAGES[s_idle_page].idle_line) {   // pages.inc: the page's own line, the date under it
+            char b[64];
+            PAGES[s_idle_page].idle_line(b, sizeof(b));
+            lv_label_set_text(s_idle_big, b);
+            lv_label_set_text(s_idle_sub, s_date_str);
+        } else {
+            lv_label_set_text(s_idle_big, s_date_str);
+        }
         break;
     }
 }
@@ -3778,8 +3813,7 @@ static void build_audio(void)
 }
 
 #include "menu.inc"
-
-static const char *const PAGE_TITLES[PAGE_COUNT] = {"Theme", "Home", "System", "Inbox", "Claude", "Battery"};
+#include "pages.inc"
 
 static void tile_changed_cb(lv_event_t *e)
 {
@@ -3795,7 +3829,7 @@ static void tile_changed_cb(lv_event_t *e)
                 if (i == PG_INBOX) s_unread = 0;
                 haptic_play(HAPTIC_TICK);
                 page_switched(s_page, i);
-                menu_btn_flash(PAGE_TITLES[i]);   // where the dots used to tell
+                menu_btn_flash(PAGES[i].title);   // where the dots used to tell
             }
             break;
         }
@@ -3806,20 +3840,10 @@ static void tile_changed_cb(lv_event_t *e)
 static void page_switched(int from, int to)
 {
     s_page = to;
-    if (to == PG_INBOX) unread_changed();
+    if (PAGES[from].leave) PAGES[from].leave();
+    if (PAGES[to].enter) PAGES[to].enter();
     menu_btn_render();
-    if (from == PG_THEME && !s_pv_open) theme_cancel(true);   // swiped away without Apply
-    if (to == PG_THEME) {
-        s_th_focus = theme_active_entry();
-        s_sty_focus = s_style;
-        theme_page_refresh();
-        style_tab_refresh();
-        if (!s_th.hint_done) {
-            s_th.hint_done = 1;
-            theme_store_save();
-        }
-    }
-    proto_sendf("page", "\"name\":\"%s\"", PAGE_NAMES[to]);
+    proto_sendf("page", "\"name\":\"%s\"", PAGES[to].name);
 }
 
 // First boots: point at the new Theme page until it has been opened once.
@@ -3858,15 +3882,7 @@ void ui_init(lv_display_t *disp)
     lv_obj_remove_flag(s_queue_tile, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_event_cb(s_tv, tile_changed_cb, LV_EVENT_VALUE_CHANGED, NULL);
 
-    build_theme(pages[PG_THEME]);
-    if (ST->home) ST->home(pages[PG_HOME]);
-    else build_home(pages[PG_HOME]);
-    if (ST->system) ST->system(pages[PG_SYSTEM]);
-    else build_system(pages[PG_SYSTEM]);
-    if (ST->inbox) ST->inbox(pages[PG_INBOX]);
-    else build_inbox(pages[PG_INBOX]);
-    build_claude(pages[PG_CLAUDE]);
-    build_bt(pages[PG_BT]);
+    for (int i = 0; i < PAGE_COUNT; i++) PAGES[i].build(pages[i]);
     build_queue(s_queue_tile);
     build_idle();
     build_chrome();
@@ -3981,37 +3997,7 @@ void ui_on_knob(int steps)
         lvgl_port_unlock();
         return;
     }
-    switch (s_page) {
-    case PG_HOME:
-        knob_volume(steps);
-        break;
-    case PG_THEME:
-        if (s_th_mode) style_focus_step(steps);
-        else theme_focus_step(steps);
-        break;
-    case PG_SYSTEM: {
-        display_set_brightness(display_get_brightness() + steps * 5);
-        lv_label_set_text_fmt(s_bright_lbl, LV_SYMBOL_EYE_OPEN "  %d%%", display_get_brightness());
-        lv_obj_remove_flag(s_bright_lbl, LV_OBJ_FLAG_HIDDEN);
-        lv_timer_reset(s_bright_timer);
-        lv_timer_resume(s_bright_timer);
-        if (ST->system_render) ST->system_render();   // Tuner's scale follows the backlight
-        break;
-    }
-    case PG_INBOX:
-        if (!s_inbox_empty) list_focus_move(s_inbox_list, &s_inbox_focus, steps);
-        break;
-    case PG_BT:
-        if (!s_bt_empty) list_focus_move(s_bt_list, &s_bt_focus, steps);
-        break;
-    case PG_CLAUDE:
-        if (!s_claude_empty) {
-            list_focus_move(s_claude_list, &s_sess_focus, steps);
-            ctx_render();
-        }
-        break;
-    }
-    if (s_page != PG_SYSTEM || (display_get_brightness() > 0 && display_get_brightness() < 100)) haptic_play(HAPTIC_TICK);
+    if (PAGES[s_page].knob ? PAGES[s_page].knob(steps) : kp_list_knob(steps)) haptic_play(HAPTIC_TICK);
     lvgl_port_unlock();
 }
 
@@ -4332,7 +4318,7 @@ void ui_on_host_msg(const cJSON *m)
     const char *t = json_str(m, "t", "");
     if (strcmp(t, "hello") == 0) {
         proto_sendf("hello", "\"fw\":\"%s\",\"bat_mv\":%d,\"page\":\"%s\"", KNOBPILOT_FW_VERSION, battery_mv(),
-                    PAGE_NAMES[s_page]);
+                    PAGES[s_page].name);
         theme_send_mode();
         return;
     }
@@ -4373,7 +4359,7 @@ void ui_on_host_msg(const cJSON *m)
             game_drop();
         } else {
             for (int i = 0; i < PAGE_COUNT; i++) {
-                if (strcmp(name, PAGE_NAMES[i]) != 0) continue;
+                if (strcmp(name, PAGES[i].name) != 0) continue;
                 go_page(i, false);
                 game_drop();
             }
@@ -4392,6 +4378,13 @@ void ui_on_host_msg(const cJSON *m)
         return;
     }
     lvgl_port_lock(0);
+    for (int i = 0; i < PAGE_COUNT; i++) {   // messages a page owns (pages.inc)
+        if (PAGES[i].msg && strcmp(t, PAGES[i].msg) == 0) {
+            PAGES[i].on_msg(m);
+            lvgl_port_unlock();
+            return;
+        }
+    }
     if (strcmp(t, "state") == 0) on_state(m);
     else if (strcmp(t, "stats") == 0) on_stats(m);
     else if (strcmp(t, "game") == 0) on_game(m);

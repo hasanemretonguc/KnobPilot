@@ -6,7 +6,7 @@
 // palette (lines, the glass window, text on a coloured tile) are registered here and computed again
 // after every swap. Only for widgets that live as long as the UI (never feed rows or the idle face).
 #define DC_MAX 96
-static struct { lv_obj_t *o; lv_style_prop_t p; lv_style_selector_t sel; dcol_fn f; } s_dc[DC_MAX];
+static struct { lv_obj_t *o; lv_style_prop_t p; lv_style_selector_t sel; dcol_fn f; bool on; } s_dc[DC_MAX];
 static int s_dc_n;
 
 static lv_color_t mixc(lv_color_t a, lv_color_t b, int a_parts)   // a_parts of 255 from a
@@ -27,20 +27,24 @@ static lv_color_t c_onvol(void) { return on_col(C_AMBER); }
 static lv_color_t c_onmail(void) { return on_col(C_MAIL); }
 static lv_color_t c_onclaude(void) { return on_col(C_CLAUDE); }
 
-static void dc(lv_obj_t *o, lv_style_prop_t p, lv_style_selector_t sel, dcol_fn f)
+static lv_color_t dc_eval(dcol_fn f, bool on) { return on ? on_col(f()) : f(); }
+static void dc_add(lv_obj_t *o, lv_style_prop_t p, lv_style_selector_t sel, dcol_fn f, bool on)
 {
-    lv_style_value_t v = {.color = f()};
+    lv_style_value_t v = {.color = dc_eval(f, on)};
     lv_obj_set_local_style_prop(o, p, v, sel);
-    if (s_dc_n < DC_MAX) s_dc[s_dc_n++] = (typeof(s_dc[0])){o, p, sel, f};
+    if (s_dc_n < DC_MAX) s_dc[s_dc_n++] = (typeof(s_dc[0])){o, p, sel, f, on};
     else ESP_LOGW(TAG, "derived colour table full");
 }
+static void dc(lv_obj_t *o, lv_style_prop_t p, lv_style_selector_t sel, dcol_fn f) { dc_add(o, p, sel, f, false); }
+// Text on a fill of `fill`'s colour (any accent: a page's own colour too, #13).
+static void dc_text_on(lv_obj_t *o, dcol_fn fill) { dc_add(o, LV_STYLE_TEXT_COLOR, 0, fill, true); }
 static void dc_bg(lv_obj_t *o, dcol_fn f) { dc(o, LV_STYLE_BG_COLOR, 0, f); }
 static void dc_text(lv_obj_t *o, dcol_fn f) { dc(o, LV_STYLE_TEXT_COLOR, 0, f); }
 
 static void dc_apply(void)
 {
     for (int i = 0; i < s_dc_n; i++) {
-        lv_style_value_t v = {.color = s_dc[i].f()};
+        lv_style_value_t v = {.color = dc_eval(s_dc[i].f, s_dc[i].on)};
         lv_obj_set_local_style_prop(s_dc[i].o, s_dc[i].p, v, s_dc[i].sel);
     }
 }
@@ -431,6 +435,12 @@ static lv_color_t c_game(void) { return C_GAME; }
 static lv_color_t c_bg(void) { return C_BG; }
 static lv_color_t c_green(void) { return C_GREEN; }
 static lv_color_t c_mail(void) { return C_MAIL; }
+// The other palette roles, for page accents and row colours (pages.inc, #13).
+static lv_color_t c_accent(void) { return C_ACCENT; }
+static lv_color_t c_teal(void) { return C_TEAL; }
+static __attribute__((unused)) lv_color_t c_blue(void) { return C_BLUE; }
+static __attribute__((unused)) lv_color_t c_red(void) { return C_RED; }
+static __attribute__((unused)) lv_color_t c_dim(void) { return C_DIM; }
 
 // Sleep face's second line when no music plays: what the page was about (#12).
 static const char *st_idle_line(void)
@@ -448,16 +458,14 @@ static const char *st_idle_line(void)
         snprintf(b, sizeof(b), "%.12s %d%%%s", s_bt_short[lo], s_bt_pct[lo], s_bt_chg[lo] ? " +" : "");
         return b;
     }
+    if (PAGES[s_idle_page].idle_line) {   // pages.inc
+        PAGES[s_idle_page].idle_line(b, sizeof(b));
+        return b;
+    }
     return s_date_str;
 }
 
 // ---------- kit helpers (#12) ----------
-static lv_color_t c_ongreen(void) { return on_col(C_GREEN); }
-// Text colour on a filled accent (header pills).
-static dcol_fn st_on_of(dcol_fn accent)
-{
-    return accent == c_claude ? c_onclaude : accent == c_mail ? c_onmail : accent == c_amber ? c_onvol : c_ongreen;
-}
 static const char *st_upper_tmp(const char *t)
 {
     static char b[40];

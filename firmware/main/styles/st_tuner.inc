@@ -538,7 +538,7 @@ static void tn_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
     tn_pointer_set(pill, pl, nt, accent(), st_upper_tmp(title));
     dc_bg(pill, accent);
     dc_bg(nt, accent);
-    dc_text(pl, st_on_of(accent));
+    dc_text_on(pl, accent);
 }
 static void tn_k_row(lv_obj_t *r, lv_color_t accent)   // accent rule down the left, as the Inbox
 {
