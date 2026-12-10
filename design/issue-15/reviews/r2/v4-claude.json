@@ -1,0 +1,173 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "2 tık: Home'un altındaki petek düğmesine dokun, sağ alttaki yeşil ▮ (9%) bubble'ına dokun. Battery bubble'ını adından değil simgesinden ve 9% rozetinden tanımak gerekiyor; Halo'da adı yalnız odaktaki bubble'ın altında yazıyor. Çevirerek gitmek 3 tık sürüyor (düğme, 3 çentik çevir, dokun) ve sıra (Home→Inbox→Claude→Battery) ekranda hiçbir yerde gösterilmiyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "3 tık: Battery sayfasının altındaki petek düğmesi, menü Battery odakta açılıyor, sol üstteki ⌂ 62% bubble'ı görünüyor ve ona dokunuluyor, sonra çevrilerek ses açılıyor. Takılınabilecek yer: menü açıkken çevirmek odağı kaydırıyor, kapalıyken sesi değiştiriyor. Kullanıcı menünün kapanıp kapanmadığından emin değilse çevirdiğinde beklemediği şey olabilir."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "0 tıkta yalnız 'bir şey var' anlaşılıyor. Home'daki menü düğmesinde tek, küçük, turuncu bir nokta var; üç bekleyen şey (2 mesaj, Claude !, AirPods 9%) olduğu halde tek renk gösteriliyor ve renk kodunu (sarı/mavi/kırmızı) bilmek gerekiyor. Hangi sayfada olduğunu görmek için 1 tıkla menüyü açmak gerekiyor; rozetler (2, !, 9%) bubble'ların köşesinde çok küçük, '2' rozeti yaklaşık 10 px."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "1 tık: alttaki ✕'e dokunmak ya da 5 sn beklemek. Menüde düğme sesi değiştirmediği için ses korunuyor. ✕ çok küçük (yaklaşık 28 px) ve yuvarlak çerçevenin dibinde; kırpılma ve ıskalama riski var. Kullanıcı panikle düğmeyi çevirirse odak kayıyor ve ardından yanlışlıkla ortaya dokunursa başka sayfa açılıyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "2 tık: menü düğmesi, sağ üstteki ✉ (2) bubble'ı. Sola ×2 kaydırma da kalıyor, yani bugünkünden daha hızlı değil. İki yolun ikisi de geçerli ama kazanç yok; sayfa noktaları kalktığı için yana kaydırırken kaçıncı sayfada olunduğu artık görünmüyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 2,
+   "not": "Menü düğmesi her sayfada görünüyor ama çok küçük, anlamsız üç noktalı bir simge, yazısı yok ve Home'da duraklat düğmesinin hemen altına yapışık. Petek/menü olduğunu sezdirmiyor, duraklata basarken ona da basılabilir. Basılı tutarak açmak hiç görünmüyor. Oyun perdesinde düğme yok: 'Swipe down, then tap ○' ipucu başka bir simge (○) gösteriyor. Onay katmanı menüyü kapatıyor ve uyku yüzünden sayfaya dönülüyor; çakışma çözülmüş ama ilk kullanıcı bunu öğrenemiyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Düğmenin anlamı moda göre değişiyor: menüde odak kaydırıyor, sayfada ses/parlaklık değiştiriyor; hangi modda olunduğu tek bakışta belli değil.",
+   "kanit": "Alt not: 'menüde düğme ses değiştirmez'. 5 sn dokunulmazsa menü kendiliğinden kapanıyor. Menüdeyken kullanıcı rozetleri okurken menü kapanırsa bir sonraki çevirme sesi değiştiriyor.",
+   "oneri": "Menü açıkken kenarda düğme göstergesi (odak halkası/çentik arkı) gösterin. Otomatik kapanmadan önce 1 sn kararma uyarısı verin ve kapanıştan sonraki ilk 1 sn çevirmeyi yok sayın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Halo menüsünde bubble'ların adı yok; yalnız odaktakinin adı altta yazıyor. ◉ Audio, ◐ Colors, ◇ Style, ☾ Sleep, ▦ System simgeleri soyut.",
+   "kanit": "v4-menu ekran 2: yalnız 'Home · 62% · Midnight City' yazıyor; diğer 9 bubble'da yalnız simge var.",
+   "oneri": "Büyük bubble'ların altına 11–12 px kısa ad ekleyin ya da ilk açılışta 2 sn bütün adları gösterin; küçük kenar bubble'larında en azından odaklanınca ad gösterin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Menü düğmesindeki tek renkli nokta birden çok bekleyen şeyi ayırt etmiyor; renk kodu ezbere dayanıyor.",
+   "kanit": "v4-menu ekran 1 ve v4-durum Battery sayfası: düğmenin sağ üstünde tek turuncu nokta var; ortak sahte durumda ise 3 ayrı bekleyen şey var (mesaj, Claude, pil).",
+   "oneri": "Düğmenin çevresine en çok 3 küçük renkli nokta dizin ya da en acil olanı (Claude '!') simge olarak gösterin; nokta en az 8 px olsun."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Çevirme sırası ile bubble'ların yerleşimi arasındaki ilişki gösterilmiyor; petek kayınca bubble'lar yer ve boy değiştiriyor, kullanıcı hedefin kaç çentik ötede olduğunu kestiremiyor.",
+   "kanit": "v4-menu ekran 2→3: Home sol üste, Battery merkezin sağ altına kaymış; Battery tam ortada değil.",
+   "oneri": "Odaklanan bubble'ı tam merkeze getirin ve sıradaki bubble'ı ince bir ok/iz ile belirtin."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Sayfa noktaları kalktığı için yana kaydırarak gezerken konum bilgisi yok.",
+   "kanit": "v4-durum Battery sayfası açıklaması: 'Noktalar kalktı: nerede olduğunu menü söyler'.",
+   "oneri": "Yana kaydırma sırasında 1 sn görünen sayfa adı ya da konum göstergesi ekleyin."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v4-menu",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Menü düğmesi çok küçük ve duraklat düğmesine bitişik; yanlış dokunma riski yüksek.",
+     "kanit": "Ekran 1: kesik çizgili halka, ▮▮ düğmesinin alt kenarına değiyor; düğme yaklaşık 35 px.",
+     "oneri": "Düğmeyi alt kenara ≥ 44 px dokunma alanıyla indirin ve oynatma düğmelerinden en az 12 px boşluk bırakın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "✕ kapatma düğmesi küçük ve yuvarlak çerçevenin dibinde; kırpılma ve ıskalama riski var.",
+     "kanit": "Ekran 2 ve 3: ✕ yaklaşık 28 px, çerçeve çizgisine birkaç piksel mesafede.",
+     "oneri": "✕'i 44 px dokunma alanıyla ad etiketinin hemen altına alın ya da menü düğmesinin yerine aynı konuma koyun: tekrar dokunmak kapatsın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Rozetler çok küçük ve bubble kenarına taşıyor; '2' okunmuyor.",
+     "kanit": "Ekran 2: Inbox'taki mavi '2' rozeti yaklaşık 10 px, Claude '!' yaklaşık 12 px.",
+     "oneri": "Rozetleri ≥ 16 px yapın, rakamı ≥ 11 px yazın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kenardaki küçük bubble'lar (Colors, Style, Sleep) dokunmak için çok küçük ve 10 kattan çok öğede daha da küçülecek.",
+     "kanit": "Ekran 2: ◐, ◇, ☾ bubble'ları yaklaşık 30 px.",
+     "oneri": "Görünür en küçük bubble'ı 40 px ile sınırlayın; fazlası kenardan taşsın ve çevirerek gelsin."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-durum",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyun perdesinde menü düğmesi yok; ipucu başka bir simge kullanıyor.",
+     "kanit": "Ortadaki ekran: 'Swipe down, then tap ○' yazıyor; menü simgesi ise üç noktalı petek.",
+     "oneri": "İpucunda aynı petek simgesini kullanın ya da perdenin altına da menü düğmesi koyun."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Onay katmanı menüyü kapatıyor; karardan sonra menüye değil önceki sayfaya dönülüyor. Kullanıcı yarım kalan menü işini kaybediyor mu?",
+     "kanit": "Onay katmanı açıklaması: 'karar verilince menüye değil önceki sayfaya dönülür'.",
+     "oneri": "Kararın ardından menü açıksa menüye geri dönün."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Battery sayfasındaki menü düğmesi listenin son satırının altında küçük ve sıkışık; turuncu nokta bu sayfada neyi gösterdiği belirsiz (sayfada kırmızı 9% var).",
+     "kanit": "Sağ ekran: düğme yaklaşık 40 px, sağ üstte turuncu nokta; AirPods 9% kırmızı.",
+     "oneri": "Nokta rengini sayfadaki en acil duruma göre değil, başka sayfadaki bekleyene göre gösterin ve bunu menüde açıklayın."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-stil1",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Stiller arasında tutarsızlık var: Headline ve Dot Matrix bubble'larda ad yazıyor, Bento'da (ve Halo'da) yalnız simge var; aynı kullanıcı stil değiştirince menüyü farklı okuyor.",
+     "kanit": "Headline: 'INBOX', 'CLAUDE', 'BATT'; Bento: ✉, ✳, ▮ simgeleri.",
+     "oneri": "Bütün stillerde aynı bilgi olsun: simge + kısa ad (ya da hepsinde yalnız simge ve odak adı)."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Headline'da küçük bubble'lardaki yazı okunamayacak kadar küçük.",
+     "kanit": "'COLOR', 'SLEEP', 'STYLE', 'AUDIO' yaklaşık 7–8 px.",
+     "oneri": "Küçük bubble'larda yalnız simge kullanın ya da yazıyı ≥ 11 px yapın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Dot Matrix'te noktalı halkalar ve ızgaralı arka plan karşıtlığı düşürüyor; odaktaki halftone dolgu 'BATT' yazısını zor okutuyor.",
+     "kanit": "Sağ ekran: 'BATT' yazısı yeşil noktaların üzerinde.",
+     "oneri": "Odak yazısının arkasına düz koyu bir kutu koyun."
+    }
+   ]
+  },
+  {
+   "ekran": "v4-stil2",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Hi-Fi'da bubble'lar hep aynı gri tonda; renk ipucu yok, odak yalnız küçük yeşil ışıkla belli.",
+     "kanit": "Sol ekran: bütün bubble'lar gri, Battery'de yaklaşık 6 px yeşil nokta.",
+     "oneri": "Odakta bubble kenarına renkli halka ekleyin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Tuner'da kenar ölçeği bubble'larla yarışıyor ve ad etiketinde AirPods 9% özeti kaybolmuş; diğer stillerde var.",
+     "kanit": "Orta ekran: yalnız 'BATTERY' yazıyor, 'AirPods 9%' yok.",
+     "oneri": "Canlı özeti bütün stillerde ad etiketinin altına koyun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Orbit'te odak halkası ve yörünge çizgileri ince ve düşük karşıtlıkta.",
+     "kanit": "Sağ ekran: Battery çevresindeki ince beyaz halka ve gri yörüngeler.",
+     "oneri": "Odak halkasını en az 3 px kalınlıkta, tam karşıtlıkta çizin."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun keşif ve okunurluk: menü düğmesi küçük, anlamsız simgeli ve duraklat düğmesine yapışık; Halo menüsünde bubble adları yok, rozet ve ✕ çok küçük. İlk iş, menü düğmesini ≥ 44 px dokunma alanıyla ayrı bir yere koyup tanınır bir simge vermek ve bütün stillerde bubble'lara kısa ad ve okunur rozet eklemek."
+}

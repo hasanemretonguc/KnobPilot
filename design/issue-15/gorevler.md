@@ -51,3 +51,28 @@ Her yön menünün **yerleşimini**, **nasıl açıldığını** ve **sayfaları
 | T4 Yanlış açılış | — | 1 (parmak aşağı ya da 5 sn bekle) | 1 (parmak yukarı ya da 5 sn bekle) | 1 (ortaya dokun: imleç zaten Home'da) |
 | T5 Inbox'a git | 2 (sola ×2) | 2 (basılı tut, Inbox'a dokun) · sola ×2 da kalıyor | 2 (üstten çek, Inbox'a dokun) · sola ×2 da kalıyor | 2 (aşağı kaydır, Inbox simgesine dokun) · yana kaydırma yok |
 | T6 Keşif | — | ilk açılışta bir kez ipucu; uzun basma görünmez | üst kenarda sürekli ince tutamak | aşağı kaydırma her sayfada aynı; sayfa noktaları yok |
+
+## Tur 2 (kullanıcı geri bildirimi: Apple Watch'un uygulama menüsüne sadık olsun, 7 çizim stilinin hepsiyle uyumlu olsun)
+Tur 2 yönlerinin hepsi Apple Watch'un **petek (honeycomb) ana ekranını** temel alır: yuvarlak bubble'lar, ortadaki büyük,
+kenara yaklaşan küçülür (fisheye), dokununca bubble büyüyerek sayfaya döner; "Hareket azaltma"da bubble'lar eşit boy.
+Hepsinde ortak:
+- **Menüye giriş:** sayfa noktalarının yerine her sayfanın altında küçük bir **menü düğmesi** (petek simgesi): dokun = menü.
+  Boş yere basılı tutmak da açar. Bir sayfada bekleyen şey varsa düğmede renkli nokta yanar.
+- Menüde **10 öğe**: Home, Inbox, Claude, Battery, Queue, System + Audio (ses çıkışı), Colors, Style, Sleep.
+- Rozet dili: sayı yalnız okunmamış mesaj için; Claude bekliyorsa "!", düşük pil "9%".
+- Menü açıkken düğme ses/parlaklık değiştirmez. ✕ ya da 5 sn = açıldığı sayfa. Sola/sağa sayfa geçişi kalır.
+- Her yönün 4 ekranı var: menu (akış, Halo), stil1 + stil2 (diğer 6 stil), durum (onay katmanı, oyun perdesi, bir sayfa).
+
+Yönler, **düğmenin menüde ne yaptığıyla** ayrılır:
+- **v4 Petek · düğme kaydırır:** her çentik sıradaki bubble'a odaklanır, petek ona doğru kayar.
+- **v5 Akıllı petek (watchOS 27 gibi):** ortada Home, çevresinde duruma göre seçilmiş 5 sayfa, altta "All" (bütün petek).
+- **v6 Petek · düğme yakınlaştırır (crown gibi):** düğme yakınlaştırır/uzaklaştırır, parmak kaydırır; sonuna kadar yakınlaştırınca ortadaki açılır.
+
+| Görev | v4 Petek kaydır | v5 Akıllı petek | v6 Petek yakınlaştır |
+|---|---|---|---|
+| T1 Battery'ye git | 2 (menü düğmesi, Battery bubble'ına dokun) | 2 (menü düğmesi, ilk halkadaki Battery'ye dokun; pil düşük olmasa: düğme, All, dokun = 3) | 2 (menü düğmesi, Battery'ye dokun) ya da 3 (düğme, sürükle, çevir) |
+| T2 Home'a dön + ses | 3 (menü düğmesi, Home'a dokun, çevir) | 3 (menü düğmesi, ortadaki Home, çevir) | 3 (menü düğmesi, Home'a dokun, çevir) |
+| T3 Ne yeni? | 0–1 (düğmedeki nokta “bir şey var”; menüde rozetler) | 0–1 (ilk halka bekleyenlere göre dizili) | 0–1 (uzak görünüm hepsini rozetle gösterir) |
+| T4 Yanlış açılış | 1 (✕ ya da 5 sn) | 1 (düğmeye yeniden dokun ya da 5 sn) | 1 (✕, ters çevir ya da 5 sn) |
+| T5 Inbox'a git | 2 (menü + dokun) · sola ×2 da kalıyor | 2 · sola ×2 da kalıyor | 2 · sola ×2 da kalıyor |
+| T6 Keşif + stiller | düğme her sayfada görünür; 7 stilde aynı petek | aynı | aynı |

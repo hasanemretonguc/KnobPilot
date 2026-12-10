@@ -1,0 +1,173 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Menü düğmesine dokunup Battery balonuna dokunmak 2 tık; ölçümle uyuşuyor. Takıldığı yer: uzak görünümde adlar yok. Battery yalnız yeşil '▮' simgesinden ve küçük '9%' rozetinden bulunuyor. Balon yaklaşık 40 px, sağ altta. Dokunma hedefi sınırda."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Battery sayfasında menü düğmesine dokunup ortadaki turuncu Home balonuna dokunmak, sonra düğmeyi çevirmek 3 tık. Home petekte belli. Sayfa açıldıktan sonra düğmenin hemen ses işine döndüğü görüntülerden anlaşılmıyor (soru)."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "Sayfadaki menü düğmesinde tek bir turuncu nokta yanıyor. Kaç şey ya da hangi sayfa beklediğini söylemiyor; 3 ayrı durum tek noktaya iniyor. Menüyü açınca uzak görünümdeki rozetler ('2', '!', '9%') yaklaşık 8-10 px. 13 px ölçüsünün altında, kolay okunmuyor. Keychron %24 rozette hiç yok. Gerçekte 1 tık ve dikkatle bakmak gerekiyor; 0 tık değil."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "✕, tersine çevirme ya da 5 sn bekleme ile kapanıyor. ✕ alt kenara yapışık ve yaklaşık 28 px; dokunmatik 44 pt ölçüsünün altında, çerçeveyle kırpılma riski var. Asıl risk alışkanlık: kullanıcı ses için düğmeyi saat yönüne çevirirse menü yakınlaşıp ortadaki balonu açıyor. Ses değişmiyor ama kullanıcı beklemediği bir geçiş görüyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "Menü düğmesine dokunup '2' rozetli zarf balonuna dokunmak 2 tık; sola 2 kaydırma da kalıyor. Uzak görünümde Inbox ile Audio (◉) yan yana, ikisi de mavi ve adsız. Yanlış balona dokunma olasılığı var."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "Menü düğmesi (3 noktalı küçük simge) eski sayfa noktalarının yerinde duruyor ve onlara benziyor. Yazısı yok, dokunulabilir olduğu anlaşılmıyor. Basılı tutmanın menüyü açtığına dair ekranda iz yok. Açıldıktan sonra 'turn → to zoom in' ipucu iyi çalışıyor. Çakışmalar çözülmüş görünüyor: onay katmanı üstte, perdede 'Swipe down, then tap' ipucu var, uyku yüzünden sayfaya dönülüyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Düğmenin anlamı menüde değişiyor: sayfada ses, menüde yakınlaştırma ve sonunda sayfa açma. Alışkanlıkla çevirmek istenmeyen bir sayfa açıyor.",
+   "kanit": "v6-menu ekran 3: 'keep turning → opens Battery'. Alt not: 'Menüde düğme ses değiştirmez'.",
+   "oneri": "Son açma adımını çevirmeye değil dokunmaya bağlayın. Ya da tam yakınlaşmada yaklaşık 0,5 sn bekleyip ortadaki balonun çevresinde bir dolum halkası gösterin; kullanıcı ancak çevirmeyi sürdürürse açılsın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Uzak görünümde balonların adı yok ve simgeler belirsiz (◐, ◇, ◉, ▦). İlk kez kullanan Colors, Style, Audio ve System'i ayırt edemez.",
+   "kanit": "v6-menu ekran 1: 10 balon yalnız simgeyle. Headline ve Dot Matrix stilleri ise ad yazıyor, yani stiller arasında tutarsızlık var.",
+   "oneri": "Halo'da da uzak görünümde balonların altına 10-11 px kısa ad koyun ya da odaktaki balonun adını uzak görünümde de altta gösterin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Sayfadaki 'bekleyen var' göstergesi tek nokta. Hangi sayfa ve kaç şey beklediği menüyü açmadan anlaşılmıyor; 3 durum (mesaj, Claude, pil) tek renge iniyor.",
+   "kanit": "v6-durum Battery sayfası: düğmenin yanında tek turuncu nokta. Alt not: 'hangisi olduğu menüde rozetten okunur'.",
+   "oneri": "Düğmenin yanına en önemli durumu yazın (ör. '! hangar' ya da '2'). Ya da düğmeyi her durum için bir küçük renkli noktayla 3 parçaya bölün."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Kullanıcının hangi sayfadan geldiği petekte işaretli değil; 'nerede olduğunu menü söyler' iddiası görüntüde görünmüyor.",
+   "kanit": "v6-durum alt yazısı 'petek bulunduğun sayfada açılır' diyor, ama v6-menu ekran 1'de Home'un diğer balonlardan farkı yok.",
+   "oneri": "Açıldığı sayfanın balonuna ince beyaz dış halka ya da 'you are here' noktası koyun."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Hareket azaltma açıkken düğme odağı gezdiriyor ama sayfa nasıl açılıyor, çizim yok.",
+   "kanit": "v6-menu alt notu: 'Hareket azaltmada yakınlaştırma yok: düğme odağı gezdirir (v4 gibi)'.",
+   "oneri": "Bu mod için bir ekran ekleyin; açma hareketini (dokunma) açıkça gösterin."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v6-menu",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Uzak görünümde rozet yazısı okunmuyor.",
+     "kanit": "Ekran 1: '2', '!' ve '9%' rozetleri yaklaşık 8-10 px, balonun kenarına sıkışmış.",
+     "oneri": "Rozetleri en az 13 px yapın ve balonun dışına taşırın. Uzak görünümde bekleyen balonları bir halka büyük çizin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kapatma ✕ hedefi küçük ve çerçeveye yapışık.",
+     "kanit": "Ekran 1 ve 2: ✕ yaklaşık 28 px, alt kenarda halkaya değiyor.",
+     "oneri": "✕'i 44 px'e çıkarın ve kenardan en az 24 px içeri alın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Uzak görünümde balonlar küçük ve birbirine yakın; yan yana olanlara yanlış dokunulabilir.",
+     "kanit": "Ekran 1: Audio/Inbox/Style ve Sleep/Queue/Battery yaklaşık 40 px, aralar yaklaşık 4 px.",
+     "oneri": "Uzak görünümde 10 öğe 360 px'te daha geniş yerleşebilir: petek çapını yaklaşık %30 büyütün."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Battery özeti yalnız en düşük cihazı gösteriyor; şarjdaki Keychron %24 görünmüyor.",
+     "kanit": "Ekran 2: 'AirPods 9%'.",
+     "oneri": "Özete '2 low' ya da 'AirPods 9% · K2 24%⚡' yazın."
+    }
+   ]
+  },
+  {
+   "ekran": "v6-durum",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Menü düğmesi sayfa noktalarına benziyor, dokunulabilir olduğu anlaşılmıyor.",
+     "kanit": "Battery sayfası: altta 3 beyaz noktalı küçük koyu hap ve yanında turuncu nokta; yazı yok.",
+     "oneri": "Düğmeye petek şekli ve 'Menu' etiketi verin ya da ilk günlerde etiketi gösterin. Hedefi 44 px yapın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Battery sayfasının son satırı menü düğmesine yakın. Liste uzayınca son satır düğmenin altında kalabilir.",
+     "kanit": "AirPods Pro satırının altıyla düğme arasında yaklaşık 60 px var; açıklama 'son satır düğmenin üstünde biter' diyor.",
+     "oneri": "Liste için alttan sabit boşluk ve solma (fade) çizin; 6+ cihazla örnek gösterin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Oyun perdesinde bekleyen bir şey olunca nasıl haber verildiği görünmüyor.",
+     "kanit": "Oyun perdesi ekranında menü düğmesi ve nokta yok.",
+     "oneri": "Perdedeki 'Swipe down' hapına da renkli nokta koyun."
+    }
+   ]
+  },
+  {
+   "ekran": "v6-stil1",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Aynı kavramın adı ve kısaltması stilden stile değişiyor: Halo'da ad yok, Headline'da 'BATT', 'SYS', 'COLOR' kısaltmaları var.",
+     "kanit": "Headline: 'BATT', 'SYS'. Dot Matrix: 'BATT'. Bento: yalnız simge.",
+     "oneri": "Bütün stillerde aynı tam adları (Battery, System, Colors) kullanın. Yer yoksa adı odak etiketinde verin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Headline'da küçük balonların yazısı okunmuyor.",
+     "kanit": "'COLOR', 'STYLE', 'SLEEP', 'AUDIO' yaklaşık 7-8 px.",
+     "oneri": "Küçük balonlarda yalnız simge kullanın, adı odaklanınca gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Dot Matrix'te noktalı halkalar karşıtlığı düşürüyor; odak ile diğerleri zor ayrılıyor.",
+     "kanit": "Dot Matrix: noktalı yarı saydam halkalar, arkada nokta ızgarası.",
+     "oneri": "Arka ızgarayı menüde kapatın; odağa düz beyaz dış halka ekleyin."
+    }
+   ]
+  },
+  {
+   "ekran": "v6-stil2",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Hi-Fi'de odak çok zayıf: yalnız küçük yeşil LED var, balonlar aynı gri.",
+     "kanit": "Hi-Fi: Battery balonunda yaklaşık 6 px yeşil nokta; çerçeve vurgusu yok.",
+     "oneri": "Odaktaki tuşa renkli kenar ya da aydınlatılmış yüz verin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Tuner'da kenardaki ölçek çizgileri üst ve yan balonlarla çakışıyor, kalabalık yapıyor.",
+     "kanit": "Tuner: üstteki ◐ ve yan balonlar çentiklere değiyor.",
+     "oneri": "Menüde ölçeği yalnız alt yayda gösterin ya da soluklaştırın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Orbit'te yörünge halkaları ve uydu noktası odakla karışıyor.",
+     "kanit": "Orbit: ince yörünge çizgileri Battery odak halkasıyla iç içe; beyaz uydu noktası küçük.",
+     "oneri": "Menüde yörünge çizgilerini kaldırın; odakta yalnız tek kalın halka kalsın."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun: düğme menüde sayfayı açan bir zum aracına dönüşüyor, bekleyen durumlar ise küçük adsız rozetlere ve tek bir noktaya sıkışıyor; ilk kez kullanan biri hem yanlış açma yapıyor hem neyin beklediğini okuyamıyor. İlk yapılacak iş: sayfayı açmayı dokunmaya bağlamak, uzak görünümde adları ve en az 13 px rozetleri göstermek, menü düğmesini etiketli ve 44 px yapmak."
+}

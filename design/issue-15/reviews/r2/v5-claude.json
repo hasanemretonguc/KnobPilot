@@ -1,0 +1,191 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 3,
+   "not": "Battery'ye 2 tıkta gidiliyor (menü düğmesi → sağ alttaki yeşil ▮ bubble'ı). Bunun tek nedeni AirPods'un %9 olması. Pil düşük olmasa Battery ilk halkada olmaz; All'a girip 10 öğe arasında aramak gerekir (3 tık). Halo'da bubble'larda yazı yok; Battery yalnız küçük bir ▮ simgesiyle ve '9%' rozetiyle tanınıyor. Halka sırası durumla değiştiği için Battery'nin yeri ezberlenemiyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Battery sayfasında alttaki menü düğmesi → ortadaki Home → düğmeyi çevir: 3 tık, sorunsuz. Takılma noktası menü düğmesinin küçüklüğü (yaklaşık 44×24 px). Ayrıca Battery listesinin son satırının hemen altında duruyor; yanlış dokunma riski var."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "Home'da bekleyen 3 şey (Claude, Inbox, pil) için menü düğmesinin yanında tek bir küçük turuncu nokta var. Hangisi olduğunu ve kaç tane olduğunu söylemiyor; ayrıca ortak kural 'sarı = Claude' diyor, oysa üç şey birden bekliyor. Öğrenmek için menüyü açmak gerekiyor (1 tık). Orada rozetler ('!', '2', '9%') çok küçük, yaklaşık 8–10 px; özellikle '9%' güçlükle okunuyor. Ortadaki Home bubble'ında '62%' yazıyor; pil yüzdesiyle karıştırılabilir."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "Kapatma kuralı 'menü düğmesine yeniden dokun', ama akıllı petek ekranında menü düğmesi görünmüyor; onun yerinde '…' (All) bubble'ı var. Persona alışkanlıkla o noktaya dokunursa menü kapanmaz, All açılır. ✕ yalnız All görünümünde var. Güvenli yollar ortadaki Home'a dokunmak ya da 5 sn beklemek; ikisi de ekranda yazmıyor. Menü açıkken çevirmek sesi değiştirmiyor, bu iyi."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "Menü → Inbox ('2' rozetli zarf) 2 tık; sola ×2 de kalıyor. Ancak sayfa noktaları kalktığı için yana kaydırırken hangi sayfada olunduğu ve Inbox'a kaç kaydırma kaldığı görünmüyor. Inbox okununca halkadaki yeri değişebilir."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "Menü düğmesi her sayfada görünüyor. Fakat küçük, yazısız ve üç noktalı bir simge; 'daha fazla' ya da eski sayfa noktaları sanılabilir. Alt kenar ortasında duruyor; burası 'alttan yukarı çek = ses paneli' hareketinin başladığı yer, iki hareket çakışıyor. Onay katmanı menüyü kapatıp üste çıkıyor, net. Oyun perdesinde düğme yok, 'Swipe down, then tap ○' ipucu var. Uyku yüzü çizilmemiş, yalnız açıklamada geçiyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Aynı sayfanın yeri akıllı petekte ve All'da farklı. Ayrıca akıllı halkanın sırası duruma göre değişiyor; yer belleği oluşmuyor.",
+   "kanit": "v5-menu: akıllı petekte Claude üstte, Inbox sağ üstte, Battery sağ altta, Queue sol altta. All'da Claude sağda, Inbox üst sağda, Battery alt sağda, System solda.",
+   "oneri": "All'daki yerleşimi sabit tutun; akıllı halkadaki her öğe All'daki yerine yakın dursun. Ya da akıllı halkada sıra yerine yalnız rozetle öne çıkarın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Halo ve diğer simgeli stillerde bubble'larda ad yok. Yalnız odaktaki öğenin adı altta yazıyor; ilk kez bakan kişi ▦, ≡, ▮ simgelerini tahmin etmek zorunda kalıyor.",
+   "kanit": "v5-menu 2. ekran ve v5-stil2 Hi-Fi/Tuner/Orbit: bubble'larda yalnız simge, altta tek ad ('Claude hangar waiting'). Headline ve Dot Matrix'te ise ad var.",
+   "oneri": "Her bubble'ın altına 11–13 px kısa bir ad koyun (Sys, Inbox, Batt, Queue), ya da en azından simgeli stillerde ilk halkaya ad ekleyin. Stiller arasında bilgi miktarını eşitleyin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Menü düğmesi alt kenarda ve ses paneli hareketinin başladığı noktada. Dokunma hedefi de küçük.",
+   "kanit": "v5-menu 1. ekran ve v5-durum Battery: menü düğmesi yaklaşık 44×24 px, alt kenarın tam ortasında. Görev listesine göre alt kenar ortasından yukarı çekmek ses panelini açıyor.",
+   "oneri": "Hedefi en az 44×44 yapın ve kenardan biraz içeri alın. Ses paneli hareketini başka bir yere taşıyın ya da kenar bölgesini düğmeyle örtüşmeyecek şekilde yeniden tanımlayın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Rozetler ve küçük bubble'lar persona ölçüsünün altında.",
+   "kanit": "'9%' rozeti yaklaşık 7–8 px yazı. All'daki ◐, ◇, ☾ bubble'ları yaklaşık 36 px; ✕ yaklaşık 28 px ve çerçeveye çok yakın.",
+   "oneri": "Rozet yazısını ≥ 11 px yapın; ikincil bubble'ları ve ✕'i ≥ 44 px yapın, ✕'i çerçeveden içeri alın."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Sayfa noktaları kalkınca yana kaydırırken konum bilgisi kayboluyor.",
+   "kanit": "v5-durum Battery: altta yalnız menü düğmesi var; hangi sayfada olunduğu ancak menüyü açınca görülüyor.",
+   "oneri": "Kaydırma sırasında 1 sn görünen sayfa adı ya da ince bir konum göstergesi ekleyin."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v5-menu · 1 Home",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Bekleyen 3 şey tek bir küçük turuncu noktaya sığdırılmış; renk kuralıyla da çelişiyor.",
+     "kanit": "Menü düğmesinin sağ üstünde yaklaşık 5 px turuncu nokta var. Ortak kural 'sarı Claude, mavi mesaj, kırmızı pil' diyor, ama üç şey birden bekliyor.",
+     "oneri": "Düğmenin yanında 2–3 küçük renkli nokta ya da sayı gösterin ('3'); en acil olanın rengi önde olsun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Menü düğmesinin simgesi petek gibi okunmuyor, üç nokta kümesi gibi duruyor.",
+     "kanit": "Düğmenin içinde 3 beyaz daire var.",
+     "oneri": "Belirgin bir petek (7 daire) simgesi kullanın ya da ilk açılışta 'Menu' etiketi gösterin."
+    }
+   ]
+  },
+  {
+   "ekran": "v5-menu · 2 Akıllı petek",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Kapatma yolu ekranda yok. Menü düğmesinin yerinde All bubble'ı duruyor.",
+     "kanit": "Alt ortada '…' bubble'ı var; ✕ ya da menü düğmesi görünmüyor.",
+     "oneri": "Alt kenara küçük bir ✕ ekleyin, ya da '…' bubble'ını yana alıp menü düğmesini aynı yerde bırakın (dokun = kapat)."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Home'daki '62%' neyin yüzdesi belli değil; pille karışabilir.",
+     "kanit": "Ortadaki Home bubble'ında '62%', yanındaki Battery'de '9%' yazıyor.",
+     "oneri": "Home bubble'ında bir ses simgesi ekleyin ya da '♪ 62' biçimini kullanın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Battery bubble'ı hangi cihazın düşük olduğunu söylemiyor.",
+     "kanit": "Yalnız '9%' rozeti var.",
+     "oneri": "Odak Battery'ye gelince alt etikette 'AirPods Pro 9%' yazsın."
+    }
+   ]
+  },
+  {
+   "ekran": "v5-menu · 3 Bütün petek",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Colors, Style ve Sleep küçük, yazısız simgeler; ne olduklarını tahmin etmek gerekiyor.",
+     "kanit": "◐, ◇, ☾ simgeleri yaklaşık 36 px ve kenarda duruyor.",
+     "oneri": "Boylarını ≥ 44 px yapın; ad yalnız odakta değil, her zaman görünsün."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "✕ çerçeveye çok yakın; yuvarlak ekranda kırpılma ve ıskalama riski var.",
+     "kanit": "✕ alt kenarda, yaklaşık 28 px.",
+     "oneri": "✕'i içeri alın ve 44 px yapın."
+    }
+   ]
+  },
+  {
+   "ekran": "v5-durum",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Battery listesi aciliyete göre sıralı değil; en düşük pil en altta.",
+     "kanit": "Sıra MX Master 3S 72%, Keychron 24%, AirPods Pro 9%.",
+     "oneri": "Listeyi pil düzeyine göre artan sıralayın ya da düşük pili başa alın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Oyun perdesindeki ipucu menüyü anlatmıyor; '○' simgesi menü düğmesine benzemiyor.",
+     "kanit": "'Swipe down, then tap ○' yazıyor.",
+     "oneri": "Menü düğmesiyle aynı simgeyi kullanın ya da 'tap ⬡ for menu' yazın."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Uyku yüzü ile menünün ilişkisi çizilmemiş.",
+     "kanit": "Yalnız açıklama metninde geçiyor.",
+     "oneri": "Uyku yüzünden uyanmayı ve menü düğmesinin görünüp görünmediğini gösteren bir ekran ekleyin."
+    }
+   ]
+  },
+  {
+   "ekran": "v5-stil1",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Stiller arasında bilgi farklı: Headline ve Dot Matrix ad gösteriyor, Bento simge gösteriyor.",
+     "kanit": "Headline'da 'SYS/INBOX/BATT' yazıyor; Bento'da yalnız simge var.",
+     "oneri": "Bütün stillerde ad ve simgeyi birlikte gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Dot Matrix'te noktalı halkalar ve küçük mono yazının karşıtlığı düşük.",
+     "kanit": "'QUEUE', 'SYS' gibi adlar yaklaşık 8 px ve noktalı ızgara zemin üzerinde.",
+     "oneri": "Ad yazısını ≥ 11 px yapın, bubble içini düz koyu doldurun."
+    }
+   ]
+  },
+  {
+   "ekran": "v5-stil2",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Hi-Fi'de bubble'lar renksiz gri; sayfaları ayıran tek ipucu küçük simgeler.",
+     "kanit": "Hi-Fi'de bütün bubble'lar aynı koyu gri.",
+     "oneri": "Her sayfanın renk kodunu ışık ya da kenar olarak koruyun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Orbit'te Claude'un uydu noktası rozetle karışıyor.",
+     "kanit": "Claude bubble'ının sağında beyaz bir nokta ve sarı '!' rozeti yan yana.",
+     "oneri": "Uyduyu rozetten uzaklaştırın ya da odak göstergesini halkayla sınırlayın."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun menünün yer belleği vermemesi ve kendini açıklamaması. Akıllı halkanın sırası değişiyor, All'da yerler farklı, simgeler yazısız, kapatma yolu ekranda yok. İlk iş bubble'lara kalıcı ad ve akıllı petekte görünür bir kapatma (✕) eklemek, menü düğmesini de büyütüp ses paneli kenarından ayırmak."
+}

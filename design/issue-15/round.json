@@ -4,48 +4,48 @@
  "title": "Apple Watch Arayuzu",
  "template": "quick",
  "status": "choosing",
- "round": 1,
- "max_rounds": 1,
+ "round": 2,
+ "max_rounds": 2,
  "reviewers": [
   "claude"
  ],
  "created_at": "2026-12-10T01:32:03Z",
- "updated_at": "2026-12-10T01:40:48Z",
+ "updated_at": "2026-12-10T01:50:27Z",
  "stages": [
   {
    "key": "brief",
    "label": "Görev & Rubrik",
    "state": "done",
    "detail": "T1-T6 · Hangar genel rubrik",
-   "at": "2026-12-10T01:38:20Z"
+   "at": "2026-12-10T01:43:50Z"
   },
   {
    "key": "generate",
    "label": "Varyant Üretimi",
    "state": "done",
-   "detail": "3 yön · 2 ekran",
-   "at": "2026-12-10T01:39:08Z"
+   "detail": "6 varyant · 18 PNG",
+   "at": "2026-12-10T01:48:24Z"
   },
   {
    "key": "review",
    "label": "Kör İnceleme Tur 1",
    "state": "done",
    "detail": "Tur 1 · claude · 0 engel",
-   "at": "2026-12-10T01:40:17Z"
+   "at": "2026-12-10T01:48:27Z"
   },
   {
    "key": "revise",
    "label": "Düzeltme & Tur 2",
-   "state": "skipped",
-   "detail": "quick şablon: tek tur",
-   "at": "2026-12-10T01:40:48Z"
+   "state": "done",
+   "detail": "tur 2: v4-v6 petek × 7 stil · claude 3/3/3",
+   "at": "2026-12-10T01:50:27Z"
   },
   {
    "key": "decide",
    "label": "Karar (Seçim)",
    "state": "running",
-   "detail": "Öneri: v2 Liste",
-   "at": "2026-12-10T01:40:48Z"
+   "detail": "Öneri: v6 Petek · düğme yakınlaştırır",
+   "at": "2026-12-10T01:50:27Z"
   }
  ],
  "variants": [
@@ -135,13 +135,130 @@
     }
    ],
    "updated_at": "2026-12-10T01:38:20Z"
+  },
+  {
+   "id": "v4",
+   "reviews": [
+    {
+     "round": 2,
+     "reviewer": "claude",
+     "file": "design/issue-15/reviews/r2/v4-claude.json",
+     "state": "done",
+     "at": "2026-12-10T01:49:40Z",
+     "screens_sha": "bf042b1c3b43d47fdbf5d9e86f2a6f32dadfd219d685e52bc13e3a76e93ad4eb"
+    }
+   ],
+   "added_round": 2,
+   "name": "Petek · düğme kaydırır",
+   "summary": "Apple Watch peteği (fisheye); düğme sıradaki bubble'a odaklanır, petek ona doğru kayar; dokunma açar; sayfa noktaları yerine menü düğmesi; 7 stil.",
+   "screens": [
+    {
+     "name": "durum",
+     "png": "design/issue-15/png/v4-durum.png",
+     "sha": "63fc4ebdda9d14afb623acdcdc54e8289ca674e095d8b59012cac9513cfd5c94"
+    },
+    {
+     "name": "menu",
+     "png": "design/issue-15/png/v4-menu.png",
+     "sha": "861326e76174451bbe5a8c96dcf41f45f81debb79984dd81fee85cb14ae3429b"
+    },
+    {
+     "name": "stil1",
+     "png": "design/issue-15/png/v4-stil1.png",
+     "sha": "3651583e60ea59ec01a79c5560762e97c56ff3f1482cee25050799d1eb7dc710"
+    },
+    {
+     "name": "stil2",
+     "png": "design/issue-15/png/v4-stil2.png",
+     "sha": "c80e08e660e5bb4cd496b4015c655951d02c1f1219877d213f16e0e7fdd11b4d"
+    }
+   ],
+   "updated_at": "2026-12-10T01:47:11Z"
+  },
+  {
+   "id": "v5",
+   "reviews": [
+    {
+     "round": 2,
+     "reviewer": "claude",
+     "file": "design/issue-15/reviews/r2/v5-claude.json",
+     "state": "done",
+     "at": "2026-12-10T01:49:37Z",
+     "screens_sha": "92fe977846a89b51d54cae9acdd216413dc36ee800e5b862c0be3df6e64da636"
+    }
+   ],
+   "added_round": 2,
+   "name": "Akıllı petek",
+   "summary": "watchOS 27 dinamik ızgarası: ortada Home, ilk halkada bekleyen 5 sayfa, altta All = bütün petek; 7 stil.",
+   "screens": [
+    {
+     "name": "durum",
+     "png": "design/issue-15/png/v5-durum.png",
+     "sha": "0735c38e8a7cf5080e8df0279caccabec5a0430e36761f4f4975300a238bebb6"
+    },
+    {
+     "name": "menu",
+     "png": "design/issue-15/png/v5-menu.png",
+     "sha": "a343de820195462a88916d6921d763ff862a80ce74e5d4db227bdcf2f54fcf81"
+    },
+    {
+     "name": "stil1",
+     "png": "design/issue-15/png/v5-stil1.png",
+     "sha": "57e58f70683f0186c26d21a684b21f89bfc844188eb15f1ed61329c92f99f034"
+    },
+    {
+     "name": "stil2",
+     "png": "design/issue-15/png/v5-stil2.png",
+     "sha": "452ab392a256dfba631642da4fc514ac31fb0b4b0efd5c77b05123af845ba015"
+    }
+   ],
+   "updated_at": "2026-12-10T01:47:11Z"
+  },
+  {
+   "id": "v6",
+   "reviews": [
+    {
+     "round": 2,
+     "reviewer": "claude",
+     "file": "design/issue-15/reviews/r2/v6-claude.json",
+     "state": "done",
+     "at": "2026-12-10T01:49:34Z",
+     "screens_sha": "5a38e9f2512d1d4eb63fdb9ac24a79c26266e29f0055d4a58f807627dd84ae4f"
+    }
+   ],
+   "added_round": 2,
+   "name": "Petek · düğme yakınlaştırır",
+   "summary": "Crown gibi: düğme peteği yakınlaştırır, en sonda ortadaki sayfa açılır; parmak kaydırır; 7 stil.",
+   "screens": [
+    {
+     "name": "durum",
+     "png": "design/issue-15/png/v6-durum.png",
+     "sha": "09f871c050ca778d4b44d3b273bcb373934b8b0627d129e576c374cddc0251b6"
+    },
+    {
+     "name": "menu",
+     "png": "design/issue-15/png/v6-menu.png",
+     "sha": "060184d74f5b2c474fe33b81a7eeaacfc2926252d7bc4f7ea55a89e80612cc02"
+    },
+    {
+     "name": "stil1",
+     "png": "design/issue-15/png/v6-stil1.png",
+     "sha": "255fedb2a3bdb9369ccd9f07c6074aaeeb446df624dd236394c8322e2819b377"
+    },
+    {
+     "name": "stil2",
+     "png": "design/issue-15/png/v6-stil2.png",
+     "sha": "329d96202dd607f056f23eb6a5b73455ce56c68cf13858612a3510539ec44476"
+    }
+   ],
+   "updated_at": "2026-12-10T01:47:11Z"
   }
  ],
  "live": null,
  "agent": "claude",
  "machine": "office-mac",
  "tasks": "design/issue-15/gorevler.md",
- "recommended": "v2",
- "recommendation": "En yüksek akış (4) ve görev ortalaması (3,67); ad+canlı özet T3'ü okutuyor, yana kaydırma kalıyor",
+ "recommended": "v6",
+ "recommendation": "Apple Watch crown davranışına en yakın (çevir = yakınlaştır, ortadaki açılır), 7 stilde aynı petek, tur 2 görev ort. en yüksek (3,67); açma için dolum halkası ve hareket azaltmada v4 gezintisi eklenecek",
  "summary_file": "design/issue-15/OZET.md"
 }
