@@ -1,0 +1,137 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Aşağı kaydırma kadranı açıyor, sonra halkada soldaki yeşil ▮ simgesine dokunmak yeterli. Ama halkadaki simgelerin adı yok, ad yalnız odaktaki sayfa için ortada yazıyor. Persona ▮'nin Battery olduğundan emin olamazsa düğmeyi çevirip ortadaki adı okur ve 3 tıkta bitirir."
+  },
+  {
+   "gorev": "T2",
+   "puan": 3,
+   "not": "Kadranda düğme sesi değiştirmiyor, bu yüzden önce Home'u açıp sonra çevirmek gerekiyor (3 tık). Home'un hangi simge olduğu belirsiz: halkada ♪ (üstte) ve ≡ (sağ üstte) var, ikisi de müzikle ilgili görünüyor (Home mu Queue mu?). Yanlış simgeye dokunup Queue'ya gitme riski var."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "Rozetler için menüyü açmak gerekiyor (1 tık); sayfanın kendisinde ya da Home'da hiçbir işaret yok. Ana menü ekranında Inbox'ta '2', Claude'da '!' rozeti var, ama düşük pilli Battery simgesinde rozet yok. Battery yalnız odaktayken ortadaki kırmızı 'AirPods Pro 9%' satırıyla anlaşılıyor. Durum ekranında ise Battery rozeti '9'. Bu, 9 okunmamış öğe gibi okunuyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 3,
+   "not": "Kurala göre ortaya dokunmak hiçbir şey değiştirmeden çıkıyor. Ama akışta Home'dan aşağı kaydırınca açılan kadranda seçici Battery'de duruyor ve ortada 'tap to open' yazıyor. Görüntüye bakan kişi ortaya dokununca Battery'nin açılacağını düşünür. Ayrıca menü açıkken düğmeye yanlışlıkla dokunmak seçiciyi kaydırıyor. 5 sn bekleyince kapanıyor mu, odaktaki sayfayı mı açıyor, yazmıyor."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "Aşağı kaydırıp ✉ simgesine dokunmak 2 tık; simge ve '2' rozeti anlaşılır. Tık sayısı bugünkünden az değil. Yana kaydırma kalktığı için sola kaydırma alışkanlığı olan kullanıcı tepki alamıyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 2,
+   "not": "Home ve Battery'deki tek ipucu üstteki çok küçük, soluk '⌄' işareti; 5 saniyede fark edilmez. Yalnız oyun perdesinde açık bir '↓ opens the dial' etiketi var, yani ipucu tutarsız. Yana kaydırma sessizce çalışmıyor ve menüye yönlendirmiyor. Onay katmanı kadranı kapatıyor ve oyun perdesinde aşağı kaydırma kadrana bağlanmış; bunlar ele alınmış. Uyku yüzünden çıkışta ne olduğu yalnız açıklama metninde yazıyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Halkadaki 7 simgenin adı yok, ad yalnız odaktaki sayfa için ortada görünüyor. Doğrudan dokunmayla 2 tıkta gitmek, simgeleri ezbere bilmeyi gerektiriyor.",
+   "kanit": "Kadran ekranında ♪, ≡, ▦, ✉, ✳, ▮, ◐ simgelerinin hiçbirinin yanında yazı yok; yalnız 'Battery' ortada yazıyor.",
+   "oneri": "Her simgenin iç yanına 11-12 px kısa bir ad koyun (Home, Queue, Sys…). Ya da ilk birkaç açılışta adları göstermeyi düşünün. Home için ♪ yerine ev simgesi kullanın; ♪ Queue'ya kalsın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Kadranın açıldığında seçicinin nerede başladığı görüntüyle açıklama arasında çelişiyor. Bu da T4'teki 'ortaya dokun = değişiklik yok' güvencesini bozuyor.",
+   "kanit": "Akış '1 · Home → aşağı → 2 · Kadran' gösteriyor, ama kadranda seçici Battery'de ve ortada 'tap to open' yazıyor. Açıklamada ise 'Seçici bulunduğun sayfadan başlar' deniyor.",
+   "oneri": "Örnek ekranda seçiciyi Home'da gösterin. Ortadaki yazı da seçici şu anki sayfadayken 'tap to open' yerine 'back to Home' / 'stay' desin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Rozetler tutarsız. Düşük pil bir ekranda hiç görünmüyor, ötekinde sayıya benzeyen bir rozet olarak çıkıyor; odaktaki simgenin rozeti de kayboluyor.",
+   "kanit": "Ana menüde Battery simgesinde rozet yok. Durum ekranında Battery rozeti kırmızı '9'. Odaktaki Inbox simgesinde (mavi büyük daire) '2' rozeti görünmüyor.",
+   "oneri": "Her sayfa için tek bir rozet dili belirleyin: Inbox sayı, Claude '!', düşük pil '!' veya pil ikonu. Odaktaki simgede de rozeti koruyun."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Kadranı açan hareketle sayfa içindeki dikey öğeler çakışıyor. Aşağı kaydırma bir değeri değiştirebilir ya da listeyi kaydırabilir.",
+   "kanit": "Home'da sağda dikey bir kaydırıcı/tutamak var. Battery açıklamasında 'liste en üstteyken çalışır' yazıyor, yani liste ortadayken aşağı kaydırma kadranı açmıyor.",
+   "oneri": "Kadranı yalnız üst kenardan aşağı çekmeye bağlayın (bu hareket boşta). Böylece hem liste kaydırma hem Home'daki dikey kaydırıcı korunur, kural da her durumda aynı olur."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Yakın sayfalara gitmek hızlanmıyor, yana kaydırma alışkanlığı da hiçbir geri bildirim vermeden bozuluyor.",
+   "kanit": "Görev özetinde 'yakın sayfa da 2–3 tık (bugün 2 kaydırma)' ve 'Sayfa noktaları ve sola/sağa sayfa geçişi yok' yazıyor.",
+   "oneri": "Yana kaydırmayı koruyun ya da en azından yana kaydırınca kadranın kısa süre görünüp ipucu vermesini sağlayın."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v3-menu",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Menünün varlığını gösteren işaret neredeyse görünmüyor.",
+     "kanit": "Home ve Battery ekranlarının üst kenarında yalnız küçük ve soluk gri bir '⌄' var.",
+     "oneri": "Oyun perdesindeki '↓ opens the dial' hapını ilk birkaç kullanımda bütün sayfalarda gösterin; sonra '⌄' işaretini daha büyük ve kontrastlı yapın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Home'daki kaydırma tutamağı şarkı adının üstüne biniyor.",
+     "kanit": "Gri daire 'Midnight City (Live at the Gree…' satırının sonunu örtüyor.",
+     "oneri": "Tutamağı yazı alanının dışına alın ya da başlığın sağ kenarını tutamağın soluna kadar daraltın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Ortadaki 'tap to open' ve 'Battery' ekranındaki '3 devices' yazıları çok küçük ve düşük kontrastlı.",
+     "kanit": "Bu yazılar koyu zeminde soluk gri ve yaklaşık 10-11 px.",
+     "oneri": "En az 13 px kullanın ve rengi daha açık griye çekin."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Kadranda 5 sn bekleyince ne olduğu belli değil: kapanıyor mu, odaktaki sayfayı mı açıyor?",
+     "kanit": "Alt notta 'ortaya dokunmak hiçbir şey değiştirmeden geri döner ya da 5 sn bekle' yazıyor; düğmeyle seçici kaydırıldıktan sonraki davranış yazılmamış.",
+     "oneri": "Zaman aşımında her zaman kadranın açıldığı sayfaya dönülsün ve bu ekranda 'returns in 5 s' gibi bir sayaç halkası gösterilsin."
+    }
+   ]
+  },
+  {
+   "ekran": "v3-durum",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Onay katmanının arkasında kadranın ve Home'un izleri görünüyor; karar anında ekran kalabalık.",
+     "kanit": "Deny/Allow/Terminal arkasında soluk 'Home', '62% · playing' yazıları ve halka simgeleri seçiliyor.",
+     "oneri": "Onay katmanında arka planı tamamen koyulaştırın; ya da arkayı bulanıklaştırıp %10'un altına indirin."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Oyun perdesinde kaydırma tutamağı FPS ve CPU/GPU/RAM çubuklarının üstüne biniyor.",
+     "kanit": "Ortadaki gri dikey çubuk ve daire 'FPS' yazısını ve üç çubuğu kesiyor.",
+     "oneri": "Tutamağı içerik alanının dışına alın ya da perdede hiç göstermeyin; aşağı hareketi zaten '↓ opens the dial' hapı anlatıyor."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Kadrandan oyun perdesine dönüş yolu belirsiz.",
+     "kanit": "Açıklamada 'Perdeye dönüş: alttaki mor şerit' yazıyor, ama halkada perde için bir simge yok; mor şerit de kadran açıkken görünmüyor.",
+     "oneri": "Oyun açıkken halkaya bir 'Game' simgesi ekleyin ya da kadranın altında mor bir şerit gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Headline stilinde Inbox önizlemesi kesiliyor ve dil karışıyor.",
+     "kanit": "Ortada '2 new · Deniz:' ve '5 dk sonra…' yazıyor; mesaj kesilmiş, Türkçe içerik İngilizce arayüzle karışık.",
+     "oneri": "Gönderen adını ve mesajı ayrı satırlara koyun, ortada tam sığacak kadarını gösterin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Battery rozetindeki '9' okunmamış sayısı gibi okunuyor.",
+     "kanit": "Durum ekranında Battery simgesinde kırmızı '9' rozeti var; Inbox rozeti de sayı.",
+     "oneri": "Düşük pil için sayı yerine '!' ya da boş pil ikonu kullanın."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun: halkadaki simgelerin adı yok ve rozetler tutarsız; bu yüzden 2 tıklık doğrudan geçiş ve 'ne yeni' bakışı güvenilmez, menünün kendisi de neredeyse görünmeyen bir '⌄' ile keşfediliyor. İlk iş: simgelere kısa ad koyup her sayfada aynı rozet dilini kullanın, kadranı açınca seçiciyi şu anki sayfada başlatın ve bunu görüntüde de öyle gösterin."
+}

@@ -1,0 +1,125 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 4,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Üstten çek, Battery satırına dokun: 2 tık, ölçümle uyuşuyor. Ama Battery satırı listenin en altında, çerçeveye en yakın ve en küçük satır (yalnız ad ve rozet var). Hedef daralıyor; yuvarlak kenarda ıskalama ya da yanlışlıkla Claude satırına dokunma riski var."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Çek, Home'a dokun, çevir: 3 tık. Home satırı üstten ikinci sırada ve orta satırlardan küçük, ama okunuyor. Menü açıkken düğme sesi değiştirmiyor; bu yüzden ses ancak menü kapandıktan sonra açılabilir. Bu sıra ekranda yazmıyor, alt nottaki açıklamada geçiyor."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "1 tıkla rozetler görünüyor: Inbox mavi '2', Claude sarı '!', Battery kırmızı '9'. Ancak Battery'deki '9' yüzde değil sayı gibi duruyor; Inbox'taki '2' ile aynı biçimde olduğu için '9 bildirim' diye okunur. Home ekranında da (tutamak, sayfa noktaları) yeni bir şey olduğunu gösteren hiçbir işaret yok; menüyü açmadan haberin olmuyor."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "Parmak yukarı ya da 5 sn bekleme: 1 tık; açılışta vurgu bulunduğun sayfada ve düğme sesi değiştirmiyor. Bu iyi. Kapatma hareketi ekranda yazmıyor. Panik anında satıra dokunulursa sayfa değişir. 5 sn'lik otomatik kapanma, listeyi okurken de menüyü kapatabilir."
+  },
+  {
+   "gorev": "T5",
+   "puan": 4,
+   "not": "Çek, Inbox'a dokun ya da sola ×2: 2 tık, bugünküyle aynı. Kazanç yok ama kayıp da yok. Inbox satırı orta bölgede, büyük ve kolay hedefleniyor."
+  },
+  {
+   "gorev": "T6",
+   "puan": 3,
+   "not": "Kalıcı tutamak keşfi kolaylaştırıyor. Ama Home'da tutamak saat (21:47) dairesinin üstüne biniyor ve gri, düşük karşıtlıkta. Oyun perdesinde aynı tutamak çiziliyor ama çalışmıyor; 'Menu is off while a game runs' uyarısı yanlış bir vaadi düzeltmek zorunda kalıyor. Onay katmanı menünün üstünde açılıyor, bu çakışmayı çözüyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Rozet dili karışık: aynı biçimde gösterilen rozetler sayı, uyarı ve yüzde anlamına geliyor.",
+   "kanit": "v2-menu ortadaki ekran: Inbox'ta mavi daire '2', Claude'da sarı '!', Battery'de kırmızı daire '9'.",
+   "oneri": "Battery'de rozet yerine '9% AirPods' yazan bir özet kullanın ya da kırmızı rozete pil simgesi koyun. Sayı rozetini yalnız okunmamış sayısına ayırın."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Menüyü açmadan yeni bir şey olduğu anlaşılmıyor.",
+   "kanit": "v2-menu Home ekranında tutamak ve 6 sayfa noktası düz gri; hiçbir yerde renk ya da rozet yok.",
+   "oneri": "Tutamağın yanına, bekleyen şey varsa küçük renkli bir nokta koyun (sarı: Claude, mavi: mesaj, kırmızı: pil)."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Oyun perdesinde tutamak görünüyor ama işe yaramıyor.",
+   "kanit": "v2-durum ortadaki ekran: üst kenarda gri tutamak var, altta 'Menu is off while a game runs' uyarısı çıkıyor.",
+   "oneri": "Perde açıkken tutamağı gizleyin ya da soluk/kilitli bir hâlde çizin. Uyarı yerine 'aşağı kaydır = sayfalar' ipucu gösterin."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Sayfa noktaları ile menü farklı sayıda sayfa gösteriyor.",
+   "kanit": "v2-menu: menüde 7 satır var (Queue dahil), Battery ekranında ise 6 nokta.",
+   "oneri": "Queue'yu Home satırının içinde alt satır olarak gösterin ya da noktalarla menüyü aynı sayıya getirin."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Kenardan çekme ile ortadan kaydırma, 360 px'lik yuvarlak ekranda dar bir bölgeyle ayrılıyor.",
+   "kanit": "v2-menu alt metni: 'Ekranın ortasından aşağı kaydırma listeleri kaydırır, menüyü açmaz'. Tutamak ise yalnız çok ince bir çubuk.",
+   "oneri": "Kenar bölgesinin yüksekliğini cihazda ölçün; Inbox/Claude listelerinde yanlış açılma oranını test edin."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v2-menu",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Home'da tutamak saatin üstüne biniyor; saat okunmuyor ve tutamak belirsizleşiyor.",
+     "kanit": "1·Home: gri tutamak ve dairesel düğme '21:47' yazısının üstünde, rakamlar kısmen örtülü.",
+     "oneri": "Saati tutamağın altına, ses yayının içine kaydırın ya da tutamağı saatten ayrı bir çizgiye taşıyın."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Satır özetleri ve kenar satırları küçük yazılmış.",
+     "kanit": "2·Menü: '62% · Midnight City', 'hangar waiting' ve Theme/Battery adları orta satırlardaki adlardan belirgin biçimde küçük; gözle 13 px'in altında.",
+     "oneri": "Özetleri en az 13 px yapın; kenar satırlarda özet yerine yalnız ad ve rozet kalsın ama ad ≥15 px olsun."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Inbox özeti kesildiği için kaynağı görünmüyor.",
+     "kanit": "'Deniz: 5 dk sonra…' yazıyor, #raid kanalı yok.",
+     "oneri": "'#raid · Deniz' gibi kaynak önce, mesaj sonra gelsin."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Battery satırı Keychron'un %24 seviyesini göstermiyor; yalnız tek rozet var.",
+     "kanit": "En alttaki Battery satırında yalnız ad ve kırmızı '9' var.",
+     "oneri": "Satırı biraz büyütüp 'AirPods 9%' özeti ekleyin."
+    }
+   ]
+  },
+  {
+   "ekran": "v2-durum",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Perdede tutamak yanlış bir şey vaat ediyor.",
+     "kanit": "Oyun perdesinin üst kenarında tutamak çizili, altta 'Menu is off while a game runs' uyarısı var.",
+     "oneri": "Perdede tutamağı kaldırın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Onay katmanının arkasında menü satırları seçilebilir gibi görünüyor.",
+     "kanit": "Soldaki ekranda Home/Queue/System satırları ve Claude rozetleri yarı saydam olarak seçiliyor.",
+     "oneri": "Arka planı daha koyu karartın ya da bulanıklaştırın."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Headline stilinde en alttaki Battery satırı çok küçük ve kenara sıkışmış.",
+     "kanit": "Sağdaki ekranda 'BATTERY' yazısı ve '9' rozeti çerçeveye değiyor.",
+     "oneri": "Stil kitinde kenar satırları için en küçük yazı boyunu ve iç boşluğu sabitleyin."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun, yeni bir şey olduğunun ancak menü açılınca anlaşılması ve oradaki rozetlerin (2, !, 9) karışık anlam taşıması. İlk iş: Battery rozetini yüzde ve cihaz adıyla yazmak, tutamağa bekleyen şeyler için renkli nokta eklemek ve tutamağı saatin üstünden ve oyun perdesinden kaldırmak."
+}

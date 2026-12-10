@@ -1,0 +1,147 @@
+{
+ "version": 1,
+ "issue": 15,
+ "title": "Apple Watch Arayuzu",
+ "template": "quick",
+ "status": "choosing",
+ "round": 1,
+ "max_rounds": 1,
+ "reviewers": [
+  "claude"
+ ],
+ "created_at": "2026-12-10T01:32:03Z",
+ "updated_at": "2026-12-10T01:40:48Z",
+ "stages": [
+  {
+   "key": "brief",
+   "label": "Görev & Rubrik",
+   "state": "done",
+   "detail": "T1-T6 · Hangar genel rubrik",
+   "at": "2026-12-10T01:38:20Z"
+  },
+  {
+   "key": "generate",
+   "label": "Varyant Üretimi",
+   "state": "done",
+   "detail": "3 yön · 2 ekran",
+   "at": "2026-12-10T01:39:08Z"
+  },
+  {
+   "key": "review",
+   "label": "Kör İnceleme Tur 1",
+   "state": "done",
+   "detail": "Tur 1 · claude · 0 engel",
+   "at": "2026-12-10T01:40:17Z"
+  },
+  {
+   "key": "revise",
+   "label": "Düzeltme & Tur 2",
+   "state": "skipped",
+   "detail": "quick şablon: tek tur",
+   "at": "2026-12-10T01:40:48Z"
+  },
+  {
+   "key": "decide",
+   "label": "Karar (Seçim)",
+   "state": "running",
+   "detail": "Öneri: v2 Liste",
+   "at": "2026-12-10T01:40:48Z"
+  }
+ ],
+ "variants": [
+  {
+   "id": "v1",
+   "reviews": [
+    {
+     "round": 1,
+     "reviewer": "claude",
+     "file": "design/issue-15/reviews/r1/v1-claude.json",
+     "state": "done",
+     "at": "2026-12-10T01:40:05Z",
+     "screens_sha": "61bd0e457750f52094e28ecb652dd7c69fe72e8b39419dbcec7067e58b78199e"
+    }
+   ],
+   "added_round": 1,
+   "name": "Petek",
+   "summary": "Basılı tutunca açılan bal peteği: ortada Home, çevrede 6 sayfa balonu; düğme odağı gezdirir, yana kaydırma kalır.",
+   "screens": [
+    {
+     "name": "durum",
+     "png": "design/issue-15/png/v1-durum.png",
+     "sha": "d6e12c6b5f882c2218645f86e5d08bf6c0757d3f2182f4876a269f63cc38749b"
+    },
+    {
+     "name": "menu",
+     "png": "design/issue-15/png/v1-menu.png",
+     "sha": "d661431ad569b86064724a8a358df98f4d5cb75d4a1cef14cbe1bd26e8055704"
+    }
+   ],
+   "updated_at": "2026-12-10T01:38:20Z"
+  },
+  {
+   "id": "v2",
+   "reviews": [
+    {
+     "round": 1,
+     "reviewer": "claude",
+     "file": "design/issue-15/reviews/r1/v2-claude.json",
+     "state": "done",
+     "at": "2026-12-10T01:40:03Z",
+     "screens_sha": "eec84a608f7d07f527cb6c5be6b189af3f8316c64bf993ba2b61d7b72d811010"
+    }
+   ],
+   "added_round": 1,
+   "name": "Liste",
+   "summary": "Üst kenardan çekilen kavisli liste: her satırda canlı özet ve rozet; düğme listede gezer, yana kaydırma kalır.",
+   "screens": [
+    {
+     "name": "durum",
+     "png": "design/issue-15/png/v2-durum.png",
+     "sha": "e86b0bca620cca33e003bd92bcdf0c0a85b39a4154b25aac4b9d17130ee4020a"
+    },
+    {
+     "name": "menu",
+     "png": "design/issue-15/png/v2-menu.png",
+     "sha": "7e2c1566d6f9cbeefb2307eed5125e7995e7522c4982a5a99ba466c981885b12"
+    }
+   ],
+   "updated_at": "2026-12-10T01:38:20Z"
+  },
+  {
+   "id": "v3",
+   "reviews": [
+    {
+     "round": 1,
+     "reviewer": "claude",
+     "file": "design/issue-15/reviews/r1/v3-claude.json",
+     "state": "done",
+     "at": "2026-12-10T01:40:17Z",
+     "screens_sha": "a429d61d5b5d592dea8be0fec451cb5b2bccaaad3d97074166c65aeeb29e9bb0"
+    }
+   ],
+   "added_round": 1,
+   "name": "Kadran",
+   "summary": "Parmak aşağı ile açılan kenar halkası: düğme seçiciyi döndürür, ortada önizleme; yana kaydırma kalkar, tek dönüş yolu.",
+   "screens": [
+    {
+     "name": "durum",
+     "png": "design/issue-15/png/v3-durum.png",
+     "sha": "1799f0093c3e933e7350f2a5b358b6e889909786ade4ab3c105202531a300b2e"
+    },
+    {
+     "name": "menu",
+     "png": "design/issue-15/png/v3-menu.png",
+     "sha": "2f4104a6c57472648f685c915cfd16b39c3733114386469e78c777088b1a6ae1"
+    }
+   ],
+   "updated_at": "2026-12-10T01:38:20Z"
+  }
+ ],
+ "live": null,
+ "agent": "claude",
+ "machine": "office-mac",
+ "tasks": "design/issue-15/gorevler.md",
+ "recommended": "v2",
+ "recommendation": "En yüksek akış (4) ve görev ortalaması (3,67); ad+canlı özet T3'ü okutuyor, yana kaydırma kalıyor",
+ "summary_file": "design/issue-15/OZET.md"
+}

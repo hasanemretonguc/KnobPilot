@@ -1,0 +1,173 @@
+{
+ "inceleyici": "claude",
+ "akis_puani": 3,
+ "gorev_puanlari": [
+  {
+   "gorev": "T1",
+   "puan": 4,
+   "not": "Basılı tut ve Battery balonuna dokun: 2 tık, bugünkü 4 sola kaydırmadan kısa. Balonlarda yalnız simge var, ad yazmıyor. Pil simgesi sol tarafta ve Home'un yanında; 'en uzak sayfa' olduğu bu yerleşimden anlaşılmıyor. Yanlış balona dokunma riski var, çünkü ad yalnız odaktaki balonun altında görünüyor."
+  },
+  {
+   "gorev": "T2",
+   "puan": 4,
+   "not": "Battery listesinde basılı tut, ortadaki 62% Home balonuna dokun, çevir: 3 tık. Ortadaki büyük balonda nota ve 62% yazıyor, kolay bulunur. Basılı tutmanın liste satırında da çalıştığı yalnız alt notta yazıyor. Satırı basılı tutunca satırın kendisi seçilir mi, bu belirsiz."
+  },
+  {
+   "gorev": "T3",
+   "puan": 3,
+   "not": "Menü açılınca rozetler görünüyor: Inbox mavi 2, Claude turuncu !, Battery kırmızı 9. Pil rozetindeki '9' bir sayaç gibi okunuyor (9 bildirim?). Inbox'taki '2' sayıyken buradaki 9 yüzde; aynı rozet kalıbı iki farklı anlamda kullanılıyor. Home'dayken sayfa noktaları hâlâ hiçbir haber göstermiyor. Bilgiyi görmek için önce bir hareket yapmak gerekiyor; 'bir bakışta' değil."
+  },
+  {
+   "gorev": "T4",
+   "puan": 4,
+   "not": "Menüde parmak aşağı ya da 5 sn bekle: 1 tık. Menü açıkken düğme sesi değiştirmiyor, iyi. Ancak menü ekranında kapatma yolunu gösteren hiçbir ipucu yok. 5 sn'lik zaman aşımı, rozetleri okuyan kullanıcının menüsünü de kapatabilir."
+  },
+  {
+   "gorev": "T5",
+   "puan": 3,
+   "not": "Basılı tut ve Inbox balonuna dokun: 2 tık. Bugünkü sola ×2 ile aynı, kazanç yok. Persona iki yol arasında kararsız kalır. Zarf simgesi tanınır."
+  },
+  {
+   "gorev": "T6",
+   "puan": 2,
+   "not": "'Hold anywhere for menu' ipucu yalnız ilk açılışta, bir kez ve çerçeveye yakın küçük bir hap olarak çıkıyor; kaçırılırsa menü görünmez kalır. Home'un büyük kısmını düğmeler kaplıyor (play, ileri, geri, ses yayı) ve basılı tutma bunların üstünde çalışmıyor, 'anywhere' ifadesi yanıltıcı. Çakışmalar çözülmüş: onay katmanı menüyü kapatıyor, oyun perdesinde basılı tutma kapalı ve bunu not olarak söylüyor, uyku yüzünden sayfaya dönülüyor."
+  }
+ ],
+ "akis_bulgulari": [
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Menüyü açan hareket görünmez; bunu anlatan ipucu yalnız bir kez çıkıyor.",
+   "kanit": "v1-menu 1·Home: 'İlk açılışta üstte bir kez ipucu'; ekranda başka hiçbir gösterge yok.",
+   "oneri": "Sayfa noktalarının yanına kalıcı küçük bir petek simgesi koy ya da ipucunu ilk 3 açılışta göster. Basılı tutma yarım saniyeyi geçince odak halkası büyüyerek önizleme versin."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Rozet dili tutarsız: aynı daire rozet kimi yerde sayı, kimi yerde yüzde, kimi yerde uyarı gösteriyor.",
+   "kanit": "Inbox '2' (sayı), Battery '9' (yüzde), Claude '!' (uyarı).",
+   "oneri": "Pil rozetinde sayı yerine '!' ya da '9%' kullan. Ya da yalnız Inbox sayı göstersin; diğerleri renkli nokta olsun."
+  },
+  {
+   "ciddiyet": "önemli",
+   "sorun": "Haber bilgisi yalnız menü açıkken görünüyor; Home'da sayfa noktaları hâlâ haber taşımıyor.",
+   "kanit": "v1-menu 1·Home altındaki 6 nokta düz gri.",
+   "oneri": "Sayfa noktalarını haber olan sayfada rozet rengiyle boya, ya da noktanın üstüne küçük bir işaret koy."
+  },
+  {
+   "ciddiyet": "küçük",
+   "sorun": "Yakın sayfaya gitmek için iki yol var (sola ×2 ya da menü) ve ikisi de 2 tık; menü burada hiç kazanç sağlamıyor.",
+   "kanit": "Görev tablosu T5: '2 (basılı tut, Inbox'a dokun) · sola ×2 da kalıyor'.",
+   "oneri": "Menüde odak, açılışta yakın sayfalara göre konumlansın, ya da yana kaydırmayla menü arasındaki iş bölümünü netleştir."
+  },
+  {
+   "ciddiyet": "soru",
+   "sorun": "Basılı tutma listede satırın üstünde de çalışıyor; satıra ait bir eylemle (sil, sabitle) çakışabilir.",
+   "kanit": "v1-menu alt notu: 'Basılı tutma listelerde satırın üstünde de çalışır'.",
+   "oneri": "Satıra ait basılı tutma eylemi hiç olmayacağı kesinleşsin; yoksa menüyü yalnız boş alanda aç."
+  }
+ ],
+ "ekranlar": [
+  {
+   "ekran": "v1-menu · 1 Home",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "'Hold anywhere' diyor, ama ekranın çoğu basılı tutmayı kabul etmeyen düğmelerle dolu.",
+     "kanit": "Play, ileri, geri, ses yayı ve şarkı adı alanın büyük kısmını kaplıyor; alt not: 'düğmelerin üstünde çalışmaz'.",
+     "oneri": "Metni 'Hold empty space for menu' yap, ya da basılı tutma düğmelerin üstünde de menüyü açsın (eylem tetiklenmeden)."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "İpucu hapı çerçeveye çok yakın ve saatin üstüne biniyor; kırpılma riski var.",
+     "kanit": "'Hold anywhere for menu' en üst kenarda, 21:47'nin hemen üstünde.",
+     "oneri": "İpucunu merkezin altına, kontrollerin üstüne taşı."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-menu · 2 Menü",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Balonlarda ad yok, yalnız simge var; sadece odaktaki balonun adı altta görünüyor.",
+     "kanit": "≡, ▦, ▮, ✳ simgeleri etiketsiz; altta yalnız 'Battery' yazıyor.",
+     "oneri": "Her balonun altına küçük bir ad yaz, ya da en azından ≡ (Queue) ve ✳ (Claude) gibi belirsiz simgelere ad ekle."
+    },
+    {
+     "ciddiyet": "önemli",
+     "sorun": "Açılış odağı tanımla uyuşmuyor: 'açılınca odak bulunduğun sayfada' deniyor, ama Home'dan açılan menüde odak Battery'de.",
+     "kanit": "Beyaz odak halkası sol alttaki pil balonunda; ortadaki Home balonunda değil.",
+     "oneri": "Akış görselinde odağı Home'da göster; Battery odağını ayrı bir 'çevirdikten sonra' karesine koy."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Menüde ekran başlığı ve kapatma ipucu yok.",
+     "kanit": "Halo menüsünde 'MENU' başlığı yok (Headline'da var); kapatma yolu yazılmamış.",
+     "oneri": "Altta odaktaki adın yanına '↓ close' gibi kısa bir ipucu ekle."
+    },
+    {
+     "ciddiyet": "soru",
+     "sorun": "Sayfa sayısı artarsa petek ölçeklenmez.",
+     "kanit": "Halkada 6 balon var ve çerçeveye kadar dolu.",
+     "oneri": "8'den fazla sayfa için ikinci halka ya da kaydırma planla."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-menu · 3 Battery",
+   "puan": 3,
+   "bulgular": [
+    {
+     "ciddiyet": "önemli",
+     "sorun": "En acil cihaz listenin en altında.",
+     "kanit": "Sıralama MX 72%, Keychron 24%, AirPods 9% (azalan).",
+     "oneri": "Pilleri artan sırada diz; düşük pili en üste koy."
+    },
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Başlıktaki yeşil nokta 'her şey yolunda' anlamı veriyor, ama listede %9'luk bir cihaz var.",
+     "kanit": "'● Battery' noktası yeşil.",
+     "oneri": "Başlık noktası en kötü durumun rengini alsın (kırmızı)."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-durum · Onay katmanı",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Arkadaki menü balonları soluk biçimde görünüyor; dikkat dağıtıyor.",
+     "kanit": "Deny/Allow arkasında ≡, ▦, ♪ siluetleri seçiliyor.",
+     "oneri": "Onay katmanı açılınca arka planı tamamen karart."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-durum · Oyun perdesi",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Not, menüye nasıl ulaşılacağını söylemiyor.",
+     "kanit": "'Menu is off while a game runs' yazıyor; 'aşağı kaydır, sonra basılı tut' yok.",
+     "oneri": "Metni 'Swipe down, then hold for menu' yap."
+    }
+   ]
+  },
+  {
+   "ekran": "v1-durum · Stil Headline",
+   "puan": 4,
+   "bulgular": [
+    {
+     "ciddiyet": "küçük",
+     "sorun": "Headline'da 'MENU' başlığı var, Halo'da yok; stiller arasında başlık tutarsız.",
+     "kanit": "Headline karesinde üstte 'MENU' yazıyor; v1-menu Halo karesinde başlık yok.",
+     "oneri": "Bütün stillerde aynı başlık konumunu kullan, ya da hiçbirinde kullanma."
+    }
+   ]
+  }
+ ],
+ "ozet": "En büyük sorun menünün keşfedilememesi: basılı tutma görünmez, ipucu bir kez çıkıyor, Home'da 'anywhere' ifadesi düğmeler yüzünden doğru değil; buna rozet dilinin tutarsızlığı (pil '9' sayaç gibi okunuyor) ekleniyor. İlk iş: kalıcı bir menü göstergesi ekle ve pil rozetini '!' ya da '9%' yap."
+}
