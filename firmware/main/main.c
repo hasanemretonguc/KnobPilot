@@ -6,6 +6,7 @@
 #include "nvs_flash.h"
 #include "driver/rtc_io.h"
 #include "esp_sleep.h"
+#include "esp_pm.h"
 #include "esp_timer.h"
 
 #include "board.h"
@@ -38,6 +39,10 @@ static void power_task(void *arg)
             if (b.ext != last_ext) {
                 ESP_LOGI(TAG, "%s (%d mV)", b.ext ? "external power" : "on battery", b.mv);
                 wifi_link_power(!b.ext);
+                // Battery saver (#20): 160 MHz and a 60 % backlight cap; the cable gets full speed.
+                esp_pm_config_t pm = { .max_freq_mhz = b.ext ? 240 : 160, .min_freq_mhz = b.ext ? 240 : 160 };
+                esp_pm_configure(&pm);
+                display_set_backlight_cap(b.ext ? 0 : 60);
             }
             ui_knob_battery(b.pct, b.ext);
         }

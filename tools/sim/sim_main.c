@@ -40,6 +40,7 @@ static int s_bright = 80;
 void display_set_brightness(int p) { s_bright = p < 0 ? 0 : p > 100 ? 100 : p; }
 int display_get_brightness(void) { return s_bright; }
 void display_backlight_on(void) {}
+void display_set_backlight_cap(int p) { (void)p; }
 void haptic_play(haptic_t k) { (void)k; }
 void haptic_effect(uint8_t e) { (void)e; }
 int battery_mv(void) { return 4100; }

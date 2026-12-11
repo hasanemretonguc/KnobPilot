@@ -51,11 +51,19 @@ static void backlight_init(void)
     ESP_ERROR_CHECK(ledc_channel_config(&ch));
 }
 
+static int s_bl_cap;   // 0 = no cap
+void display_set_backlight_cap(int percent)
+{
+    s_bl_cap = percent;
+    display_set_brightness(s_brightness);
+}
+
 void display_set_brightness(int percent)
 {
     if (percent < 0) percent = 0;
     if (percent > 100) percent = 100;
     s_brightness = percent;
+    if (s_bl_cap && percent > s_bl_cap) percent = s_bl_cap;   // on the battery the backlight is the biggest draw (#20)
     // Perceptual curve: small values stay visible, top end is not wasted.
     uint32_t duty = (uint32_t)(BL_LEDC_MAX * (percent * percent) / 10000);
     if (percent > 0 && duty < 8) duty = 8;

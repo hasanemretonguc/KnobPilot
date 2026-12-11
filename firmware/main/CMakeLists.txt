@@ -10,5 +10,5 @@ idf_component_register(
     INCLUDE_DIRS "."
     REQUIRES esp_lcd esp_driver_spi esp_driver_i2c esp_driver_gpio esp_driver_ledc
              esp_driver_usb_serial_jtag esp_adc esp_timer json nvs_flash mbedtls esp_mm
-             esp_wifi esp_netif esp_event lwip
+             esp_wifi esp_netif esp_event lwip esp_pm
 )

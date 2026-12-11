@@ -64,3 +64,6 @@ CONFIG_LWIP_IRAM_OPTIMIZATION=n
 CONFIG_ESP_WIFI_NVS_ENABLED=n
 CONFIG_ESP_WIFI_ENABLE_WPA3_SAE=n
 CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+
+# Battery saver (#20): esp_pm_configure picks 160 MHz on the battery. No light sleep (USB-Serial-JTAG must stay up).
+CONFIG_PM_ENABLE=y

@@ -366,7 +366,8 @@ static uint32_t s_idle_ms = 30000;
 #define ORBIT_STEP_MS   60000
 #define ORBIT_PX        2
 static uint32_t s_off_ms = 10 * 60 * 1000;   // idle -> backlight off (0 = never)
-#define BAT_OFF_MS (2 * 60 * 1000)                // ... capped to this while on the battery (#18)
+#define BAT_IDLE_MS (15 * 1000)               // idle face after 15 s at most on the battery (#20)
+#define BAT_OFF_MS (60 * 1000)                // ... capped to this while on the battery (#18)
 static bool s_kb_ext = true;                  // knob on external power (cable or charger)
 static uint32_t s_idle_since;                 // lv_tick when the idle face (or last wake-up of it) began
 static bool s_backlight_off;
@@ -2017,12 +2018,21 @@ static void idle_gone_cb(lv_anim_t *a)
     lv_obj_set_style_opa(s_idle, LV_OPA_COVER, 0);
 }
 
+static uint32_t s_refr_cur = 16;
+static void refr_pace_restore(void)
+{
+    lv_timer_t *rt = lv_display_get_refr_timer(NULL);
+    if (rt) lv_timer_set_period(rt, 16);
+    s_refr_cur = 16;
+}
+
 static void idle_wake(void)
 {
     lv_display_trigger_activity(NULL);
     if (!s_idle_on) return;
     s_idle_on = false;
     s_backlight_off = false;
+    refr_pace_restore();
     lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_CLICKABLE);   // touches go to the page while it fades
     lv_anim_delete(s_idle, NULL);
     anim_run(s_idle, anim_opa_cb, lv_obj_get_style_opa(s_idle, 0), LV_OPA_TRANSP, 280, lv_anim_path_ease_out,
@@ -2102,9 +2112,21 @@ static bool idle_relight(void)
     return true;
 }
 
+// Battery saver (#20): the idle face only changes once a second and a dark panel not at all, so LVGL
+// renders (and streams a whole 360x360 frame) far less often there. Awake pages keep the full rate.
+static void refr_pace(void)
+{
+    lv_timer_t *rt = lv_display_get_refr_timer(NULL);
+    if (!rt) return;
+    uint32_t want = 16;
+    if (!s_kb_ext && s_idle_on) want = s_backlight_off ? 1000 : 100;
+    if (s_refr_cur != want) { s_refr_cur = want; lv_timer_set_period(rt, want); }
+}
+
 static void idle_timer_cb(lv_timer_t *t)
 {
     static uint32_t last_orbit;
+    refr_pace();
     if (s_idle_on) {
         idle_refresh();
         uint32_t now = lv_tick_get();
@@ -2121,7 +2143,9 @@ static void idle_timer_cb(lv_timer_t *t)
         }
         return;
     }
-    if (s_idle_ms && lv_display_get_inactive_time(NULL) > s_idle_ms) idle_show();
+    uint32_t idle_ms = s_idle_ms;
+    if (!s_kb_ext && (!idle_ms || idle_ms > BAT_IDLE_MS)) idle_ms = BAT_IDLE_MS;   // #20
+    if (idle_ms && lv_display_get_inactive_time(NULL) > idle_ms) idle_show();
 }
 
 static void build_idle(void)

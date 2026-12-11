@@ -136,7 +136,7 @@ USB can link over Wi-Fi.
 the cable; on the battery it is expected to be the cell voltage (3.3-4.2 V). Not measured on battery yet: if it still
 reads ~4.7 V without the cable, the battery board boosts the rail and the percentage cannot work. So ≥ 4.45 V (hysteresis 4.35 V) = external power (any USB source or charger); below it
 the knob estimates the charge from a LiPo curve (smoothed, only falls). It cannot measure the cell while plugged in.
-On the battery: Wi-Fi modem sleep, backlight off after at most 2 min idle, a toast at 20 % and 10 %, a **KnobPilot**
+On the battery: Wi-Fi modem sleep, CPU 160 MHz, backlight capped at 60 %, idle face after 15 s and backlight off after 1 min at most, display refresh 10 fps on the idle face (1 fps once dark), a toast at 20 % and 10 %, a **KnobPilot**
 row on the Battery page (and in the idle-face line / menu badge), and below 3.4 V for 30 s a "Battery empty" card and
 deep sleep (turn the knob to wake). On the cable Wi-Fi runs at full power and nothing sleeps.
 On the cable the **KnobPilot** row stays with the last known percent and the green charging bolt (the cell cannot be
