@@ -1,14 +1,17 @@
-"""Serial link to the knob: newline-delimited JSON over the ESP32-S3 USB-Serial-JTAG port."""
+"""Link to the knob: newline-delimited JSON over the ESP32-S3 USB-Serial-JTAG port, or over Wi-Fi (#18)."""
 from __future__ import annotations
 
 import json
 import logging
+import socket
 import threading
 import time
 from typing import Callable, Optional
 
 import serial
 from serial.tools import list_ports
+
+from . import link
 
 log = logging.getLogger("device")
 
@@ -30,30 +33,55 @@ def find_port() -> tuple[Optional[str], Optional[str]]:
 
 
 class Device:
-    """Owns the serial port, reconnects on unplug, and delivers parsed messages to on_message."""
+    """Owns the link to the knob, reconnects on loss, and delivers parsed messages to on_message.
 
-    def __init__(self, on_message: Callable[[dict], None], on_connect: Callable[[], None]):
+    Two transports carry the same JSON lines (#18): the USB cable (serial) and an authenticated TCP
+    socket over Wi-Fi. The cable always wins: while a knob is plugged in we talk over USB (and pair it
+    with this computer's key); without one we connect to the address its UDP beacon announced (or
+    config "knob_host"), and drop the socket as soon as the cable shows up again."""
+
+    def __init__(self, on_message: Callable[[dict], None], on_connect: Callable[[], None],
+                 wifi: bool = True, knob_host: str = ""):
         self._on_message = on_message
         self._on_connect = on_connect
-        self._ser: Optional[serial.Serial] = None
+        self._conn = None                 # serial.Serial or socket.socket
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self.connected = False
-        self.port: Optional[str] = None
+        self.port: Optional[str] = None   # serial device, or "ip:port" over Wi-Fi
+        self.transport: Optional[str] = None   # "usb" / "wifi"
+        self.knob_id: Optional[str] = None
+        self.wifi = wifi
+        self.knob_host = knob_host
+        self.beacons = link.BeaconListener()
+        self._key: Optional[bytes] = None
+        self._tcp_fail_until = 0.0
 
     def start(self) -> None:
-        threading.Thread(target=self._run, name="serial", daemon=True).start()
+        if self.wifi:
+            self.beacons.start()
+        threading.Thread(target=self._run, name="device", daemon=True).start()
 
     def stop(self) -> None:
         self._stop.set()
 
+    @property
+    def key(self) -> bytes:
+        if self._key is None:
+            self._key = link.load_key()
+        return self._key
+
     def send(self, msg: dict) -> bool:
         data = (json.dumps(msg, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
         with self._lock:
-            if not self._ser:
+            conn = self._conn
+            if not conn:
                 return False
             try:
-                self._ser.write(data)
+                if isinstance(conn, socket.socket):
+                    conn.sendall(data)
+                else:
+                    conn.write(data)
                 return True
             except (serial.SerialException, OSError) as e:
                 log.warning("write failed: %s", e)
@@ -61,53 +89,82 @@ class Device:
                 return False
 
     def _close(self) -> None:
-        if self._ser:
+        if self._conn:
             try:
-                self._ser.close()
+                if isinstance(self._conn, socket.socket):
+                    self._conn.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            try:
+                self._conn.close()
             except Exception:
                 pass
-        self._ser = None
+        self._conn = None
         if self.connected:
-            log.info("disconnected")
+            log.info("disconnected (%s)", self.transport)
         self.connected = False
+        self.transport = None
+
+    def _attach(self, conn, transport: str, port: str) -> None:
+        with self._lock:
+            self._conn = conn
+        self.port = port
+        self.transport = transport
+        self.connected = True
 
     def _run(self) -> None:
         last_warning = None
         while not self._stop.is_set():
             port, warning = find_port()
-            if not port:
-                if warning and warning != last_warning:
-                    log.warning(warning)
-                last_warning = warning
-                time.sleep(1.5)
+            if port:
+                last_warning = None
+                self._serial_session(port)
                 continue
-            try:
-                # Linux raises DTR+RTS on open; leave them asserted. Lowering DTR first (the old
-                # dtr=False/rts=False) walks through DTR=0/RTS=1, which is the chip's reset code and
-                # restarted the firmware (and its boot animation) on every connect.
-                ser = serial.Serial()
-                ser.port = port
-                ser.baudrate = 115200
-                ser.timeout = 0.5
-                ser.dtr = True
-                ser.rts = True
-                ser.open()
-            except (serial.SerialException, OSError) as e:
-                log.debug("open %s failed: %s", port, e)
-                time.sleep(1.5)
+            addr = self._wifi_target()
+            if addr:
+                self._tcp_session(addr)
                 continue
-            with self._lock:
-                self._ser = ser
-            self.port = port
-            self.connected = True
-            log.info("connected on %s", port)
-            self._on_connect()
-            self._read_loop(ser)
-            with self._lock:
-                self._close()
-            time.sleep(1.0)
+            if warning and warning != last_warning:
+                log.warning(warning)
+            last_warning = warning
+            time.sleep(1.5)
+
+    # ---------- USB ----------
+    def _serial_session(self, port: str) -> None:
+        try:
+            # Linux raises DTR+RTS on open; leave them asserted. Lowering DTR first (the old
+            # dtr=False/rts=False) walks through DTR=0/RTS=1, which is the chip's reset code and
+            # restarted the firmware (and its boot animation) on every connect.
+            ser = serial.Serial()
+            ser.port = port
+            ser.baudrate = 115200
+            ser.timeout = 0.5
+            ser.dtr = True
+            ser.rts = True
+            ser.open()
+        except (serial.SerialException, OSError) as e:
+            log.debug("open %s failed: %s", port, e)
+            time.sleep(1.5)
+            return
+        self._attach(ser, "usb", port)
+        log.info("connected on %s (USB)", port)
+        # Pair over the cable: the knob only accepts Wi-Fi hosts that prove they hold this key.
+        self.send({"t": "pair", "key": self.key.hex()})
+        self._on_connect()
+
+        def read() -> bytes:
+            return ser.read(ser.in_waiting or 1)
+
+        self._read_loop(read, on_raw=lambda text: self._check_download(ser, text))
+        with self._lock:
+            self._close()
+        time.sleep(1.0)
 
     _last_rescue = 0.0
+
+    def _check_download(self, ser: serial.Serial, text: str) -> None:
+        if "DOWNLOAD(" in text:
+            self._reset_from_download(ser)
 
     def _reset_from_download(self, ser: serial.Serial) -> None:
         """The chip came up in the ROM download mode (no firmware running, blank screen).
@@ -125,13 +182,74 @@ class Device:
         except (serial.SerialException, OSError) as e:
             log.warning("reset failed: %s", e)
 
-    def _read_loop(self, ser: serial.Serial) -> None:
+    # ---------- Wi-Fi ----------
+    def _wifi_target(self) -> Optional[tuple[str, int]]:
+        if not self.wifi or time.monotonic() < self._tcp_fail_until:
+            return None
+        addr = self.beacons.latest()
+        if addr:
+            return addr
+        if self.knob_host:
+            host, _, p = self.knob_host.partition(":")
+            return host, int(p or link.TCP_PORT)
+        return None
+
+    def _tcp_session(self, addr: tuple[str, int]) -> None:
+        try:
+            sock = socket.create_connection(addr, timeout=3)
+        except OSError as e:
+            log.debug("connect %s:%d failed: %s", addr[0], addr[1], e)
+            self._tcp_fail_until = time.monotonic() + 3
+            return
+        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        buf = bytearray()
+        knob_id = link.handshake(sock, self.key, buf)
+        if not knob_id:
+            log.warning("knob at %s:%d refused the link key: plug it in with the USB cable once to pair it", *addr)
+            sock.close()
+            self._tcp_fail_until = time.monotonic() + 30
+            return
+        sock.settimeout(0.5)
+        self.knob_id = knob_id
+        self._attach(sock, "wifi", f"{addr[0]}:{addr[1]}")
+        log.info("connected to %s at %s:%d (Wi-Fi)", knob_id, *addr)
+        self._on_connect()
+        state = {"check": time.monotonic(), "rx": time.monotonic(), "pending": bytes(buf)}
+
+        def read() -> bytes:
+            if state["pending"]:
+                data, state["pending"] = state["pending"], b""
+                return data
+            now = time.monotonic()
+            if now - state["check"] > 1.5:
+                state["check"] = now
+                if find_port()[0]:   # the cable came back: it wins
+                    log.info("knob plugged in: leaving Wi-Fi for USB")
+                    raise OSError("usb")
+            if now - state["rx"] > 45:   # the knob reports its battery every 30 s
+                raise OSError("silent")
+            try:
+                data = sock.recv(4096)
+            except socket.timeout:
+                return b""
+            if not data:
+                raise OSError("closed")
+            state["rx"] = now
+            return data
+
+        self._read_loop(read)
+        with self._lock:
+            self._close()
+
+    # ---------- shared ----------
+    def _read_loop(self, read: Callable[[], bytes], on_raw: Optional[Callable[[str], None]] = None) -> None:
         buf = b""
         while not self._stop.is_set():
             try:
                 # read(512) would wait for 512 bytes or the 0.5 s timeout: a 50-byte knob event arrived
                 # half a second late. Block for the first byte, then take whatever is already there.
-                chunk = ser.read(ser.in_waiting or 1)
+                chunk = read()
             except (serial.SerialException, OSError):
                 return
             if not chunk:
@@ -145,8 +263,8 @@ class Device:
                         text = line.decode(errors="replace")
                         crash = any(k in text for k in ("Guru", "panic", "abort", "Backtrace", "task_wdt", "assert", "rst:"))
                         log.log(logging.WARNING if crash else logging.DEBUG, "raw: %s", text)
-                        if "DOWNLOAD(" in text:
-                            self._reset_from_download(ser)
+                        if on_raw:
+                            on_raw(text)
                     continue
                 try:
                     msg = json.loads(line)

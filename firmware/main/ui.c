@@ -353,6 +353,8 @@ static uint32_t s_idle_ms = 30000;
 #define ORBIT_STEP_MS   60000
 #define ORBIT_PX        2
 static uint32_t s_off_ms = 10 * 60 * 1000;   // idle -> backlight off (0 = never)
+#define BAT_OFF_MS (2 * 60 * 1000)                // ... capped to this while on the battery (#18)
+static bool s_kb_ext = true;                  // knob on external power (cable or charger)
 static uint32_t s_idle_since;                 // lv_tick when the idle face (or last wake-up of it) began
 static bool s_backlight_off;
 static int s_orbit_step;
@@ -1010,7 +1012,7 @@ static void bt_idle_fill(lv_obj_t *row, bool on_art)
 
 static void idle_refresh(void);
 
-static void bt_set(const cJSON *items)
+static void bt_draw(const cJSON *items)
 {
     // The host resends every minute: rebuilding identical widgets only churns the small internal heap.
     char *sig = cJSON_PrintUnformatted(items);
@@ -1104,6 +1106,45 @@ static void bt_set(const cJSON *items)
     menu_btn_render();
     if (s_idle_bt) bt_idle_fill(s_idle_bt, s_idle_page == PG_HOME && s_idle_art);
     idle_refresh();
+}
+
+// The knob's own battery (#18) is one more row, first in the list so the MAX_BT cap never drops it,
+// and only while it runs on the battery: on the cable the cell cannot be measured.
+static cJSON *s_bt_host;          // last host list
+static int s_kb_pct = -1;         // knob battery %, -1 = unknown
+static void bt_render(void)
+{
+    cJSON *all = cJSON_CreateArray();
+    if (!s_kb_ext && s_kb_pct >= 0) {
+        cJSON *k = cJSON_CreateObject();
+        cJSON_AddStringToObject(k, "n", "KnobPilot");
+        cJSON_AddStringToObject(k, "s", "Knob");
+        cJSON_AddNumberToObject(k, "p", s_kb_pct);
+        cJSON_AddStringToObject(k, "k", "bt");
+        cJSON_AddItemToArray(all, k);
+    }
+    // Emptiest host devices first, so the cap drops a full one rather than the one that needs a charger.
+    const cJSON *sorted[16];
+    int n = 0;
+    const cJSON *it;
+    cJSON_ArrayForEach(it, s_bt_host)
+    {
+        if (n >= 16) break;
+        int k = n++;
+        for (; k > 0 && json_int(sorted[k - 1], "p", 0) > json_int(it, "p", 0); k--) sorted[k] = sorted[k - 1];
+        sorted[k] = it;
+    }
+    for (int i = 0; i < n && cJSON_GetArraySize(all) < MAX_BT; i++)
+        cJSON_AddItemToArray(all, cJSON_Duplicate(sorted[i], true));
+    bt_draw(all);
+    cJSON_Delete(all);
+}
+
+static void bt_set(const cJSON *items)
+{
+    if (s_bt_host) cJSON_Delete(s_bt_host);
+    s_bt_host = cJSON_IsArray(items) ? cJSON_Duplicate(items, true) : NULL;
+    bt_render();
 }
 
 // ---------- page: queue (playlist under home) ----------
@@ -2056,7 +2097,10 @@ static void idle_timer_cb(lv_timer_t *t)
             last_orbit = now;
             idle_orbit();
         }
-        if (s_off_ms && !s_backlight_off && now - s_idle_since > s_off_ms) {
+        // On the battery the backlight goes off after 2 min at most (#18): it is most of the draw.
+        uint32_t off_ms = s_off_ms;
+        if (!s_kb_ext && (!off_ms || off_ms > BAT_OFF_MS)) off_ms = BAT_OFF_MS;
+        if (off_ms && !s_backlight_off && now - s_idle_since > off_ms) {
             s_backlight_off = true;
             bright_ramp(0, 2000);
         }
@@ -4317,8 +4361,9 @@ void ui_on_host_msg(const cJSON *m)
 {
     const char *t = json_str(m, "t", "");
     if (strcmp(t, "hello") == 0) {
-        proto_sendf("hello", "\"fw\":\"%s\",\"bat_mv\":%d,\"page\":\"%s\"", KNOBPILOT_FW_VERSION, battery_mv(),
-                    PAGES[s_page].name);
+        battery_state_t b = battery_state();
+        proto_sendf("hello", "\"fw\":\"%s\",\"bat_mv\":%d,\"pct\":%d,\"ext\":%d,\"page\":\"%s\"",
+                    KNOBPILOT_FW_VERSION, b.mv ? b.mv : battery_mv(), b.pct, b.ext, PAGES[s_page].name);
         theme_send_mode();
         return;
     }
@@ -4443,5 +4488,52 @@ void ui_on_host_msg(const cJSON *m)
     }
     else if (strcmp(t, "brightness") == 0) display_set_brightness(json_int(m, "v", 80));
     else ESP_LOGD(TAG, "unknown msg %s", t);
+    lvgl_port_unlock();
+}
+
+// ---------- power (#18) ----------
+void ui_knob_battery(int pct, bool ext)
+{
+    static bool warned_low, warned_crit;
+    lvgl_port_lock(0);
+    s_kb_pct = pct;
+    s_kb_ext = ext;
+    if (s_ui_ready) {
+        bt_render();
+        if (ext) {
+            warned_low = warned_crit = false;
+        } else if (pct >= 0 && pct <= 10 && !warned_crit) {
+            warned_low = warned_crit = true;
+            char body[40];
+            snprintf(body, sizeof(body), "%d%% left. Plug in the cable.", pct);
+            toast_show_ms("Knob battery low", body, C_RED, 8000);
+            haptic_play(HAPTIC_ALERT);
+        } else if (pct >= 0 && pct <= 20 && !warned_low) {
+            warned_low = true;
+            char body[40];
+            snprintf(body, sizeof(body), "%d%% left", pct);
+            toast_show("Knob battery", body, C_AMBER);
+        }
+    }
+    lvgl_port_unlock();
+}
+
+void ui_link_event(ui_link_event_t ev)
+{
+    lvgl_port_lock(0);
+    if (s_ui_ready && !s_idle_on) {
+        if (ev == UI_LINK_WIFI) toast_show_ms("Wi-Fi", "Connected to the computer", C_GREEN, 2500);
+        else toast_show("Computer lost", "Reconnecting...", C_AMBER);
+    }
+    lvgl_port_unlock();
+}
+
+void ui_battery_empty(void)
+{
+    lvgl_port_lock(0);
+    if (s_ui_ready) {
+        if (s_idle_on) idle_wake();
+        toast_show_ms("Battery empty", "Sleeping. Turn the knob to wake.", C_RED, 10000);
+    }
     lvgl_port_unlock();
 }

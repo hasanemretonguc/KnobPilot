@@ -35,3 +35,12 @@ void haptic_effect(uint8_t effect_id);   // raw DRV2605 library effect 1..123
 // battery.c
 esp_err_t battery_init(void);
 int battery_mv(void);
+typedef struct {
+    int mv;       // last reading of the board's 5V rail (the cell itself when on the battery)
+    int avg_mv;   // smoothed cell voltage (0 on external power)
+    int pct;      // estimated charge, -1 = not measured yet (only measurable on the battery)
+    bool ext;     // external power (USB host or charger)
+} battery_state_t;
+void battery_poll(battery_state_t *out);   // take a reading (power task, every few seconds)
+battery_state_t battery_state(void);       // last reading
+int battery_pct_from_mv(int mv);

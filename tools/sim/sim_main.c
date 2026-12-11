@@ -5,6 +5,9 @@
 //   knobsim <script>     script lines:  {json}         host message (ui_on_host_msg)
 //                                       knob <d>       knob turn
 //                                       link <0|1>     host alive or silent (game face "no link")
+//                                       kbat <pct> <ext> knob battery (ext 1 = on the cable)
+//                                       linkev <0|1>   link toast (0 lost, 1 Wi-Fi)
+//                                       batempty       battery-empty card
 //                                       wait <ms>      advance the clock
 //                                       snapnow <f>    snap without the 800 ms settle
 //                                       snap <file>    write <file>.ppm (screen + top layer)
@@ -40,6 +43,8 @@ void display_backlight_on(void) {}
 void haptic_play(haptic_t k) { (void)k; }
 void haptic_effect(uint8_t e) { (void)e; }
 int battery_mv(void) { return 4100; }
+// Knob battery (#18): "kbat <pct> <ext>" script lines drive ui_knob_battery like the power task.
+battery_state_t battery_state(void) { battery_state_t b = { .mv = 4720, .avg_mv = 0, .pct = -1, .ext = true }; return b; }
 void proto_send(cJSON *m)   // knob -> host lines go to stderr ("tx {...}") so scripts can check taps
 {
     char *j = cJSON_PrintUnformatted(m);
@@ -57,6 +62,7 @@ void proto_sendf(const char *t, const char *f, ...)
 }
 static bool s_alive = true;
 bool proto_host_alive(void) { return s_alive; }
+bool proto_usb_alive(void) { return s_alive; }
 void boot_anim_start(int which, void (*done)(void)) { (void)which; if (done) done(); }
 
 // In-memory NVS: a few keys are enough.
@@ -185,6 +191,14 @@ int main(int argc, char **argv)
         } else if (strncmp(line, "knob ", 5) == 0) {
             ui_on_knob(atoi(line + 5));
             run(60);
+        } else if (strncmp(line, "kbat ", 5) == 0) {   // knob battery: kbat <pct> <ext 0|1>
+            int p = -1, e = 1;
+            sscanf(line + 5, "%d %d", &p, &e);
+            ui_knob_battery(p, e != 0);
+        } else if (strncmp(line, "linkev ", 7) == 0) {   // link toast: linkev 0 lost / 1 wifi
+            ui_link_event(atoi(line + 7) ? UI_LINK_WIFI : UI_LINK_LOST);
+        } else if (strcmp(line, "batempty") == 0) {
+            ui_battery_empty();
         } else if (strncmp(line, "link ", 5) == 0) {   // host alive (1) or silent (0)
             s_alive = atoi(line + 5) != 0;
         } else if (strncmp(line, "hold ", 5) == 0) {   // finger held still: hold x y ms (long press)

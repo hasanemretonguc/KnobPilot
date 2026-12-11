@@ -48,7 +48,10 @@ class Daemon:
     def __init__(self) -> None:
         self.cfg = config_mod.load()
         self.loop: Optional[asyncio.AbstractEventLoop] = None
-        self.device = Device(on_message=self._from_device_thread, on_connect=self._on_connect_thread)
+        self.device = Device(on_message=self._from_device_thread, on_connect=self._on_connect_thread,
+                             wifi=bool(self.cfg.get("wifi", True)), knob_host=str(self.cfg.get("knob_host", "")))
+        self.knob_bat: dict = {}           # last {"t":"bat"} from the knob: mv, pct, ext, link (#18)
+        self._wifi_fut: Optional[asyncio.Future] = None
         self.stats = Stats()
         self.pending: dict[str, asyncio.Future] = {}
         self.sessions: dict[str, dict] = {}   # session_id -> {"state": working|waiting|idle, "project": str, "ts": float}
@@ -132,8 +135,19 @@ class Daemon:
             log.debug("fw: %s", m.get("m"))
             if str(m.get("m", "")).startswith(("E ", "W ")):
                 log.warning("fw: %s", m.get("m"))
+        elif t == "bat":
+            if m.get("ext") != self.knob_bat.get("ext") and "ext" in m:
+                log.info("knob %s (%s mV)", "on external power" if m.get("ext") else f"on battery, {m.get('pct')}%", m.get("mv"))
+            self.knob_bat = m
+        elif t == "wifi":
+            if self._wifi_fut and not self._wifi_fut.done():
+                self._wifi_fut.set_result(m)
+        elif t == "pair":
+            log.debug("knob %s paired with this computer", m.get("id"))
         elif t == "hello":
-            log.info("knob fw %s, battery %s mV", m.get("fw"), m.get("bat_mv"))
+            log.info("knob fw %s over %s, battery %s mV", m.get("fw"), self.device.transport, m.get("bat_mv"))
+            if "ext" in m:
+                self.knob_bat = {"mv": m.get("bat_mv"), "pct": m.get("pct"), "ext": m.get("ext")}
             # Knob (re)booted or answered our hello: its UI is ready, push everything again.
             self._sync_knob()
             self._art_key = None  # knob lost its artwork buffer on reboot
@@ -532,14 +546,34 @@ class Daemon:
             elif op == "raw":
                 self.device.send(req.get("msg", {}))
             elif op == "status":
-                writer.write((json.dumps({"connected": self.device.connected, "port": self.device.port,
+                writer.write((json.dumps({"connected": self.device.connected, "link": self.device.transport,
+                                          "port": self.device.port, "knob_battery": self.knob_bat,
                                           "pending": len(self.pending), "sessions": self.sessions}) + "\n").encode())
+            elif op == "wifi":
+                writer.write((json.dumps(await self._wifi_cmd(req.get("msg") or {})) + "\n").encode())
+                await writer.drain()
+                return
             writer.write(b'{"ok":true}\n')
             await writer.drain()
         except Exception as e:
             log.debug("client error: %s", e)
         finally:
             writer.close()
+
+    async def _wifi_cmd(self, msg: dict) -> dict:
+        """Wi-Fi settings go to the knob over the cable only (it ignores them over the air)."""
+        if self.device.transport != "usb":
+            st = {"ok": False, "link": self.device.transport, "knob": self.device.port}
+            st["error"] = ("the knob is linked over Wi-Fi; plug in the USB cable to change its network"
+                           if self.device.transport == "wifi" else "knob not connected: plug in the USB cable")
+            return st
+        self._wifi_fut = self.loop.create_future()
+        self.device.send({"t": "wifi", **{k: v for k, v in msg.items() if k in ("ssid", "pass", "off")}})
+        try:
+            r = await asyncio.wait_for(self._wifi_fut, timeout=4)
+        except asyncio.TimeoutError:
+            return {"ok": False, "error": "no answer from the knob (old firmware?)"}
+        return {"ok": True, **{k: v for k, v in r.items() if k != "t"}}
 
     async def _handle_ask(self, req: dict, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         async def reply(decision: str) -> None:

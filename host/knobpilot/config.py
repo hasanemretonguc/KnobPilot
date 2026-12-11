@@ -40,6 +40,10 @@ DEFAULT_CONFIG = {
         "apps": MAC_APPS if IS_MAC else LINUX_APPS,
     },
     "volume_step": 2,
+    # Wi-Fi link (#18): with no cable, connect to the knob over Wi-Fi (found by its UDP beacon).
+    # knob_host: fixed "ip" or "ip:port" when broadcasts do not reach this computer.
+    "wifi": True,
+    "knob_host": "",
 }
 
 

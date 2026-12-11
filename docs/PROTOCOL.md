@@ -1,6 +1,6 @@
 # KnobPilot wire protocol
 
-Transport: ESP32-S3 USB-Serial-JTAG (`303A:1001`, macOS `/dev/cu.usbmodem*`). One JSON object per line (`\n`).
+Transport: ESP32-S3 USB-Serial-JTAG (`303A:1001`, macOS `/dev/cu.usbmodem*`), or TCP over Wi-Fi (see **Wi-Fi link** below). One JSON object per line (`\n`), the same messages on both.
 Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmware `ESP_LOG` output is wrapped as `{"t":"log","m":"..."}`.
 
 ## Host → knob
@@ -9,6 +9,8 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 |---|---|---|
 | `hello` | | knob replies `hello` (and `theme_mode`) |
 | `ping` | | knob replies `pong` with `bat_mv` |
+| `pair` | `key` 64 hex chars | **USB only.** This computer's Wi-Fi link key (`~/.knobpilot/link.key`). The daemon sends it on every cable connect; the knob keeps the last one in NVS and replies `pair` `ok`, `id` |
+| `wifi` | `ssid`, `pass` · or `off` 1 · or nothing | **USB only.** Store the network and join it / forget it / just report. Reply `wifi`: `state` off/connecting/up/linked, `ssid`, `ip`, `rssi`, `id`, `paired` (never the password) |
 | `state` | `vol` 0-100, `muted`, `time` "HH:MM", `title`, `artist`, `playing` | Home page |
 | `stats` | `gauges`: `[{"l":"CPU","v":23}, …]` (3), `net` string, `fps`? | System page. `fps` > 0 (a game is running, from MangoHud) replaces the cat with a big FPS number; absent/0 brings the cat back |
 | `game` | `on` 1: `name` (≤18), `fps`, `ms` string, `cpu`, `gpu`, `ram` % (-1 unknown), `temp` GPU °C (-1 unknown), every second. `on` 0 (once): `name`, `dur` | Game mode. A curtain (FPS, load bars, music, knob = volume) opens when the game starts; swipe down for the pages, pull up from the purple bottom band to return (automatic after 30 s untouched). No idle face meanwhile; after 10 min the game face dims to 40 %. `on` 0 goes Home with a 3 s "Game closed" card. Host silent for 2 min also leaves game mode |
@@ -35,14 +37,15 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 
 | t | fields | meaning |
 |---|---|---|
-| `hello` | `fw`, `bat_mv`, `page` | boot / reply |
+| `hello` | `fw`, `bat_mv`, `pct`, `ext`, `page` | boot / reply (`pct`/`ext` as in `bat`) |
 | `enc` | `page`, `d` (+cw / −ccw steps), `vol` (home) | knob turned |
 | `btn` | `page`, `id` | button tapped |
 | `answer` | `id`, `decision` allow/deny/terminal | approval answered |
 | `page` | `name` theme/home/system/inbox/claude/bt | page changed |
 | `menu` | `open` 1 | main menu opened (informational; the host ignores it) |
 | `theme_mode` | `auto` bool, `id` (stock theme id when `auto` is false) | theme picked on the knob's Theme page; also sent after `hello` |
-| `bat` / `pong` | `mv` / `bat_mv` | battery |
+| `bat` | `mv`, `pct` (-1 = unknown), `ext` 1 = on external power, `link` usb/wifi | knob battery, every 30 s and on change |
+| `pong` | `bat_mv` | reply to `ping` |
 | `log` | `m` | firmware log line |
 | `art_retry` | `id` | cover arrived incomplete; host resends |
 
@@ -97,3 +100,37 @@ is up, and a turn in the first second after closing it without a pick is ignored
 button shows one dot per waiting kind, and a side swipe shows the new page's name in it for a second. Not over
 the game curtain (the band hides the button; a long press still works), the idle face, an approval or the theme
 preview. Debug: `{"t":"goto","page":"menu"}` opens it; `tools/sim/menu.sh <style> <name> [worst]` renders it.
+
+## Wi-Fi link and battery (#18)
+
+**Links.** The knob joins the network stored with `wifi` (`knobpilot wifi set`, over the cable) and listens on
+TCP **7720**. While no host is linked and nothing talks on the cable it broadcasts
+`{"t":"beacon","id":"kp-xxxxxx","port":7720}` on UDP **7721** every 2 s; the daemon connects to the sender (or to
+`knob_host` in `config.json` when broadcasts are blocked). A fresh flash without a stored network never turns
+Wi-Fi on; a boot after a crash skips it once.
+
+**The cable wins.** As soon as a line arrives over USB the knob drops the TCP client, ignores TCP lines, stops the
+beacon and refuses new connections; the daemon likewise prefers the serial port and leaves Wi-Fi the moment the
+knob shows up on USB. When the cable host goes quiet (6 s) the beacon resumes and the daemon reconnects over
+Wi-Fi. One event never travels on both links. Firmware `log` lines stay on USB.
+
+**Handshake** (every TCP connection, before any line reaches the UI; `key` = the paired 32-byte key):
+
+```
+knob → {"t":"auth","v":1,"id":"kp-xxxxxx","n":<32 hex>}
+host → {"t":"auth","h":hex(HMAC-SHA256(key,"host:"+n_knob)),"n":<32 hex>}
+knob → {"t":"auth_ok","h":hex(HMAC-SHA256(key,"knob:"+n_host))}
+```
+
+Wrong proof on either side closes the socket. `pair` and `wifi` are refused over TCP, so a LAN peer can neither
+drive the knob nor pose as it (approval answers ride on this link). The traffic itself is not encrypted: it carries
+notification text and song titles, keep the knob on a network you trust. Only the last computer that paired over
+USB can link over Wi-Fi.
+
+**Battery.** `BATT_ADC` (GPIO1, 10k/10k) halves the board's 5V rail: about 4.7 V on the cable, the cell voltage
+(3.3-4.2 V) on the battery. So ≥ 4.45 V (hysteresis 4.35 V) = external power (any USB source or charger); below it
+the knob estimates the charge from a LiPo curve (smoothed, only falls). It cannot measure the cell while plugged in.
+On the battery: Wi-Fi modem sleep, backlight off after at most 2 min idle, a toast at 20 % and 10 %, a **KnobPilot**
+row on the Battery page (and in the idle-face line / menu badge), and below 3.4 V for 30 s a "Battery empty" card and
+deep sleep (turn the knob to wake). On the cable Wi-Fi runs at full power and nothing sleeps.
+Debug (sim): `kbat <pct> <ext>`, `linkev <0|1>`, `batempty`.

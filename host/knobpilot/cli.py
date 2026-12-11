@@ -278,6 +278,54 @@ def cmd_send(args) -> None:
     _request({"op": "raw", "msg": json.loads(args.json)}, wait_reply=True, timeout=3)
 
 
+def cmd_wifi(args) -> None:
+    """Wi-Fi network of the knob (#18). Set it while the knob is on the USB cable; after that the
+    daemon pairs automatically on every cable connect and finds the knob over Wi-Fi without it."""
+    import getpass
+    import time
+
+    from .hooks import _request
+
+    if args.action == "set":
+        ssid = args.ssid or input("Wi-Fi network (SSID): ").strip()
+        if not ssid:
+            sys.exit("no network given")
+        password = getpass.getpass(f"Password for {ssid} (empty = open network): ")
+        msg = {"ssid": ssid, "pass": password}
+    elif args.action == "off":
+        msg = {"off": 1}
+    else:
+        msg = {}
+    r = _request({"op": "wifi", "msg": msg}, wait_reply=True, timeout=6)
+    if not r:
+        sys.exit("daemon not running")
+    if not r.get("ok"):
+        if args.action == "status" and r.get("link") == "wifi":
+            st = _request({"op": "status"}, wait_reply=True, timeout=2) or {}
+            print(f"linked over Wi-Fi to {r.get('knob')}; knob battery: {_bat_text(st.get('knob_battery') or {})}")
+            return
+        sys.exit(r.get("error", "failed"))
+    if args.action == "set":   # give it a moment to join, then report where it ended up
+        for _ in range(15):
+            if r.get("state") in ("up", "linked"):
+                break
+            time.sleep(1)
+            r = _request({"op": "wifi", "msg": {}}, wait_reply=True, timeout=6) or r
+    state = {"off": "off (USB only)", "connecting": "connecting…", "up": "connected", "linked": "connected, host linked"}
+    print(f"network: {r.get('ssid') or '-'}  state: {state.get(r.get('state'), r.get('state'))}"
+          + (f"  ip: {r['ip']}" if r.get("ip") else "") + (f"  rssi: {r['rssi']} dBm" if r.get("rssi") else ""))
+    if args.action == "set" and r.get("state") == "connecting":
+        print("still connecting: check the name and password, or run `knobpilot wifi` again in a moment")
+
+
+def _bat_text(b: dict) -> str:
+    if not b:
+        return "unknown"
+    if b.get("ext"):
+        return "on the cable / charger"
+    return f"{b.get('pct')}% ({b.get('mv')} mV)" if b.get("pct", -1) >= 0 else f"{b.get('mv')} mV"
+
+
 def cmd_test(args) -> None:
     from .hooks import handle
 
@@ -315,6 +363,10 @@ def main() -> None:
     sd = sub.add_parser("send", help="debug: send a raw JSON message to the knob")
     sd.add_argument("json")
     sd.set_defaults(fn=cmd_send)
+    w = sub.add_parser("wifi", help="knob Wi-Fi: status, set (over USB), off")
+    w.add_argument("action", nargs="?", choices=["status", "set", "off"], default="status")
+    w.add_argument("ssid", nargs="?", help="network name for `set` (prompted if missing; password is always prompted)")
+    w.set_defaults(fn=cmd_wifi)
     t = sub.add_parser("test", help="send a fake approval or notification to the knob")
     t.add_argument("what", choices=["ask", "notify"])
     t.set_defaults(fn=cmd_test)

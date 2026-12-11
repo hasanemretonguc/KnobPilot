@@ -4,10 +4,15 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "nvs_flash.h"
+#include "driver/rtc_io.h"
+#include "esp_sleep.h"
+#include "esp_timer.h"
 
+#include "board.h"
 #include "hw.h"
 #include "proto.h"
 #include "ui.h"
+#include "wifi_link.h"
 
 static const char *TAG = "main";
 
@@ -15,11 +20,53 @@ static void on_host_msg(const cJSON *msg) { ui_on_host_msg(msg); }
 // Note: proto_init runs first so boot logs reach the host; ui_on_host_msg drops messages until ui_init is done.
 static void on_knob(int steps) { ui_on_knob(steps); }
 
-static void battery_task(void *arg)
+// Power (#18): every 5 s read the battery, tell the UI and the host, pick the Wi-Fi power mode,
+// report link changes, and put an empty knob into deep sleep before the cell is drained.
+#define EMPTY_MV       3400
+#define EMPTY_SAMPLES  6          // 30 s below EMPTY_MV
+static void power_task(void *arg)
 {
+    bool last_ext = true, last_alive = false;
+    int last_pct = -2, empty = 0, tick = 0;
+    proto_link_t last_link = LINK_NONE;
     for (;;) {
-        vTaskDelay(pdMS_TO_TICKS(30000));
-        if (proto_host_alive()) proto_sendf("bat", "\"mv\":%d", battery_mv());
+        vTaskDelay(pdMS_TO_TICKS(5000));
+        tick++;
+        battery_state_t b;
+        battery_poll(&b);
+        if (b.ext != last_ext || b.pct != last_pct) {
+            if (b.ext != last_ext) {
+                ESP_LOGI(TAG, "%s (%d mV)", b.ext ? "external power" : "on battery", b.mv);
+                wifi_link_power(!b.ext);
+            }
+            ui_knob_battery(b.pct, b.ext);
+        }
+        bool alive = proto_host_alive();
+        proto_link_t link = proto_link();
+        if (b.ext != last_ext || b.pct != last_pct || tick % 6 == 0) {
+            if (alive) proto_sendf("bat", "\"mv\":%d,\"pct\":%d,\"ext\":%d,\"link\":\"%s\"", b.mv, b.pct, b.ext,
+                                   proto_link_name());
+        }
+        // Cable or Wi-Fi: say so when the computer goes away or comes back over the air.
+        if (link == LINK_WIFI && last_link != LINK_WIFI) ui_link_event(UI_LINK_WIFI);
+        else if (last_alive && !alive && !proto_usb_alive()) ui_link_event(UI_LINK_LOST);
+        last_ext = b.ext;
+        last_pct = b.pct;
+        last_alive = alive;
+        last_link = link;
+
+        empty = (!b.ext && b.avg_mv && b.avg_mv < EMPTY_MV) ? empty + 1 : 0;
+        if (empty >= EMPTY_SAMPLES && esp_timer_get_time() > 60LL * 1000 * 1000) {
+            // Never with a USB host (ext is false here): deep sleep drops USB-Serial-JTAG off the bus.
+            ESP_LOGW(TAG, "battery empty (%d mV): deep sleep, turn the knob to wake", b.avg_mv);
+            ui_battery_empty();
+            vTaskDelay(pdMS_TO_TICKS(4000));
+            display_set_brightness(0);
+            rtc_gpio_pullup_en(PIN_KNOB_A);
+            rtc_gpio_pullup_en(PIN_KNOB_B);
+            esp_sleep_enable_ext1_wakeup((1ULL << PIN_KNOB_A) | (1ULL << PIN_KNOB_B), ESP_EXT1_WAKEUP_ANY_LOW);
+            esp_deep_sleep_start();
+        }
     }
 }
 
@@ -45,10 +92,14 @@ void app_main(void)
 
     ui_init(disp);
     ESP_ERROR_CHECK(knob_init(on_knob));
-    xTaskCreate(battery_task, "bat", 3072, NULL, 2, NULL);
+    // Big stack: ui_knob_battery rebuilds the Battery page rows (LVGL) on this task.
+    xTaskCreate(power_task, "power", 8192, NULL, 2, NULL);
+    wifi_link_start();
 
     haptic_play(HAPTIC_CLICK);
-    proto_sendf("hello", "\"fw\":\"%s\",\"bat_mv\":%d,\"page\":\"home\"", KNOBPILOT_FW_VERSION, battery_mv());
+    battery_state_t b;
+    battery_poll(&b);
+    proto_sendf("hello", "\"fw\":\"%s\",\"bat_mv\":%d,\"page\":\"home\"", KNOBPILOT_FW_VERSION, b.mv);
     ESP_LOGI(TAG, "ready (internal free %u, largest %u; DMA free %u)",
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
              (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),

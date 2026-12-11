@@ -8,3 +8,4 @@ LOG = HOME / "daemon.log"
 
 def ensure_home() -> None:
     HOME.mkdir(mode=0o700, exist_ok=True)
+LINK_KEY = HOME / "link.key"   # Wi-Fi link key (#18), paired to the knob over USB
