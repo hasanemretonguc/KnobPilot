@@ -225,14 +225,19 @@ class Device:
         buf = bytearray()
         knob_id = link.handshake(sock, self.key, buf)
         if not knob_id:
-            log.warning("knob at %s:%d refused the link key: plug it in with the USB cable once to pair it", *addr)
+            # Right after the cable comes out the knob is still switching over from USB and drops the first
+            # attempt: try again soon, and only complain when it keeps happening.
+            self._refused = getattr(self, "_refused", 0) + 1
+            if self._refused in (3, 20):
+                log.warning("knob at %s:%d refused the link key: plug it in with the USB cable once to pair it", *addr)
             sock.close()
-            self._tcp_fail_until = time.monotonic() + 30
+            self._tcp_fail_until = time.monotonic() + (4 if self._refused < 10 else 30)
             return
         # Writes may wait a while (the knob renders a full frame, or its radio dozes on battery); reads
         # are polled with select so the cable check below still runs.
         sock.settimeout(15)
         self.knob_id = knob_id
+        self._refused = 0
         self._attach(sock, "wifi", f"{addr[0]}:{addr[1]}")
         log.info("connected to %s at %s:%d (Wi-Fi)", knob_id, *addr)
         self._on_connect()

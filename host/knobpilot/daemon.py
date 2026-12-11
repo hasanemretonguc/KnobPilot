@@ -167,7 +167,7 @@ class Daemon:
             if self._wifi_fut and not self._wifi_fut.done() and t == self._wifi_want:
                 self._wifi_fut.set_result(m)
         elif t == "pair":
-            log.debug("knob %s paired with this computer", m.get("id"))
+            log.info("knob %s paired with this computer", m.get("id"))
         elif t == "hello":
             log.info("knob fw %s over %s, battery %s mV", m.get("fw"), self.device.transport, m.get("bat_mv"))
             self._page = str(m.get("page") or self._page)
@@ -175,6 +175,10 @@ class Daemon:
             if "ext" in m:
                 self.knob_bat = {"mv": m.get("bat_mv"), "pct": m.get("pct"), "ext": m.get("ext")}
             # Knob (re)booted or answered our hello: its UI is ready, push everything again.
+            if self.device.transport == "usb":
+                # The pair message sent at connect often arrives while the knob is still booting (opening the
+                # serial port can reset it) and is lost: say it again now that the knob is ready.
+                self.device.send({"t": "pair", "key": self.device.key.hex()})
             self._sync_knob()
             if self._pwr_every:   # a rebooted knob forgot that analysis was on
                 self.device.send({"t": "pwr", "on": 1, "s": self._pwr_every})
