@@ -176,6 +176,14 @@ def run_with_daemon(daemon: Any) -> None:
 
     app = NSApplication.sharedApplication()
     app.setActivationPolicy_(NSApplicationActivationPolicyAccessory)   # no Dock icon
+    # Cmd+V/C/X/A in the token dialog are routed through the main menu's Edit items; an accessory app has none.
+    main, edit_item, edit = NSMenu.alloc().init(), NSMenuItem.alloc().init(), NSMenu.alloc().initWithTitle_("Edit")
+    for title, sel, key in (("Cut", "cut:", "x"), ("Copy", "copy:", "c"), ("Paste", "paste:", "v"),
+                            ("Select All", "selectAll:", "a"), ("Undo", "undo:", "z")):
+        edit.addItemWithTitle_action_keyEquivalent_(title, sel, key)
+    edit_item.setSubmenu_(edit)
+    main.addItem_(edit_item)
+    app.setMainMenu_(main)
     ctl = Controller.alloc().init()   # keep a reference
 
     def work() -> None:
