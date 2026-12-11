@@ -121,3 +121,9 @@ The Swift companion is no longer needed once phases 1-3 are done; no Swift code 
 3. Do you want our Overview/home replaced, or kept as an extra page (we recommend: KnobPilot's Home stays, System page covers CPU/RAM)?
 4. Jog needs the daemon running on the Mac: OK?
 5. Should changes be kept upstream-able (feature flags via Kconfig/`#ifdef KP_PORT_*`) so the colleague can adopt them?
+
+## 8. Native menu bar + Settings app (macOS)
+
+The old KnobLink Companion's look is back as `macos/KnobPilotMenu/` (SwiftPM, SwiftUI grouped Forms, menu bar item, `./build.sh install`). It carries no BLE/KnobLink code: it only talks to the daemon socket. The daemon is headless when `"menubar": false` (set by `install`); the PyObjC `ports/menubar.py` and `settings_window.py` stay as the fallback for users without Swift.
+
+Socket ops added for it (`ports/settings_logic.py`, tested in `tests/test_settings_logic.py`): `apply_config` (re-read config.json, apply HA live), `secret` (`has`/`set`/`delete` for `ha-token` and `hub-token` only; never returns a value, the daemon writes the Keychain so `security` keeps access), `test` (`kind` ha or hub, GET with Bearer and User-Agent KnobPilot/1.0; falls back to the stored token), `hub_import` (copies the old companion's hub token). The app writes the `ha` / `hub` config sections itself and preserves other keys. Existing ops used: `status` (link, battery, HA, Accessibility of the daemon) and `wifi`.

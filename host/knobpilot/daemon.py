@@ -579,6 +579,13 @@ class Daemon:
                                           "port": self.device.port, "knob_battery": self.knob_bat,
                                           "pending": len(self.pending), "sessions": self.sessions,
                                           "jog": jog_status(), "ha": self.ha.status()}) + "\n").encode())
+            elif op == "apply_config":
+                self.apply_config()
+            elif op in ("secret", "test", "hub_import"):
+                from .ports.settings_logic import settings_request
+                writer.write((json.dumps(await self._run(settings_request, req)) + "\n").encode())
+                await writer.drain()
+                return
             elif op == "wifi":
                 writer.write((json.dumps(await self._wifi_cmd(req.get("msg") or {})) + "\n").encode())
                 await writer.drain()

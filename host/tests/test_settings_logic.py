@@ -81,3 +81,36 @@ def test_login_item(tmp_path):
     assert sl.login_item_enabled(p) is True
     sl.set_login_item(False, p)
     assert sl.login_item_enabled(p) is False and plistlib.loads(p.read_bytes())["Label"] == "x"
+
+
+def test_settings_request(monkeypatch):
+    from knobpilot.ports import secrets
+    store = {}
+
+    def put(n, v):
+        if not v.strip():
+            raise ValueError("empty secret")
+        store[n] = v.strip()
+    monkeypatch.setattr(secrets, "get", lambda n: store.get(n))
+    monkeypatch.setattr(secrets, "set", put)
+    monkeypatch.setattr(secrets, "delete", lambda n: store.pop(n, None))
+    r = sl.settings_request
+    assert r({"op": "secret", "action": "has", "name": "ha-token"}) == {"ok": True, "has": False}
+    assert r({"op": "secret", "action": "set", "name": "ha-token", "value": " abc "})["ok"]
+    assert store == {"ha-token": "abc"}
+    assert r({"op": "secret", "action": "has", "name": "ha-token"})["has"] is True
+    assert "abc" not in str(r({"op": "secret", "action": "has", "name": "ha-token"}))
+    assert not r({"op": "secret", "action": "set", "name": "evil", "value": "x"})["ok"]
+    assert not r({"op": "secret", "action": "set", "name": "ha-token", "value": " "})["ok"]
+    assert r({"op": "secret", "action": "delete", "name": "ha-token"})["ok"] and not store
+    assert r({"op": "test", "kind": "hub", "url": "http://x"}) == {"ok": False, "text": "No token entered or stored."}
+    seen = []
+    monkeypatch.setattr(sl, "test_ha", lambda url, tok: (seen.append((url, tok)) or (True, "OK")))
+    store["ha-token"] = "stored"
+    assert r({"op": "test", "kind": "ha", "url": "ha.local"}) == {"ok": True, "text": "OK"}
+    assert r({"op": "test", "kind": "ha", "url": "u", "token": "typed"})["ok"]
+    assert seen == [("ha.local", "stored"), ("u", "typed")]
+    monkeypatch.setattr(sl, "read_old_hub_token", lambda: None)
+    assert not r({"op": "hub_import"})["ok"]
+    monkeypatch.setattr(sl, "read_old_hub_token", lambda: "old")
+    assert r({"op": "hub_import"})["ok"] and store["hub-token"] == "old"

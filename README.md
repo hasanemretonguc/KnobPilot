@@ -24,6 +24,17 @@ Firmware in `firmware/` (ESP-IDF 5.5, LVGL 9), a Python daemon on the computer i
 
 With a battery fitted the knob works without the cable. Once, with the cable plugged in: `knobpilot wifi set` (asks for the network and password). From then on, unplug it and the daemon finds it over Wi-Fi; plug it back in and it switches to the cable by itself. The knob shows its own battery on the Battery page, warns at 20 % and 10 %, turns the screen off sooner on battery and sleeps when empty (turn the knob to wake). `knobpilot wifi` shows the state, `knobpilot wifi off` forgets the network.
 
+## macOS menu bar app (SwiftUI)
+
+`macos/KnobPilotMenu/` is a native menu bar + Settings app (General, Wi-Fi, Home Assistant, AI limits). The daemon stays headless and the app talks to it over `~/.knobpilot/knobpilot.sock`.
+
+```
+cd macos/KnobPilotMenu && ./build.sh install     # builds, copies to ~/Applications/KnobPilot Menu.app, launches it
+launchctl kickstart -k gui/$(id -u)/com.knobpilot.daemon   # restart the daemon once so only one menu bar icon exists
+```
+
+`install` sets `"menubar": false` in `~/.knobpilot/config.json`, so the daemon's built-in PyObjC menu bar does not start. Without the Swift app, `"menubar": true` (default) keeps the PyObjC menu bar; Linux is unaffected. Accessibility and Full Disk Access belong to `/Applications/KnobPilot.app` (the daemon launcher), not to the menu app. Tokens are stored by the daemon in the login Keychain (service `knobpilot`).
+
 ## Styles
 
 Seven drawing styles, every page follows the one you pick (Theme page). Each row: Home, System, Inbox, Claude, Battery, Audio output, Approval, Game, Sleep.

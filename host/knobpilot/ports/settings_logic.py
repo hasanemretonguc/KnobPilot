@@ -165,3 +165,47 @@ def set_login_item(on: bool, plist: Optional[Path] = None) -> None:
 def full_disk_access_hint() -> str:
     return ("Notification mirroring reads the Notification Center database and needs Full Disk Access for "
             "/Applications/KnobPilot.app (System Settings > Privacy & Security > Full Disk Access).")
+
+
+# ---------------------------------------------------------------- daemon requests for the native menu app
+
+SECRET_NAMES = ("ha-token", "hub-token")   # what the menu app may store / test (names of ports/secrets.py)
+
+
+def settings_request(req: dict) -> dict:
+    """Blocking handler of the `secret`, `test` and `hub_import` socket ops used by the Swift Settings window
+    (the daemon runs it in an executor). Replies never contain a secret value."""
+    from . import secrets
+    op = req.get("op")
+    try:
+        if op == "secret":
+            name, action = str(req.get("name", "")), req.get("action")
+            if name not in SECRET_NAMES:
+                return {"ok": False, "error": "unknown secret name"}
+            if action == "has":
+                return {"ok": True, "has": secrets.get(name) is not None}
+            if action == "set":
+                secrets.set(name, str(req.get("value", "")))
+                return {"ok": True}
+            if action == "delete":
+                secrets.delete(name)
+                return {"ok": True}
+            return {"ok": False, "error": "unknown action"}
+        if op == "test":
+            kind = req.get("kind")
+            if kind not in ("ha", "hub"):
+                return {"ok": False, "error": "unknown test kind"}
+            tok = str(req.get("token") or "").strip() or secrets.get("ha-token" if kind == "ha" else HUB_TOKEN_NAME) or ""
+            if not tok:
+                return {"ok": False, "text": "No token entered or stored."}
+            ok, text = (test_ha if kind == "ha" else test_hub)(str(req.get("url", "")), tok)
+            return {"ok": ok, "text": text}
+        if op == "hub_import":
+            tok = read_old_hub_token()
+            if not tok:
+                return {"ok": False, "error": "No old companion token in the Keychain (or access was denied)."}
+            secrets.set(HUB_TOKEN_NAME, tok)
+            return {"ok": True}
+    except (ValueError, RuntimeError) as e:
+        return {"ok": False, "error": str(e)}
+    return {"ok": False, "error": "unknown op"}
