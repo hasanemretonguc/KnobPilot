@@ -67,3 +67,8 @@ CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
 
 # Battery saver (#20): esp_pm_configure picks 160 MHz on the battery. No light sleep (USB-Serial-JTAG must stay up).
 CONFIG_PM_ENABLE=y
+
+# Power analysis (#20): per-task run time for the pwr sampler (`knobpilot power`).
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+CONFIG_FREERTOS_USE_STATS_FORMATTING_FUNCTIONS=y

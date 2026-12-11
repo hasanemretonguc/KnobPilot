@@ -1,4 +1,5 @@
 // KnobPilot firmware entry point.
+#include <string.h>
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
@@ -12,12 +13,22 @@
 #include "board.h"
 #include "hw.h"
 #include "proto.h"
+#include "pwr.h"
 #include "ui.h"
 #include "wifi_link.h"
 
 static const char *TAG = "main";
 
-static void on_host_msg(const cJSON *msg) { ui_on_host_msg(msg); }
+static void on_host_msg(const cJSON *msg)
+{
+    const cJSON *t = cJSON_GetObjectItem(msg, "t");
+    if (cJSON_IsString(t) && strcmp(t->valuestring, "pwr") == 0) {   // power analysis on/off (#20)
+        const cJSON *on = cJSON_GetObjectItem(msg, "on"), *s = cJSON_GetObjectItem(msg, "s");
+        pwr_set(cJSON_IsTrue(on) || (cJSON_IsNumber(on) && on->valueint), cJSON_IsNumber(s) ? s->valueint : 5);
+        return;
+    }
+    ui_on_host_msg(msg);
+}
 // Note: proto_init runs first so boot logs reach the host; ui_on_host_msg drops messages until ui_init is done.
 static void on_knob(int steps) { ui_on_knob(steps); }
 
@@ -104,6 +115,7 @@ void app_main(void)
     // feeds the display's DMA bounce buffers and the Wi-Fi driver. This task never touches flash.
     xTaskCreatePinnedToCoreWithCaps(power_task, "power", 8192, NULL, 2, NULL, tskNO_AFFINITY, MALLOC_CAP_SPIRAM);
     wifi_link_start();
+    pwr_init();
 
     haptic_play(HAPTIC_CLICK);
     battery_state_t b;

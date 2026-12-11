@@ -55,6 +55,7 @@ class Daemon:
         from .battery_log import BatteryLog   # history + drain report (#19)
         self.bat_log = BatteryLog()
         self._dark = False
+        self._pwr_every = 0   # power analysis (#20): seconds between samples, 0 = off
         self._last_pct: Optional[int] = None   # knob percent last measured on the battery
         self._page = ""                    # page the knob shows, for the drain report
         self.knob_bat: dict = {}           # last {"t":"bat"} from the knob: mv, pct, ext, link (#18)
@@ -175,6 +176,8 @@ class Daemon:
                 self.knob_bat = {"mv": m.get("bat_mv"), "pct": m.get("pct"), "ext": m.get("ext")}
             # Knob (re)booted or answered our hello: its UI is ready, push everything again.
             self._sync_knob()
+            if self._pwr_every:   # a rebooted knob forgot that analysis was on
+                self.device.send({"t": "pwr", "on": 1, "s": self._pwr_every})
             self._art_key = None  # knob lost its artwork buffer on reboot
             self._sessions_sig = ""
             self._usage_sig = ""
@@ -204,6 +207,9 @@ class Daemon:
                 fut.set_result(m.get("decision", "terminal"))
         elif t in ("snap_begin", "snap", "snap_end"):
             self._on_snap(m)
+        elif t == "pwr":
+            from . import power_log
+            power_log.sample(m)
         elif t == "dark":
             self._dark = bool(m.get("on"))   # knob screen is off: slow the periodic pushes (#20)
         elif t == "page":
@@ -600,6 +606,12 @@ class Daemon:
             elif op == "battery_report":
                 from .battery_log import load, report
                 writer.write((json.dumps(report(load(self.bat_log.path), float(req.get("days") or 7))) + "\n").encode())
+                await writer.drain()
+                return
+            elif op == "power":
+                self._pwr_every = int(req.get("s") or 0) if req.get("on") else 0
+                self.device.send({"t": "pwr", "on": 1 if self._pwr_every else 0, "s": self._pwr_every or 5})
+                writer.write((json.dumps({"ok": True, "every": self._pwr_every}) + "\n").encode())
                 await writer.drain()
                 return
             elif op == "apply_config":

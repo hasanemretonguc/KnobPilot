@@ -1,4 +1,5 @@
 #include "proto.h"
+#include "pwr.h"
 #include "esp_heap_caps.h"
 
 #include <stdarg.h>
@@ -81,6 +82,7 @@ static void tx_raw(const char *buf, size_t len, bool log_line)
     if (xSemaphoreGetMutexHolder(s_tx_lock) == xTaskGetCurrentTaskHandle()) return;
     // A log line (maybe from the lwIP/Wi-Fi tasks) never waits long behind a socket send: drop it instead.
     if (xSemaphoreTake(s_tx_lock, log_line ? pdMS_TO_TICKS(20) : portMAX_DELAY) != pdTRUE) return;
+    pwr_count(PWR_TX_BYTES, (uint32_t)len + 1);
     int fd = s_tcp_fd;
     // Firmware logs stay on USB: a log written from inside the Wi-Fi/lwIP tasks must never block on a socket.
     if (fd >= 0 && !log_line && !proto_usb_alive()) {
@@ -142,6 +144,8 @@ static int log_vprintf(const char *fmt, va_list ap)
 void proto_push_line(const char *line, size_t len, proto_src_t src)
 {
     if (!len || !s_rxq) return;
+    pwr_count(PWR_RX_BYTES, (uint32_t)len + 1);
+    pwr_count(PWR_RX_MSGS, 1);
     rx_item_t it = { .line = malloc(len + 1), .src = (uint8_t)src };
     if (!it.line) return;
     memcpy(it.line, line, len);

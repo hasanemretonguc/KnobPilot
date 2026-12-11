@@ -3,6 +3,7 @@
 // Same debounce scheme as the Waveshare demo: sample every 3 ms, count a step on the
 // rising edge if the line was low for at least DEBOUNCE_TICKS samples.
 #include "hw.h"
+#include "pwr.h"
 #include "board.h"
 
 #include "driver/gpio.h"
@@ -34,6 +35,7 @@ static int s_quiet;   // consecutive samples with both lines high
 
 static void sample_cb(void *arg)
 {
+    pwr_count(PWR_KNOB, 1);
     if (gpio_get_level(s_ch[0].gpio) && gpio_get_level(s_ch[1].gpio) && s_ch[0].prev && s_ch[1].prev) {
         if (++s_quiet >= QUIET_TICKS) {
             s_quiet = 0;

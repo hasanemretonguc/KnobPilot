@@ -381,7 +381,7 @@ def _bat_text(b: dict) -> str:
     if not b:
         return "unknown"
     if b.get("ext"):
-        return "on the cable / charger"
+        return f"charging, ~{b['pct']}% (estimate)" if b.get("pct", -1) >= 0 else "on the cable / charger"
     return f"{b.get('pct')}% ({b.get('mv')} mV)" if b.get("pct", -1) >= 0 else f"{b.get('mv')} mV"
 
 
@@ -393,6 +393,53 @@ def cmd_battery(args) -> None:
         print(json.dumps(r, indent=2))
     else:
         print(battery_log.format_report(r))
+
+
+def cmd_power(args) -> None:
+    """Power analysis (#20): on/off, watch (live table), mark, report."""
+    from . import power_log
+    from .hooks import _request
+
+    if args.action in ("on", "off"):
+        r = _request({"op": "power", "on": args.action == "on", "s": args.every}, wait_reply=True, timeout=3)
+        if not r:
+            sys.exit("daemon not running")
+        print(f"power analysis {'on, a sample every ' + str(args.every) + ' s' if args.action == 'on' else 'off'}")
+    elif args.action == "mark":
+        if not args.label:
+            sys.exit('usage: knobpilot power mark "what you changed"')
+        power_log.mark(args.label)
+        print(f"mark: {args.label}")
+    elif args.action == "watch":
+        import time as _t
+
+        pos = power_log.LOG_FILE.stat().st_size if power_log.LOG_FILE.exists() else 0
+        print("watching (Ctrl-C to stop); `knobpilot power on` first if nothing shows")
+        try:
+            while True:
+                if power_log.LOG_FILE.exists() and power_log.LOG_FILE.stat().st_size > pos:
+                    with open(power_log.LOG_FILE) as f:
+                        f.seek(pos)
+                        for line in f.read().splitlines():
+                            try:
+                                x = json.loads(line)
+                            except ValueError:
+                                continue
+                            print(power_log.format_live(x) if x.get("k") == "pwr" else f"-- mark: {x.get('label')}", flush=True)
+                        pos = f.tell()
+                _t.sleep(1)
+        except KeyboardInterrupt:
+            pass
+    else:
+        since = _time_now() - args.minutes * 60 if args.minutes else 0.0
+        g = power_log.report(power_log.load(), since)
+        print(json.dumps(g, indent=2) if args.json else power_log.format_report(g))
+
+
+def _time_now() -> float:
+    import time as _t
+
+    return _t.time()
 
 
 def cmd_test(args) -> None:
@@ -441,6 +488,13 @@ def main() -> None:
     b.add_argument("--days", type=float, default=7)
     b.add_argument("--json", action="store_true")
     b.set_defaults(fn=cmd_battery)
+    pw = sub.add_parser("power", help="power analysis: on/off, watch, mark \"label\", report (compare set-ups per mark)")
+    pw.add_argument("action", choices=["on", "off", "watch", "mark", "report"], nargs="?", default="report")
+    pw.add_argument("label", nargs="?", help="text for `mark`")
+    pw.add_argument("--every", type=int, default=5, help="seconds between samples (on)")
+    pw.add_argument("--minutes", type=float, default=0, help="report only the last N minutes")
+    pw.add_argument("--json", action="store_true")
+    pw.set_defaults(fn=cmd_power)
     h = sub.add_parser("ha", help="Home Assistant: set-token (hidden prompt, stored in the Keychain) or status")
     h.add_argument("action", choices=["set-token", "status"], nargs="?", default="status")
     h.set_defaults(fn=cmd_ha)

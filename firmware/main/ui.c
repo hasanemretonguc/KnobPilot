@@ -1063,6 +1063,7 @@ static void bt_draw(const cJSON *items)
         s_bt_kind[i] = kd[0] == 'k' ? 'k' : kd[0] == 'm' ? 'm' : kd[0] == 'h' ? 'h' : 'b';
         bool chg = cJSON_IsTrue(cJSON_GetObjectItem(it, "chg"));
         s_bt_chg[i] = chg;
+        bool est = cJSON_IsTrue(cJSON_GetObjectItem(it, "e"));
         bool unk = cJSON_IsTrue(cJSON_GetObjectItem(it, "u"));   // percent unknown (charging, never on battery)
         lv_color_t col = bt_color(p);
 
@@ -1073,7 +1074,7 @@ static void bt_draw(const cJSON *items)
             row = kit_row(s_bt_list, col, false);
             f = KIT->f1;
             bar_w = kit_inner(s_bt_list, row);
-            name_w = bar_w - (unk ? 104 : 76);   // bolt + "100%" stay clear on the right
+            name_w = bar_w - (unk ? 104 : est ? 84 : 76);   // bolt + "100%" stay clear on the right
         } else {
             row = lv_obj_create(s_bt_list);
             lv_obj_set_size(row, lv_pct(100), LV_SIZE_CONTENT);
@@ -1102,7 +1103,7 @@ static void bt_draw(const cJSON *items)
         if (chg) label(right, &kp_font_14, C_GREEN, LV_SYMBOL_CHARGE);   // charging: bolt + green bar
         lv_obj_t *pc = label(right, f, col, "");
         if (unk) lv_label_set_text(pc, "charging");
-        else lv_label_set_text_fmt(pc, "%d%%", p);
+        else lv_label_set_text_fmt(pc, est ? "~%d%%" : "%d%%", p);
         if (KIT) {
             lv_obj_set_flex_align(right, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
             lv_obj_set_height(right, lv_font_get_line_height(f));
@@ -1138,6 +1139,7 @@ static void bt_render(void)
         cJSON_AddStringToObject(k, "s", "Knob");
         cJSON_AddNumberToObject(k, "p", s_kb_pct >= 0 ? s_kb_pct : 100);
         if (s_kb_pct < 0) cJSON_AddBoolToObject(k, "u", 1);
+        else if (s_kb_ext) cJSON_AddBoolToObject(k, "e", 1);   // estimate: on the cable the cell is not measured
         cJSON_AddStringToObject(k, "k", "bt");
         if (s_kb_ext) cJSON_AddBoolToObject(k, "chg", 1);
         cJSON_AddItemToArray(all, k);
@@ -2144,6 +2146,14 @@ static void refr_pace(void)
     static int dark = -1;   // tell the host: it can send its once-a-second numbers less often (#20)
     int d = s_idle_on && s_backlight_off;
     if (d != dark) { dark = d; proto_sendf("dark", "\"on\":%d", d); touch_lowpower(d && !s_kb_ext); }
+}
+
+void ui_power_info(ui_power_info_t *o)   // plain reads for the power sampler (#20), no LVGL lock needed
+{
+    o->screen = s_idle_on ? (s_backlight_off ? "dark" : "dim") : (s_game_on ? "game" : "lit");
+    o->page = PAGES[s_page].name;
+    o->backlight = s_backlight_off ? 0 : display_get_brightness();
+    o->refresh_ms = (int)s_refr_cur;
 }
 
 static void idle_timer_cb(lv_timer_t *t)

@@ -1,5 +1,6 @@
 // DRV2605 haptic driver with an LRA motor, internal-trigger mode, ROM library 6 (LRA).
 #include "hw.h"
+#include "pwr.h"
 #include "board.h"
 
 #include "esp_log.h"
@@ -38,6 +39,7 @@ static void haptic_task(void *arg)
     uint8_t seq[3];
     for (;;) {
         if (xQueueReceive(s_q, seq, portMAX_DELAY) != pdTRUE) continue;
+        pwr_count(PWR_HAPTIC, 1);
         wr(REG_MODE, 0x00);   // out of standby (it idles at ~25 uA there instead of ~2 mA, #20)
         wr(REG_WAVESEQ1, seq[0]);
         wr(REG_WAVESEQ1 + 1, seq[1]);

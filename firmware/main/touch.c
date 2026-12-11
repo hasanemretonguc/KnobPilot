@@ -1,5 +1,6 @@
 // CST816 capacitive touch over the shared I2C bus, exposed to LVGL as a pointer input device.
 #include "hw.h"
+#include "pwr.h"
 #include "board.h"
 
 #include "driver/gpio.h"
@@ -26,6 +27,7 @@ esp_err_t i2c_bus_init(i2c_master_bus_handle_t *out_bus)
 
 static bool touch_read(uint16_t *x, uint16_t *y)
 {
+    pwr_count(PWR_TOUCH, 1);
     uint8_t reg = 0x00;
     uint8_t d[7] = {0};
     if (i2c_master_transmit_receive(s_dev, &reg, 1, d, sizeof(d), 20) != ESP_OK) return false;

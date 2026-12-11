@@ -1,4 +1,5 @@
 #include "hw.h"
+#include "pwr.h"
 #include "board.h"
 #include "lcd_init_cmds.h"
 
@@ -83,6 +84,7 @@ static volatile int64_t s_wait_since;   // 0 = not waiting for a flush
 
 static void flush_wait_cb(lv_event_t *e)
 {
+    if (lv_event_get_code(e) == LV_EVENT_FLUSH_WAIT_START) pwr_count(PWR_FLUSH, 1);
     s_wait_since = lv_event_get_code(e) == LV_EVENT_FLUSH_WAIT_START ? esp_timer_get_time() : 0;
 }
 
