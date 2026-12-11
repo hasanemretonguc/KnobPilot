@@ -385,6 +385,16 @@ def _bat_text(b: dict) -> str:
     return f"{b.get('pct')}% ({b.get('mv')} mV)" if b.get("pct", -1) >= 0 else f"{b.get('mv')} mV"
 
 
+def cmd_battery(args) -> None:
+    from . import battery_log
+
+    r = battery_log.report(battery_log.load(), args.days)
+    if args.json:
+        print(json.dumps(r, indent=2))
+    else:
+        print(battery_log.format_report(r))
+
+
 def cmd_test(args) -> None:
     from .hooks import handle
 
@@ -427,6 +437,10 @@ def main() -> None:
     w.add_argument("action", nargs="?", choices=["status", "list", "scan", "set", "forget", "off"], default="status")
     w.add_argument("ssid", nargs="?", help="network name for `set` / `forget` (prompted if missing; password is always prompted)")
     w.set_defaults(fn=cmd_wifi)
+    b = sub.add_parser("battery", help="battery history: knob + device drain rates, where the knob's cell goes")
+    b.add_argument("--days", type=float, default=7)
+    b.add_argument("--json", action="store_true")
+    b.set_defaults(fn=cmd_battery)
     h = sub.add_parser("ha", help="Home Assistant: set-token (hidden prompt, stored in the Keychain) or status")
     h.add_argument("action", choices=["set-token", "status"], nargs="?", default="status")
     h.set_defaults(fn=cmd_ha)

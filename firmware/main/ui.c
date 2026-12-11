@@ -1123,18 +1123,19 @@ static void bt_draw(const cJSON *items)
 }
 
 // The knob's own battery (#18) is one more row, first in the list so the MAX_BT cap never drops it,
-// and only while it runs on the battery: on the cable the cell cannot be measured.
+// On the cable the cell cannot be measured: the row keeps the last known percent with the charging bolt.
 static cJSON *s_bt_host;          // last host list
 static int s_kb_pct = -1;         // knob battery %, -1 = unknown
 static void bt_render(void)
 {
     cJSON *all = cJSON_CreateArray();
-    if (!s_kb_ext && s_kb_pct >= 0) {
+    if (s_kb_pct >= 0) {
         cJSON *k = cJSON_CreateObject();
         cJSON_AddStringToObject(k, "n", "KnobPilot");
         cJSON_AddStringToObject(k, "s", "Knob");
         cJSON_AddNumberToObject(k, "p", s_kb_pct);
         cJSON_AddStringToObject(k, "k", "bt");
+        if (s_kb_ext) cJSON_AddBoolToObject(k, "chg", 1);
         cJSON_AddItemToArray(all, k);
     }
     // Emptiest host devices first, so the cap drops a full one rather than the one that needs a charger.

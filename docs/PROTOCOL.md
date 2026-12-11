@@ -139,6 +139,14 @@ the knob estimates the charge from a LiPo curve (smoothed, only falls). It canno
 On the battery: Wi-Fi modem sleep, backlight off after at most 2 min idle, a toast at 20 % and 10 %, a **KnobPilot**
 row on the Battery page (and in the idle-face line / menu badge), and below 3.4 V for 30 s a "Battery empty" card and
 deep sleep (turn the knob to wake). On the cable Wi-Fi runs at full power and nothing sleeps.
+On the cable the **KnobPilot** row stays with the last known percent and the green charging bolt (the cell cannot be
+measured there, so the value is the one from before plugging in).
+
+**History and report (#19).** The daemon appends the knob's `bat` (at most once a minute unless the percent, cable state or
+page changed, with the page shown and the link) and every peripheral percent change to `~/.knobpilot/battery.jsonl`
+(90 days kept). `knobpilot battery [--days N] [--json]` (or socket op `battery_report`) sums each on-battery step's
+percent drop per page and per link (where the cell goes), the %/h rate, an estimated time left and plug-in count, plus
+drain rate / time left per peripheral.
 Debug (sim): `kbat <pct> <ext>`, `linkev <0|1>`, `batempty`.
 
 ## KnobOS port (append-only)

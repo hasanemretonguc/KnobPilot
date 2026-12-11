@@ -52,6 +52,9 @@ class Daemon:
                              wifi=bool(self.cfg.get("wifi", True)), knob_host=str(self.cfg.get("knob_host", "")))
         from .ports.ha import HAPort   # port: Home Assistant + printer, polls only while its page is visible
         self.ha = HAPort(self.cfg, lambda msg: self.device.send(msg), self._run)
+        from .battery_log import BatteryLog   # history + drain report (#19)
+        self.bat_log = BatteryLog()
+        self._page = ""                    # page the knob shows, for the drain report
         self.knob_bat: dict = {}           # last {"t":"bat"} from the knob: mv, pct, ext, link (#18)
         self._wifi_fut: Optional[asyncio.Future] = None
         self._wifi_want = "wifi"           # reply type the pending _wifi_cmd waits for
@@ -145,6 +148,7 @@ class Daemon:
             if m.get("ext") != self.knob_bat.get("ext") and "ext" in m:
                 log.info("knob %s (%s mV)", "on external power" if m.get("ext") else f"on battery, {m.get('pct')}%", m.get("mv"))
             self.knob_bat = m
+            self.bat_log.knob(m, self._page)
             if m.get("ip"):
                 self.device.remember_ip(str(m["ip"]))
         elif t in ("wifi", "wifi_scan"):
@@ -156,6 +160,7 @@ class Daemon:
             log.debug("knob %s paired with this computer", m.get("id"))
         elif t == "hello":
             log.info("knob fw %s over %s, battery %s mV", m.get("fw"), self.device.transport, m.get("bat_mv"))
+            self._page = str(m.get("page") or self._page)
             self.ha.page_changed(m.get("page"))   # a knob that stayed on the Home Assistant page keeps polling
             if "ext" in m:
                 self.knob_bat = {"mv": m.get("bat_mv"), "pct": m.get("pct"), "ext": m.get("ext")}
@@ -192,6 +197,7 @@ class Daemon:
             self._on_snap(m)
         elif t == "page":
             log.debug("page -> %s", m.get("name"))
+            self._page = str(m.get("name") or "")
             self.ha.page_changed(m.get("name"))
         elif t == "theme_mode":
             # Picked on the knob's Theme page: Auto follows what we send, Manual pins a stock theme.
@@ -423,6 +429,7 @@ class Daemon:
                     # Always resend: the knob drops it while its UI is still booting, and it is tiny.
                     self._bat_sig = "sent"
                     self.device.send({"t": "bt", "items": devs})
+                    self.bat_log.devices(devs)
                 except Exception:
                     log.exception("battery poll failed")
             for _ in range(60):
@@ -579,6 +586,11 @@ class Daemon:
                                           "port": self.device.port, "knob_battery": self.knob_bat,
                                           "pending": len(self.pending), "sessions": self.sessions,
                                           "jog": jog_status(), "ha": self.ha.status()}) + "\n").encode())
+            elif op == "battery_report":
+                from .battery_log import load, report
+                writer.write((json.dumps(report(load(self.bat_log.path), float(req.get("days") or 7))) + "\n").encode())
+                await writer.drain()
+                return
             elif op == "apply_config":
                 self.apply_config()
             elif op in ("secret", "test", "hub_import"):
