@@ -30,6 +30,7 @@
 #include "esp_attr.h"
 #include "hw.h"
 #include "proto.h"
+#include "wifi_link.h"
 #include "board.h"
 
 static const char *TAG = "ui";
@@ -2619,7 +2620,12 @@ static void style_applied_strip(void)
     toast_show_ms(t, ST->blurb, C_ACCENT, 2000);
 }
 
-static void style_restart_cb(lv_timer_t *t) { esp_restart(); }
+static void style_restart_cb(lv_timer_t *t)
+{
+    wifi_link_kick();   // close the host socket cleanly so the daemon reconnects at once, not after its silence timeout
+    vTaskDelay(pdMS_TO_TICKS(80));
+    esp_restart();
+}
 
 static void style_apply(int i)
 {

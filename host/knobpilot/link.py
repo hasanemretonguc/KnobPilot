@@ -70,6 +70,11 @@ class BeaconListener:
     def start(self) -> None:
         threading.Thread(target=self._run, name="beacon", daemon=True).start()
 
+    def seen_after(self, t: float) -> bool:
+        """A beacon arrived after monotonic time t: the knob has no client, so it is not talking to us."""
+        with self._lock:
+            return self._seen > t
+
     def latest(self, max_age: float = 15.0) -> Optional[tuple[str, int]]:
         with self._lock:
             return self._addr if self._addr and time.monotonic() - self._seen < max_age else None

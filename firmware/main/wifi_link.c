@@ -730,7 +730,7 @@ static void server_task(void *arg)
                 // Nobody linked and the cable is quiet: tell the daemon where we are.
                 static int skip;
                 // On the battery every beacon wakes the radio: one in three (6 s) is enough to be found.
-                if (s_client < 0 && s_has_key && s_has_creds && !proto_usb_alive() && (!s_on_battery || ++skip % 3 == 0))
+                if (s_client < 0 && s_has_key && s_has_creds && !proto_usb_alive() && (!s_on_battery || ++skip % 3 == 1))
                     beacon(udp);
                 continue;
             }

@@ -241,7 +241,8 @@ class Device:
         self._attach(sock, "wifi", f"{addr[0]}:{addr[1]}")
         log.info("connected to %s at %s:%d (Wi-Fi)", knob_id, *addr)
         self._on_connect()
-        state = {"check": time.monotonic(), "rx": time.monotonic(), "pending": bytes(buf)}
+        t_up = time.monotonic()
+        state = {"check": t_up, "rx": t_up, "pending": bytes(buf)}
 
         def read() -> bytes:
             if state["pending"]:
@@ -253,6 +254,11 @@ class Device:
                 if find_port()[0]:   # the cable came back: it wins
                     log.info("knob plugged in: leaving Wi-Fi for USB")
                     raise OSError("usb")
+                # A beacon means the knob restarted (style switch, crash, battery): it has no client, and our
+                # socket is dead without a FIN. Do not wait for the 45 s silence timeout.
+                if self.beacons.seen_after(t_up + 1.0):
+                    log.info("knob restarted: reconnecting")
+                    raise OSError("restarted")
             if now - state["rx"] > 45:   # the knob reports its battery every 30 s
                 raise OSError("silent")
             if not select.select([sock], [], [], 0.5)[0]:
