@@ -44,6 +44,12 @@ DEFAULT_CONFIG = {
     # knob_host: fixed "ip" or "ip:port" when broadcasts do not reach this computer.
     "wifi": True,
     "knob_host": "",
+    # macOS menu bar item inside the daemon (ports/menubar.py); false turns it off.
+    "menubar": True,
+    # Home Assistant page + 3D printer page (port from KnobOS). The token is not here: `knobpilot ha set-token`.
+    # entities: [{"id": "light.desk", "name": "Desk", "kind": "light|switch|climate|sensor"}] (kind optional)
+    # printer: {"enabled": true, "label": "knob_printer"}: the HA label of the printer's device (Bambu Lab, Moonraker, OctoPrint)
+    "ha": {"url": "", "entities": [], "poll_s": 3, "printer": {"enabled": False, "label": "knob_printer", "entities": []}},
 }
 
 

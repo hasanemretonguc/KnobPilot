@@ -360,7 +360,7 @@ static void hl_k_row(lv_obj_t *r, lv_color_t accent)   // rows under rules, as t
 }
 static const st_kit_t hl_kit = {
     .head = hl_k_head, .list_y = 70, .list_w = 290, .list_h = 236, .row_gap = 0, .row_pad = 6, .row = hl_k_row,
-    .f1 = HL_TXT, .f2 = HL_LBL, .upper = true, .bar_h = 6, .bar_r = 0, .radius = 0,
+    .f1 = HL_TXT, .f2 = HL_LBL, .upper = true, .bar_h = 6, .bar_r = 0, .radius = 0, .num = &st_hl_num_60,
 };
 
 #define ST_HEADLINE {.name = "Headline", .blurb = "big condensed numbers, rules, word keys", \

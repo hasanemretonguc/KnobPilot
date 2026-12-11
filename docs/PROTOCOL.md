@@ -10,7 +10,8 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `hello` | | knob replies `hello` (and `theme_mode`) |
 | `ping` | | knob replies `pong` with `bat_mv` |
 | `pair` | `key` 64 hex chars | **USB only.** This computer's Wi-Fi link key (`~/.knobpilot/link.key`). The daemon sends it on every cable connect; the knob keeps the last one in NVS and replies `pair` `ok`, `id` |
-| `wifi` | `ssid`, `pass` · or `off` 1 · or nothing | **USB only.** Store the network and join it / forget it / just report. Reply `wifi`: `state` off/connecting/up/linked, `ssid`, `ip`, `rssi`, `id`, `paired` (never the password) |
+| `wifi` | `ssid`, `pass` · or `forget` (ssid) · or `off` 1 · or `scan` 1 · or nothing | **USB only** (refused over TCP, so listing is USB-only too; the daemon caches the last `nets` list for the Wi-Fi case). The knob keeps up to 5 networks (slot 0 = newest). `ssid`+`pass`: add, or update the password of a saved ssid; either way it moves to the front and the knob reconnects. `forget`: remove that one network. `off` 1: **forget all networks and turn Wi-Fi off** (unchanged meaning). Nothing: just report. Reply `wifi`: `state` off/connecting/up/linked, `nets` `[{ssid, cur?:true}]` (`cur` = the network joined or being joined; never passwords), `ssid` (current, else first saved; kept for older hosts), `ip`, `rssi`, `id`, `paired`. `scan` 1: reply `wifi_scan` instead (below) |
+| `wifi_scan` | `aps` `[{ssid, rssi, auth, saved?:true}]`, `err` on failure | Reply to `wifi` `scan`. Works while joined (the link is untouched), while connecting or with Wi-Fi off (the radio is raised just for the scan, same RAM guard). Hidden SSIDs dropped, one entry per SSID (strongest), sorted by `rssi`, max 20. `auth` open/wep/wpa/wpa2/wpa3/enterprise/other. Takes 2-4 s |
 | `state` | `vol` 0-100, `muted`, `time` "HH:MM", `title`, `artist`, `playing` | Home page |
 | `stats` | `gauges`: `[{"l":"CPU","v":23}, …]` (3), `net` string, `fps`? | System page. `fps` > 0 (a game is running, from MangoHud) replaces the cat with a big FPS number; absent/0 brings the cat back |
 | `game` | `on` 1: `name` (≤18), `fps`, `ms` string, `cpu`, `gpu`, `ram` % (-1 unknown), `temp` GPU °C (-1 unknown), every second. `on` 0 (once): `name`, `dur` | Game mode. A curtain (FPS, load bars, music, knob = volume) opens when the game starts; swipe down for the pages, pull up from the purple bottom band to return (automatic after 30 s untouched). No idle face meanwhile; after 10 min the game face dims to 40 %. `on` 0 goes Home with a 3 s "Game closed" card. Host silent for 2 min also leaves game mode |
@@ -108,7 +109,10 @@ TCP **7720**. While no host is linked and nothing talks on the cable it broadcas
 `{"t":"beacon","id":"kp-xxxxxx","port":7720}` on UDP **7721** every 2 s; the daemon connects to the sender. Without a
 beacon (a firewall such as ufw drops it) it tries `knob_host` from `config.json`, else the address the knob last
 reported in `bat` while on the cable (`~/.knobpilot/knob_ip`). A fresh flash without a stored network never turns
-Wi-Fi on; a boot after a crash skips it once.
+Wi-Fi on; a boot after a crash skips it once. **Several networks:** the knob scans and joins the strongest saved network
+it can see; if the scan finds none it tries them in saved order, and after a failed join or a drop it retries the same
+way (a network that just failed is skipped until all have failed). A knob flashed before this existed has one network
+in the old `ssid`/`pass` NVS keys; it is moved to slot 0 on first boot.
 
 **The cable wins.** As soon as a line arrives over USB the knob drops the TCP client, ignores TCP lines, stops the
 beacon and refuses new connections; the daemon likewise prefers the serial port and leaves Wi-Fi the moment the
@@ -136,3 +140,41 @@ On the battery: Wi-Fi modem sleep, backlight off after at most 2 min idle, a toa
 row on the Battery page (and in the idle-face line / menu badge), and below 3.4 V for 30 s a "Battery empty" card and
 deep sleep (turn the knob to wake). On the cable Wi-Fi runs at full power and nothing sleeps.
 Debug (sim): `kbat <pct> <ext>`, `linkev <0|1>`, `batempty`.
+
+## KnobOS port (append-only)
+
+### Jog Dial (`jog` page)
+
+Page `jog` (last swipe page, menu bubble "Jog"; build option `CONFIG_KP_PORT_JOG`, default on). Tap = next mode, long press = mode
+list, the mode is stored on the knob (NVS `knobpilot`/`jog_mode`). It works only while the host daemon runs: the
+knob sends the turns, the daemon injects the input (`host/knobpilot/ports/jog.py`, macOS Quartz CGEvent).
+
+| direction | t | fields | effect |
+|---|---|---|---|
+| knob → host | `jog` | `mode`, `d` (+cw / −ccw notches), `x`? (speed multiplier 1/2/4/7/12, scroll modes only, default 1) | `scroll_v` wheel `-d*x` lines (clockwise = down) · `scroll_h` · `zoom` Cmd+`=` / Cmd+`-` (`|d|` times, max 8) · `frames` Right / Left arrow · `volume` ±2 % per notch through the daemon's volume path |
+
+Injection needs the Accessibility permission for the app that runs the daemon (`/Applications/KnobPilot.app`). Without it the daemon
+drops `jog` input (volume still works), logs one error line and reports `"jog": {"accessibility": false}` in `knobpilot status`.
+
+### Home Assistant (`ha` page) and 3D printer (`printer` page)
+
+Pages `ha` (menu "Smart home") and `printer`, after `jog`; build options `CONFIG_KP_PORT_HA` / `CONFIG_KP_PORT_PRINTER`
+(default on). The knob has no HTTP, TLS or token: the daemon (`host/knobpilot/ports/ha.py`) talks to Home Assistant with a
+long-lived token from the Keychain (`knobpilot ha set-token`; 0600 `~/.knobpilot/secrets.json` on Linux) and **polls only while
+one of these pages is the visible one** (it follows the knob's `page` events and the `page` field of `hello`, every 3 s,
+`ha.poll_s`). Config in `config.json`: `ha: {url, entities:[{id,name,kind}], poll_s, printer:{enabled, label, entities}}`.
+Only configured entity ids can be driven from the knob.
+
+| direction | t | fields | effect |
+|---|---|---|---|
+| host → knob | `ha` | `st` (`ok` · `noconf` no URL/token · `auth` 401/403 · `offline` · `error`), `items` (max 12): `{id, n, k, s, v, t?}` | `k` = `light`·`switch`·`climate`·`sensor`; `s` = `on`·`off`·`unavail`; `v` = value text ("62%", "On", "21.5°", "230 W", "offline"); `t` = climate target. Colours: on amber (lights, climate) / green, off and unavailable dim; sensors are not tappable. When HA is unreachable every row is `unavail` with `v` = the reason. The knob rebuilds its list only when the content changed. |
+| host → knob | `printer` | `st` (as above, plus `nodev` = no device carries the label), then with `ok`: `state` (Printing/Paused/Preparing/Heating/Finished/Failed/Cancelled/Idle/Offline), `name` (job or printer), `busy`, `pct` (−1 unknown), `eta` ("1h 30m left"), `nozzle`, `bed` ("210/220°"), `layer` ("12/240"), `can` (subset of `pause`·`resume`·`stop`) | progress row + Nozzle/Bed/Layer rows + action rows for what `can` lists |
+| knob → host | `btn` page `ha` | `t:<entity>` | toggle (`toggle`; scene/script `turn_on`; climate `turn_on`/`turn_off`) |
+| knob → host | `btn` page `ha` | `c:<entity>:<delta>` | climate target += `delta` × the entity's `target_temp_step` (±10 max, clamped to min/max). Sent per knob step while a climate row is in adjust mode (long press on the row; it leaves the mode after 5 s idle). The host answers at once with an updated `ha` and sends one `climate.set_temperature` after 0.6 s without turns. |
+| knob → host | `btn` page `printer` | `p:pause` · `p:resume` · `p:stop` | `button.press` on the printer's button entity. `p:stop` is sent only on the second tap of the Stop row within 4 s (the first tap shows "Tap again to stop"). |
+
+The printer is found like in KnobOS: one `/api/template` call over the devices and entities that carry the HA label
+`ha.printer.label` (default `knob_printer`) plus `ha.printer.entities`, entities tagged by name (progress, remaining time, nozzle/bed
+temperature and target, layer, job name, status, pause/resume/stop buttons), so Bambu Lab (HA integration), Moonraker and OctoPrint work
+without a mapping. Entity states come from one `/api/template` call as well, for the configured ids only.
+Debug: `knobpilot ha status` checks URL, token and the link; `knobpilot status` shows an `ha` block.

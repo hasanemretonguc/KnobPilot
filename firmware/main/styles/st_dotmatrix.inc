@@ -418,7 +418,7 @@ static void dm_k_row(lv_obj_t *r, lv_color_t accent)   // outlined, as the Inbox
 }
 static const st_kit_t dm_kit = {
     .head = dm_k_head, .list_y = 72, .list_w = 268, .list_h = 232, .row_gap = 8, .row_pad = 7, .row = dm_k_row,
-    .f1 = DM16, .f2 = DM14, .upper = false, .bar_h = 6, .bar_r = 3, .radius = 10,
+    .f1 = DM16, .f2 = DM14, .upper = false, .bar_h = 6, .bar_r = 3, .radius = 10, .num = &st_dm_num_84,
 };
 
 #define ST_DOTMATRIX {.name = "Dot Matrix", .blurb = "everything drawn in dots", \

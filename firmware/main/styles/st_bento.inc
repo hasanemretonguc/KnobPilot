@@ -416,7 +416,7 @@ static void bt_k_row(lv_obj_t *r, lv_color_t accent)   // tile with the accent d
 }
 static const st_kit_t bt_kit = {
     .head = bt_k_head, .list_y = 76, .list_w = 296, .list_h = 226, .row_gap = 6, .row_pad = 8, .row = bt_k_row,
-    .f1 = BT_TTL, .f2 = BT_LBL, .upper = false, .bar_h = 8, .bar_r = 4, .radius = 18,
+    .f1 = BT_TTL, .f2 = BT_LBL, .upper = false, .bar_h = 8, .bar_r = 4, .radius = 18, .num = &st_bt_num_48,
 };
 
 #define ST_BENTO {.name = "Bento", .blurb = "flat colour tiles, every tile a button", \

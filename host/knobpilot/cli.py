@@ -246,7 +246,12 @@ def cmd_run(args) -> None:
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(asctime)s %(name)-7s %(levelname)-5s %(message)s", datefmt="%H:%M:%S")
     try:
-        asyncio.run(Daemon().run())
+        d = Daemon()
+        from .ports import menubar   # macOS menu bar item inside this process (config "menubar": false opts out)
+        if menubar.enabled(d.cfg, not getattr(args, "no_menubar", False)):
+            menubar.run_with_daemon(d)
+        else:
+            asyncio.run(d.run())
     except KeyboardInterrupt:
         pass
 
@@ -278,33 +283,87 @@ def cmd_send(args) -> None:
     _request({"op": "raw", "msg": json.loads(args.json)}, wait_reply=True, timeout=3)
 
 
+def cmd_ha(args) -> None:
+    """Home Assistant: set-token (Keychain on macOS, 0600 file elsewhere), status (checks the URL and token)."""
+    import getpass
+
+    from . import config as config_mod
+    from .ports import ha as ha_port, secrets
+
+    if args.action == "set-token":
+        token = getpass.getpass("Home Assistant long-lived access token (input hidden): ").strip()
+        if not token:
+            sys.exit("no token entered")
+        secrets.set(ha_port.TOKEN_NAME, token)
+        print("token saved (the daemon reads it on every poll, no restart needed)")
+        return
+    cfg = config_mod.load().get("ha") or {}
+    url, token = str(cfg.get("url") or ""), secrets.get(ha_port.TOKEN_NAME)
+    print("url:      %s" % (url or "not set (config.json ha.url)"))
+    print("token:    %s" % ("stored" if token else "missing: knobpilot ha set-token"))
+    print("entities: %d configured" % len(ha_port.clean_entities(cfg.get("entities"))))
+    print("printer:  %s" % (("on, label " + str((cfg.get("printer") or {}).get("label") or ha_port.DEFAULT_PRINTER_LABEL))
+                            if (cfg.get("printer") or {}).get("enabled") else "off"))
+    if url and token:
+        try:
+            r = ha_port.Client(url, token, timeout=5).request("GET", "/api/")
+            print("link:     ok (%s)" % (r.get("message") if isinstance(r, dict) else "reachable"))
+        except ha_port.HAError as e:
+            print("link:     %s (%s)" % (e.st, e))
+            sys.exit(1)
+
+
 def cmd_wifi(args) -> None:
-    """Wi-Fi network of the knob (#18). Set it while the knob is on the USB cable; after that the
-    daemon pairs automatically on every cable connect and finds the knob over Wi-Fi without it."""
+    """Wi-Fi networks of the knob (#18). Changes (set, forget, off, scan) need the knob on the USB cable;
+    after that the daemon pairs automatically on every cable connect and finds the knob over Wi-Fi without it."""
     import getpass
     import time
 
+    from . import wifi_view
     from .hooks import _request
 
+    scan = args.action == "scan"
     if args.action == "set":
         ssid = args.ssid or input("Wi-Fi network (SSID): ").strip()
         if not ssid:
             sys.exit("no network given")
         password = getpass.getpass(f"Password for {ssid} (empty = open network): ")
         msg = {"ssid": ssid, "pass": password}
+    elif args.action == "forget":
+        if not args.ssid:
+            sys.exit("usage: knobpilot wifi forget <ssid>")
+        msg = {"forget": args.ssid}
     elif args.action == "off":
         msg = {"off": 1}
+    elif scan:
+        msg = {"scan": 1}
     else:
         msg = {}
-    r = _request({"op": "wifi", "msg": msg}, wait_reply=True, timeout=6)
+    r = _request({"op": "wifi", "msg": msg}, wait_reply=True, timeout=11 if scan else 6)
     if not r:
         sys.exit("daemon not running")
     if not r.get("ok"):
+        if args.action == "list" and r.get("nets") is not None:   # on Wi-Fi: the list from the last cable session
+            print("saved networks (%s):" % wifi_view.cached_note(r.get("nets_ts")))
+            for _, line in wifi_view.saved_rows(r) or [("", "   (none)")]:
+                print(line)
+            return
         if args.action == "status" and r.get("link") == "wifi":
             st = _request({"op": "status"}, wait_reply=True, timeout=2) or {}
             print(f"linked over Wi-Fi to {r.get('knob')}; knob battery: {_bat_text(st.get('knob_battery') or {})}")
             return
         sys.exit(r.get("error", "failed"))
+    if scan:
+        if r.get("err"):
+            sys.exit("scan failed: %s" % r["err"])
+        for ssid, line in wifi_view.scan_rows(r.get("aps")) or [("", "(no networks found)")]:
+            print(line)
+        return
+    if args.action == "list":
+        print("saved networks:")
+        for _, line in wifi_view.saved_rows(r) or [("", "   (none)")]:
+            print(line)
+        return
     if args.action == "set":   # give it a moment to join, then report where it ended up
         for _ in range(15):
             if r.get("state") in ("up", "linked"):
@@ -346,6 +405,7 @@ def main() -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run the daemon")
     r.add_argument("-v", "--verbose", action="store_true")
+    r.add_argument("--no-menubar", action="store_true", help="macOS: no menu bar item")
     r.set_defaults(fn=cmd_run)
     sub.add_parser("hook", help="Claude Code hook entry (reads JSON on stdin)").set_defaults(fn=cmd_hook)
     sub.add_parser("status", help="daemon status").set_defaults(fn=cmd_status)
@@ -363,10 +423,13 @@ def main() -> None:
     sd = sub.add_parser("send", help="debug: send a raw JSON message to the knob")
     sd.add_argument("json")
     sd.set_defaults(fn=cmd_send)
-    w = sub.add_parser("wifi", help="knob Wi-Fi: status, set (over USB), off")
-    w.add_argument("action", nargs="?", choices=["status", "set", "off"], default="status")
-    w.add_argument("ssid", nargs="?", help="network name for `set` (prompted if missing; password is always prompted)")
+    w = sub.add_parser("wifi", help="knob Wi-Fi: status, list, scan, set, forget, off (changes over USB)")
+    w.add_argument("action", nargs="?", choices=["status", "list", "scan", "set", "forget", "off"], default="status")
+    w.add_argument("ssid", nargs="?", help="network name for `set` / `forget` (prompted if missing; password is always prompted)")
     w.set_defaults(fn=cmd_wifi)
+    h = sub.add_parser("ha", help="Home Assistant: set-token (hidden prompt, stored in the Keychain) or status")
+    h.add_argument("action", choices=["set-token", "status"], nargs="?", default="status")
+    h.set_defaults(fn=cmd_ha)
     t = sub.add_parser("test", help="send a fake approval or notification to the knob")
     t.add_argument("what", choices=["ask", "notify"])
     t.set_defaults(fn=cmd_test)

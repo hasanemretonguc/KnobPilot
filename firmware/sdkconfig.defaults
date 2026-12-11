@@ -45,7 +45,7 @@ CONFIG_LV_DRAW_BUF_ALIGN=64
 # Render on both cores: LVGL draw threads (FreeRTOS) with two software draw units.
 CONFIG_LV_OS_FREERTOS=y
 CONFIG_LV_DRAW_SW_DRAW_UNIT_CNT=2
-CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=512
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=32
 
 # Wi-Fi link (#18): Wi-Fi/lwIP buffers in PSRAM, so the display's internal DMA heap keeps its room;
 # drivers out of IRAM. The knob only sends small JSON lines; the host's album art is the big stream.

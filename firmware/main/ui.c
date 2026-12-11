@@ -9,6 +9,9 @@
 //   Game face   curtain over the pages while a game runs       knob -> volume (host)
 #include "ui.h"
 #include "boot_anim.h"
+#ifdef CONFIG_KP_PORT_ICONS
+#include "kp_icon.h"
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -253,6 +256,15 @@ static void bright_ramp(int to, uint32_t ms)
 // Adding a page: docs/ADDING-A-PAGE.md (an id here, an entry and a build function in pages.inc).
 enum {
     PG_THEME, PG_HOME, PG_SYSTEM, PG_INBOX, PG_CLAUDE, PG_BT,
+#ifdef CONFIG_KP_PORT_JOG
+    PG_JOG,    // port: Jog Dial (ports/jog.inc)
+#endif
+#ifdef CONFIG_KP_PORT_HA
+    PG_HA,     // port: Home Assistant entities (ports/ha.inc)
+#endif
+#ifdef CONFIG_KP_PORT_PRINTER
+    PG_PRINTER,   // port: 3D printer through Home Assistant (ports/printer.inc)
+#endif
 #ifdef KP_DEMO_PAGE
     PG_DEMO,   // sim-only acceptance test of the page framework (tools/sim/newpage.sh)
 #endif
@@ -271,6 +283,7 @@ typedef struct {
     // Main menu: pages with a symbol get a bubble of their own after the built-in ones (NULL: none; the
     // built-in pages have hand-drawn bubbles in menu.inc).
     const char *menu_sym;                                     // an LV_SYMBOL_* the kp fonts carry
+    void (*menu_draw)(lv_layer_t *L, int x, int y, int d, lv_color_t c, lv_color_t fill);   // bubble icon drawn by the page (instead of menu_sym; menu_sym may then be NULL)
     void (*menu_live)(char *b, size_t n);                     // name tag's second line (NULL: none)
     void (*menu_badge)(char *b, size_t n, lv_color_t *col);   // bubble badge, "" = none (NULL: none)
     void (*idle_line)(char *b, size_t n);                     // sleep face line (NULL: the date)
@@ -437,6 +450,7 @@ typedef struct {
     bool upper;                       // secondary lines upper-case
     int16_t bar_h, bar_r;             // value bars (battery, usage)
     int16_t radius;                   // toast corners
+    const lv_font_t *num;             // big digits (0-9 % + - .) for single-screen pages (Printer)
     int16_t ring_r;                   // a ring the list pages draw (0: none): the Claude footer stays inside it
 } st_kit_t;
 
@@ -4004,7 +4018,7 @@ void ui_on_knob(int steps)
         return;
     }
     if (menu_open_now()) {   // main menu: the knob walks the honeycomb, never the volume
-        if (menu_knob(steps)) haptic_play(HAPTIC_TICK);
+        menu_knob(steps);   // plays its own haptic (tick, click on wrap)
         lvgl_port_unlock();
         return;
     }

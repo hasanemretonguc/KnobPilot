@@ -535,6 +535,7 @@ static void tn_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
     dc(ring, LV_STYLE_BORDER_COLOR, 0, c_line);
     lv_obj_t *pl, *nt;
     lv_obj_t *pill = tn_pointer(p, &pl, &nt);
+    lv_obj_set_width(pill, 124);   // "SMART HOME" is wider than the 96 px pill
     tn_pointer_set(pill, pl, nt, accent(), st_upper_tmp(title));
     dc_bg(pill, accent);
     dc_bg(nt, accent);
@@ -551,7 +552,7 @@ static void tn_k_row(lv_obj_t *r, lv_color_t accent)   // accent rule down the l
 }
 static const st_kit_t tn_kit = {
     .head = tn_k_head, .list_y = 86, .list_w = 262, .list_h = 214, .row_gap = 8, .row_pad = 4, .row = tn_k_row,
-    .f1 = TN16, .f2 = TN14, .upper = true, .bar_h = 4, .bar_r = 2, .radius = 16, .ring_r = 156,
+    .f1 = TN16, .f2 = TN14, .upper = true, .bar_h = 4, .bar_r = 2, .radius = 16, .num = &st_tn_num_44, .ring_r = 156,
 };
 
 #define ST_TUNER {.name = "Tuner", .blurb = "a scale turns under a fixed pointer", \

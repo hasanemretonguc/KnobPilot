@@ -1,0 +1,34 @@
+menu "KnobPilot ports"
+
+config KP_PORT_ICONS
+    bool "KnobOS icon set (two-layer icons in the menu)"
+    default y
+    help
+        Draws the main menu's bubble icons with the KnobOS two-layer icon font (a body glyph in the text colour
+        and an accent glyph in the style's accent colour; tools/icons/icons.py). Costs about 100 KB of flash
+        (const bitmap fonts, no RAM). Off: the old LVGL symbols and small drawings.
+
+config KP_PORT_JOG
+    bool "Jog Dial page (ported from KnobOS)"
+    default y
+    help
+        A page that turns the knob into a scroll / zoom / frame-step / volume wheel for the
+        computer. The knob sends "jog" messages and the host daemon injects the input
+        (host/knobpilot/ports/jog.py), so it works only while the daemon runs.
+
+config KP_PORT_HA
+    bool "Home Assistant page (ported from KnobOS)"
+    default y
+    help
+        A list of Home Assistant entities (lights, switches, climate, sensors) with toggle and climate target
+        adjust. No HTTP or token on the knob: the host daemon (host/knobpilot/ports/ha.py) talks to Home
+        Assistant and sends the "ha" message, the knob sends "btn" t:<id> / c:<id>:<delta>.
+
+config KP_PORT_PRINTER
+    bool "3D printer page (ported from KnobOS)"
+    default y
+    help
+        Print progress, temperatures and pause / resume / stop (two taps) of a printer known to Home Assistant
+        (Bambu Lab, Moonraker, OctoPrint). The host sends the "printer" message, the knob sends btn p:pause|resume|stop.
+
+endmenu

@@ -4,8 +4,13 @@
 // A small honeycomb button at the bottom of every page (where the page dots were) opens the menu; a
 // long press on an empty spot opens it too. The menu is a honeycomb of round bubbles: the focused one
 // sits in the middle at full size, the others shrink toward the edge (fisheye). Each knob notch moves
-// the focus to the next bubble and the honeycomb glides so it is in the middle. A tap on any bubble
-// opens it, the ✕ (or the menu button's spot, or 5 s untouched) closes it on the page it came from.
+// the focus to the next bubble and the honeycomb glides all the way so the focused one is in the middle
+// (MN_CY). The knob walks one continuous spiral by position (mn_build_walk): Home, the first ring
+// clockwise, then the outer ring clockwise from where the first ended, skipping empty slots, so every
+// notch lands on a neighbouring bubble; past the last item it wraps to the first (and back) with a
+// stronger haptic. A finger drag pans the honeycomb (the focus follows the bubble nearest the middle);
+// on release that bubble glides to the middle. A tap (under ~8 px of movement) on any bubble opens it,
+// the ✕ (or the menu button's spot, or 4 s untouched) closes it on the page it came from.
 // While the menu is up the knob never touches the volume or the backlight, and a turn within 1 s of
 // closing is ignored too. Layout, sizes, badges and behaviour are the same in every style; only the
 // bubble drawing, the fonts and the name tag come from the style.
@@ -24,8 +29,8 @@ static bool mi_extra(int i) { return i >= MI_FIXED; }
 static bool mi_neutral(int i) { return i >= MI_COLORS && !mi_extra(i); }   // settings: no colour of their own
 static const char *const MI_NAME[MI_FIXED] = {"Home", "Inbox", "Claude", "Battery", "Queue",
                                           "System", "Audio", "Colors", "Style", "Sleep"};
-// Axial honeycomb coordinates (q, r), Home in the middle. The knob walks the items in enum order:
-// the first ring clockwise from Inbox, then the outer ones.
+// Axial honeycomb coordinates (q, r), Home in the middle. Slots are stable per item; the knob's walk
+// order is derived from the positions (s_mi_walk), not from the enum.
 static const int8_t MI_AX[MI_FIXED][2] = {{0, 0}, {1, -1}, {1, 0}, {0, 1}, {-1, 1}, {-1, 0}, {0, -1}, {1, -2}, {2, -1}, {-2, 1}};
 // Free slots of the outer ring for the extra bubbles, top side first (the name tag owns the bottom).
 static const int8_t MI_AX_EXTRA[MI_EXTRA_MAX][2] = {{-1, -1}, {2, -2}, {0, -2}, {2, 0}, {-2, 0}};
@@ -47,7 +52,11 @@ static const char *mi_name(int i) { return mi_extra(i) ? PAGES[s_mi_pg[i]].title
 static lv_obj_t *s_menu;            // full-screen drawing + touch
 static lv_obj_t *s_mbtn, *s_mbtn_pill, *s_mbtn_lbl, *s_mbtn_dot[3], *s_mbtn_dots;   // the menu button on the pages
 static lv_timer_t *s_menu_timer, *s_mbtn_flash_timer;
-static int s_mi_focus, s_mi_here;   // focused item, item of the page the menu came from
+static int s_mi_focus, s_mi_here;
+static uint8_t s_mi_walk[MI_MAX], s_mi_wpos[MI_MAX];   // knob walk: walk index -> item, item -> walk index
+static bool s_mn_drag, s_mn_dragged;   // finger panning / the press moved (so no tap on release)
+static int32_t s_mn_dx0, s_mn_dy0, s_mn_lx, s_mn_ly;   // press point, last point
+#define MN_TAP_PX 8   // focused item, item of the page the menu came from
 static float s_mn_px, s_mn_py;      // honeycomb pan (pixels, axial origin = Home)
 static float s_mn_from_x, s_mn_from_y;
 static int64_t s_menu_closed_us;
@@ -60,9 +69,6 @@ static mn_pos_t s_mn_pos[MI_MAX];
 static bool menu_open_now(void) { return s_menu && !lv_obj_has_flag(s_menu, LV_OBJ_FLAG_HIDDEN); }
 static void menu_refresh(void) { if (menu_open_now()) lv_obj_invalidate(s_menu); }
 
-// The honeycomb glides part of the way toward the focused bubble (all the way it would pile the far
-// side into the edge).
-#define MN_PAN 0.55f
 static void mn_pan_target(int i, float *x, float *y);
 
 static void mn_ax_px(int i, float *x, float *y)
@@ -124,7 +130,7 @@ static void menu_layout(void)
         mn_keep_in(&X[i], &Y[i], d + P[i]);
     }
     // Squeezed bubbles can still touch: push overlapping pairs apart (the focused one stays put).
-    for (int it = 0; it < 12; it++)
+    for (int it = 0; it < 40; it++)
         for (int a = 0; a < MI_N; a++)
             for (int b = a + 1; b < MI_N; b++) {
                 float ex = X[b] - X[a], ey = Y[b] - Y[a], dd = sqrtf(ex * ex + ey * ey);
@@ -139,7 +145,7 @@ static void menu_layout(void)
             }
     // Pinned between the edge, the name tag and the focused bubble, a pair can still overlap: those
     // bubbles get smaller instead (never below 24 px).
-    for (int it = 0; it < 4; it++)
+    for (int it = 0; it < 8; it++)
         for (int a = 0; a < MI_N; a++)
             for (int b = a + 1; b < MI_N; b++) {
                 float ex = X[b] - X[a], ey = Y[b] - Y[a];
@@ -160,9 +166,60 @@ static void menu_layout(void)
 
 static void mn_pan_target(int i, float *x, float *y)
 {
-    mn_ax_px(i, x, y);
-    *x *= MN_PAN;
-    *y *= MN_PAN;
+    mn_ax_px(i, x, y);   // all the way: the focused bubble sits in the middle
+}
+
+// Knob walk: Home, then each hex ring clockwise (screen angle grows clockwise, y is down). Ring 1 starts
+// at Inbox's angle; every further ring starts at the angle where the ring before it ended.
+static int mn_hexring(int i)
+{
+    const int8_t *ax = mi_extra(i) ? MI_AX_EXTRA[i - MI_FIXED] : MI_AX[i];
+    return LV_MAX(LV_ABS(ax[0]), LV_MAX(LV_ABS(ax[1]), LV_ABS(ax[0] + ax[1])));
+}
+
+static float mn_deg(int i)
+{
+    float x, y;
+    mn_ax_px(i, &x, &y);
+    float a = atan2f(y, x) * 57.29578f;
+    return a < 0 ? a + 360 : a;
+}
+
+static void mn_build_walk(void)
+{
+    int n = 0;
+    s_mi_walk[n++] = MI_HOME;
+    float ref = mn_deg(MI_INBOX) - 0.5f;
+    for (int ring = 1; ring < 6; ring++) {
+        int first = n;
+        float off[MI_MAX];
+        for (int i = 0; i < MI_N; i++) {
+            if (mn_hexring(i) != ring) continue;
+            float o = mn_deg(i) - ref;
+            while (o < 0) o += 360;
+            while (o >= 360) o -= 360;
+            int k = n++;   // insertion sort by offset
+            while (k > first && off[k - 1] > o) { off[k] = off[k - 1]; s_mi_walk[k] = s_mi_walk[k - 1]; k--; }
+            off[k] = o;
+            s_mi_walk[k] = (uint8_t)i;
+        }
+        if (n > first) ref = mn_deg(s_mi_walk[n - 1]) - 0.5f;
+    }
+    for (int k = 0; k < n; k++) s_mi_wpos[s_mi_walk[k]] = (uint8_t)k;
+}
+
+// The item whose bubble is nearest the pan point (the middle of the screen).
+static int mn_nearest(void)
+{
+    int best = 0;
+    float bd = 1e9f;
+    for (int i = 0; i < MI_N; i++) {
+        float x, y;
+        mn_ax_px(i, &x, &y);
+        float d = (x - s_mn_px) * (x - s_mn_px) + (y - s_mn_py) * (y - s_mn_py);
+        if (d < bd) { bd = d; best = i; }
+    }
+    return best;
 }
 
 // ---------- live data ----------
@@ -344,9 +401,45 @@ static void mn_text_fit(lv_layer_t *L, const lv_font_t *f, lv_color_t c, int x, 
     mn_text(L, f, c, x, y, w, b);
 }
 
-// Icons: the font's symbols where one fits, small drawings for the rest.
+#ifdef CONFIG_KP_PORT_ICONS
+// The KnobOS-style two-layer icon of a bubble (kp_icon.h), or -1.
+static int mn_glyph(int i)
+{
+    switch (i) {
+    case MI_HOME: return KP_ICON_HOME;
+    case MI_INBOX: return KP_ICON_INBOX;
+    case MI_CLAUDE: return KP_ICON_CLAUDE;
+    case MI_BT: return KP_ICON_BATT_4;
+    case MI_QUEUE: return KP_ICON_QUEUE;
+    case MI_SYSTEM: return KP_ICON_SYSTEM;
+    case MI_AUDIO: return KP_ICON_VOLUME;
+    case MI_COLORS: return KP_ICON_THEME;
+    case MI_STYLE: return KP_ICON_STYLE;
+    case MI_SLEEP: return KP_ICON_SLEEP;
+    default: return mi_extra(i) ? kp_icon_for_page(PAGES[s_mi_pg[i]].name) : -1;
+    }
+}
+#endif
+
+// Icons: the KnobOS two-layer glyphs (CONFIG_KP_PORT_ICONS), else the font's symbols where one fits and
+// small drawings for the rest.
 static void mn_icon(lv_layer_t *L, int i, int x, int y, int d, lv_color_t c, lv_color_t fill)
 {
+#ifdef CONFIG_KP_PORT_ICONS
+    int g = mn_glyph(i);
+    if (g >= 0) {
+        // Ink in the accent colour (outlined bubbles): body in the text colour, accent layer in the accent.
+        // Ink on a filled bubble: body in the ink, accent layer a softer mix of ink and bubble.
+        lv_color_t base = c, acc = mixc(c, fill, 45);
+        if (lv_color_eq(c, mi_color(i))) { base = C_TEXT; acc = c; }
+        kp_icon_draw(L, (kp_icon_t)g, x, y, d * 70 / 100, base, acc);
+        return;
+    }
+#endif
+    if (mi_extra(i) && PAGES[s_mi_pg[i]].menu_draw) {
+        PAGES[s_mi_pg[i]].menu_draw(L, x, y, d, c, fill);
+        return;
+    }
     const char *sym = i == MI_HOME ? LV_SYMBOL_HOME : i == MI_INBOX ? LV_SYMBOL_ENVELOPE : i == MI_BT ? LV_SYMBOL_BATTERY_FULL
                     : i == MI_QUEUE ? LV_SYMBOL_LIST : i == MI_AUDIO ? LV_SYMBOL_VOLUME_MAX
                     : mi_extra(i) ? PAGES[s_mi_pg[i]].menu_sym : NULL;
@@ -784,25 +877,86 @@ static void menu_open(void)
     proto_sendf("menu", "\"open\":1");
 }
 
-static void menu_focus(int i)
+static void menu_glide(void)   // the honeycomb eases so the focused bubble is in the middle
 {
-    i = LV_CLAMP(0, i, MI_N - 1);
-    if (i == s_mi_focus) return;
-    s_mi_focus = i;
     s_mn_from_x = s_mn_px;
     s_mn_from_y = s_mn_py;
     lv_anim_delete(&s_mn_px, NULL);
     anim_run(&s_mn_px, menu_pan_cb, 0, 1024, 170, lv_anim_path_ease_out, NULL);
 }
 
-// Knob while the menu is up. Returns true when a notch moved the focus (haptic tick).
-static bool menu_knob(int steps)
+static void menu_focus(int i)
+{
+    i = LV_CLAMP(0, i, MI_N - 1);
+    if (i == s_mi_focus) return;
+    s_mi_focus = i;
+    menu_glide();
+}
+
+// Knob while the menu is up: walks the spiral, wrapping at both ends (HAPTIC_CLICK instead of the tick).
+static void menu_knob(int steps)
 {
     menu_touch();
-    int to = LV_CLAMP(0, s_mi_focus + steps, MI_N - 1);
-    if (to == s_mi_focus) return false;
-    menu_focus(to);
-    return true;
+    int w = s_mi_wpos[s_mi_focus] + steps;
+    bool wrap = w < 0 || w >= MI_N;
+    w = ((w % MI_N) + MI_N) % MI_N;
+    if (s_mi_walk[w] == s_mi_focus) return;
+    menu_focus(s_mi_walk[w]);
+    haptic_play(wrap ? HAPTIC_CLICK : HAPTIC_TICK);
+}
+
+// Finger drag: the honeycomb follows the finger; the bubble nearest the middle takes the focus and
+// gets it on release (glides there).
+static void menu_press_cb(lv_event_t *e)
+{
+    lv_point_t p;
+    lv_indev_get_point(lv_indev_active(), &p);
+    s_mn_dx0 = s_mn_lx = p.x;
+    s_mn_dy0 = s_mn_ly = p.y;
+    s_mn_drag = s_mn_dragged = false;
+    menu_touch();
+}
+
+static void menu_pressing_cb(lv_event_t *e)
+{
+    lv_point_t p;
+    lv_indev_get_point(lv_indev_active(), &p);
+    menu_touch();
+    if (!s_mn_drag) {
+        int dx = p.x - s_mn_dx0, dy = p.y - s_mn_dy0;
+        if (dx * dx + dy * dy < MN_TAP_PX * MN_TAP_PX) return;
+        s_mn_drag = s_mn_dragged = true;
+        lv_anim_delete(&s_mn_px, NULL);
+        s_mn_lx = s_mn_dx0;   // no jump: the movement so far counts
+        s_mn_ly = s_mn_dy0;
+    }
+    s_mn_px -= (float)(p.x - s_mn_lx);
+    s_mn_py -= (float)(p.y - s_mn_ly);
+    s_mn_lx = p.x;
+    s_mn_ly = p.y;
+    float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f;   // stay within the bubbles
+    for (int i = 0; i < MI_N; i++) {
+        float x, y;
+        mn_ax_px(i, &x, &y);
+        x0 = LV_MIN(x0, x); x1 = LV_MAX(x1, x); y0 = LV_MIN(y0, y); y1 = LV_MAX(y1, y);
+    }
+    s_mn_px = LV_CLAMP(x0, s_mn_px, x1);
+    s_mn_py = LV_CLAMP(y0, s_mn_py, y1);
+    int n = mn_nearest();
+    if (n != s_mi_focus) {
+        s_mi_focus = n;
+        haptic_play(HAPTIC_TICK);
+    }
+    menu_layout();
+    lv_obj_invalidate(s_menu);
+}
+
+static void menu_release_cb(lv_event_t *e)
+{
+    if (!s_mn_drag) return;
+    s_mn_drag = false;
+    s_mi_focus = mn_nearest();
+    menu_glide();
 }
 
 static void menu_pick(int i)
@@ -834,6 +988,7 @@ static void menu_click_cb(lv_event_t *e)
     lv_point_t p;
     lv_indev_get_point(lv_indev_active(), &p);
     menu_touch();
+    if (s_mn_dragged) { s_mn_dragged = false; return; }   // that was a pan, not a tap
     int dx = p.x - 180, dy = p.y - MN_X_Y;
     if (dx * dx + dy * dy <= 24 * 24) {   // ✕ (44 px target)
         haptic_play(HAPTIC_TICK);
@@ -847,8 +1002,6 @@ static void menu_click_cb(lv_event_t *e)
     }
     if (best >= 0) menu_pick(best);
 }
-
-static void menu_press_cb(lv_event_t *e) { menu_touch(); }
 
 // ---------- the menu button (on every page, where the page dots were) ----------
 // A small honeycomb pill; one dot per kind of thing waiting (message, Claude, low battery). After a
@@ -966,14 +1119,17 @@ static void build_menu(void)
     lv_obj_add_event_cb(s_menu, menu_draw_cb, LV_EVENT_DRAW_MAIN_END, NULL);
     lv_obj_add_event_cb(s_menu, menu_click_cb, LV_EVENT_CLICKED, NULL);
     lv_obj_add_event_cb(s_menu, menu_press_cb, LV_EVENT_PRESSED, NULL);
+    lv_obj_add_event_cb(s_menu, menu_pressing_cb, LV_EVENT_PRESSING, NULL);
+    lv_obj_add_event_cb(s_menu, menu_release_cb, LV_EVENT_RELEASED, NULL);
     lv_obj_add_flag(s_menu, LV_OBJ_FLAG_HIDDEN);
     s_menu_timer = lv_timer_create(menu_timer_cb, MN_IDLE_MS, NULL);
     lv_timer_pause(s_menu_timer);
     for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in))
         if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER) lv_indev_add_event_cb(in, menu_long_cb, LV_EVENT_LONG_PRESSED, NULL);
     for (int p = 0; p < PAGE_COUNT; p++) {   // pages.inc: a bubble for every page with a menu symbol
-        if (!PAGES[p].menu_sym) continue;
+        if (!PAGES[p].menu_sym && !PAGES[p].menu_draw) continue;
         if (s_mi_n == MI_MAX) { ESP_LOGW(TAG, "menu full: page %s has no bubble", PAGES[p].name); break; }
         s_mi_pg[s_mi_n++] = (int8_t)p;
     }
+    mn_build_walk();
 }

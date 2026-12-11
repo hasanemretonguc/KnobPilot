@@ -10,7 +10,7 @@ import uuid
 from typing import Optional
 
 from . import config as config_mod
-from . import artwork, theme
+from . import artwork, theme, wifi_cache
 from .system import IS_MAC, plat
 from .device import Device
 from .notifications import DbusNotificationReader, NotificationReader
@@ -50,8 +50,12 @@ class Daemon:
         self.loop: Optional[asyncio.AbstractEventLoop] = None
         self.device = Device(on_message=self._from_device_thread, on_connect=self._on_connect_thread,
                              wifi=bool(self.cfg.get("wifi", True)), knob_host=str(self.cfg.get("knob_host", "")))
+        from .ports.ha import HAPort   # port: Home Assistant + printer, polls only while its page is visible
+        self.ha = HAPort(self.cfg, lambda msg: self.device.send(msg), self._run)
         self.knob_bat: dict = {}           # last {"t":"bat"} from the knob: mv, pct, ext, link (#18)
         self._wifi_fut: Optional[asyncio.Future] = None
+        self._wifi_want = "wifi"           # reply type the pending _wifi_cmd waits for
+        self.wifi_nets: Optional[dict] = wifi_cache.load()   # {"nets": [...], "ts": epoch} last seen over USB
         self.stats = Stats()
         self.pending: dict[str, asyncio.Future] = {}
         self.sessions: dict[str, dict] = {}   # session_id -> {"state": working|waiting|idle, "project": str, "ts": float}
@@ -120,6 +124,8 @@ class Daemon:
     def _sync_knob(self) -> None:
         self._push_theme(force=True)
         self._push_claude_status()
+        if self.device.transport == "usb":
+            self.device.send({"t": "wifi"})   # refreshes the saved-network list for the Settings window
         if self.notif:
             need = "needs Full Disk Access" if IS_MAC else "notifications unavailable"
             self.device.send({"t": "inbox", "status": need if self.notif.error else "Discord, WhatsApp, Slack…"})
@@ -141,13 +147,16 @@ class Daemon:
             self.knob_bat = m
             if m.get("ip"):
                 self.device.remember_ip(str(m["ip"]))
-        elif t == "wifi":
-            if self._wifi_fut and not self._wifi_fut.done():
+        elif t in ("wifi", "wifi_scan"):
+            if t == "wifi" and isinstance(m.get("nets"), list) and self.device.transport == "usb":
+                self.wifi_nets = wifi_cache.save(m["nets"])
+            if self._wifi_fut and not self._wifi_fut.done() and t == self._wifi_want:
                 self._wifi_fut.set_result(m)
         elif t == "pair":
             log.debug("knob %s paired with this computer", m.get("id"))
         elif t == "hello":
             log.info("knob fw %s over %s, battery %s mV", m.get("fw"), self.device.transport, m.get("bat_mv"))
+            self.ha.page_changed(m.get("page"))   # a knob that stayed on the Home Assistant page keeps polling
             if "ext" in m:
                 self.knob_bat = {"mv": m.get("bat_mv"), "pct": m.get("pct"), "ext": m.get("ext")}
             # Knob (re)booted or answered our hello: its UI is ready, push everything again.
@@ -167,8 +176,14 @@ class Daemon:
                 self._art_key = None
         elif t == "enc":
             self._on_encoder(m)
+        elif t == "jog":   # port: Jog Dial (ports/jog.py)
+            from .ports import jog
+            jog.handle(m, self)
         elif t == "btn":
-            self._on_button(m)
+            if m.get("page") in ("ha", "printer"):   # port: Home Assistant + printer (ports/ha.py)
+                self.ha.handle_btn(m)
+            else:
+                self._on_button(m)
         elif t == "answer":
             fut = self.pending.get(m.get("id", ""))
             if fut and not fut.done():
@@ -177,6 +192,7 @@ class Daemon:
             self._on_snap(m)
         elif t == "page":
             log.debug("page -> %s", m.get("name"))
+            self.ha.page_changed(m.get("name"))
         elif t == "theme_mode":
             # Picked on the knob's Theme page: Auto follows what we send, Manual pins a stock theme.
             log.info("knob theme: %s", "auto" if m.get("auto") else "manual %s" % m.get("id"))
@@ -226,6 +242,16 @@ class Daemon:
             self._vol_target = int(m["vol"]) if "vol" in m else None
             if self._vol_target is not None and (self._vol_task is None or self._vol_task.done()):
                 self._vol_task = asyncio.ensure_future(self._apply_volume())
+
+    def jog_volume(self, delta: int) -> None:
+        """Jog Dial volume: a relative step through the same latest-wins path as the Home knob."""
+        base = self._vol_target if self._vol_target is not None else getattr(self, "_jog_vol", None)
+        if base is None or time.monotonic() - getattr(self, "_jog_vol_at", 0) > 2:
+            base = plat.get_volume()[0]
+        self._jog_vol = self._vol_target = max(0, min(100, base + delta))
+        self._jog_vol_at = self._last_local_vol = time.monotonic()
+        if self._vol_task is None or self._vol_task.done():
+            self._vol_task = asyncio.ensure_future(self._apply_volume())
 
     async def _apply_volume(self) -> None:
         # Latest-wins: fast knob spins collapse into a few osascript calls.
@@ -548,9 +574,18 @@ class Daemon:
             elif op == "raw":
                 self.device.send(req.get("msg", {}))
             elif op == "status":
+                from .ports.jog import status as jog_status
                 writer.write((json.dumps({"connected": self.device.connected, "link": self.device.transport,
                                           "port": self.device.port, "knob_battery": self.knob_bat,
-                                          "pending": len(self.pending), "sessions": self.sessions}) + "\n").encode())
+                                          "pending": len(self.pending), "sessions": self.sessions,
+                                          "jog": jog_status(), "ha": self.ha.status()}) + "\n").encode())
+            elif op == "apply_config":
+                self.apply_config()
+            elif op in ("secret", "test", "hub_import"):
+                from .ports.settings_logic import settings_request
+                writer.write((json.dumps(await self._run(settings_request, req)) + "\n").encode())
+                await writer.drain()
+                return
             elif op == "wifi":
                 writer.write((json.dumps(await self._wifi_cmd(req.get("msg") or {})) + "\n").encode())
                 await writer.drain()
@@ -562,17 +597,30 @@ class Daemon:
         finally:
             writer.close()
 
+    def apply_config(self) -> None:
+        """Re-reads config.json and applies what can change live (Home Assistant). Thread-safe."""
+        def go() -> None:
+            self.cfg = config_mod.load()
+            self.ha.reconfigure(self.cfg)
+        if self.loop:
+            self.loop.call_soon_threadsafe(go)
+
     async def _wifi_cmd(self, msg: dict) -> dict:
-        """Wi-Fi settings go to the knob over the cable only (it ignores them over the air)."""
+        """Wi-Fi settings go to the knob over the cable only (it ignores them over the air). Without the
+        cable the reply is an error that still carries the last saved-network list (`nets`, `nets_cached`)."""
         if self.device.transport != "usb":
             st = {"ok": False, "link": self.device.transport, "knob": self.device.port}
             st["error"] = ("the knob is linked over Wi-Fi; plug in the USB cable to change its network"
                            if self.device.transport == "wifi" else "knob not connected: plug in the USB cable")
+            if self.wifi_nets:
+                st.update(nets=self.wifi_nets["nets"], nets_cached=True, nets_ts=self.wifi_nets["ts"])
             return st
+        scan = bool(msg.get("scan"))
+        self._wifi_want = "wifi_scan" if scan else "wifi"
         self._wifi_fut = self.loop.create_future()
-        self.device.send({"t": "wifi", **{k: v for k, v in msg.items() if k in ("ssid", "pass", "off")}})
+        self.device.send({"t": "wifi", **{k: v for k, v in msg.items() if k in ("ssid", "pass", "off", "forget", "scan")}})
         try:
-            r = await asyncio.wait_for(self._wifi_fut, timeout=4)
+            r = await asyncio.wait_for(self._wifi_fut, timeout=9 if scan else 4)
         except asyncio.TimeoutError:
             return {"ok": False, "error": "no answer from the knob (old firmware?)"}
         return {"ok": True, **{k: v for k, v in r.items() if k != "t"}}
