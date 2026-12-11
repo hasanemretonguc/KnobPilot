@@ -3,6 +3,7 @@
 Config (~/.knobpilot/config.json), the token is NOT in it (Keychain, `knobpilot ha set-token`):
   "ha": {"url": "http://homeassistant.local:8123",
          "entities": [{"id": "light.desk", "name": "Desk", "kind": "light"}, ...],   # kind: light|switch|climate|sensor (optional)
+         "label": "knob",          # used when "entities" is empty: every HA entity with this label (as KnobOS did)
          "poll_s": 3,
          "printer": {"enabled": false, "label": "knob_printer", "entities": []}}      # label of the HA device/entities
 
@@ -34,6 +35,8 @@ CLIMATE_DEBOUNCE_S = 0.6
 MAX_DELTA = 10
 KINDS = ("light", "switch", "climate", "sensor")
 DEFAULT_PRINTER_LABEL = "knob_printer"
+DEFAULT_LABEL = "knob"
+LABEL_REFRESH_S = 60.0
 # Status of the link, sent as "st" (the knob maps it to a short empty-state text).
 ST_OK, ST_NOCONF, ST_AUTH, ST_OFFLINE, ST_ERROR = "ok", "noconf", "auth", "offline", "error"
 
@@ -325,6 +328,9 @@ class HAPort:
         self.cfg = cfg.get("ha") if isinstance(cfg.get("ha"), dict) else {}
         self.send, self.run, self._client_factory = send, run, client_factory
         self.entities = clean_entities(self.cfg.get("entities"))
+        self.by_label = not self.entities          # no list: discover the entities by HA label
+        self.label = str(self.cfg.get("label") or DEFAULT_LABEL)
+        self._label_at = 0.0
         pr = self.cfg.get("printer") if isinstance(self.cfg.get("printer"), dict) else {}
         self.printer_on = bool(pr.get("enabled", False))
         self.printer_label = str(pr.get("label") or DEFAULT_PRINTER_LABEL)
@@ -387,9 +393,13 @@ class HAPort:
         try:
             if page == "printer":
                 self.printer = parse_printer(c.template(printer_template(self.printer_label, self.printer_ids)) or {})
-            elif self.entities:
+            else:
                 now = time.monotonic()
-                for s in c.template(states_template([e["id"] for e in self.entities])) or []:
+                if self.by_label and now - self._label_at > LABEL_REFRESH_S:
+                    ids = c.template("{{ label_entities(" + json.dumps(self.label) + ") | tojson }}") or []
+                    self.entities = clean_entities(sorted(i for i in ids if isinstance(i, str)))
+                    self._label_at = now
+                for s in (c.template(states_template([e["id"] for e in self.entities])) or []) if self.entities else []:
                     if isinstance(s, dict) and s.get("id"):
                         old = self.states.get(s["id"])
                         if old is not None and now < self._hold.get(s["id"], 0):
