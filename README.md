@@ -1,101 +1,96 @@
 # KnobPilot
 
-Desk control knob for the Mac on a **Waveshare ESP32-S3-Knob-Touch-LCD-1.8** (round 360×360 touch LCD, knob, haptics).
+KnobPilot turns the Waveshare ESP32-S3-Knob-Touch-LCD-1.8 (a round 360×360 touch screen with a rotary knob and a small vibration motor) into a desk companion for your computer. It controls volume and music, shows system load and notifications, and lets you approve or deny Claude Code tool requests by turning the knob instead of switching to the terminal.
 
-- **Home**: knob = system volume, tap = mute, now playing (Spotify / Music), media buttons
-- **System**: CPU / RAM / disk rings, network rate; knob = backlight
-- **Inbox**: Discord / WhatsApp / Slack… notifications with message text, mirrored from macOS Notification Center
-- **Claude**: Claude Code session status and notifications; **approve / deny tool permission prompts on the knob**
+<p align="center">
+  <img src="docs/img/home.png" width="240" alt="Home">
+  <img src="docs/img/claude.png" width="240" alt="Claude sessions">
+  <img src="docs/img/ask.png" width="240" alt="Approval prompt">
+</p>
 
-```
-firmware/   ESP-IDF 5.5 + LVGL 9 firmware
-host/       Python daemon for macOS (serial link, actions, stats, Claude Code hooks)
-docs/       PROTOCOL.md, OMARCHY-TEST.md, LEGACYMULTIMEDIA-ENTEGRASYON.md
-```
+It has two halves. The firmware (`firmware/`, ESP-IDF 5.5 and LVGL 9) draws the screens and reads the knob and touch. A small Python daemon (`host/`) runs on the computer, talks to the knob over USB, gathers the data and carries out what you do on the knob. They speak one JSON object per line, described in [docs/PROTOCOL.md](docs/PROTOCOL.md). The split keeps the device dumb and the logic on the computer, where it is easy to change without reflashing. It works on macOS and on Linux (built for Omarchy / Hyprland).
 
-## Hardware notes
+## The screens
 
-- Pins: `firmware/main/board.h`. Display ST77916 (QSPI), touch CST816 (I2C 0x15), haptics DRV2605 + LRA (0x5A).
-- The knob is a **bidirectional switch**, not a quadrature encoder: a pulse on GPIO8 = clockwise, on GPIO7 = counter-clockwise.
-- USB-C has an analog switch: one plug orientation reaches the ESP32-S3 (`303A:1001`, `/dev/cu.usbmodem*`), the other the companion ESP32 (`1A86:7523`). If only `usbserial` shows up, **flip the plug**.
-- There is no BOOT button on the S3 side, so the firmware keeps native USB as USB-Serial-JTAG (flashing + data). Do not switch it to TinyUSB.
+You swipe left and right between pages, and the knob always does the most useful thing for the page you are on. Tapping the small pill at the bottom (or a long press on an empty spot) opens a honeycomb menu that jumps straight to any page and shows small badges, like the unread count or a low battery.
 
-## Firmware
+<p align="center">
+  <img src="docs/img/menu.png" width="200" alt="Menu">
+  <img src="docs/img/system.png" width="200" alt="System">
+  <img src="docs/img/inbox.png" width="200" alt="Inbox">
+  <img src="docs/img/battery.png" width="200" alt="Battery">
+</p>
+
+**Home** is the page you look at most. The knob is the system volume, a tap mutes, and it shows the current song with its album cover and play, pause and skip buttons. Volume is on the knob because that is what a physical knob is best at. Swipe up for the play queue and tap any song to play it.
+
+**System** shows CPU, RAM and disk as rings and the network speed underneath. Here the knob changes the screen brightness. The little running cat speeds up with CPU load, mostly because it is fun.
+
+**Inbox** mirrors chat notifications (Discord, WhatsApp, Slack, Telegram, Signal and others) with the message text, so you can glance at the knob instead of breaking focus. On macOS it reads the Notification Center database; on Linux it listens to desktop notifications on D-Bus. When you clear a notification on the computer it also disappears from the knob.
+
+**Claude** lists every running Claude Code session with its state (working, waiting, idle), and the rings show how much of your 5-hour and 7-day plan limits and of the context window are used. Tapping a session brings its terminal window to the front.
+
+**Battery** shows the charge of your wireless devices (mouse, keyboard, headphones) with a bolt when one is charging, so a dying mouse never surprises you.
+
+**Theme** is where you pick colours and the drawing style, covered below.
+
+## Approving Claude Code from the knob
+
+When Claude Code wants to run a tool that needs permission, the request pops up on the knob. Turn to choose Allow, Terminal or Deny and tap to answer. The point is that you can keep reading or thinking while an agent works and answer with one hand without hunting for the right terminal tab.
+
+It is deliberately safe. The prompt always opens on Terminal, Allow and Deny are each one click away, and turns in the first moment are ignored, so a bump or an accidental tap decides nothing. The knob never approves anything by itself. If the daemon is not running, the knob is unplugged, the request times out or you pick Terminal, Claude Code simply shows its normal prompt in the terminal as if KnobPilot was not there.
+
+## Game mode, audio output and sleep
+
+<p align="center">
+  <img src="docs/img/game.png" width="200" alt="Game mode">
+  <img src="docs/img/audio.png" width="200" alt="Audio output">
+  <img src="docs/img/queue.png" width="200" alt="Queue">
+  <img src="docs/img/idle.png" width="200" alt="Idle face">
+</p>
+
+While a game runs (detected through MangoHud on Linux) a game screen covers the pages with FPS, CPU, GPU and RAM load, the song and volume on the knob, because that is all you want to see mid-game. Swipe down to reach the normal pages and pull the purple strip back up to return.
+
+Swiping down on Home, or pulling from the top or bottom edge of any page, opens the audio output sheet. Tap your speakers, headset, monitor or Bluetooth device to make it the default output, which saves a trip through system settings.
+
+After a while without touch the knob shows a calm clock face with the song, and later turns its backlight off. The face drifts slightly every minute so the screen does not burn in.
+
+## Styles and themes
+
+<p align="center"><img src="docs/img/styles.png" width="100%" alt="The seven styles"></p>
+
+The Theme page has two tabs. Colours either follow your computer automatically (the active Omarchy theme on Linux, light or dark appearance on macOS) or you pin one of twelve built-in themes on the knob itself. Style changes the whole drawing language rather than just colours: Halo (rings), Headline (big condensed numbers), Bento (colour tiles), Dot Matrix, Hi-Fi (seven-segment digits), Tuner (a radio scale) and Orbit (values as planets). Every page follows the chosen style. They exist because a desk object should match your desk, and because it was a good test that the page code is not tied to one look.
+
+<p align="center"><img src="docs/img/theme.png" width="240" alt="Theme page"></p>
+
+## Getting started
+
+You need the board, a USB-C cable and ESP-IDF v5.5 to build the firmware.
 
 ```bash
-# one-time: ESP-IDF v5.5.6 in ~/esp/esp-idf (Homebrew python3.12; ~/esp/idfenv.sh wraps export.sh)
 cd firmware
-~/esp/idfenv.sh idf.py build
-~/esp/idfenv.sh idf.py -p /dev/cu.usbmodem* flash
+idf.py build
+idf.py -p /dev/cu.usbmodem* flash     # Linux: /dev/ttyACM0
 ```
 
-Fonts in `firmware/main/fonts/` are Montserrat + LVGL symbols regenerated with Latin Extended-A (Turkish characters).
-Factory firmware backup: `backup/factory_16MB.bin` (git-ignored). Restore: `esptool.py write_flash 0 backup/factory_16MB.bin`.
+The USB-C port has a switch inside: one plug orientation reaches the ESP32-S3 and the other reaches a second chip on the board. If your computer only shows a `usbserial` device, flip the plug. The S3 has no BOOT button, so the firmware keeps the native USB as USB-Serial-JTAG; never switch it to TinyUSB or you lose the easy way back into the bootloader.
 
-## Host daemon (macOS)
+Then install and start the daemon on the computer.
 
 ```bash
 cd host
-/opt/homebrew/bin/python3.12 -m venv .venv && .venv/bin/pip install -e .
-.venv/bin/knobpilot run          # leave running
-.venv/bin/knobpilot status
-.venv/bin/knobpilot test ask     # fake approval on the knob
+python3 -m venv .venv && .venv/bin/pip install -e .
+.venv/bin/knobpilot run                 # or install-service to start it at login
+.venv/bin/knobpilot install-hooks --apply
 ```
 
-Config: `~/.knobpilot/config.json` (notification apps, timeouts).
+On Linux `scripts/install-linux.sh` does all of this at once (packages, udev rule, venv and a systemd user service). On macOS the terminal that runs the daemon needs Accessibility permission for the media keys and Full Disk Access for the Inbox; switching audio outputs needs `brew install switchaudio-osx`.
 
-Permissions the daemon needs (granted to the terminal app that runs it):
-- **Accessibility**: media keys.
-- **Full Disk Access**: Inbox (reads the Notification Center database). Discord: turn on User Settings → Notifications → show message content.
+## The daemon commands
 
-## Host daemon (Linux / Omarchy)
+`knobpilot run` starts the daemon and `knobpilot status` tells you whether it is connected. `install-service` makes it start at login (launchd on macOS, systemd on Linux). `install-hooks --apply` adds the Claude Code hooks to `~/.claude/settings.json` so approvals and session states reach the knob, after making a backup. `install-statusline` passes Claude Code's status line data through so the knob can show exact plan usage, and keeps your own status line unchanged. Each of these has an `uninstall-` twin.
 
-Not yet verified on hardware: follow [docs/OMARCHY-TEST.md](docs/OMARCHY-TEST.md).
+For testing, `knobpilot test ask` sends a fake approval, `knobpilot send '{"t":"goto","page":"claude"}'` sends any raw message and `knobpilot snap out.png` saves a screenshot of the knob display. Settings such as which apps reach the Inbox and the timeouts live in `~/.knobpilot/config.json`.
 
-```bash
-scripts/install-linux.sh     # packages, udev rule, venv, systemd --user service (re-runnable)
-journalctl --user -u knobpilot -f
-```
+## For developers
 
-Backends: `wpctl` volume/mic, `playerctl` now playing + cover (`mpris:artUrl`) + media keys,
-D-Bus `Notify` monitor for the Inbox (`jeepney`; apps matched by name: discord, vesktop, slack,
-telegram, whatsapp, signal), `hyprctl` to focus the terminal of a Claude session.
-
-**Theme:** swipe right from Home for the Theme page. **Auto** takes the active Omarchy theme's colours
-(`~/.local/state/omarchy/current/theme/colors.toml`, older `~/.config/omarchy/current/theme`) and follows
-`omarchy-theme-set` within a few seconds; on macOS it follows the system appearance (Dark: KnobPilot,
-Light: Catppuccin Latte). Or pin one of 12 stock Omarchy themes on the knob (**Manual**; works without the
-host). Turn to browse (the page recolours live), tap the small preview for a full-size Home / Game preview,
-Apply or Cancel. Colours change in place, no restart. `config.json` `"theme"` (what Auto follows): `auto` |
-`default` | a stock theme id (`gruvbox`) | path to a theme dir/colors.toml.
-
-**Styles:** the Theme page's **Style** tab switches the whole drawing language, not just colours: Halo
-(rings), Headline (huge condensed numbers and rules), Bento (colour tiles), Dot Matrix (dots and a halftone
-cover), Hi-Fi (seven-segment digits and push keys), Tuner (a scale turning under a fixed pointer) and Orbit
-(values as planets). Turn to browse, Apply; the knob restarts into the new style in about two seconds.
-Every page follows the style, Claude, Battery, Queue and the Theme page included. Screens of every
-style: `tools/sim/pages.sh <id> <name>` and `pages2.sh <id> <name>` render them on the desktop (see `tools/sim`).
-
-**Game screen:** while MangoHud reports a game, a curtain covers the pages: FPS, CPU/GPU/RAM load, music
-and volume (knob). Swipe down for the pages; pull up the purple strip at the bottom to bring it back.
-
-**Audio output:** swipe down on Home (or pull from the top or bottom edge on any page) for the **Output** sheet: the computer's
-outputs (speakers, headset, monitor, Bluetooth). Tap one to make it the default; swipe up or down to close.
-Linux: `pactl` (PipeWire). macOS: needs `brew install switchaudio-osx`.
-
-### Claude usage on the knob
-
-`knobpilot install-statusline` routes Claude Code's `statusLine` through `scripts/statusline-tee.sh`
-(your current status line keeps running, output unchanged; settings.json is backed up). The JSON it
-sees carries the plan limits (`rate_limits`) and exact context use; without it the knob still shows
-context, estimated from the session transcript. Undo: `knobpilot uninstall-statusline`.
-
-### Claude Code hooks
-
-```bash
-.venv/bin/knobpilot install-hooks          # prints the hooks block
-.venv/bin/knobpilot install-hooks --apply  # merges into ~/.claude/settings.json (backup made)
-.venv/bin/knobpilot uninstall-hooks
-```
-
-Approvals fail open: if the daemon/knob is unavailable, times out, or you pick **Terminal**, Claude Code shows its normal prompt.
+`tools/sim` compiles the real firmware UI on the desktop, so you can render every page in every style as PNG without flashing; all images on this page come from it. Adding a new page is one table entry in `firmware/main/pages.inc` built from shared blocks, and it automatically gets all seven styles, every theme, a menu bubble and a sleep face line; [docs/ADDING-A-PAGE.md](docs/ADDING-A-PAGE.md) walks through it. The round 360-pixel screen clips text easily, so `tools/ui-fit` renders the longest possible values to catch overflow before it reaches the device. Pins are in `firmware/main/board.h`; note the knob is a two-direction switch (one pin per direction), not a quadrature encoder.
