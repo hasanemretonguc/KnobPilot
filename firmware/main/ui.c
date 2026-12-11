@@ -280,6 +280,7 @@ typedef struct {
     // Main menu: pages with a symbol get a bubble of their own after the built-in ones (NULL: none; the
     // built-in pages have hand-drawn bubbles in menu.inc).
     const char *menu_sym;                                     // an LV_SYMBOL_* the kp fonts carry
+    void (*menu_draw)(lv_layer_t *L, int x, int y, int d, lv_color_t c, lv_color_t fill);   // bubble icon drawn by the page (instead of menu_sym; menu_sym may then be NULL)
     void (*menu_live)(char *b, size_t n);                     // name tag's second line (NULL: none)
     void (*menu_badge)(char *b, size_t n, lv_color_t *col);   // bubble badge, "" = none (NULL: none)
     void (*idle_line)(char *b, size_t n);                     // sleep face line (NULL: the date)
@@ -446,6 +447,7 @@ typedef struct {
     bool upper;                       // secondary lines upper-case
     int16_t bar_h, bar_r;             // value bars (battery, usage)
     int16_t radius;                   // toast corners
+    const lv_font_t *num;             // big digits (0-9 % + - .) for single-screen pages (Printer)
     int16_t ring_r;                   // a ring the list pages draw (0: none): the Claude footer stays inside it
 } st_kit_t;
 

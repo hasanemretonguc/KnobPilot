@@ -149,5 +149,19 @@ static int ha_on_count(void)
     for (int i = 0; i < s_ha_n; i++) c += s_ha_it[i].s == 'o' && (s_ha_it[i].k == 'l' || s_ha_it[i].k == 'w');
     return c;
 }
-static void pg_ha_live(char *b, size_t n) { snprintf(b, n, s_ha_n ? "%d on" : "Home", ha_on_count()); }
+static void pg_ha_live(char *b, size_t n) { snprintf(b, n, s_ha_n ? "HA · %d on" : "Home Assistant", ha_on_count()); }
+
+// Bubble icon: a light bulb (the Home bubble is KnobPilot's own house, not Home Assistant).
+static void pg_ha_draw(lv_layer_t *L, int x, int y, int d, lv_color_t c, lv_color_t fill)
+{
+    float u = d * (d >= 60 ? 0.2f : 0.26f);
+    int w = d >= 50 ? 3 : 2;
+    int r = (int)(1.25f * u);
+    mn_ring(L, x, y - (int)(0.35f * u), 2 * r, w, c);   // glass
+    mn_line(L, x - 0.45f * u, y - 0.2f * u, x - 0.15f * u, y + 0.45f * u, 1, c);   // filament
+    mn_line(L, x - 0.15f * u, y + 0.45f * u, x + 0.15f * u, y - 0.1f * u, 1, c);
+    mn_line(L, x + 0.15f * u, y - 0.1f * u, x + 0.45f * u, y + 0.45f * u, 1, c);
+    mn_rect(L, x - 0.55f * u, y + 0.95f * u, x + 0.55f * u, y + 1.15f * u + 1, 1, c, LV_OPA_COVER);   // screw base
+    mn_rect(L, x - 0.35f * u, y + 1.3f * u, x + 0.35f * u, y + 1.5f * u + 1, 1, c, LV_OPA_COVER);
+}
 static void pg_ha_idle(char *b, size_t n) { snprintf(b, n, s_ha_n ? "Home · %d on" : "Home Assistant", ha_on_count()); }

@@ -347,6 +347,10 @@ static void mn_text_fit(lv_layer_t *L, const lv_font_t *f, lv_color_t c, int x, 
 // Icons: the font's symbols where one fits, small drawings for the rest.
 static void mn_icon(lv_layer_t *L, int i, int x, int y, int d, lv_color_t c, lv_color_t fill)
 {
+    if (mi_extra(i) && PAGES[s_mi_pg[i]].menu_draw) {
+        PAGES[s_mi_pg[i]].menu_draw(L, x, y, d, c, fill);
+        return;
+    }
     const char *sym = i == MI_HOME ? LV_SYMBOL_HOME : i == MI_INBOX ? LV_SYMBOL_ENVELOPE : i == MI_BT ? LV_SYMBOL_BATTERY_FULL
                     : i == MI_QUEUE ? LV_SYMBOL_LIST : i == MI_AUDIO ? LV_SYMBOL_VOLUME_MAX
                     : mi_extra(i) ? PAGES[s_mi_pg[i]].menu_sym : NULL;
@@ -972,7 +976,7 @@ static void build_menu(void)
     for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in))
         if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER) lv_indev_add_event_cb(in, menu_long_cb, LV_EVENT_LONG_PRESSED, NULL);
     for (int p = 0; p < PAGE_COUNT; p++) {   // pages.inc: a bubble for every page with a menu symbol
-        if (!PAGES[p].menu_sym) continue;
+        if (!PAGES[p].menu_sym && !PAGES[p].menu_draw) continue;
         if (s_mi_n == MI_MAX) { ESP_LOGW(TAG, "menu full: page %s has no bubble", PAGES[p].name); break; }
         s_mi_pg[s_mi_n++] = (int8_t)p;
     }

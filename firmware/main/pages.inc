@@ -317,12 +317,12 @@ static const page_def_t PAGES[PAGE_COUNT] = {
 #endif
 #ifdef CONFIG_KP_PORT_HA
     [PG_HA] = {.name = "ha", .title = "Smart home", .accent = c_amber, .build = pg_ha_build, .knob = pg_ha_knob,
-               .leave = pg_ha_leave, .menu_sym = LV_SYMBOL_POWER, .menu_live = pg_ha_live, .idle_line = pg_ha_idle,
+               .leave = pg_ha_leave, .menu_draw = pg_ha_draw, .menu_live = pg_ha_live, .idle_line = pg_ha_idle,
                .msg = "ha", .on_msg = pg_ha_msg},
 #endif
 #ifdef CONFIG_KP_PORT_PRINTER
-    [PG_PRINTER] = {.name = "printer", .title = "Printer", .accent = c_blue, .build = pg_printer_build,
-                    .leave = pg_printer_leave, .menu_sym = LV_SYMBOL_FILE, .menu_live = pg_printer_live,
+    [PG_PRINTER] = {.name = "printer", .title = "Printer", .accent = c_blue, .build = pg_printer_build, .knob = pg_printer_knob,
+                    .leave = pg_printer_leave, .menu_draw = pg_printer_draw, .menu_live = pg_printer_live,
                     .menu_badge = pg_printer_badge, .idle_line = pg_printer_idle, .msg = "printer", .on_msg = pg_printer_msg},
 #endif
 #ifdef KP_DEMO_PAGE

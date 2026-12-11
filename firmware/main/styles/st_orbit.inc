@@ -408,7 +408,7 @@ static void ob_k_row(lv_obj_t *r, lv_color_t accent)
 }
 static const st_kit_t ob_kit = {
     .head = ob_k_head, .list_y = 98, .list_w = 250, .list_h = 196, .row_gap = 6, .row_pad = 5, .row = ob_k_row,
-    .f1 = OB16, .f2 = OB14, .upper = false, .bar_h = 4, .bar_r = 2, .radius = 18, .ring_r = 150,
+    .f1 = OB16, .f2 = OB14, .upper = false, .bar_h = 4, .bar_r = 2, .radius = 18, .num = &kp_font_28, .ring_r = 150,
 };
 
 #define ST_ORBIT {.name = "Orbit", .blurb = "values are planets on orbits", \
