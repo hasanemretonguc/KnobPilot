@@ -1,0 +1,11 @@
+menu "KnobPilot ports"
+
+config KP_PORT_JOG
+    bool "Jog Dial page (ported from KnobOS)"
+    default y
+    help
+        A page that turns the knob into a scroll / zoom / frame-step / volume wheel for the
+        computer. The knob sends "jog" messages and the host daemon injects the input
+        (host/knobpilot/ports/jog.py), so it works only while the daemon runs.
+
+endmenu

@@ -167,6 +167,9 @@ class Daemon:
                 self._art_key = None
         elif t == "enc":
             self._on_encoder(m)
+        elif t == "jog":   # port: Jog Dial (ports/jog.py)
+            from .ports import jog
+            jog.handle(m, self)
         elif t == "btn":
             self._on_button(m)
         elif t == "answer":
@@ -226,6 +229,16 @@ class Daemon:
             self._vol_target = int(m["vol"]) if "vol" in m else None
             if self._vol_target is not None and (self._vol_task is None or self._vol_task.done()):
                 self._vol_task = asyncio.ensure_future(self._apply_volume())
+
+    def jog_volume(self, delta: int) -> None:
+        """Jog Dial volume: a relative step through the same latest-wins path as the Home knob."""
+        base = self._vol_target if self._vol_target is not None else getattr(self, "_jog_vol", None)
+        if base is None or time.monotonic() - getattr(self, "_jog_vol_at", 0) > 2:
+            base = plat.get_volume()[0]
+        self._jog_vol = self._vol_target = max(0, min(100, base + delta))
+        self._jog_vol_at = self._last_local_vol = time.monotonic()
+        if self._vol_task is None or self._vol_task.done():
+            self._vol_task = asyncio.ensure_future(self._apply_volume())
 
     async def _apply_volume(self) -> None:
         # Latest-wins: fast knob spins collapse into a few osascript calls.
@@ -548,9 +561,11 @@ class Daemon:
             elif op == "raw":
                 self.device.send(req.get("msg", {}))
             elif op == "status":
+                from .ports.jog import status as jog_status
                 writer.write((json.dumps({"connected": self.device.connected, "link": self.device.transport,
                                           "port": self.device.port, "knob_battery": self.knob_bat,
-                                          "pending": len(self.pending), "sessions": self.sessions}) + "\n").encode())
+                                          "pending": len(self.pending), "sessions": self.sessions,
+                                          "jog": jog_status()}) + "\n").encode())
             elif op == "wifi":
                 writer.write((json.dumps(await self._wifi_cmd(req.get("msg") or {})) + "\n").encode())
                 await writer.drain()

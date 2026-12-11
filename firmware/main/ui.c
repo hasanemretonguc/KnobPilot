@@ -253,6 +253,9 @@ static void bright_ramp(int to, uint32_t ms)
 // Adding a page: docs/ADDING-A-PAGE.md (an id here, an entry and a build function in pages.inc).
 enum {
     PG_THEME, PG_HOME, PG_SYSTEM, PG_INBOX, PG_CLAUDE, PG_BT,
+#ifdef CONFIG_KP_PORT_JOG
+    PG_JOG,    // port: Jog Dial (ports/jog.inc)
+#endif
 #ifdef KP_DEMO_PAGE
     PG_DEMO,   // sim-only acceptance test of the page framework (tools/sim/newpage.sh)
 #endif

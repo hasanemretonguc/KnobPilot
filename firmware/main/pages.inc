@@ -283,6 +283,10 @@ static void pg_demo_idle(char *b, size_t n)
 }
 #endif
 
+#ifdef CONFIG_KP_PORT_JOG
+#include "ports/jog.inc"
+#endif
+
 // ---------- the table ----------
 static const page_def_t PAGES[PAGE_COUNT] = {
     [PG_THEME] = {.name = "theme", .title = "Theme", .accent = c_accent, .build = build_theme,
@@ -293,6 +297,11 @@ static const page_def_t PAGES[PAGE_COUNT] = {
                   .enter = unread_changed},
     [PG_CLAUDE] = {.name = "claude", .title = "Claude", .accent = c_claude, .build = build_claude, .knob = pg_claude_knob},
     [PG_BT] = {.name = "bt", .title = "Battery", .accent = c_green, .build = build_bt, .knob = pg_bt_knob},
+#ifdef CONFIG_KP_PORT_JOG
+    [PG_JOG] = {.name = "jog", .title = "Jog", .accent = c_accent, .build = pg_jog_build, .knob = pg_jog_knob,
+                .enter = pg_jog_enter, .leave = pg_jog_leave, .menu_sym = LV_SYMBOL_UP LV_SYMBOL_DOWN,
+                .menu_live = pg_jog_live, .idle_line = pg_jog_idle},
+#endif
 #ifdef KP_DEMO_PAGE
     [PG_DEMO] = {.name = "demo", .title = "Tasks", .accent = c_teal, .build = pg_demo_build,
                  .menu_sym = LV_SYMBOL_OK, .menu_live = pg_demo_live, .menu_badge = pg_demo_badge,

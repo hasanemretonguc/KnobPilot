@@ -9,11 +9,11 @@ LVOUT  := build
 ifeq ($(DEMO),1)
 OUT    := build-demo
 BIN    := knobsim-demo
-DEFS   := -DKP_DEMO_PAGE=1
+DEFS   := -DKP_DEMO_PAGE=1 -DCONFIG_KP_PORT_JOG=1
 else
 OUT    := build
 BIN    := knobsim
-DEFS   :=
+DEFS   := -DCONFIG_KP_PORT_JOG=1
 endif
 CC     ?= cc
 CFLAGS := -O1 -g -w -I. -Istubs -I$(LVOUT) -I$(LVGL) -I$(LVGL)/src -I$(FW)/main -I$(CJSON) \

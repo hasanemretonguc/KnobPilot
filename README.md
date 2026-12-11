@@ -14,6 +14,7 @@ A desk knob for your computer, built on the Waveshare ESP32-S3-Knob-Touch-LCD-1.
 - **Inbox**: chat notifications (Discord, WhatsApp, Slack, ...).
 - **Claude**: running Claude Code sessions, plan limits, context usage.
 - **Approvals**: a Claude Code permission request pops up; turn to Allow / Terminal / Deny. It opens on Terminal and never approves anything by itself.
+- **Jog**: the knob as a scroll / zoom / frame-step / volume wheel for the Mac (tap = next mode, hold = list). Needs Accessibility for `/Applications/KnobPilot.app`; works only while the daemon runs.
 - **Battery**, **game mode**, **audio output switcher**, sleep clock, 12 themes and 7 drawing styles.
 
 Firmware in `firmware/` (ESP-IDF 5.5, LVGL 9), a Python daemon on the computer in `host/`, JSON lines over USB or Wi-Fi ([docs/PROTOCOL.md](docs/PROTOCOL.md)). macOS and Linux.

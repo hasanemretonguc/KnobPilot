@@ -136,3 +136,18 @@ On the battery: Wi-Fi modem sleep, backlight off after at most 2 min idle, a toa
 row on the Battery page (and in the idle-face line / menu badge), and below 3.4 V for 30 s a "Battery empty" card and
 deep sleep (turn the knob to wake). On the cable Wi-Fi runs at full power and nothing sleeps.
 Debug (sim): `kbat <pct> <ext>`, `linkev <0|1>`, `batempty`.
+
+## KnobOS port (append-only)
+
+### Jog Dial (`jog` page)
+
+Page `jog` (last swipe page, menu bubble "Jog"; build option `CONFIG_KP_PORT_JOG`, default on). Tap = next mode, long press = mode
+list, the mode is stored on the knob (NVS `knobpilot`/`jog_mode`). It works only while the host daemon runs: the
+knob sends the turns, the daemon injects the input (`host/knobpilot/ports/jog.py`, macOS Quartz CGEvent).
+
+| direction | t | fields | effect |
+|---|---|---|---|
+| knob → host | `jog` | `mode`, `d` (+cw / −ccw notches), `x`? (speed multiplier 1/2/4/7/12, scroll modes only, default 1) | `scroll_v` wheel `-d*x` lines (clockwise = down) · `scroll_h` · `zoom` Cmd+`=` / Cmd+`-` (`|d|` times, max 8) · `frames` Right / Left arrow · `volume` ±2 % per notch through the daemon's volume path |
+
+Injection needs the Accessibility permission for the app that runs the daemon (`/Applications/KnobPilot.app`). Without it the daemon
+drops `jog` input (volume still works), logs one error line and reports `"jog": {"accessibility": false}` in `knobpilot status`.
