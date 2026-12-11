@@ -54,6 +54,7 @@ class Daemon:
         self.ha = HAPort(self.cfg, lambda msg: self.device.send(msg), self._run)
         from .battery_log import BatteryLog   # history + drain report (#19)
         self.bat_log = BatteryLog()
+        self._dark = False
         self._page = ""                    # page the knob shows, for the drain report
         self.knob_bat: dict = {}           # last {"t":"bat"} from the knob: mv, pct, ext, link (#18)
         self._wifi_fut: Optional[asyncio.Future] = None
@@ -195,6 +196,8 @@ class Daemon:
                 fut.set_result(m.get("decision", "terminal"))
         elif t in ("snap_begin", "snap", "snap_end"):
             self._on_snap(m)
+        elif t == "dark":
+            self._dark = bool(m.get("on"))   # knob screen is off: slow the periodic pushes (#20)
         elif t == "page":
             log.debug("page -> %s", m.get("name"))
             self._page = str(m.get("name") or "")
@@ -405,7 +408,7 @@ class Daemon:
                 await self._push_state()
             except Exception:
                 log.exception("state push failed")
-            await asyncio.sleep(2.0)
+            await asyncio.sleep(10.0 if self._dark else 2.0)
 
     async def _stats_loop(self) -> None:
         while True:
@@ -415,7 +418,7 @@ class Daemon:
                     self.device.send(self.stats.game_msg)
             else:
                 self.stats.sample()
-            await asyncio.sleep(1.0)
+            await asyncio.sleep(5.0 if self._dark else 1.0)
 
     async def _battery_loop(self) -> None:
         """Peripheral batteries every 60 s (and at once after the knob (re)boots: sig reset)."""

@@ -43,6 +43,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `btn` | `page`, `id` | button tapped |
 | `answer` | `id`, `decision` allow/deny/terminal | approval answered |
 | `page` | `name` theme/home/system/inbox/claude/bt | page changed |
+| `dark` | `on` 1/0 | Backlight went off / came back (idle face on the battery). The daemon sends its periodic stats and state pushes every 5-10 s instead of 1-2 s meanwhile (#20) |
 | `menu` | `open` 1 | main menu opened (informational; the host ignores it) |
 | `theme_mode` | `auto` bool, `id` (stock theme id when `auto` is false) | theme picked on the knob's Theme page; also sent after `hello` |
 | `bat` | `mv`, `pct` (-1 = unknown), `ext` 1 = on external power, `link` usb/wifi, `ip` Wi-Fi address or "" | knob battery, every 30 s and on change |

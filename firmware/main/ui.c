@@ -1063,6 +1063,7 @@ static void bt_draw(const cJSON *items)
         s_bt_kind[i] = kd[0] == 'k' ? 'k' : kd[0] == 'm' ? 'm' : kd[0] == 'h' ? 'h' : 'b';
         bool chg = cJSON_IsTrue(cJSON_GetObjectItem(it, "chg"));
         s_bt_chg[i] = chg;
+        bool unk = cJSON_IsTrue(cJSON_GetObjectItem(it, "u"));   // percent unknown (charging, never on battery)
         lv_color_t col = bt_color(p);
 
         lv_obj_t *row;
@@ -1072,7 +1073,7 @@ static void bt_draw(const cJSON *items)
             row = kit_row(s_bt_list, col, false);
             f = KIT->f1;
             bar_w = kit_inner(s_bt_list, row);
-            name_w = bar_w - 76;   // bolt + "100%" stay clear on the right
+            name_w = bar_w - (unk ? 104 : 76);   // bolt + "100%" stay clear on the right
         } else {
             row = lv_obj_create(s_bt_list);
             lv_obj_set_size(row, lv_pct(100), LV_SIZE_CONTENT);
@@ -1100,7 +1101,8 @@ static void bt_draw(const cJSON *items)
         lv_obj_align(right, LV_ALIGN_RIGHT_MID, 0, 0);
         if (chg) label(right, &kp_font_14, C_GREEN, LV_SYMBOL_CHARGE);   // charging: bolt + green bar
         lv_obj_t *pc = label(right, f, col, "");
-        lv_label_set_text_fmt(pc, "%d%%", p);
+        if (unk) lv_label_set_text(pc, "charging");
+        else lv_label_set_text_fmt(pc, "%d%%", p);
         if (KIT) {
             lv_obj_set_flex_align(right, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
             lv_obj_set_height(right, lv_font_get_line_height(f));
@@ -1130,11 +1132,12 @@ static int s_kb_pct = -1;         // knob battery %, -1 = unknown
 static void bt_render(void)
 {
     cJSON *all = cJSON_CreateArray();
-    if (s_kb_pct >= 0) {
+    if (s_kb_pct >= 0 || s_kb_ext) {   // on the cable with no known percent: "charging" and a full bar
         cJSON *k = cJSON_CreateObject();
         cJSON_AddStringToObject(k, "n", "KnobPilot");
         cJSON_AddStringToObject(k, "s", "Knob");
-        cJSON_AddNumberToObject(k, "p", s_kb_pct);
+        cJSON_AddNumberToObject(k, "p", s_kb_pct >= 0 ? s_kb_pct : 100);
+        if (s_kb_pct < 0) cJSON_AddBoolToObject(k, "u", 1);
         cJSON_AddStringToObject(k, "k", "bt");
         if (s_kb_ext) cJSON_AddBoolToObject(k, "chg", 1);
         cJSON_AddItemToArray(all, k);
@@ -2024,6 +2027,10 @@ static void refr_pace_restore(void)
     lv_timer_t *rt = lv_display_get_refr_timer(NULL);
     if (rt) lv_timer_set_period(rt, 16);
     s_refr_cur = 16;
+    for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in)) {
+        lv_timer_t *it = lv_indev_get_read_timer(in);
+        if (it) lv_timer_set_period(it, 16);
+    }
 }
 
 static void idle_wake(void)
@@ -2121,6 +2128,14 @@ static void refr_pace(void)
     uint32_t want = 16;
     if (!s_kb_ext && s_idle_on) want = s_backlight_off ? 1000 : 100;
     if (s_refr_cur != want) { s_refr_cur = want; lv_timer_set_period(rt, want); }
+    // Touch is polled over I2C by an LVGL timer (60/s by default): 10/s is plenty to catch a wake-up tap.
+    for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in)) {
+        lv_timer_t *it = lv_indev_get_read_timer(in);
+        if (it) lv_timer_set_period(it, (s_idle_on && !s_kb_ext) ? 100 : 16);
+    }
+    static int dark = -1;   // tell the host: it can send its once-a-second numbers less often (#20)
+    int d = s_idle_on && s_backlight_off;
+    if (d != dark) { dark = d; proto_sendf("dark", "\"on\":%d", d); }
 }
 
 static void idle_timer_cb(lv_timer_t *t)
