@@ -17,6 +17,7 @@ esp_err_t i2c_bus_init(i2c_master_bus_handle_t *out_bus);
 
 // touch.c
 esp_err_t touch_init(i2c_master_bus_handle_t bus, lv_display_t *disp);
+void touch_lowpower(bool on);   // let the touch chip auto-sleep (screen dark on the battery)
 
 // knob.c
 typedef void (*knob_cb_t)(int steps);   // +1 clockwise, -1 counter-clockwise

@@ -38,6 +38,7 @@ static void haptic_task(void *arg)
     uint8_t seq[3];
     for (;;) {
         if (xQueueReceive(s_q, seq, portMAX_DELAY) != pdTRUE) continue;
+        wr(REG_MODE, 0x00);   // out of standby (it idles at ~25 uA there instead of ~2 mA, #20)
         wr(REG_WAVESEQ1, seq[0]);
         wr(REG_WAVESEQ1 + 1, seq[1]);
         wr(REG_WAVESEQ1 + 2, seq[2]);
@@ -49,6 +50,7 @@ static void haptic_task(void *arg)
             vTaskDelay(pdMS_TO_TICKS(5));
             if (rd(REG_GO, &go) != ESP_OK) break;
         }
+        if (!uxQueueMessagesWaiting(s_q)) wr(REG_MODE, 0x40);   // back to standby
     }
 }
 
@@ -74,6 +76,7 @@ esp_err_t haptic_init(i2c_master_bus_handle_t bus)
     wr(REG_LIBRARY, 6);                 // LRA library
     wr(REG_CONTROL3, 0xA8);             // value verified on this board by the community test app
 
+    wr(REG_MODE, 0x40);                 // standby until the first effect (#20)
     s_q = xQueueCreate(8, 3);
     xTaskCreatePinnedToCore(haptic_task, "haptic", 3072, NULL, 3, NULL, 0);
     s_ok = true;

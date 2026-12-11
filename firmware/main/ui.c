@@ -2022,6 +2022,7 @@ static void idle_gone_cb(lv_anim_t *a)
 }
 
 static uint32_t s_refr_cur = 16;
+static void refr_pace(void);
 static void refr_pace_restore(void)
 {
     lv_timer_t *rt = lv_display_get_refr_timer(NULL);
@@ -2039,6 +2040,8 @@ static void idle_wake(void)
     if (!s_idle_on) return;
     s_idle_on = false;
     s_backlight_off = false;
+    s_idle_on = false;
+    refr_pace();
     refr_pace_restore();
     lv_obj_remove_flag(s_idle, LV_OBJ_FLAG_CLICKABLE);   // touches go to the page while it fades
     lv_anim_delete(s_idle, NULL);
@@ -2115,6 +2118,7 @@ static bool idle_relight(void)
     s_idle_since = lv_tick_get();
     if (!s_backlight_off) return false;
     s_backlight_off = false;
+    refr_pace();
     bright_ramp(idle_dim_level(), 600);
     return true;
 }
@@ -2127,6 +2131,10 @@ static void refr_pace(void)
     if (!rt) return;
     uint32_t want = 16;
     if (!s_kb_ext && s_idle_on) want = s_backlight_off ? 1000 : 100;
+    // Dark on the battery: nothing to show, so no frames at all until the backlight is back.
+    static bool paused;
+    bool pause = !s_kb_ext && s_idle_on && s_backlight_off;
+    if (pause != paused) { paused = pause; if (pause) lv_timer_pause(rt); else lv_timer_resume(rt); }
     if (s_refr_cur != want) { s_refr_cur = want; lv_timer_set_period(rt, want); }
     // Touch is polled over I2C by an LVGL timer (60/s by default): 10/s is plenty to catch a wake-up tap.
     for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in)) {
@@ -2135,7 +2143,7 @@ static void refr_pace(void)
     }
     static int dark = -1;   // tell the host: it can send its once-a-second numbers less often (#20)
     int d = s_idle_on && s_backlight_off;
-    if (d != dark) { dark = d; proto_sendf("dark", "\"on\":%d", d); }
+    if (d != dark) { dark = d; proto_sendf("dark", "\"on\":%d", d); touch_lowpower(d && !s_kb_ext); }
 }
 
 static void idle_timer_cb(lv_timer_t *t)

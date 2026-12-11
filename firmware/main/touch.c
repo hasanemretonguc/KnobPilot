@@ -90,3 +90,12 @@ esp_err_t touch_init(i2c_master_bus_handle_t bus, lv_display_t *disp)
     ESP_LOGI(TAG, "ready");
     return ESP_OK;
 }
+
+// Battery saver (#20): with the screen dark the CST816 may fall asleep by itself (it wakes on touch; the
+// first tap can be eaten, the knob wakes the screen too). Lit: auto-sleep off so no tap is lost.
+void touch_lowpower(bool on)
+{
+    if (!s_dev) return;
+    uint8_t v[2] = {0xFE, on ? 0x00 : 0x01};
+    i2c_master_transmit(s_dev, v, 2, 50);
+}
