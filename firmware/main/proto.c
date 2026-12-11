@@ -1,4 +1,5 @@
 #include "proto.h"
+#include "esp_heap_caps.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -182,7 +183,8 @@ static void dispatch_task(void *arg)
 
 static void usb_rx_task(void *arg)
 {
-    static char line[RX_LINE_MAX];
+    char *line = heap_caps_malloc(RX_LINE_MAX, MALLOC_CAP_SPIRAM);   // PSRAM: 4 KB of internal RAM stay free for Wi-Fi
+    if (!line) vTaskDelete(NULL);
     size_t len = 0;
     bool overflow = false;
     uint8_t buf[256];

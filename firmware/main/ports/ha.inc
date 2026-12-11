@@ -15,7 +15,7 @@ typedef struct {
     char k, s;   // k: l light, w switch, c climate, n sensor (no tap) · s: o on, f off, u unavailable
 } ha_it_t;
 
-static ha_it_t s_ha_it[HA_MAX];
+static ha_it_t *s_ha_it;   // PSRAM, allocated in pg_ha_build: keeps 1.5 KB of internal BSS free for Wi-Fi
 static int s_ha_n;
 static char s_ha_adj[48];   // climate entity in adjust mode, "" = none
 static char s_ha_empty[32] = "Waiting for host";
@@ -76,6 +76,7 @@ static void ha_hold_cb(lv_event_t *e)
 
 static void pg_ha_build(lv_obj_t *page)
 {
+    if (!s_ha_it) s_ha_it = heap_caps_calloc(HA_MAX, sizeof(ha_it_t), MALLOC_CAP_SPIRAM);
     kp_list_page(page, PG_HA, s_ha_empty);
     s_kpl[PG_HA].empty_text = s_ha_empty;
     s_ha_adj_timer = lv_timer_create(ha_adj_timer_cb, HA_ADJ_MS, NULL);
@@ -84,6 +85,7 @@ static void pg_ha_build(lv_obj_t *page)
 
 static void pg_ha_msg(const cJSON *m)   // {"t":"ha","st":"ok|noconf|auth|offline|error","items":[...]}
 {
+    if (!s_ha_it) return;
     const char *st = json_str(m, "st", "ok");
     const char *empty = !strcmp(st, "noconf") ? "HA not set up" : !strcmp(st, "auth") ? "HA token rejected"
                       : !strcmp(st, "offline") ? "HA offline" : !strcmp(st, "ok") ? "No entities" : "HA error";
