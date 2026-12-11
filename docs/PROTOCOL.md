@@ -10,7 +10,8 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `hello` | | knob replies `hello` (and `theme_mode`) |
 | `ping` | | knob replies `pong` with `bat_mv` |
 | `pair` | `key` 64 hex chars | **USB only.** This computer's Wi-Fi link key (`~/.knobpilot/link.key`). The daemon sends it on every cable connect; the knob keeps the last one in NVS and replies `pair` `ok`, `id` |
-| `wifi` | `ssid`, `pass` · or `off` 1 · or nothing | **USB only.** Store the network and join it / forget it / just report. Reply `wifi`: `state` off/connecting/up/linked, `ssid`, `ip`, `rssi`, `id`, `paired` (never the password) |
+| `wifi` | `ssid`, `pass` · or `forget` (ssid) · or `off` 1 · or `scan` 1 · or nothing | **USB only** (refused over TCP, so listing is USB-only too; the daemon caches the last `nets` list for the Wi-Fi case). The knob keeps up to 5 networks (slot 0 = newest). `ssid`+`pass`: add, or update the password of a saved ssid; either way it moves to the front and the knob reconnects. `forget`: remove that one network. `off` 1: **forget all networks and turn Wi-Fi off** (unchanged meaning). Nothing: just report. Reply `wifi`: `state` off/connecting/up/linked, `nets` `[{ssid, cur?:true}]` (`cur` = the network joined or being joined; never passwords), `ssid` (current, else first saved; kept for older hosts), `ip`, `rssi`, `id`, `paired`. `scan` 1: reply `wifi_scan` instead (below) |
+| `wifi_scan` | `aps` `[{ssid, rssi, auth, saved?:true}]`, `err` on failure | Reply to `wifi` `scan`. Works while joined (the link is untouched), while connecting or with Wi-Fi off (the radio is raised just for the scan, same RAM guard). Hidden SSIDs dropped, one entry per SSID (strongest), sorted by `rssi`, max 20. `auth` open/wep/wpa/wpa2/wpa3/enterprise/other. Takes 2-4 s |
 | `state` | `vol` 0-100, `muted`, `time` "HH:MM", `title`, `artist`, `playing` | Home page |
 | `stats` | `gauges`: `[{"l":"CPU","v":23}, …]` (3), `net` string, `fps`? | System page. `fps` > 0 (a game is running, from MangoHud) replaces the cat with a big FPS number; absent/0 brings the cat back |
 | `game` | `on` 1: `name` (≤18), `fps`, `ms` string, `cpu`, `gpu`, `ram` % (-1 unknown), `temp` GPU °C (-1 unknown), every second. `on` 0 (once): `name`, `dur` | Game mode. A curtain (FPS, load bars, music, knob = volume) opens when the game starts; swipe down for the pages, pull up from the purple bottom band to return (automatic after 30 s untouched). No idle face meanwhile; after 10 min the game face dims to 40 %. `on` 0 goes Home with a 3 s "Game closed" card. Host silent for 2 min also leaves game mode |
@@ -108,7 +109,10 @@ TCP **7720**. While no host is linked and nothing talks on the cable it broadcas
 `{"t":"beacon","id":"kp-xxxxxx","port":7720}` on UDP **7721** every 2 s; the daemon connects to the sender. Without a
 beacon (a firewall such as ufw drops it) it tries `knob_host` from `config.json`, else the address the knob last
 reported in `bat` while on the cable (`~/.knobpilot/knob_ip`). A fresh flash without a stored network never turns
-Wi-Fi on; a boot after a crash skips it once.
+Wi-Fi on; a boot after a crash skips it once. **Several networks:** the knob scans and joins the strongest saved network
+it can see; if the scan finds none it tries them in saved order, and after a failed join or a drop it retries the same
+way (a network that just failed is skipped until all have failed). A knob flashed before this existed has one network
+in the old `ssid`/`pass` NVS keys; it is moved to slot 0 on first boot.
 
 **The cable wins.** As soon as a line arrives over USB the knob drops the TCP client, ignores TCP lines, stops the
 beacon and refuses new connections; the daemon likewise prefers the serial port and leaves Wi-Fi the moment the

@@ -10,7 +10,7 @@ import uuid
 from typing import Optional
 
 from . import config as config_mod
-from . import artwork, theme
+from . import artwork, theme, wifi_cache
 from .system import IS_MAC, plat
 from .device import Device
 from .notifications import DbusNotificationReader, NotificationReader
@@ -54,6 +54,8 @@ class Daemon:
         self.ha = HAPort(self.cfg, lambda msg: self.device.send(msg), self._run)
         self.knob_bat: dict = {}           # last {"t":"bat"} from the knob: mv, pct, ext, link (#18)
         self._wifi_fut: Optional[asyncio.Future] = None
+        self._wifi_want = "wifi"           # reply type the pending _wifi_cmd waits for
+        self.wifi_nets: Optional[dict] = wifi_cache.load()   # {"nets": [...], "ts": epoch} last seen over USB
         self.stats = Stats()
         self.pending: dict[str, asyncio.Future] = {}
         self.sessions: dict[str, dict] = {}   # session_id -> {"state": working|waiting|idle, "project": str, "ts": float}
@@ -122,6 +124,8 @@ class Daemon:
     def _sync_knob(self) -> None:
         self._push_theme(force=True)
         self._push_claude_status()
+        if self.device.transport == "usb":
+            self.device.send({"t": "wifi"})   # refreshes the saved-network list for the Settings window
         if self.notif:
             need = "needs Full Disk Access" if IS_MAC else "notifications unavailable"
             self.device.send({"t": "inbox", "status": need if self.notif.error else "Discord, WhatsApp, Slack…"})
@@ -143,8 +147,10 @@ class Daemon:
             self.knob_bat = m
             if m.get("ip"):
                 self.device.remember_ip(str(m["ip"]))
-        elif t == "wifi":
-            if self._wifi_fut and not self._wifi_fut.done():
+        elif t in ("wifi", "wifi_scan"):
+            if t == "wifi" and isinstance(m.get("nets"), list) and self.device.transport == "usb":
+                self.wifi_nets = wifi_cache.save(m["nets"])
+            if self._wifi_fut and not self._wifi_fut.done() and t == self._wifi_want:
                 self._wifi_fut.set_result(m)
         elif t == "pair":
             log.debug("knob %s paired with this computer", m.get("id"))
@@ -593,16 +599,21 @@ class Daemon:
             self.loop.call_soon_threadsafe(go)
 
     async def _wifi_cmd(self, msg: dict) -> dict:
-        """Wi-Fi settings go to the knob over the cable only (it ignores them over the air)."""
+        """Wi-Fi settings go to the knob over the cable only (it ignores them over the air). Without the
+        cable the reply is an error that still carries the last saved-network list (`nets`, `nets_cached`)."""
         if self.device.transport != "usb":
             st = {"ok": False, "link": self.device.transport, "knob": self.device.port}
             st["error"] = ("the knob is linked over Wi-Fi; plug in the USB cable to change its network"
                            if self.device.transport == "wifi" else "knob not connected: plug in the USB cable")
+            if self.wifi_nets:
+                st.update(nets=self.wifi_nets["nets"], nets_cached=True, nets_ts=self.wifi_nets["ts"])
             return st
+        scan = bool(msg.get("scan"))
+        self._wifi_want = "wifi_scan" if scan else "wifi"
         self._wifi_fut = self.loop.create_future()
-        self.device.send({"t": "wifi", **{k: v for k, v in msg.items() if k in ("ssid", "pass", "off")}})
+        self.device.send({"t": "wifi", **{k: v for k, v in msg.items() if k in ("ssid", "pass", "off", "forget", "scan")}})
         try:
-            r = await asyncio.wait_for(self._wifi_fut, timeout=4)
+            r = await asyncio.wait_for(self._wifi_fut, timeout=9 if scan else 4)
         except asyncio.TimeoutError:
             return {"ok": False, "error": "no answer from the knob (old firmware?)"}
         return {"ok": True, **{k: v for k, v in r.items() if k != "t"}}

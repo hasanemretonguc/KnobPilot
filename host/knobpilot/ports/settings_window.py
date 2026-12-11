@@ -9,17 +9,18 @@ import subprocess
 import threading
 from typing import Any, Callable
 
+from .. import wifi_view
 from . import jog, secrets, settings_logic as sl
 from .ha import TOKEN_NAME
 
 AX_PANE = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
-W, H = 540, 440
+W, H = 540, 580
 
 
 def make(daemon: Any):
     import objc
-    from AppKit import (NSApplication, NSBackingStoreBuffered, NSButton, NSMakeRect, NSSecureTextField,
-                        NSSwitchButton, NSTabView, NSTabViewItem, NSTextField, NSWindow, NSWorkspace,
+    from AppKit import (NSApplication, NSBackingStoreBuffered, NSButton, NSMakeRect, NSScrollView, NSSecureTextField,
+                        NSSwitchButton, NSTableColumn, NSTableView, NSTabView, NSTabViewItem, NSTextField, NSWindow, NSWorkspace,
                         NSWindowStyleMaskClosable, NSWindowStyleMaskMiniaturizable, NSWindowStyleMaskTitled)
     from Foundation import NSObject, NSURL
     from PyObjCTools import AppHelper
@@ -88,6 +89,19 @@ def make(daemon: Any):
             self.y -= 34
             return out
 
+    class Rows(NSObject):
+        """Data source of a one-column list; rows = [(key, text)]."""
+        def init(self):
+            self = objc.super(Rows, self).init()
+            self.rows = []
+            return self
+
+        def numberOfRowsInTableView_(self, tv):
+            return len(self.rows)
+
+        def tableView_objectValueForTableColumn_row_(self, tv, col, row):
+            return self.rows[row][1]
+
     class Settings(NSObject):
         def init(self):
             self = objc.super(Settings, self).init()
@@ -113,6 +127,7 @@ def make(daemon: Any):
         @objc.python_method
         def show(self):
             self.refresh()
+            self._wifi({})
             NSApplication.sharedApplication().activateIgnoringOtherApps_(True)
             self.win.makeKeyAndOrderFront_(None)
 
@@ -170,38 +185,76 @@ def make(daemon: Any):
 
         # ------------------------------------------------ Wi-Fi
         @objc.python_method
+        def _table(self, p, h, src):
+            sv = NSScrollView.alloc().initWithFrame_(NSMakeRect(20, p.y - h + 17, 480, h))
+            sv.setHasVerticalScroller_(True)
+            sv.setBorderType_(2)
+            tv = NSTableView.alloc().initWithFrame_(sv.bounds())
+            col = NSTableColumn.alloc().initWithIdentifier_("c")
+            col.setWidth_(460)
+            tv.addTableColumn_(col)
+            tv.setHeaderView_(None)
+            tv.setDataSource_(src)
+            tv.setDelegate_(self)
+            sv.setDocumentView_(tv)
+            p.v.addSubview_(sv)
+            p.y -= h + 8
+            return tv
+
+        @objc.python_method
         def buildWifi(self, p):
-            p.label("Knob Wi-Fi network", bold=True); p.y -= 22
+            p.label("Saved on the knob (up to 5)", bold=True); p.y -= 22
             self.wifiState = p.label("State: press Refresh")
-            p.y -= 28
+            p.y -= 24
+            self.savedSrc = Rows.alloc().init()
+            self.savedTable = self._table(p, 90, self.savedSrc)
+            p.buttons(("Forget selected", self, "wifiForget:"), ("Refresh", self, "wifiRefresh:"),
+                      ("Forget all", self, "wifiOff:"))
+            p.label("Nearby networks", bold=True); p.y -= 22
+            self.scanSrc = Rows.alloc().init()
+            self.scanTable = self._table(p, 100, self.scanSrc)
+            p.buttons(("Scan", self, "wifiScan:"))
             self.ssid = p.field("Network (SSID)")
             self.wpass = p.field("Password", secure=True)
-            p.buttons(("Save to knob", self, "wifiSave:"), ("Refresh", self, "wifiRefresh:"),
-                      ("Wi-Fi off", self, "wifiOff:"))
+            p.buttons(("Save to knob", self, "wifiSave:"))
             self.wifiMsg = p.label("", grey=True)
             p.y -= 26
-            p.note("The knob accepts a network only over the USB cable. After that the daemon finds it over Wi-Fi "
-                   "by itself. There is no network scan: type the name.", 3)
+            p.note("Changes and scans need the USB cable. Saving a name that is already saved updates its password. "
+                   "The knob joins the strongest saved network it can see. Pick a scan result to fill the name.", 3)
+
+        def tableViewSelectionDidChange_(self, note):
+            tv = note.object()
+            if tv is self.scanTable and tv.selectedRow() >= 0:
+                self.ssid.setStringValue_(self.scanSrc.rows[tv.selectedRow()][0])
+                self.win.makeFirstResponder_(self.wpass)
 
         @objc.python_method
         def _wifi(self, msg):
-            self.wifiMsg.setStringValue_("working...")
+            self.wifiMsg.setStringValue_("scanning..." if msg.get("scan") else "working...")
 
             def work():
                 fut = asyncio.run_coroutine_threadsafe(daemon._wifi_cmd(msg), daemon.loop)
-                return fut.result(timeout=8)
+                return fut.result(timeout=12)
 
             def done(r):
                 if isinstance(r, tuple):
                     r = {"ok": False, "error": r[1]}
-                if r.get("ok") or r.get("link") == "wifi":
-                    if r.get("link") == "wifi" and not r.get("ok"):
-                        self.wifiState.setStringValue_("State: linked over Wi-Fi to %s" % r.get("knob"))
-                        self.wifiMsg.setStringValue_(r.get("error", ""))
-                    else:
-                        self.wifiState.setStringValue_("State: %s, network %s%s" % (
-                            r.get("state"), r.get("ssid") or "-", ", ip " + r["ip"] if r.get("ip") else ""))
-                        self.wifiMsg.setStringValue_("")
+                if r.get("ok") and "aps" in r:
+                    self.scanSrc.rows = wifi_view.scan_rows(r["aps"])
+                    self.scanTable.reloadData()
+                    self.wifiMsg.setStringValue_("scan failed: %s" % r["err"] if r.get("err") else
+                                                 "" if r["aps"] else "no networks found")
+                    return
+                if r.get("nets") is not None:
+                    self.savedSrc.rows = wifi_view.saved_rows(r)
+                    self.savedTable.reloadData()
+                if r.get("ok"):
+                    self.wifiState.setStringValue_("State: %s%s" % (r.get("state"), ", ip " + r["ip"] if r.get("ip") else ""))
+                    self.wifiMsg.setStringValue_("")
+                elif r.get("link") == "wifi":
+                    note = ", " + wifi_view.cached_note(r.get("nets_ts")) if r.get("nets_cached") else ""
+                    self.wifiState.setStringValue_("State: linked over Wi-Fi to %s%s" % (r.get("knob"), note))
+                    self.wifiMsg.setStringValue_(r.get("error", ""))
                 else:
                     self.wifiMsg.setStringValue_(r.get("error", "failed"))
             bg(work, done)
@@ -209,8 +262,18 @@ def make(daemon: Any):
         def wifiRefresh_(self, _):
             self._wifi({})
 
+        def wifiScan_(self, _):
+            self._wifi({"scan": 1})
+
         def wifiOff_(self, _):
             self._wifi({"off": 1})
+
+        def wifiForget_(self, _):
+            row = self.savedTable.selectedRow()
+            if row < 0:
+                self.wifiMsg.setStringValue_("select a saved network first")
+                return
+            self._wifi({"forget": self.savedSrc.rows[row][0]})
 
         def wifiSave_(self, _):
             ssid = str(self.ssid.stringValue()).strip()

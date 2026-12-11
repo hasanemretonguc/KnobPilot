@@ -314,32 +314,56 @@ def cmd_ha(args) -> None:
 
 
 def cmd_wifi(args) -> None:
-    """Wi-Fi network of the knob (#18). Set it while the knob is on the USB cable; after that the
-    daemon pairs automatically on every cable connect and finds the knob over Wi-Fi without it."""
+    """Wi-Fi networks of the knob (#18). Changes (set, forget, off, scan) need the knob on the USB cable;
+    after that the daemon pairs automatically on every cable connect and finds the knob over Wi-Fi without it."""
     import getpass
     import time
 
+    from . import wifi_view
     from .hooks import _request
 
+    scan = args.action == "scan"
     if args.action == "set":
         ssid = args.ssid or input("Wi-Fi network (SSID): ").strip()
         if not ssid:
             sys.exit("no network given")
         password = getpass.getpass(f"Password for {ssid} (empty = open network): ")
         msg = {"ssid": ssid, "pass": password}
+    elif args.action == "forget":
+        if not args.ssid:
+            sys.exit("usage: knobpilot wifi forget <ssid>")
+        msg = {"forget": args.ssid}
     elif args.action == "off":
         msg = {"off": 1}
+    elif scan:
+        msg = {"scan": 1}
     else:
         msg = {}
-    r = _request({"op": "wifi", "msg": msg}, wait_reply=True, timeout=6)
+    r = _request({"op": "wifi", "msg": msg}, wait_reply=True, timeout=11 if scan else 6)
     if not r:
         sys.exit("daemon not running")
     if not r.get("ok"):
+        if args.action == "list" and r.get("nets") is not None:   # on Wi-Fi: the list from the last cable session
+            print("saved networks (%s):" % wifi_view.cached_note(r.get("nets_ts")))
+            for _, line in wifi_view.saved_rows(r) or [("", "   (none)")]:
+                print(line)
+            return
         if args.action == "status" and r.get("link") == "wifi":
             st = _request({"op": "status"}, wait_reply=True, timeout=2) or {}
             print(f"linked over Wi-Fi to {r.get('knob')}; knob battery: {_bat_text(st.get('knob_battery') or {})}")
             return
         sys.exit(r.get("error", "failed"))
+    if scan:
+        if r.get("err"):
+            sys.exit("scan failed: %s" % r["err"])
+        for ssid, line in wifi_view.scan_rows(r.get("aps")) or [("", "(no networks found)")]:
+            print(line)
+        return
+    if args.action == "list":
+        print("saved networks:")
+        for _, line in wifi_view.saved_rows(r) or [("", "   (none)")]:
+            print(line)
+        return
     if args.action == "set":   # give it a moment to join, then report where it ended up
         for _ in range(15):
             if r.get("state") in ("up", "linked"):
@@ -399,9 +423,9 @@ def main() -> None:
     sd = sub.add_parser("send", help="debug: send a raw JSON message to the knob")
     sd.add_argument("json")
     sd.set_defaults(fn=cmd_send)
-    w = sub.add_parser("wifi", help="knob Wi-Fi: status, set (over USB), off")
-    w.add_argument("action", nargs="?", choices=["status", "set", "off"], default="status")
-    w.add_argument("ssid", nargs="?", help="network name for `set` (prompted if missing; password is always prompted)")
+    w = sub.add_parser("wifi", help="knob Wi-Fi: status, list, scan, set, forget, off (changes over USB)")
+    w.add_argument("action", nargs="?", choices=["status", "list", "scan", "set", "forget", "off"], default="status")
+    w.add_argument("ssid", nargs="?", help="network name for `set` / `forget` (prompted if missing; password is always prompted)")
     w.set_defaults(fn=cmd_wifi)
     h = sub.add_parser("ha", help="Home Assistant: set-token (hidden prompt, stored in the Keychain) or status")
     h.add_argument("action", choices=["set-token", "status"], nargs="?", default="status")
