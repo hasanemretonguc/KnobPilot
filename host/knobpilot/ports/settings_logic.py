@@ -95,7 +95,7 @@ def hub_test_url(url: str) -> str:
 
 def http_get(url: str, token: str, timeout: float = 6.0, opener: Optional[Callable] = None) -> tuple[bool, str]:
     """GET with a Bearer token -> (ok, one-line text). Never includes the token."""
-    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token, "Accept": "application/json"})
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token, "Accept": "application/json", "User-Agent": "KnobPilot/1.0"})
     try:
         with (opener or urllib.request.urlopen)(req, timeout=timeout) as r:
             body = r.read(65536).decode("utf-8", "replace")

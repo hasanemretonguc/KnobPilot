@@ -36,6 +36,7 @@ MAX_DELTA = 10
 KINDS = ("light", "switch", "climate", "sensor")
 DEFAULT_PRINTER_LABEL = "knob_printer"
 DEFAULT_LABEL = "knob"
+USER_AGENT = "KnobPilot/1.0"   # Cloudflare in front of HA rejects Python-urllib (error 1010)
 LABEL_REFRESH_S = 60.0
 # Status of the link, sent as "st" (the knob maps it to a short empty-state text).
 ST_OK, ST_NOCONF, ST_AUTH, ST_OFFLINE, ST_ERROR = "ok", "noconf", "auth", "offline", "error"
@@ -58,7 +59,7 @@ class Client:
 
     def request(self, method: str, path: str, body: Optional[dict] = None):
         data = json.dumps(body).encode() if body is not None else None
-        req = urllib.request.Request(self.url + path, data=data, method=method, headers={
+        req = urllib.request.Request(self.url + path, data=data, method=method, headers={"User-Agent": USER_AGENT, 
             "Authorization": "Bearer " + self.token, "Content-Type": "application/json"})
         try:
             with self._open(req, timeout=self.timeout) as r:
