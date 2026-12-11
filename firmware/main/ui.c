@@ -2122,6 +2122,7 @@ static bool idle_relight(void)
     if (!s_backlight_off) return false;
     s_backlight_off = false;
     refr_pace();
+    idle_refresh();   // the face was not updated while dark
     bright_ramp(idle_dim_level(), 600);
     return true;
 }
@@ -2137,7 +2138,14 @@ static void refr_pace(void)
     // Dark on the battery: nothing to show, so no frames at all until the backlight is back.
     static bool paused;
     bool pause = !s_kb_ext && s_idle_on && s_backlight_off;
-    if (pause != paused) { paused = pause; if (pause) lv_timer_pause(rt); else lv_timer_resume(rt); }
+    if (pause != paused) {
+        paused = pause;
+        // LVGL restarts its own refresh timer on every invalidation (the idle clock label did, once a second),
+        // so pausing the timer is not enough: switch invalidation off while dark, redraw everything on return.
+        lv_display_enable_invalidation(NULL, !pause);
+        if (pause) lv_timer_pause(rt);
+        else { lv_timer_resume(rt); lv_obj_invalidate(lv_screen_active()); }
+    }
     if (s_refr_cur != want) { s_refr_cur = want; lv_timer_set_period(rt, want); }
     // Touch is polled over I2C by an LVGL timer (60/s by default): 10/s is plenty to catch a wake-up tap.
     for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in)) {
@@ -2162,7 +2170,7 @@ static void idle_timer_cb(lv_timer_t *t)
     static uint32_t last_orbit;
     refr_pace();
     if (s_idle_on) {
-        idle_refresh();
+        if (!s_backlight_off || s_kb_ext) idle_refresh();   // dark on the battery: nothing is drawn, nothing to update (#20)
         uint32_t now = lv_tick_get();
         if (now - last_orbit >= ORBIT_STEP_MS) {
             last_orbit = now;
