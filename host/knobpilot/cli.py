@@ -278,6 +278,36 @@ def cmd_send(args) -> None:
     _request({"op": "raw", "msg": json.loads(args.json)}, wait_reply=True, timeout=3)
 
 
+def cmd_ha(args) -> None:
+    """Home Assistant: set-token (Keychain on macOS, 0600 file elsewhere), status (checks the URL and token)."""
+    import getpass
+
+    from . import config as config_mod
+    from .ports import ha as ha_port, secrets
+
+    if args.action == "set-token":
+        token = getpass.getpass("Home Assistant long-lived access token (input hidden): ").strip()
+        if not token:
+            sys.exit("no token entered")
+        secrets.set(ha_port.TOKEN_NAME, token)
+        print("token saved (the daemon reads it on every poll, no restart needed)")
+        return
+    cfg = config_mod.load().get("ha") or {}
+    url, token = str(cfg.get("url") or ""), secrets.get(ha_port.TOKEN_NAME)
+    print("url:      %s" % (url or "not set (config.json ha.url)"))
+    print("token:    %s" % ("stored" if token else "missing: knobpilot ha set-token"))
+    print("entities: %d configured" % len(ha_port.clean_entities(cfg.get("entities"))))
+    print("printer:  %s" % (("on, label " + str((cfg.get("printer") or {}).get("label") or ha_port.DEFAULT_PRINTER_LABEL))
+                            if (cfg.get("printer") or {}).get("enabled") else "off"))
+    if url and token:
+        try:
+            r = ha_port.Client(url, token, timeout=5).request("GET", "/api/")
+            print("link:     ok (%s)" % (r.get("message") if isinstance(r, dict) else "reachable"))
+        except ha_port.HAError as e:
+            print("link:     %s (%s)" % (e.st, e))
+            sys.exit(1)
+
+
 def cmd_wifi(args) -> None:
     """Wi-Fi network of the knob (#18). Set it while the knob is on the USB cable; after that the
     daemon pairs automatically on every cable connect and finds the knob over Wi-Fi without it."""
@@ -367,6 +397,9 @@ def main() -> None:
     w.add_argument("action", nargs="?", choices=["status", "set", "off"], default="status")
     w.add_argument("ssid", nargs="?", help="network name for `set` (prompted if missing; password is always prompted)")
     w.set_defaults(fn=cmd_wifi)
+    h = sub.add_parser("ha", help="Home Assistant: set-token (hidden prompt, stored in the Keychain) or status")
+    h.add_argument("action", choices=["set-token", "status"], nargs="?", default="status")
+    h.set_defaults(fn=cmd_ha)
     t = sub.add_parser("test", help="send a fake approval or notification to the knob")
     t.add_argument("what", choices=["ask", "notify"])
     t.set_defaults(fn=cmd_test)

@@ -50,6 +50,8 @@ class Daemon:
         self.loop: Optional[asyncio.AbstractEventLoop] = None
         self.device = Device(on_message=self._from_device_thread, on_connect=self._on_connect_thread,
                              wifi=bool(self.cfg.get("wifi", True)), knob_host=str(self.cfg.get("knob_host", "")))
+        from .ports.ha import HAPort   # port: Home Assistant + printer, polls only while its page is visible
+        self.ha = HAPort(self.cfg, lambda msg: self.device.send(msg), self._run)
         self.knob_bat: dict = {}           # last {"t":"bat"} from the knob: mv, pct, ext, link (#18)
         self._wifi_fut: Optional[asyncio.Future] = None
         self.stats = Stats()
@@ -148,6 +150,7 @@ class Daemon:
             log.debug("knob %s paired with this computer", m.get("id"))
         elif t == "hello":
             log.info("knob fw %s over %s, battery %s mV", m.get("fw"), self.device.transport, m.get("bat_mv"))
+            self.ha.page_changed(m.get("page"))   # a knob that stayed on the Home Assistant page keeps polling
             if "ext" in m:
                 self.knob_bat = {"mv": m.get("bat_mv"), "pct": m.get("pct"), "ext": m.get("ext")}
             # Knob (re)booted or answered our hello: its UI is ready, push everything again.
@@ -171,7 +174,10 @@ class Daemon:
             from .ports import jog
             jog.handle(m, self)
         elif t == "btn":
-            self._on_button(m)
+            if m.get("page") in ("ha", "printer"):   # port: Home Assistant + printer (ports/ha.py)
+                self.ha.handle_btn(m)
+            else:
+                self._on_button(m)
         elif t == "answer":
             fut = self.pending.get(m.get("id", ""))
             if fut and not fut.done():
@@ -180,6 +186,7 @@ class Daemon:
             self._on_snap(m)
         elif t == "page":
             log.debug("page -> %s", m.get("name"))
+            self.ha.page_changed(m.get("name"))
         elif t == "theme_mode":
             # Picked on the knob's Theme page: Auto follows what we send, Manual pins a stock theme.
             log.info("knob theme: %s", "auto" if m.get("auto") else "manual %s" % m.get("id"))
@@ -565,7 +572,7 @@ class Daemon:
                 writer.write((json.dumps({"connected": self.device.connected, "link": self.device.transport,
                                           "port": self.device.port, "knob_battery": self.knob_bat,
                                           "pending": len(self.pending), "sessions": self.sessions,
-                                          "jog": jog_status()}) + "\n").encode())
+                                          "jog": jog_status(), "ha": self.ha.status()}) + "\n").encode())
             elif op == "wifi":
                 writer.write((json.dumps(await self._wifi_cmd(req.get("msg") or {})) + "\n").encode())
                 await writer.drain()

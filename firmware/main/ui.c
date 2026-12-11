@@ -256,6 +256,12 @@ enum {
 #ifdef CONFIG_KP_PORT_JOG
     PG_JOG,    // port: Jog Dial (ports/jog.inc)
 #endif
+#ifdef CONFIG_KP_PORT_HA
+    PG_HA,     // port: Home Assistant entities (ports/ha.inc)
+#endif
+#ifdef CONFIG_KP_PORT_PRINTER
+    PG_PRINTER,   // port: 3D printer through Home Assistant (ports/printer.inc)
+#endif
 #ifdef KP_DEMO_PAGE
     PG_DEMO,   // sim-only acceptance test of the page framework (tools/sim/newpage.sh)
 #endif

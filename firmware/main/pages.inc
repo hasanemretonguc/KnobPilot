@@ -283,8 +283,21 @@ static void pg_demo_idle(char *b, size_t n)
 }
 #endif
 
+// FNV-1a over strings: the ports rebuild their lists only when this hash of the content changes.
+KP_API uint32_t kp_fnv(uint32_t h, const char *s)
+{
+    for (; s && *s; s++) h = (h ^ (uint8_t)*s) * 16777619u;
+    return (h ^ 0xff) * 16777619u;
+}
+
 #ifdef CONFIG_KP_PORT_JOG
 #include "ports/jog.inc"
+#endif
+#ifdef CONFIG_KP_PORT_HA
+#include "ports/ha.inc"
+#endif
+#ifdef CONFIG_KP_PORT_PRINTER
+#include "ports/printer.inc"
 #endif
 
 // ---------- the table ----------
@@ -301,6 +314,16 @@ static const page_def_t PAGES[PAGE_COUNT] = {
     [PG_JOG] = {.name = "jog", .title = "Jog", .accent = c_accent, .build = pg_jog_build, .knob = pg_jog_knob,
                 .enter = pg_jog_enter, .leave = pg_jog_leave, .menu_sym = LV_SYMBOL_UP LV_SYMBOL_DOWN,
                 .menu_live = pg_jog_live, .idle_line = pg_jog_idle},
+#endif
+#ifdef CONFIG_KP_PORT_HA
+    [PG_HA] = {.name = "ha", .title = "Smart home", .accent = c_amber, .build = pg_ha_build, .knob = pg_ha_knob,
+               .leave = pg_ha_leave, .menu_sym = LV_SYMBOL_POWER, .menu_live = pg_ha_live, .idle_line = pg_ha_idle,
+               .msg = "ha", .on_msg = pg_ha_msg},
+#endif
+#ifdef CONFIG_KP_PORT_PRINTER
+    [PG_PRINTER] = {.name = "printer", .title = "Printer", .accent = c_blue, .build = pg_printer_build,
+                    .leave = pg_printer_leave, .menu_sym = LV_SYMBOL_FILE, .menu_live = pg_printer_live,
+                    .menu_badge = pg_printer_badge, .idle_line = pg_printer_idle, .msg = "printer", .on_msg = pg_printer_msg},
 #endif
 #ifdef KP_DEMO_PAGE
     [PG_DEMO] = {.name = "demo", .title = "Tasks", .accent = c_teal, .build = pg_demo_build,

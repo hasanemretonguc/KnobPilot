@@ -8,4 +8,19 @@ config KP_PORT_JOG
         computer. The knob sends "jog" messages and the host daemon injects the input
         (host/knobpilot/ports/jog.py), so it works only while the daemon runs.
 
+config KP_PORT_HA
+    bool "Home Assistant page (ported from KnobOS)"
+    default y
+    help
+        A list of Home Assistant entities (lights, switches, climate, sensors) with toggle and climate target
+        adjust. No HTTP or token on the knob: the host daemon (host/knobpilot/ports/ha.py) talks to Home
+        Assistant and sends the "ha" message, the knob sends "btn" t:<id> / c:<id>:<delta>.
+
+config KP_PORT_PRINTER
+    bool "3D printer page (ported from KnobOS)"
+    default y
+    help
+        Print progress, temperatures and pause / resume / stop (two taps) of a printer known to Home Assistant
+        (Bambu Lab, Moonraker, OctoPrint). The host sends the "printer" message, the knob sends btn p:pause|resume|stop.
+
 endmenu
