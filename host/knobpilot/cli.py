@@ -246,7 +246,12 @@ def cmd_run(args) -> None:
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(asctime)s %(name)-7s %(levelname)-5s %(message)s", datefmt="%H:%M:%S")
     try:
-        asyncio.run(Daemon().run())
+        d = Daemon()
+        from .ports import menubar   # macOS menu bar item inside this process (config "menubar": false opts out)
+        if menubar.enabled(d.cfg, not getattr(args, "no_menubar", False)):
+            menubar.run_with_daemon(d)
+        else:
+            asyncio.run(d.run())
     except KeyboardInterrupt:
         pass
 
@@ -376,6 +381,7 @@ def main() -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run the daemon")
     r.add_argument("-v", "--verbose", action="store_true")
+    r.add_argument("--no-menubar", action="store_true", help="macOS: no menu bar item")
     r.set_defaults(fn=cmd_run)
     sub.add_parser("hook", help="Claude Code hook entry (reads JSON on stdin)").set_defaults(fn=cmd_hook)
     sub.add_parser("status", help="daemon status").set_defaults(fn=cmd_status)
