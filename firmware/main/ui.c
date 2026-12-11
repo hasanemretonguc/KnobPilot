@@ -4018,7 +4018,7 @@ void ui_on_knob(int steps)
         return;
     }
     if (menu_open_now()) {   // main menu: the knob walks the honeycomb, never the volume
-        if (menu_knob(steps)) haptic_play(HAPTIC_TICK);
+        menu_knob(steps);   // plays its own haptic (tick, click on wrap)
         lvgl_port_unlock();
         return;
     }

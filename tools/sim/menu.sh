@@ -39,6 +39,26 @@ wait 400
 snap $O/$NAME-menu-style.ppm
 knob -5
 wait 300
+knob 1
+wait 400
+snap $O/$NAME-menu-w1.ppm
+knob 3
+wait 400
+snap $O/$NAME-menu-w2.ppm
+knob 3
+wait 400
+snap $O/$NAME-menu-w3.ppm
+knob 1
+wait 400
+snap $O/$NAME-menu-w4.ppm
+knob 20
+wait 400
+snap $O/$NAME-menu-wrap.ppm
+drag 180 250 180 130
+wait 400
+snap $O/$NAME-menu-drag.ppm
+knob -30
+wait 400
 tap 180 150
 wait 600
 snap $O/$NAME-bt-page.ppm
