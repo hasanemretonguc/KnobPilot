@@ -38,3 +38,15 @@ def test_devices_and_format(tmp_path):
     assert r["devices"][0]["name"] == "G915" and abs(r["devices"][0]["rate"] - 1.0) < 1e-6
     assert "G915" in bl.format_report(r)
     assert "no samples" in bl.format_report(bl.report([], 7))
+
+
+def test_external_file_keeps_other_entries(tmp_path):
+    f = tmp_path / "external.json"
+    f.write_text('[{"id":"speaker","name":"Kitchen","pct":50},{"id":"knobpilot","name":"old","pct":1}]')
+    assert bl.write_external({"pct": -1, "ext": 1}, 63, f, now=1000)   # cable: last measured percent, charging
+    import json
+    d = json.loads(f.read_text())
+    assert [e["id"] for e in d] == ["speaker", "knobpilot"]
+    assert d[1]["pct"] == 63 and d[1]["charging"] is True and d[1]["ts"] == 1000
+    assert not bl.write_external({"pct": -1, "ext": 1}, -1, f)   # never measured: nothing to show
+    assert bl.last_known_pct([_k(0, 80), _k(10, 70, ext=1), _k(20, -1, ext=1)]) == 80

@@ -181,3 +181,42 @@ def format_report(r: dict) -> str:
             state = "charging" if d["chg"] else (f"~{_dur(d['left_h'])} left" if d["left_h"] else "no drain rate yet")
             lines.append(f"  {d['name'][:28]:<28} {d['pct']:>3}%  {state}" + (f"  ({d['rate']:.2f} %/h)" if d["rate"] and not d["chg"] else ""))
     return "\n".join(lines)
+
+
+# ---------- Omarchy "Gadget Batteries" plugin (#19) ----------
+# The plugin merges ~/.cache/omarchy-accessories/external.json (a JSON array, watched). The knob is one more gadget.
+EXTERNAL = Path.home() / ".cache" / "omarchy-accessories" / "external.json"
+EXTERNAL_ID = "knobpilot"
+EXTERNAL_TTL = 150   # s: the knob reports every 30 s; later it shows as offline
+
+
+def last_known_pct(recs: list) -> int:
+    """Newest knob percent measured on the battery (the cable hides it), -1 if never."""
+    for r in reversed(recs):
+        if r.get("k") == "knob" and not r.get("ext") and r.get("pct", -1) >= 0:
+            return int(r["pct"])
+    return -1
+
+
+def write_external(m: dict, last_pct: int, path: Path = EXTERNAL, now: Optional[float] = None) -> bool:
+    """Put the knob into the plugin's external file, keeping other writers' entries. False when there is no percent."""
+    pct = int(m.get("pct", -1))
+    if pct < 0:
+        pct = last_pct   # on the cable: the last percent measured on the battery
+    if pct < 0:
+        return False
+    entry = {"id": EXTERNAL_ID, "name": "KnobPilot", "kind": "tablet", "pct": pct, "charging": bool(m.get("ext")),
+             "ts": round(now or time.time()), "ttl": EXTERNAL_TTL}
+    try:
+        try:
+            cur = json.loads(path.read_text())
+            cur = [e for e in cur if isinstance(e, dict) and e.get("id") != EXTERNAL_ID] if isinstance(cur, list) else []
+        except (OSError, ValueError):
+            cur = []
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(cur + [entry]))
+        tmp.replace(path)
+        return True
+    except OSError:
+        return False
