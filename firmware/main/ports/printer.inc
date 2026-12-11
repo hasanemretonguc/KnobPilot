@@ -260,7 +260,10 @@ static void pg_printer_leave(void)
 static void pg_printer_live(char *b, size_t n)
 {
     if (s_pr.have && s_pr.busy && s_pr.pct >= 0) snprintf(b, n, "%s %d%%", s_pr.state, s_pr.pct);
-    else snprintf(b, n, "%s", !s_pr.have ? s_pr_empty : s_pr.state[0] ? s_pr.state : "Printer");
+    else if (!s_pr.have) {   // "HA token rejected" -> "Token rejected": the Hi-Fi name tag is only ~150 px wide
+        snprintf(b, n, "%s", !strncmp(s_pr_empty, "HA ", 3) ? s_pr_empty + 3 : s_pr_empty);
+        if (b[0] >= 'a' && b[0] <= 'z') b[0] -= 32;
+    } else snprintf(b, n, "%s", s_pr.state[0] ? s_pr.state : "Printer");
 }
 static void pg_printer_badge(char *b, size_t n, lv_color_t *col)
 {

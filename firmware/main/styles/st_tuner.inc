@@ -535,6 +535,7 @@ static void tn_k_head(lv_obj_t *p, const char *title, dcol_fn accent)
     dc(ring, LV_STYLE_BORDER_COLOR, 0, c_line);
     lv_obj_t *pl, *nt;
     lv_obj_t *pill = tn_pointer(p, &pl, &nt);
+    lv_obj_set_width(pill, 124);   // "SMART HOME" is wider than the 96 px pill
     tn_pointer_set(pill, pl, nt, accent(), st_upper_tmp(title));
     dc_bg(pill, accent);
     dc_bg(nt, accent);
