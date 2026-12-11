@@ -4,3 +4,5 @@
 nvs,      data, nvs,     0x9000,  0x6000,
 phy_init, data, phy,     0xf000,  0x1000,
 factory,  app,  factory, 0x10000, 6M,
+# Panic dump (#20): the knob restarts when the cable is pulled; the next boot reports why over the protocol.
+coredump, data, coredump, 0x610000, 64K,

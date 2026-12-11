@@ -1,4 +1,5 @@
 // KnobPilot firmware entry point.
+#include <stdlib.h>
 #include <string.h>
 #include "esp_heap_caps.h"
 #include "esp_log.h"
@@ -8,6 +9,7 @@
 #include "driver/rtc_io.h"
 #include "esp_sleep.h"
 #include "esp_pm.h"
+#include "esp_core_dump.h"
 #include "esp_timer.h"
 
 #include "board.h"
@@ -89,6 +91,23 @@ static void power_task(void *arg)
     }
 }
 
+// The last panic, if one was saved: which task, where (addr2line on build/*.elf) and the call chain.
+static void report_last_panic(void)
+{
+    if (esp_core_dump_image_check() != ESP_OK) return;
+    esp_core_dump_summary_t *sum = malloc(sizeof(*sum));
+    if (sum && esp_core_dump_get_summary(sum) == ESP_OK) {
+        char bt[160] = "";
+        size_t n = 0;
+        for (uint32_t i = 0; i < sum->exc_bt_info.depth && i < 12 && n < sizeof(bt) - 12; i++)
+            n += snprintf(bt + n, sizeof(bt) - n, "0x%08x ", (unsigned)sum->exc_bt_info.bt[i]);
+        ESP_LOGE(TAG, "LAST PANIC task=%s cause=%u pc=0x%08x vaddr=0x%08x bt=%s", sum->exc_task, (unsigned)sum->ex_info.exc_cause,
+                 (unsigned)sum->exc_pc, (unsigned)sum->ex_info.exc_vaddr, bt);
+    }
+    free(sum);
+    esp_core_dump_image_erase();
+}
+
 void app_main(void)
 {
     esp_err_t err = nvs_flash_init();
@@ -99,6 +118,7 @@ void app_main(void)
 
     ESP_ERROR_CHECK(proto_init(on_host_msg));
     ESP_LOGI(TAG, "KnobPilot %s booting", KNOBPILOT_FW_VERSION);
+    report_last_panic();
 
     lv_display_t *disp = NULL;
     ESP_ERROR_CHECK(display_init(&disp));

@@ -1,4 +1,7 @@
 #include "hw.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
 #include "board.h"
 
 #include "esp_adc/adc_cali.h"
@@ -71,13 +74,31 @@ static battery_state_t s_state = { .mv = 0, .avg_mv = 0, .pct = -1, .ext = true 
 static int s_settle;   // samples to skip after leaving the cable (the rail sags, then recovers)
 static int s_chg_acc;   // charge climb accumulator, 1/1000 %
 
+// NVS writes disable the flash cache, which is only legal from a task whose stack is in internal RAM. The power
+// task's stack lives in PSRAM (internal RAM is the display's), so it hands the percent to this small task:
+// writing from the power task asserted (esp_task_stack_is_sane_cache_disabled) and restarted the knob on battery.
+static QueueHandle_t s_store_q;
+
+static void pct_store_task(void *arg)
+{
+    int pct;
+    for (;;) {
+        if (xQueueReceive(s_store_q, &pct, portMAX_DELAY) != pdTRUE) continue;
+        nvs_handle_t h;
+        if (nvs_open(BAT_NVS_NS, NVS_READWRITE, &h) != ESP_OK) continue;
+        nvs_set_i8(h, "pct", (int8_t)pct);
+        nvs_commit(h);
+        nvs_close(h);
+    }
+}
+
 static void pct_store(int pct)
 {
-    nvs_handle_t h;
-    if (nvs_open(BAT_NVS_NS, NVS_READWRITE, &h) != ESP_OK) return;
-    nvs_set_i8(h, "pct", (int8_t)pct);
-    nvs_commit(h);
-    nvs_close(h);
+    if (!s_store_q) {
+        s_store_q = xQueueCreate(4, sizeof(int));
+        if (!s_store_q || xTaskCreate(pct_store_task, "batnvs", 3072, NULL, 1, NULL) != pdPASS) return;
+    }
+    xQueueSend(s_store_q, &pct, 0);
 }
 
 static int pct_load(void)
