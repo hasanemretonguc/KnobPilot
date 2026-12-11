@@ -325,17 +325,8 @@ class HAPort:
     """Owned by the daemon. `send(msg)` pushes to the knob, `run(fn, *a)` runs blocking work in a thread."""
 
     def __init__(self, cfg: dict, send: Callable[[dict], None], run: Callable, client_factory=Client):
-        self.cfg = cfg.get("ha") if isinstance(cfg.get("ha"), dict) else {}
         self.send, self.run, self._client_factory = send, run, client_factory
-        self.entities = clean_entities(self.cfg.get("entities"))
-        self.by_label = not self.entities          # no list: discover the entities by HA label
-        self.label = str(self.cfg.get("label") or DEFAULT_LABEL)
-        self._label_at = 0.0
-        pr = self.cfg.get("printer") if isinstance(self.cfg.get("printer"), dict) else {}
-        self.printer_on = bool(pr.get("enabled", False))
-        self.printer_label = str(pr.get("label") or DEFAULT_PRINTER_LABEL)
-        self.printer_ids = [str(i) for i in pr.get("entities", []) if isinstance(i, str)][:20]
-        self.poll_s = max(1.0, float(self.cfg.get("poll_s", 3) or 3))
+        self._apply_cfg(cfg)
         self.page: Optional[str] = None
         self.states: dict[str, dict] = {}      # raw state of the configured entities
         self.printer: Optional[dict] = None
@@ -345,6 +336,27 @@ class HAPort:
         self._pending: dict[str, asyncio.Task] = {}
         self._pending_delta: dict[str, int] = {}
         self._last_sig = ""
+
+    def _apply_cfg(self, cfg: dict) -> None:
+        self.cfg = cfg.get("ha") if isinstance(cfg.get("ha"), dict) else {}
+        self.entities = clean_entities(self.cfg.get("entities"))
+        self.by_label = not self.entities          # no list: discover the entities by HA label
+        self.label = str(self.cfg.get("label") or DEFAULT_LABEL)
+        self._label_at = 0.0
+        pr = self.cfg.get("printer") if isinstance(self.cfg.get("printer"), dict) else {}
+        self.printer_on = bool(pr.get("enabled", False))
+        self.printer_label = str(pr.get("label") or DEFAULT_PRINTER_LABEL)
+        self.printer_ids = [str(i) for i in pr.get("entities", []) if isinstance(i, str)][:20]
+        self.poll_s = max(1.0, float(self.cfg.get("poll_s", 3) or 3))
+
+    def reconfigure(self, cfg: dict) -> None:
+        """Applies a changed config.json without a restart (call on the daemon loop)."""
+        self._apply_cfg(cfg)
+        self._last_sig = ""
+        if self.page and self.page not in self._pages():
+            self.page = None
+        if self.page:
+            self._push()
 
     # -- config / client
     def _client(self) -> Optional[Client]:

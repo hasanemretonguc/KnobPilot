@@ -32,3 +32,8 @@ def test_model():
 def test_enabled():
     assert not mb.enabled({"menubar": False})
     assert not mb.enabled({}, False)
+
+
+def test_settings_item():
+    m = mb.build_model(fake(), True)
+    assert any(i != "-" and i.get("action") == "openSettings:" and i.get("key") == "," for i in m)

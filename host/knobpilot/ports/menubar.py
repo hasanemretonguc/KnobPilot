@@ -61,6 +61,7 @@ def build_model(daemon: Any, trusted: Optional[bool]) -> list[dict]:
     return [
         {"title": link_line(dev.connected, dev.transport, daemon.knob_bat)},
         {"title": ha_line(daemon.ha.status())},
+        {"title": "Settings…", "action": "openSettings:", "key": ","},
         {"title": "Set HA token…", "action": "setToken:"},
         {"title": "Open config.json", "action": "openConfig:"},
         "-",
@@ -111,6 +112,7 @@ def run_with_daemon(daemon: Any) -> None:
     class Controller(NSObject):
         def init(self):
             self = objc.super(Controller, self).init()
+            self.settings = None
             self.item = NSStatusBar.systemStatusBar().statusItemWithLength_(NSVariableStatusItemLength)
             self.item.button().setImage_(glyph())
             self.item.button().setToolTip_("KnobPilot")
@@ -130,7 +132,7 @@ def run_with_daemon(daemon: Any) -> None:
                 if it == "-":
                     menu.addItem_(NSMenuItem.separatorItem())
                     continue
-                mi = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(it["title"], it.get("action"), "")
+                mi = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(it["title"], it.get("action"), it.get("key", ""))
                 if it.get("action"):
                     mi.setTarget_(self)
                 else:
@@ -156,6 +158,12 @@ def run_with_daemon(daemon: Any) -> None:
                 err.setMessageText_("Token not saved")
                 err.setInformativeText_(str(e))
                 err.runModal()
+
+        def openSettings_(self, _):
+            from . import settings_window
+            if self.settings is None:
+                self.settings = settings_window.make(daemon)
+            self.settings.show()
 
         def openConfig_(self, _):
             subprocess.Popen(["open", "-t", str(CONFIG)])
@@ -185,6 +193,11 @@ def run_with_daemon(daemon: Any) -> None:
     main.addItem_(edit_item)
     app.setMainMenu_(main)
     ctl = Controller.alloc().init()   # keep a reference
+    app_item, app_menu = NSMenuItem.alloc().init(), NSMenu.alloc().initWithTitle_("KnobPilot")
+    pref = app_menu.addItemWithTitle_action_keyEquivalent_("Settings…", "openSettings:", ",")
+    pref.setTarget_(ctl)   # Cmd+, while the Settings window is key
+    app_item.setSubmenu_(app_menu)
+    main.insertItem_atIndex_(app_item, 0)
 
     def work() -> None:
         try:

@@ -584,6 +584,14 @@ class Daemon:
         finally:
             writer.close()
 
+    def apply_config(self) -> None:
+        """Re-reads config.json and applies what can change live (Home Assistant). Thread-safe."""
+        def go() -> None:
+            self.cfg = config_mod.load()
+            self.ha.reconfigure(self.cfg)
+        if self.loop:
+            self.loop.call_soon_threadsafe(go)
+
     async def _wifi_cmd(self, msg: dict) -> dict:
         """Wi-Fi settings go to the knob over the cable only (it ignores them over the air)."""
         if self.device.transport != "usb":
