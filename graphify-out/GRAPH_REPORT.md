@@ -1,17 +1,17 @@
 # Graph Report - KnobPilot  (2026-12-11)
 
 ## Corpus Check
-- 221 files · ~279,081 words
+- 221 files · ~279,176 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 56 file(s) not represented in the graph (top: .woff2 24, .jsonl 14, (none) 7)
 
 ## Summary
-- 1803 nodes · 4312 edges · 84 communities (55 shown, 29 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 255 edges (avg confidence: 0.85)
+- 1803 nodes · 4314 edges · 84 communities (55 shown, 29 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 257 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8f531cd8`
+- Built from commit: `478ddbce`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -88,14 +88,14 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `ui_on_host_msg()` - 46 edges
-2. `Daemon` - 42 edges
+2. `Daemon` - 43 edges
 3. `at()` - 41 edges
 4. `label()` - 36 edges
 5. `haptic_play()` - 31 edges
 6. `flex()` - 29 edges
 7. `lab()` - 27 edges
 8. `svg()` - 26 edges
-9. `Device` - 21 edges
+9. `Device` - 22 edges
 10. `ui_init()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -105,10 +105,10 @@
   docs/ADDING-A-PAGE.md → firmware/main/ui.c
 - `Host → knob` --references--> `art_end()`  [INFERRED]
   docs/PROTOCOL.md → firmware/main/ui.c
+- `Host → knob` --references--> `art_begin()`  [INFERRED]
+  docs/PROTOCOL.md → firmware/main/ui.c
 - `6.3 Idle (Sürüş Odak) Yüzü, Tema ve Açılış Animasyonu` --references--> `esp_restart()`  [INFERRED]
   docs/LEGACYMULTIMEDIA-ENTEGRASYON.md → tools/sim/sim_main.c
-- `snap_send()` --calls--> `mbedtls_base64_encode()`  [INFERRED]
-  firmware/main/ui.c → tools/sim/stubs/mbedtls/base64.h
 
 ## Import Cycles
 - None detected.
@@ -343,8 +343,8 @@ Nodes (30): Rules, art_chunk(), ask_find(), aud_render(), aud_set(), bt_draw(), 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Daemon` connect `Daemon` to `cli.py`, `sessions.py`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Why does `Daemon` connect `Daemon` to `cli.py`, `Device`, `sessions.py`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `ui_on_host_msg()` (e.g. with `on_host_msg()` and `display_set_brightness()`) actually correct?**
   _`ui_on_host_msg()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PATH`, `knobpilot` to the rest of the system?**
@@ -352,7 +352,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `issue-9/tools/gen.py` be split into smaller, more focused modules?**
   _Cohesion score 0.07587719298245614 - nodes in this community are weakly interconnected._
 - **Why does `esp_restart()` connect `_hypr_window` to `sim_main.c`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Should `main.c` be split into smaller, more focused modules?**
   _Cohesion score 0.08414634146341464 - nodes in this community are weakly interconnected._
 - **Should `on_theme` be split into smaller, more focused modules?**
