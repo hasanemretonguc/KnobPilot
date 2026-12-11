@@ -1,5 +1,13 @@
 menu "KnobPilot ports"
 
+config KP_PORT_ICONS
+    bool "KnobOS icon set (two-layer icons in the menu)"
+    default y
+    help
+        Draws the main menu's bubble icons with the KnobOS two-layer icon font (a body glyph in the text colour
+        and an accent glyph in the style's accent colour; tools/icons/icons.py). Costs about 100 KB of flash
+        (const bitmap fonts, no RAM). Off: the old LVGL symbols and small drawings.
+
 config KP_PORT_JOG
     bool "Jog Dial page (ported from KnobOS)"
     default y

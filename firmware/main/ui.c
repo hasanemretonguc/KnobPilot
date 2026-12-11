@@ -9,6 +9,9 @@
 //   Game face   curtain over the pages while a game runs       knob -> volume (host)
 #include "ui.h"
 #include "boot_anim.h"
+#ifdef CONFIG_KP_PORT_ICONS
+#include "kp_icon.h"
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>

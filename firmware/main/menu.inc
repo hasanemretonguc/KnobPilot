@@ -344,9 +344,41 @@ static void mn_text_fit(lv_layer_t *L, const lv_font_t *f, lv_color_t c, int x, 
     mn_text(L, f, c, x, y, w, b);
 }
 
-// Icons: the font's symbols where one fits, small drawings for the rest.
+#ifdef CONFIG_KP_PORT_ICONS
+// The KnobOS-style two-layer icon of a bubble (kp_icon.h), or -1.
+static int mn_glyph(int i)
+{
+    switch (i) {
+    case MI_HOME: return KP_ICON_HOME;
+    case MI_INBOX: return KP_ICON_INBOX;
+    case MI_CLAUDE: return KP_ICON_CLAUDE;
+    case MI_BT: return KP_ICON_BATT_4;
+    case MI_QUEUE: return KP_ICON_QUEUE;
+    case MI_SYSTEM: return KP_ICON_SYSTEM;
+    case MI_AUDIO: return KP_ICON_VOLUME;
+    case MI_COLORS: return KP_ICON_THEME;
+    case MI_STYLE: return KP_ICON_STYLE;
+    case MI_SLEEP: return KP_ICON_SLEEP;
+    default: return mi_extra(i) ? kp_icon_for_page(PAGES[s_mi_pg[i]].name) : -1;
+    }
+}
+#endif
+
+// Icons: the KnobOS two-layer glyphs (CONFIG_KP_PORT_ICONS), else the font's symbols where one fits and
+// small drawings for the rest.
 static void mn_icon(lv_layer_t *L, int i, int x, int y, int d, lv_color_t c, lv_color_t fill)
 {
+#ifdef CONFIG_KP_PORT_ICONS
+    int g = mn_glyph(i);
+    if (g >= 0) {
+        // Ink in the accent colour (outlined bubbles): body in the text colour, accent layer in the accent.
+        // Ink on a filled bubble: body in the ink, accent layer a softer mix of ink and bubble.
+        lv_color_t base = c, acc = mixc(c, fill, 45);
+        if (lv_color_eq(c, mi_color(i))) { base = C_TEXT; acc = c; }
+        kp_icon_draw(L, (kp_icon_t)g, x, y, d * 70 / 100, base, acc);
+        return;
+    }
+#endif
     if (mi_extra(i) && PAGES[s_mi_pg[i]].menu_draw) {
         PAGES[s_mi_pg[i]].menu_draw(L, x, y, d, c, fill);
         return;
