@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "esp_event.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_netif.h"
@@ -45,6 +46,8 @@ static volatile bool s_linked;
 static esp_timer_handle_t s_retry;
 static esp_netif_t *s_netif;
 static TaskHandle_t s_cli_task;
+static bool s_nomem;   // gave up: the radio would starve the display
+#define MIN_DMA_FREE (28 * 1024)   // 3 queued 8.6 KB display chunks (measured: radio up leaves ~35 KB)
 
 // ---------- NVS ----------
 static void load_settings(char *ssid, size_t ssid_len, char *pass, size_t pass_len)
@@ -127,7 +130,10 @@ static void server_task(void *arg);
 
 static void wifi_begin(const char *ssid, const char *pass)
 {
+    if (s_nomem) return;
     if (!s_started) {
+        ESP_LOGI(TAG, "before init: internal DMA free %u",
+                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
         ESP_ERROR_CHECK(esp_netif_init());
         esp_err_t e = esp_event_loop_create_default();
         if (e != ESP_OK && e != ESP_ERR_INVALID_STATE) ESP_ERROR_CHECK(e);
@@ -149,16 +155,32 @@ static void wifi_begin(const char *ssid, const char *pass)
     wc.sta.pmf_cfg.capable = true;
     s_has_creds = true;
     if (s_started) {
-        esp_wifi_disconnect();   // the disconnect event schedules the reconnect with the new config
+        esp_timer_stop(s_retry);
+        esp_wifi_disconnect();
         esp_wifi_set_config(WIFI_IF_STA, &wc);
+        esp_wifi_connect();   // explicit: after "off" the station is idle and no event would retry
         return;
     }
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wc));
     ESP_ERROR_CHECK(esp_wifi_start());
+    // The display streams its PSRAM frame through internal DMA bounce buffers (3 x 11.5 KB queued).
+    // If the radio left too little of that RAM, the screen would stop updating: give up on Wi-Fi.
+    size_t dma = heap_caps_get_free_size(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+    ESP_LOGI(TAG, "started (internal DMA free %u, largest %u)", (unsigned)dma,
+             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
+    if (dma < MIN_DMA_FREE) {
+        ESP_LOGE(TAG, "not enough internal RAM left for the display (%u): Wi-Fi off", (unsigned)dma);
+        esp_wifi_stop();
+        esp_wifi_deinit();   // stop alone keeps the driver's buffers
+        s_has_creds = false;
+        s_nomem = true;
+        return;
+    }
     s_started = true;
     apply_ps();
-    xTaskCreatePinnedToCore(server_task, "wifi_srv", 4096, NULL, 4, NULL, 0);
-    xTaskCreatePinnedToCore(client_task, "wifi_cli", 4096, NULL, 5, &s_cli_task, 0);
+    // Stacks in PSRAM: internal RAM is the display's.
+    xTaskCreatePinnedToCoreWithCaps(server_task, "wifi_srv", 4096, NULL, 4, NULL, 0, MALLOC_CAP_SPIRAM);
+    xTaskCreatePinnedToCoreWithCaps(client_task, "wifi_cli", 4096, NULL, 5, &s_cli_task, 0, MALLOC_CAP_SPIRAM);
 }
 
 void wifi_link_start(void)
@@ -190,9 +212,18 @@ void wifi_link_power(bool on_battery)
 
 const char *wifi_link_state(void)
 {
+    if (s_nomem) return "nomem";
     if (!s_started) return "off";
     if (s_linked) return "linked";
     return (xEventGroupGetBits(s_ev) & GOT_IP_BIT) ? "up" : "connecting";
+}
+
+void wifi_link_ip(char *out, int len)
+{
+    out[0] = 0;
+    esp_netif_ip_info_t info;
+    if (s_started && (xEventGroupGetBits(s_ev) & GOT_IP_BIT) && esp_netif_get_ip_info(s_netif, &info) == ESP_OK)
+        snprintf(out, len, IPSTR, IP2STR(&info.ip));
 }
 
 void wifi_link_kick(void)

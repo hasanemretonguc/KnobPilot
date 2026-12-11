@@ -25,7 +25,8 @@ static const char *TAG = "display";
 #ifndef LCD_PCLK_HZ
 #define LCD_PCLK_HZ (80 * 1000 * 1000)   // vendor default 40 MHz; halves the time to push a frame
 #endif
-#define DRAW_BUF_LINES   16   // SPI transaction size: PSRAM frame is bounced through internal RAM in 16-line chunks
+#define DRAW_BUF_LINES   12   // SPI transaction size: PSRAM frame is bounced through internal RAM in 12-line chunks
+                              // (was 16; #18 made room for the Wi-Fi driver: 3 x 8.6 KB instead of 3 x 11.5 KB)
 
 static int s_brightness = 80;
 
@@ -138,7 +139,7 @@ esp_err_t display_init(lv_display_t **out_disp)
     esp_lcd_panel_io_handle_t io = NULL;
     esp_lcd_panel_io_spi_config_t io_cfg = ST77916_PANEL_IO_QSPI_CONFIG(PIN_LCD_CS, NULL, NULL);
     io_cfg.pclk_hz = LCD_PCLK_HZ;
-    // The PSRAM frame is bounced through internal DMA RAM, one 11.5 KB buffer per queued chunk. The
+    // The PSRAM frame is bounced through internal DMA RAM, one 8.6 KB buffer per queued chunk. The
     // vendor default queues 10 (~115 KB held every frame); once the UI's small LVGL allocations
     // (internal RAM, SPIRAM_MALLOC_ALWAYSINTERNAL) leave no room, the malloc fails, the frame is lost
     // and the flush watchdog stalls the UI 0.5 s per frame (#8). Three in flight keep the bus busy.

@@ -123,3 +123,42 @@ def test_key_file_is_private(monkeypatch, tmp_path):
     k1 = link.load_key()
     assert len(k1) == 32 and link.load_key() == k1
     assert (tmp_path / "link.key").stat().st_mode & 0o077 == 0
+
+
+def test_slow_reader_does_not_drop_link(monkeypatch, tmp_path):
+    """A knob busy for a second (full-frame render) must not make a big write fail."""
+    key = secrets.token_bytes(32)
+    srv = socket.socket()
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    port = srv.getsockname()[1]
+    total = {"n": 0}
+
+    def run():
+        conn, _ = srv.accept()
+        conn.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+        nonce = secrets.token_hex(16)
+        conn.sendall((json.dumps({"t": "auth", "n": nonce, "id": "kp"}) + "\n").encode())
+        buf = bytearray()
+        ans = json.loads(link.read_line(conn, buf, 5))
+        conn.sendall((json.dumps({"t": "auth_ok", "h": link.mac(key, "knob:", ans["n"])}) + "\n").encode())
+        time.sleep(1.5)   # stalled: the host's send buffer fills up
+        conn.settimeout(3)
+        try:
+            while True:
+                d = conn.recv(65536)
+                if not d:
+                    break
+                total["n"] += len(d)
+        except OSError:
+            pass
+
+    threading.Thread(target=run, daemon=True).start()
+    dev = make_device(monkeypatch, tmp_path, key, port, [])
+    threading.Thread(target=dev._tcp_session, args=(("127.0.0.1", port),), daemon=True).start()
+    assert wait(lambda: dev.connected)
+    chunk = {"t": "art", "d": "x" * 3000}
+    assert all(dev.send(chunk) for _ in range(800))   # ~2.4 MB while the knob is not reading
+    assert dev.connected
+    srv.close()

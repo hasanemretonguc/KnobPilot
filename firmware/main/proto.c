@@ -78,7 +78,8 @@ static void tx_raw(const char *buf, size_t len, bool log_line)
 {
     // A send that logs (lwIP, the USB driver) would come back here holding the lock: drop that line.
     if (xSemaphoreGetMutexHolder(s_tx_lock) == xTaskGetCurrentTaskHandle()) return;
-    xSemaphoreTake(s_tx_lock, portMAX_DELAY);
+    // A log line (maybe from the lwIP/Wi-Fi tasks) never waits long behind a socket send: drop it instead.
+    if (xSemaphoreTake(s_tx_lock, log_line ? pdMS_TO_TICKS(20) : portMAX_DELAY) != pdTRUE) return;
     int fd = s_tcp_fd;
     // Firmware logs stay on USB: a log written from inside the Wi-Fi/lwIP tasks must never block on a socket.
     if (fd >= 0 && !log_line && !proto_usb_alive()) {

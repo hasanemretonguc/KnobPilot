@@ -44,8 +44,11 @@ static void power_task(void *arg)
         bool alive = proto_host_alive();
         proto_link_t link = proto_link();
         if (b.ext != last_ext || b.pct != last_pct || tick % 6 == 0) {
-            if (alive) proto_sendf("bat", "\"mv\":%d,\"pct\":%d,\"ext\":%d,\"link\":\"%s\"", b.mv, b.pct, b.ext,
-                                   proto_link_name());
+            // ip: the daemon remembers it, so it finds the knob even when a firewall eats the beacon.
+            char ip[16];
+            wifi_link_ip(ip, sizeof(ip));
+            if (alive) proto_sendf("bat", "\"mv\":%d,\"pct\":%d,\"ext\":%d,\"link\":\"%s\",\"ip\":\"%s\"", b.mv, b.pct,
+                                   b.ext, proto_link_name(), ip);
         }
         // Cable or Wi-Fi: say so when the computer goes away or comes back over the air.
         if (link == LINK_WIFI && last_link != LINK_WIFI) ui_link_event(UI_LINK_WIFI);
@@ -56,8 +59,8 @@ static void power_task(void *arg)
         last_link = link;
 
         empty = (!b.ext && b.avg_mv && b.avg_mv < EMPTY_MV) ? empty + 1 : 0;
-        if (empty >= EMPTY_SAMPLES && esp_timer_get_time() > 60LL * 1000 * 1000) {
-            // Never with a USB host (ext is false here): deep sleep drops USB-Serial-JTAG off the bus.
+        if (empty >= EMPTY_SAMPLES && !proto_usb_alive() && esp_timer_get_time() > 60LL * 1000 * 1000) {
+            // Never with a USB host: deep sleep drops USB-Serial-JTAG off the bus (no BOOT button).
             ESP_LOGW(TAG, "battery empty (%d mV): deep sleep, turn the knob to wake", b.avg_mv);
             ui_battery_empty();
             vTaskDelay(pdMS_TO_TICKS(4000));
@@ -92,8 +95,9 @@ void app_main(void)
 
     ui_init(disp);
     ESP_ERROR_CHECK(knob_init(on_knob));
-    // Big stack: ui_knob_battery rebuilds the Battery page rows (LVGL) on this task.
-    xTaskCreate(power_task, "power", 8192, NULL, 2, NULL);
+    // Big stack (ui_knob_battery rebuilds the Battery page rows on this task), in PSRAM: internal RAM
+    // feeds the display's DMA bounce buffers and the Wi-Fi driver. This task never touches flash.
+    xTaskCreatePinnedToCoreWithCaps(power_task, "power", 8192, NULL, 2, NULL, tskNO_AFFINITY, MALLOC_CAP_SPIRAM);
     wifi_link_start();
 
     haptic_play(HAPTIC_CLICK);

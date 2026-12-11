@@ -139,6 +139,8 @@ class Daemon:
             if m.get("ext") != self.knob_bat.get("ext") and "ext" in m:
                 log.info("knob %s (%s mV)", "on external power" if m.get("ext") else f"on battery, {m.get('pct')}%", m.get("mv"))
             self.knob_bat = m
+            if m.get("ip"):
+                self.device.remember_ip(str(m["ip"]))
         elif t == "wifi":
             if self._wifi_fut and not self._wifi_fut.done():
                 self._wifi_fut.set_result(m)

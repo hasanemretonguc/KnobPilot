@@ -44,7 +44,7 @@ Lines that do not start with `{` (ROM boot text) are ignored by the host. Firmwa
 | `page` | `name` theme/home/system/inbox/claude/bt | page changed |
 | `menu` | `open` 1 | main menu opened (informational; the host ignores it) |
 | `theme_mode` | `auto` bool, `id` (stock theme id when `auto` is false) | theme picked on the knob's Theme page; also sent after `hello` |
-| `bat` | `mv`, `pct` (-1 = unknown), `ext` 1 = on external power, `link` usb/wifi | knob battery, every 30 s and on change |
+| `bat` | `mv`, `pct` (-1 = unknown), `ext` 1 = on external power, `link` usb/wifi, `ip` Wi-Fi address or "" | knob battery, every 30 s and on change |
 | `pong` | `bat_mv` | reply to `ping` |
 | `log` | `m` | firmware log line |
 | `art_retry` | `id` | cover arrived incomplete; host resends |
@@ -105,8 +105,9 @@ preview. Debug: `{"t":"goto","page":"menu"}` opens it; `tools/sim/menu.sh <style
 
 **Links.** The knob joins the network stored with `wifi` (`knobpilot wifi set`, over the cable) and listens on
 TCP **7720**. While no host is linked and nothing talks on the cable it broadcasts
-`{"t":"beacon","id":"kp-xxxxxx","port":7720}` on UDP **7721** every 2 s; the daemon connects to the sender (or to
-`knob_host` in `config.json` when broadcasts are blocked). A fresh flash without a stored network never turns
+`{"t":"beacon","id":"kp-xxxxxx","port":7720}` on UDP **7721** every 2 s; the daemon connects to the sender. Without a
+beacon (a firewall such as ufw drops it) it tries `knob_host` from `config.json`, else the address the knob last
+reported in `bat` while on the cable (`~/.knobpilot/knob_ip`). A fresh flash without a stored network never turns
 Wi-Fi on; a boot after a crash skips it once.
 
 **The cable wins.** As soon as a line arrives over USB the knob drops the TCP client, ignores TCP lines, stops the
@@ -127,8 +128,9 @@ drive the knob nor pose as it (approval answers ride on this link). The traffic 
 notification text and song titles, keep the knob on a network you trust. Only the last computer that paired over
 USB can link over Wi-Fi.
 
-**Battery.** `BATT_ADC` (GPIO1, 10k/10k) halves the board's 5V rail: about 4.7 V on the cable, the cell voltage
-(3.3-4.2 V) on the battery. So ≥ 4.45 V (hysteresis 4.35 V) = external power (any USB source or charger); below it
+**Battery.** `BATT_ADC` (GPIO1, 10k/10k) halves the board's 5V rail (schematic R62/R63): measured about 4.7 V on
+the cable; on the battery it is expected to be the cell voltage (3.3-4.2 V). Not measured on battery yet: if it still
+reads ~4.7 V without the cable, the battery board boosts the rail and the percentage cannot work. So ≥ 4.45 V (hysteresis 4.35 V) = external power (any USB source or charger); below it
 the knob estimates the charge from a LiPo curve (smoothed, only falls). It cannot measure the cell while plugged in.
 On the battery: Wi-Fi modem sleep, backlight off after at most 2 min idle, a toast at 20 % and 10 %, a **KnobPilot**
 row on the Battery page (and in the idle-face line / menu badge), and below 3.4 V for 30 s a "Battery empty" card and

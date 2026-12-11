@@ -36,7 +36,8 @@ int battery_mv(void)
 
 // ---------- state (#18) ----------
 // BATT_ADC (R62/R63 in the schematic) halves the board's "5V" rail. On the cable that rail sits near
-// 4.7 V (USB minus the input diode); on the battery it is the cell itself (3.3-4.2 V). So the same pin
+// 4.7 V (USB minus the input diode, measured); on the battery it should be the cell itself (3.3-4.2 V;
+// not measured yet: a boosting battery board would keep it near 5 V and break the estimate). So the same pin
 // tells "external power" (any USB source, a dumb charger too) from "running on the battery".
 #define EXT_ON_MV   4450
 #define EXT_OFF_MV  4350

@@ -50,10 +50,17 @@ CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=512
 # Wi-Fi link (#18): Wi-Fi/lwIP buffers in PSRAM, so the display's internal DMA heap keeps its room;
 # drivers out of IRAM. The knob only sends small JSON lines; the host's album art is the big stream.
 CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
-CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=8
-CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=24
-CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=24
+# Measured on the knob: the default static TX buffers (16 x 1.6 KB) + static RX + management buffers
+# left 6 KB of internal DMA RAM and the display's SPI bounce buffers failed. Fewer static RX / TX /
+# management buffers, smaller block-ack window (dynamic TX is not offered together with PSRAM buffers).
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=4
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=16
+CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=8
+CONFIG_ESP_WIFI_RX_BA_WIN=6
+CONFIG_ESP_WIFI_MGMT_SBUF_NUM=12
 CONFIG_ESP_WIFI_IRAM_OPT=n
 CONFIG_ESP_WIFI_RX_IRAM_OPT=n
 CONFIG_LWIP_IRAM_OPTIMIZATION=n
 CONFIG_ESP_WIFI_NVS_ENABLED=n
+CONFIG_ESP_WIFI_ENABLE_WPA3_SAE=n
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y

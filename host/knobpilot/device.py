@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import select
 import socket
 import threading
 import time
@@ -12,6 +13,7 @@ import serial
 from serial.tools import list_ports
 
 from . import link
+from .paths import KNOB_IP
 
 log = logging.getLogger("device")
 
@@ -192,7 +194,24 @@ class Device:
         if self.knob_host:
             host, _, p = self.knob_host.partition(":")
             return host, int(p or link.TCP_PORT)
-        return None
+        ip = self.remembered_ip()
+        return (ip, link.TCP_PORT) if ip else None
+
+    @staticmethod
+    def remembered_ip() -> Optional[str]:
+        try:
+            return KNOB_IP.read_text().strip() or None
+        except OSError:
+            return None
+
+    def remember_ip(self, ip: str) -> None:
+        """The knob reports its Wi-Fi address while on the cable; keep it for when the beacon is blocked."""
+        if ip and ip != self.remembered_ip():
+            try:
+                KNOB_IP.write_text(ip)
+                log.info("knob Wi-Fi address: %s", ip)
+            except OSError:
+                pass
 
     def _tcp_session(self, addr: tuple[str, int]) -> None:
         try:
@@ -210,7 +229,9 @@ class Device:
             sock.close()
             self._tcp_fail_until = time.monotonic() + 30
             return
-        sock.settimeout(0.5)
+        # Writes may wait a while (the knob renders a full frame, or its radio dozes on battery); reads
+        # are polled with select so the cable check below still runs.
+        sock.settimeout(15)
         self.knob_id = knob_id
         self._attach(sock, "wifi", f"{addr[0]}:{addr[1]}")
         log.info("connected to %s at %s:%d (Wi-Fi)", knob_id, *addr)
@@ -229,10 +250,9 @@ class Device:
                     raise OSError("usb")
             if now - state["rx"] > 45:   # the knob reports its battery every 30 s
                 raise OSError("silent")
-            try:
-                data = sock.recv(4096)
-            except socket.timeout:
+            if not select.select([sock], [], [], 0.5)[0]:
                 return b""
+            data = sock.recv(4096)
             if not data:
                 raise OSError("closed")
             state["rx"] = now
