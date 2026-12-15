@@ -111,8 +111,9 @@ preview. Debug: `{"t":"goto","page":"menu"}` opens it; `tools/sim/menu.sh <style
 
 ## Wake from deep sleep (#29)
 A wake is a reboot, but it skips the boot animation (power-on still plays it) and shows the connection ring
-(`firmware/main/connect.inc`): radio (Wi-Fi joined or Bluetooth advertising), computer, data (the first `state`
-with `vol`). A turn changes nothing until then. The ring also opens whenever the computer is lost and stays until
+(`firmware/main/connect.inc`): radio (Wi-Fi joined or Bluetooth advertising), computer, data. Since #31 it closes as
+soon as the computer is linked; a turn changes nothing until its first `state` with `vol` arrives (the volume is
+not known before). The ring also opens whenever the computer is lost and stays until
 it is back (#31): without one the knob has nothing to do. A tap (after 2 s) switches the radio (`tap: use
 Bluetooth` / `tap: use Wi-Fi`, when the other one could run) and keeps that as the order. Only on the battery does
 it give up after 60 s so the knob can sleep; Home then shows `--`, "Not connected" and a badge that reopens it.

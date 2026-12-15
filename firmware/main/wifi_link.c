@@ -215,6 +215,7 @@ static void sd_load(void)
     const char *knob = r ? cJSON_GetStringValue(cJSON_GetObjectItem(r, "knob")) : NULL;
     bool mine = ok && sl > 0 && strcmp(seal, s_id) == 0 && knob && strcmp(knob, s_id) == 0;
     double gen = mine ? cJSON_GetNumberValue(cJSON_GetObjectItem(r, "gen")) : 0;
+    uint32_t nvs_gen = s_gen;
     bool newer = mine && gen >= (double)s_gen;   // changes made while the card was out stay (NVS is newer)
     ok = newer;
     const cJSON *e;
@@ -251,7 +252,8 @@ static void sd_load(void)
         char who[96] = "";
         for (int i = 0, n = 0; i < s_nkeys && n < (int)sizeof(who) - 2; i++)
             n += snprintf(who + n, sizeof(who) - n, "%s%s", i ? ", " : "", s_meta[i].name[0] ? s_meta[i].name : "?");
-        ESP_LOGI(TAG, "TF card: %d network(s), %d computer(s) [%s], order %s", s_nn, s_nkeys, who, s_order);
+        ESP_LOGI(TAG, "TF card: %d network(s), %d computer(s) [%s], order %s, save %u (flash %u)", s_nn, s_nkeys,
+                 who, s_order, (unsigned)s_gen, (unsigned)nvs_gen);
     } else if (r) {
         if (mine && !newer) ESP_LOGW(TAG, "TF card record is older than the flash (%.0f < %u): rewritten", gen, (unsigned)s_gen);
         else ESP_LOGW(TAG, "TF card record is not this knob's (or damaged): rewritten from NVS");
@@ -260,6 +262,8 @@ static void sd_load(void)
     free(keys);
     free(meta);
     cJSON_Delete(r);
+    // The same save on both (every boot and wake): nothing to write, spare the flash and the card.
+    if (ok && gen == (double)nvs_gen) return;
     xSemaphoreTake(s_mx, portMAX_DELAY);
     nets_persist();   // NVS follows the card; the card gets NVS when it had nothing usable
     xSemaphoreGive(s_mx);

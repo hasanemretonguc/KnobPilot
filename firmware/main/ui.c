@@ -4208,6 +4208,12 @@ void ui_init(lv_display_t *disp)
 // Optimistic local update, the host applies it and echoes the real value.
 static void knob_volume(int steps)
 {
+    // After a wake the ring closes as soon as the computer is linked (#31), maybe before its first volume:
+    // the host applies an absolute value, so a turn from the stale 0 would all but mute the computer.
+    if (!s_vol_known) {
+        haptic_play(HAPTIC_TICK);
+        return;
+    }
     s_muted = false;
     s_vol = LV_CLAMP(0, s_vol + steps * 2, 100);
     s_vol_local_until = esp_timer_get_time() + 400000;

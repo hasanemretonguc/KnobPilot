@@ -243,7 +243,7 @@ static int gap_event(struct ble_gap_event *ev, void *arg)
         ESP_LOGI(TAG, "host connected");
         break;
     case BLE_GAP_EVENT_DISCONNECT:
-        ESP_LOGI(TAG, "host gone (reason 0x%x)", ev->disconnect.reason);
+        ESP_LOGW(TAG, "host gone (reason 0x%x)", ev->disconnect.reason);   // warning: it reaches the daemon log
         esp_timer_stop(s_auth_timer);
         // Connection gone first: a send in progress (proto.c holds its TX lock meanwhile) stops retrying at
         // once instead of keeping this task waiting for the lock.

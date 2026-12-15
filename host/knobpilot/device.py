@@ -522,7 +522,9 @@ class Device:
                 # read(512) would wait for 512 bytes or the 0.5 s timeout: a 50-byte knob event arrived
                 # half a second late. Block for the first byte, then take whatever is already there.
                 chunk = read()
-            except (serial.SerialException, OSError):
+            except (serial.SerialException, OSError) as e:
+                if self.transport == "ble":   # why a wireless link ended: the knob's side is not in our log
+                    log.info("Bluetooth link ended: %s", e or type(e).__name__)
                 return
             if not chunk:
                 continue
